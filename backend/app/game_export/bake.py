@@ -1805,7 +1805,7 @@ def bake_anim_set(hero_glb: str | Path, out_glb: str | Path,
     if not (a and a.get("ok")):
         raise RuntimeError(f"autorig failed: {a}")
     if verbose:
-        print(f"[bake] rig: {a.get('bones')} bones, skin={a.get('skin')}, arm sleeves {a.get('armfix')}, arm line {a.get('armline')}, facing {a.get('facing')}")
+        print(f"[bake] rig: {a.get('bones')} bones, skin={a.get('skin')}, orphans {a.get('orphans')}, hat {a.get('hat')}, arm sleeves {a.get('armfix')}, arm line {a.get('armline')}, facing {a.get('facing')}")
 
     # idle first (procedural), then each mocap clip — every one to its own track
     # A MOCAP IDLE WINS OVER THE PROCEDURAL ONE (2026-09-04). This always

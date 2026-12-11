@@ -263,12 +263,13 @@ for s in ("L","R"):
     # survived every runtime fix. The arm is sliced along its length and a
     # line is fitted through each slice's median height, weighted by count;
     # the chain follows that line from the shoulder to the outermost slice.
-    sh_zf=0.80; _fit=False; el_zf=None; sh_fw=0.0; el_fw=0.0; hand_fw=0.0
+    sh_zf=0.80; _fit=False; el_zf=None; sh_fw=0.0; el_fw=0.0; hand_fw=0.0; _how="default"
     _dep=(Y-cy) if sx else (X-cx)                  # depth: forward (+Y) of the body's centre plane, in pt()'s fwd units
     _side=(np.sign(_latS)==sgn)&(np.abs(_latS)>1.15*_shoff)&(_zf<0.92)&(_zf>0.28)
+    _cs=[]; _old=None
     if int(_side.sum())>40:
         _la=np.abs(_latS[_side]); _za=_zf[_side]; _da=_dep[_side]
-        _ed=np.linspace(float(_la.min()),float(_la.max()),9); _cs=[]
+        _ed=np.linspace(float(_la.min()),float(_la.max()),9)
         for _k in range(8):
             _m=(_la>=_ed[_k])&(_la<_ed[_k+1]+(1e-9 if _k==7 else 0))
             if int(_m.sum())>=6: _cs.append((0.5*(_ed[_k]+_ed[_k+1]),float(np.median(_za[_m])),float(_m.sum()),float(np.median(_da[_m]))))
@@ -277,7 +278,77 @@ for s in ("L","R"):
             _A=np.vstack([_L,np.ones_like(_L)]).T*_Wc[:,None]
             _slope,_icpt=np.linalg.lstsq(_A,_Zc*_Wc,rcond=None)[0]
             _shz=float(_slope*_shoff+_icpt); _hl=float(_L.max()); _hz=float(_slope*_hl+_icpt)
-            if 0.62<_shz<0.90 and 0.30<_hz<0.88 and _hl>0.9*_shoff:
+            if 0.62<_shz<0.90 and 0.30<_hz<0.88 and _hl>0.9*_shoff: _old=(_shz,_hl,_hz,_cs)
+    # THE ARM IS WHAT IS ON TOP (2026-12-11). Each slice's median height took
+    # in whatever hung beside or below the arm: a hip, a skirt, a coat's hem, a
+    # ski pole. One such slice outweighed the arm's own, the line through them
+    # missed the shoulder, the fit was thrown out, and the chain fell back to a
+    # fixed forty-five degrees under an arm the mesh held level. Twenty-seven
+    # people were skinned to bones that lay outside their sleeves, and the
+    # sleeve hung off the arm like a bag. Nothing lies above an arm held out,
+    # so each slice keeps only what is within an arm's thickness of its own
+    # top (the thickness is the arm's depth, read where the arm is alone) and
+    # the line is fitted through those. Where both fits stand and agree, the
+    # median one is kept, so a figure that rigged well rigs the same.
+    _env=None
+    _armh=(np.sign(_latS)==sgn)&(np.abs(_latS)>1.15*_shoff)&(_zf<1.02)&(_zf>0.50)
+    _reach=float(np.abs(_latS[_armh]).max()) if int(_armh.sum())>40 else 0.0
+    try:
+        _sideE=(np.sign(_latS)==sgn)&(np.abs(_latS)>1.15*_shoff)&(_zf<1.02)&(_zf>0.28)
+        if _reach>=1.6*_shoff and int(_sideE.sum())>40:
+            _la=np.abs(_latS[_sideE]); _za=_zf[_sideE]; _da=_dep[_sideE]
+            # walked from the hand inward, each slice looking no higher than a
+            # little above the one outside it: a goblin's ears and a hat's brim
+            # stand over the shoulder, and the hand is the one place only the arm reaches
+            _ed=np.linspace(1.15*_shoff,_reach,11); _rows=[]; _pv=None
+            for _k in range(9,-1,-1):
+                _m=(_la>=_ed[_k])&(_la<_ed[_k+1]+(1e-9 if _k==9 else 0))
+                if _pv is not None: _m=_m&(_za<_pv+0.08)
+                if int(_m.sum())<6: continue
+                _tp=float(np.percentile(_za[_m],97)); _nr=_m&(_za>_tp-0.12); _pv=_tp-0.03
+                _rows.append((0.5*(_ed[_k]+_ed[_k+1]),_tp,0.5*float(np.percentile(_da[_nr],95)-np.percentile(_da[_nr],5))/H,_m))
+            _rows.reverse()
+            if len(_rows)>=4:
+                _rr=float(np.clip(np.median([x[2] for x in _rows[len(_rows)//2:]]),0.02,0.09)); _ce=[]
+                for _Lk,_tp,_rk,_m in _rows:
+                    _am=_m&(_za>_tp-2.2*_rr)
+                    _ce.append((_Lk,float(np.median(_za[_am])),float(_am.sum()),float(np.median(_da[_am]))))
+                _L=np.array([c[0] for c in _ce]); _Zc=np.array([c[1] for c in _ce]); _Wc=np.sqrt(np.array([c[2] for c in _ce]))
+                _A=np.vstack([_L,np.ones_like(_L)]).T*_Wc[:,None]
+                _slope,_icpt=np.linalg.lstsq(_A,_Zc*_Wc,rcond=None)[0]
+                _shz=float(_slope*_shoff+_icpt); _hl=float(_L.max()); _hz=float(_slope*_hl+_icpt)
+                if 0.62<_shz<0.92 and 0.30<_hz<1.0: _env=(_shz,_hl,_hz,_ce)
+    except Exception:
+        _env=None
+    _use=None
+    if _reach>=1.6*_shoff or _reach==0.0:
+        if _env is not None and (_old is None or abs(_env[0]-_old[0])>0.05 or abs(_env[2]-_old[2])>0.05): _use=_env; _how="top"
+        elif _old is not None: _use=_old; _how="median"
+    if _use is None and 0.0<_reach<1.6*_shoff:
+        # ARMS HELD AT THE SIDES (2026-12-11). A figure made with its arms
+        # down has nothing reaching out to slice: the mail carrier's fit failed
+        # and the pirate captain's ran seven hundredths of the height, so one
+        # got the fixed forty-five degrees through empty air and the other an
+        # arm a hand long. The arm is then the body's outline between shoulder
+        # and hip, and the chain runs down just inside it.
+        try:
+            def _edge(zc):
+                m=(sgn*_latS>0)&(np.abs(_zf-zc)<0.02)
+                if int(m.sum())<12: return None
+                la=np.abs(_latS[m]); e=float(np.percentile(la,97))
+                return e, float(np.median(_dep[m][la>e-0.07*H]))
+            _e1=_edge(0.63); _e2=_edge(0.47)
+            if _e1 and _e2:
+                _ell=max(_e1[0]-0.035*H,_shoff)
+                hand_lat=sgn*max(_shoff,min(_e2[0]-0.035*H,_ell+0.03*H)); hand_zf=0.47; sh_zf=0.80; el_zf=0.63
+                _cap=0.2*H; el_fw=float(max(-_cap,min(_cap,_e1[1]))); hand_fw=float(max(-_cap,min(_cap,_e2[1]))); sh_fw=0.5*el_fw
+                _fit=True; _how="sides"
+        except Exception:
+            pass
+    if _use is not None:
+            _shz,_hl,_hz,_cs=_use
+            _L=np.array([c[0] for c in _cs]); _Zc=np.array([c[1] for c in _cs])
+            if True:
                 sh_zf=_shz; hand_lat=sgn*_hl; hand_zf=_hz; _fit=True
                 # THE ELBOW IS ON THE ARM (2026-09-26): a reference holds its
                 # arms a little bent, so one straight line from shoulder to
@@ -304,7 +375,7 @@ for s in ("L","R"):
         else:
             hand_lat=sgn*0.40*H; hand_zf=0.52
     if el_zf is None: el_zf=sh_zf+(hand_zf-sh_zf)*0.45
-    _armline[s]={"fit":_fit,"shoulder_zf":round(sh_zf,3),"elbow_zf":round(el_zf,3),"hand_zf":round(hand_zf,3),"hand_lat":round(abs(hand_lat)/H,3),"depth":[round(sh_fw/H,3),round(el_fw/H,3),round(hand_fw/H,3)]}
+    _armline[s]={"fit":_fit,"how":_how,"shoulder_zf":round(sh_zf,3),"elbow_zf":round(el_zf,3),"hand_zf":round(hand_zf,3),"hand_lat":round(abs(hand_lat)/H,3),"depth":[round(sh_fw/H,3),round(el_fw/H,3),round(hand_fw/H,3)]}
     _al=lambda t: sh_lat+(hand_lat-sh_lat)*t      # lateral along shoulder->hand
     if el_zf is None: el_zf=sh_zf+(hand_zf-sh_zf)*0.45
     _az=lambda t: (sh_zf+(el_zf-sh_zf)*(t/0.45)) if t<=0.45 else (el_zf+(hand_zf-el_zf)*((t-0.45)/0.55))   # height along shoulder->elbow->hand, on the arm's own centreline
@@ -601,7 +672,54 @@ try:
         _palm[s]=[round(float(x),3) for x in n]
 except Exception as _pe:
     _palm={"error":type(_pe).__name__}
-__result__=json.dumps({"ok":True,"H":round(float(H),3),"side":"X" if sx else "Y","bones":len(arm.bones),"skin":skin_mode,"armfix":_armfix,"legfix":_legfix,"armline":_armline,"facing":facing,"palm":_palm})
+# A HAT IS THE HEAD'S (2026-12-11). With the shoulder joint where the shoulder
+# is, an explorer's hat brim came inside the upper arm's reach and a wizard's
+# drooping hat tip took a share of the arm from the heat; when the arm hung,
+# the brim was drawn out into wings and the tip into a rod. Over the
+# shoulders and above the chin, nothing belongs to an arm: what the arm
+# chain held there is handed to the head.
+_hatfix=0
+try:
+    _zh=(Z-zmin)/H; _lh=np.abs(SA-smid)
+    _hd=o.vertex_groups.get("head")
+    _armg=[vg.index for vg in o.vertex_groups if vg.name.split("_")[0] in ("clav","uparm","lowarm","hand")]
+    if _hd is not None:
+        for _i in np.where((_zh>0.88)&(_lh<_shoff+0.10*H))[0].tolist():
+            _mv=0.0; _hw=0.0
+            for _g in me.vertices[_i].groups:
+                if _g.group in _armg: _mv+=float(_g.weight)
+                elif _g.group==_hd.index: _hw=float(_g.weight)
+            if _mv>1e-3:
+                for _gi in _armg: o.vertex_groups[_gi].remove([_i])
+                _hd.add([_i],min(1.0,_hw+_mv),"REPLACE"); _hatfix+=1
+except Exception as _he:
+    _hatfix=type(_he).__name__
+# NO VERTEX IS LEFT WITHOUT A BONE (2026-12-11). The heat, the same-side mask
+# and the prune between them left a few hundred vertices with no weight at
+# all, mostly at the fingertips. The exporter hangs those on a bone of its own
+# that never moves, so they stayed where the reference held its hands while
+# the hand they belong to hung at the hip: a spike a metre long from the palm,
+# on thirty-seven people. Each takes the weights of the nearest vertex that
+# has some.
+_orph=0
+try:
+    _tot=np.zeros(len(me.vertices))
+    for _v in me.vertices:
+        for _g in _v.groups: _tot[_v.index]+=_g.weight
+    _lost=np.where(_tot<0.05)[0]; _have=np.where(_tot>=0.5)[0]
+    if len(_lost) and len(_have):
+        from mathutils import kdtree as _kdm
+        _kt=_kdm.KDTree(len(_have))
+        for _n,_i in enumerate(_have.tolist()): _kt.insert(me.vertices[_i].co,_n)
+        _kt.balance()
+        for _i in _lost.tolist():
+            _src=me.vertices[int(_have[_kt.find(me.vertices[_i].co)[1]])]
+            for _g in list(me.vertices[_i].groups): o.vertex_groups[_g.group].remove([_i])
+            for _g in _src.groups: o.vertex_groups[_g.group].add([_i],float(_g.weight),"REPLACE")
+        _orph=int(len(_lost))
+except Exception as _oe:
+    _orph=type(_oe).__name__
+__result__=json.dumps({"ok":True,"H":round(float(H),3),"side":"X" if sx else "Y","bones":len(arm.bones),"skin":skin_mode,"orphans":_orph,"hat":_hatfix,"armfix":_armfix,"legfix":_legfix,"armline":_armline,"facing":facing,"palm":_palm})
 '''
 
 

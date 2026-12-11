@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const LIB = path.resolve(HERE, '../../assets/library');
+const LIB = process.env.LIBDIR ? path.resolve(process.env.LIBDIR) : path.resolve(HERE, '../../assets/library');   // LIBDIR: another folder under the repo root
+const REL = path.relative(path.resolve(HERE, '../../..'), LIB).split(path.sep).join('/');
 let kinds = process.env.KINDS ? process.env.KINDS.split(',') : fs.readdirSync(LIB).filter(f => f.endsWith('_anim.glb')).map(f => f.replace(/_anim\.glb$/, ''));
 kinds = kinds.filter(k => fs.existsSync(path.join(LIB, k + '_anim.glb')) && fs.statSync(path.join(LIB, k + '_anim.glb')).size > 1000);
 const b = await puppeteer.launch({ headless: 'new', executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11'] });
@@ -22,7 +23,7 @@ await p.setContent(`<!doctype html><html><head>
   const L = new GLTFLoader();
   const deg = (a, b) => THREE.MathUtils.radToDeg(a.angleTo(b));
   window.measure = async (kind) => {
-    const gl = await L.loadAsync('http://127.0.0.1:8791/backend/assets/library/' + kind + '_anim.glb');
+    const gl = await L.loadAsync('http://127.0.0.1:8791/${REL}/' + kind + '_anim.glb');
     const root = gl.scene; const B = {}; root.traverse(o => { if (o.isBone) B[o.name.toLowerCase()] = o; });
     const names = Object.keys(B);
     const pick = (...res) => { for (const re of res) { const n = names.find(n => re.test(n)); if (n) return B[n]; } return null; };
