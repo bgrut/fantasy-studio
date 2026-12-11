@@ -12,6 +12,12 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Measured: how every person stands (2026-12-11, afternoon)
+"The characters are not standing correctly": before changing anything, the stance was measured, in the library and inside running games (`tools/shotgate/_stance.mjs`, `_motionshot.mjs`; `backend/stance_survey_2026-12-11.jpg`).
+- **What is sound.** Of 95 rigged people, the idle holds the knees at a median 6 degrees and the trunk upright (0.3 degrees), arms 6 degrees off the sides. In four running games the hero's ankles ride 9 cm up with the soles on the ground and the toes 4 to 20 degrees below level: nobody stands on tiptoe, though boots seen from above read that way. A change that levelled planted feet was written, shown by these numbers to be unneeded, and taken out again.
+- **What is wrong, as a number.** The sleeve: how far the surface that moves with the upper arm stands off the arm's own line. The median is 5.6% of the body's height; 27 people are over 9% (16 cm on a grown man), the pirate captain worst at 15.7%. These were modelled with the arms spread and the sleeve joined to the body, so with the arms down the cloth hangs off the shoulder like a bag. It is the shape of the mesh, not the pose or the weights: a rigid sleeve keeps its bulk wherever the arm goes.
+- **Still open.** The sleeves want mending where the people are made (a reference with the arms lower, or the web cut at the bake), then those 27 made again, each checked against this measure. Nothing in the runtime was changed in this entry.
+
 ### Added: a tomb's traps; heroes and creatures made on the spot are cast the next time; six more sentences tried (2026-12-11)
 Six more sentences nobody had tried: a samurai duel in a snowy temple courtyard, a shepherd bringing ten sheep down a pass before a storm, a train robbery in a canyon, a rover on the Moon, a falconer on a Scottish moor, a knight storming a gatehouse (`backend/traps_cast_before_after_2026-12-11.jpg`).
 - **The tomb has its traps.** "Past three traps" had none: the way to the sarcophagus was a walk. Where the sentence has traps the passage is crossed by bands of sunken slabs pierced with holes, a red line painted before and behind, and bronze spikes come up through them on a beat: up for a breath, down for two. Wait for them to drop and walk over, or take a run and jump the band (yesterday's jump makes that a real choice); stand on one as it rises and it costs a heart. The count is the sentence's, three where it only says traps.
