@@ -435,8 +435,8 @@
  "samurai.glb": {
   "kind": "samurai",
   "shaded_png": "backend/tools/shotgate/renders/samurai_shaded.png",
-  "looks_like": 0.457,
-  "patchy": 0.543,
+  "looks_like": 0.717,
+  "patchy": 0.282,
   "looks_like_best": "a clean 3D render of a samurai"
  },
  "viking.glb": {
@@ -466,8 +466,8 @@
  "ranger.glb": {
   "kind": "ranger",
   "shaded_png": "backend/tools/shotgate/renders/ranger_shaded.png",
-  "looks_like": 0.498,
-  "patchy": 0.502,
+  "looks_like": 0.56,
+  "patchy": 0.44,
   "looks_like_best": "a clean 3D render of a ranger"
  },
  "knight.glb": {
@@ -1791,5 +1791,40 @@
   "looks_like": 0.417,
   "patchy": 0.557,
   "looks_like_best": "a clean 3D render of a outlaw"
+ },
+ "blacksmith.glb": {
+  "kind": "blacksmith",
+  "shaded_png": "backend/tools/shotgate/renders/blacksmith_shaded.png",
+  "looks_like": 0.63,
+  "patchy": 0.37,
+  "looks_like_best": "a clean 3D render of a blacksmith"
+ },
+ "otter.glb": {
+  "kind": "otter",
+  "shaded_png": "backend/tools/shotgate/renders/otter_shaded.png",
+  "looks_like": 0.924,
+  "patchy": 0.076,
+  "looks_like_best": "a clean 3D render of a otter"
+ },
+ "witch.glb": {
+  "kind": "witch",
+  "shaded_png": "backend/tools/shotgate/renders/witch_shaded.png",
+  "looks_like": 0.952,
+  "patchy": 0.048,
+  "looks_like_best": "a clean 3D render of a witch"
+ },
+ "pirate_captain.glb": {
+  "kind": "pirate captain",
+  "shaded_png": "backend/tools/shotgate/renders/pirate_captain_shaded.png",
+  "looks_like": 0.446,
+  "patchy": 0.521,
+  "looks_like_best": "a clean 3D render of a pirate captain"
+ },
+ "botanist.glb": {
+  "kind": "botanist",
+  "shaded_png": "backend/tools/shotgate/renders/botanist_shaded.png",
+  "looks_like": 0.617,
+  "patchy": 0.382,
+  "looks_like_best": "a clean 3D render of a botanist"
  }
 }

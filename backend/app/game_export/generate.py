@@ -64,7 +64,7 @@ _BIPED = ("canyoneer", "investigator", "racer", "hunter", "archer", "soldier", "
           # (2026-10-11) the classifier made a gladiator's opponent a prop, which
           # went to image-to-3D, and a gondolier a fish
           "opponent", "rival", "challenger", "foe", "combatant", "gondolier", "patron",
-          "swimmer", "bather", "sunbather", "lifeguard", "skater", "diner", "spectator",
+          "swimmer", "diver", "frogman", "snorkeler", "snorkeller", "bather", "sunbather", "lifeguard", "skater", "diner", "spectator",
           "centurion", "legionary", "legionnaire", "raider", "berserker", "pharaoh", "archaeologist",
           # (2026-10-06) the classifier made a snowboarder and a skateboarder
           # vehicles and a surfer a fish; people who ride things are people
@@ -389,6 +389,14 @@ def _ensure_asset_generate(kind: str, pattern: str | None, target_tris: int | No
             import numpy as _np
             from PIL import Image as _Im
             exe = r"C:\Program Files\Blender Foundation\Blender 5.1\\blender.exe"
+            # (2026-12-10) the machine may carry another Blender than the one written here (5.3 after the
+            # reinstall): where that path is not on disk, the one config.py found by looking is used
+            if not __import__("os").path.exists(exe):
+                try:
+                    from app.config import BLENDER_EXE as _found_blender
+                    exe = str(_found_blender)
+                except Exception:
+                    pass
             try:
                 from app.main import get_setting
                 exe = get_setting("blender_executable_path") or exe

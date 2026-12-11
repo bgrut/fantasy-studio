@@ -1,6 +1,68 @@
 {
  "assets": [
   {
+   "file": "a_hidden_tomb.glb",
+   "dims_m": {
+    "x": 0.6411,
+    "y": 0.7569,
+    "z": 1.0
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.847,
+    "d_h": 1.321
+   },
+   "upright": true,
+   "height_ratio": 0.757,
+   "mesh": {
+    "tris": 44992,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "acorn.glb",
+   "dims_m": {
+    "x": 0.2871,
+    "y": 1.0,
+    "z": 0.9998
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.287,
+    "d_h": 1.0
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44235,
+    "largest_share": 0.514,
+    "fragments": 4,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 0.94,
+   "verdict": "fair"
+  },
+  {
    "file": "anime_explorer_anim.glb",
    "dims_m": {
     "x": 1.4866,
@@ -98,6 +160,107 @@
     "degenerate": 0.0,
     "textures": 1,
     "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "ant.glb",
+   "dims_m": {
+    "x": 0.9992,
+    "y": 0.8414,
+    "z": 1.0
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.188,
+    "d_h": 1.188
+   },
+   "upright": true,
+   "height_ratio": 0.841,
+   "mesh": {
+    "tris": 44803,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "ant_anim.glb",
+   "dims_m": {
+    "x": 0.1399,
+    "y": 0.1178,
+    "z": 0.14
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 12,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.188,
+    "d_h": 1.188
+   },
+   "upright": true,
+   "height_ratio": 0.841,
+   "mesh": {
+    "tris": 44803,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 0,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "anvil.glb",
+   "dims_m": {
+    "x": 0.9016,
+    "y": 0.6972,
+    "z": 1.0017
+   },
+   "min_y": 0.0001,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.293,
+    "d_h": 1.437
+   },
+   "upright": true,
+   "height_ratio": 0.696,
+   "mesh": {
+    "tris": 42230,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 5
    },
    "quality": 1.0,
    "verdict": "good"
@@ -367,6 +530,68 @@
    "verdict": "good"
   },
   {
+   "file": "balloon.glb",
+   "dims_m": {
+    "x": 0.7933,
+    "y": 1.0001,
+    "z": 0.7987
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.793,
+    "d_h": 0.799
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44995,
+    "largest_share": 0.5337,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 0.95,
+   "verdict": "fair"
+  },
+  {
+   "file": "balloon_component.glb",
+   "dims_m": {
+    "x": 0.6021,
+    "y": 0.601,
+    "z": 0.8392
+   },
+   "min_y": 0.0465,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.002,
+    "d_h": 1.396
+   },
+   "upright": true,
+   "height_ratio": 0.716,
+   "mesh": {
+    "tris": 316392,
+    "largest_share": 0.511,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
+   },
+   "quality": 0.93,
+   "verdict": "fair"
+  },
+  {
    "file": "bandit.glb",
    "dims_m": {
     "x": 1.5706,
@@ -624,6 +849,75 @@
    "verdict": "good"
   },
   {
+   "file": "beaver.glb",
+   "dims_m": {
+    "x": 0.2031,
+    "y": 0.3579,
+    "z": 0.4498
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.567,
+    "d_h": 1.257
+   },
+   "upright": true,
+   "height_ratio": 0.796,
+   "mesh": {
+    "tris": 44663,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "beaver_anim.glb",
+   "dims_m": {
+    "x": 0.2032,
+    "y": 0.3581,
+    "z": 0.45
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 12,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.567,
+    "d_h": 1.257
+   },
+   "upright": true,
+   "height_ratio": 0.796,
+   "mesh": {
+    "tris": 52340,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0006,
+    "textures": 1,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "bee.glb",
    "dims_m": {
     "x": 0.0504,
@@ -709,12 +1003,81 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44945,
+    "tris": 62350,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0003,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "beetle.glb",
+   "dims_m": {
+    "x": 0.0897,
+    "y": 0.1322,
+    "z": 0.1399
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.679,
+    "d_h": 1.058
+   },
+   "upright": true,
+   "height_ratio": 0.945,
+   "mesh": {
+    "tris": 44560,
     "largest_share": 1.0,
     "fragments": 1,
     "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "beetle_anim.glb",
+   "dims_m": {
+    "x": 0.0898,
+    "y": 0.1323,
+    "z": 0.14
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 12,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.679,
+    "d_h": 1.058
+   },
+   "upright": true,
+   "height_ratio": 0.945,
+   "mesh": {
+    "tris": 74661,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0018,
     "textures": 1,
-    "textures_ok": true
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
    },
    "quality": 1.0,
    "verdict": "good"
@@ -767,9 +1130,9 @@
   {
    "file": "blacksmith.glb",
    "dims_m": {
-    "x": 1.399,
-    "y": 1.75,
-    "z": 0.34
+    "x": 1.4224,
+    "y": 1.7501,
+    "z": 0.4397
    },
    "min_y": -0.0,
    "skinned": false,
@@ -778,28 +1141,32 @@
    "biped": true,
    "tallest_axis": "y",
    "aspect": {
-    "w_h": 0.799,
-    "d_h": 0.194
+    "w_h": 0.813,
+    "d_h": 0.251
    },
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44963,
-    "largest_share": 0.7834,
-    "fragments": 2,
+    "tris": 79500,
+    "largest_share": 0.9741,
+    "fragments": 3,
     "degenerate": 0.0,
     "textures": 3,
     "textures_ok": true
    },
-   "quality": 1.0,
+   "render": {
+    "looks_like": 0.63,
+    "looks_like_best": "a clean 3D render of a blacksmith"
+   },
+   "quality": 0.78,
    "verdict": "good"
   },
   {
    "file": "blacksmith_anim.glb",
    "dims_m": {
-    "x": 1.399,
+    "x": 1.4223,
     "y": 1.75,
-    "z": 0.34
+    "z": 0.4397
    },
    "min_y": -0.0,
    "skinned": true,
@@ -814,14 +1181,14 @@
    "biped": true,
    "tallest_axis": "y",
    "aspect": {
-    "w_h": 0.799,
-    "d_h": 0.194
+    "w_h": 0.813,
+    "d_h": 0.251
    },
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 34771,
-    "largest_share": 0.6996,
+    "tris": 69466,
+    "largest_share": 0.9949,
     "fragments": 2,
     "degenerate": 0.0,
     "textures": 1,
@@ -858,6 +1225,38 @@
     "textures_ok": true,
     "nose": "-z",
     "roof_peak_bin": 9
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "bone_fragment.glb",
+   "dims_m": {
+    "x": 0.7235,
+    "y": 0.6353,
+    "z": 1.0002
+   },
+   "min_y": -0.0004,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.139,
+    "d_h": 1.574
+   },
+   "upright": true,
+   "height_ratio": 0.635,
+   "mesh": {
+    "tris": 44921,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 3
    },
    "quality": 1.0,
    "verdict": "good"
@@ -927,6 +1326,106 @@
     "textures_ok": true,
     "nose": "-z",
     "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "botanist.glb",
+   "dims_m": {
+    "x": 1.5328,
+    "y": 1.7501,
+    "z": 0.3872
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.876,
+    "d_h": 0.221
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 79805,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "render": {
+    "looks_like": 0.617,
+    "looks_like_best": "a clean 3D render of a botanist"
+   },
+   "quality": 0.77,
+   "verdict": "good"
+  },
+  {
+   "file": "botanist_anim.glb",
+   "dims_m": {
+    "x": 1.5328,
+    "y": 1.75,
+    "z": 0.3871
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.876,
+    "d_h": 0.221
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 96111,
+    "largest_share": 0.9844,
+    "fragments": 2,
+    "degenerate": 0.0002,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "bowl.glb",
+   "dims_m": {
+    "x": 0.1588,
+    "y": 0.5,
+    "z": 0.4996
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.318,
+    "d_h": 0.999
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44494,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
    },
    "quality": 1.0,
    "verdict": "good"
@@ -1002,6 +1501,75 @@
    "verdict": "good"
   },
   {
+   "file": "bunny.glb",
+   "dims_m": {
+    "x": 0.132,
+    "y": 0.2478,
+    "z": 0.32
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.533,
+    "d_h": 1.291
+   },
+   "upright": true,
+   "height_ratio": 0.774,
+   "mesh": {
+    "tris": 44782,
+    "largest_share": 0.5256,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 0.94,
+   "verdict": "fair"
+  },
+  {
+   "file": "bunny_anim.glb",
+   "dims_m": {
+    "x": 0.1301,
+    "y": 0.2466,
+    "z": 0.3192
+   },
+   "min_y": 0.0001,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 12,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.528,
+    "d_h": 1.294
+   },
+   "upright": true,
+   "height_ratio": 0.773,
+   "mesh": {
+    "tris": 34906,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0014,
+    "textures": 1,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "burglar.glb",
    "dims_m": {
     "x": 1.6285,
@@ -1045,7 +1613,7 @@
     "y": 1.75,
     "z": 0.3588
    },
-   "min_y": 0.0,
+   "min_y": -0.0,
    "skinned": true,
    "clips": [
     "attack",
@@ -1078,6 +1646,276 @@
    ]
   },
   {
+   "file": "butterfly.glb",
+   "dims_m": {
+    "x": 0.0671,
+    "y": 0.18,
+    "z": 0.1799
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.373,
+    "d_h": 0.999
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44759,
+    "largest_share": 0.9472,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "cache__042872a22639.glb",
+   "dims_m": {
+    "x": 0.8477,
+    "y": 0.9901,
+    "z": 0.6951
+   },
+   "min_y": -0.4883,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.856,
+    "d_h": 0.702
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 480092,
+    "largest_share": 0.8471,
+    "fragments": 9,
+    "degenerate": 0.0002,
+    "textures": 2,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "cache__09e592c4a21a.glb",
+   "dims_m": {
+    "x": 0.8525,
+    "y": 1.0037,
+    "z": 0.1962
+   },
+   "min_y": -0.5019,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.849,
+    "d_h": 0.195
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 474494,
+    "largest_share": 0.6258,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "cache__4bf5348e6023.glb",
+   "dims_m": {
+    "x": 0.8156,
+    "y": 1.0038,
+    "z": 0.3914
+   },
+   "min_y": -0.5023,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.813,
+    "d_h": 0.39
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 477982,
+    "largest_share": 0.5327,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true
+   },
+   "quality": 0.95,
+   "verdict": "fair"
+  },
+  {
+   "file": "cache__6cc61f49c2ae.glb",
+   "dims_m": {
+    "x": 0.9055,
+    "y": 1.004,
+    "z": 0.1941
+   },
+   "min_y": -0.502,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.902,
+    "d_h": 0.193
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 489110,
+    "largest_share": 0.3876,
+    "fragments": 5,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true
+   },
+   "quality": 0.84,
+   "verdict": "fair"
+  },
+  {
+   "file": "cache__97fbdf62d739.glb",
+   "dims_m": {
+    "x": 1.6611,
+    "y": 1.8665,
+    "z": 0.3231
+   },
+   "min_y": -0.9509,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.89,
+    "d_h": 0.173
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 60000,
+    "largest_share": 0.8872,
+    "fragments": 5,
+    "degenerate": 0.0025,
+    "textures": 0,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "cache__99b1983cf3ee.glb",
+   "dims_m": {
+    "x": 0.3631,
+    "y": 1.0031,
+    "z": 0.3366
+   },
+   "min_y": -0.501,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.362,
+    "d_h": 0.336
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 485287,
+    "largest_share": 0.5068,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true
+   },
+   "quality": 0.93,
+   "verdict": "fair"
+  },
+  {
+   "file": "cache__a08d29684311.glb",
+   "dims_m": {
+    "x": 0.9173,
+    "y": 1.0039,
+    "z": 0.3146
+   },
+   "min_y": -0.5018,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.914,
+    "d_h": 0.313
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 499326,
+    "largest_share": 0.6009,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "cache__f5e2f3b54382.glb",
+   "dims_m": {
+    "x": 0.8864,
+    "y": 1.0034,
+    "z": 0.1734
+   },
+   "min_y": -0.5016,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.883,
+    "d_h": 0.173
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 466098,
+    "largest_share": 0.6206,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "cacti.glb",
    "dims_m": {
     "x": 0.0355,
@@ -1106,6 +1944,75 @@
    },
    "quality": 0.95,
    "verdict": "fair"
+  },
+  {
+   "file": "camel.glb",
+   "dims_m": {
+    "x": 0.7055,
+    "y": 1.8665,
+    "z": 2.2004
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.378,
+    "d_h": 1.179
+   },
+   "upright": true,
+   "height_ratio": 0.848,
+   "mesh": {
+    "tris": 44484,
+    "largest_share": 0.7477,
+    "fragments": 7,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "camel_anim.glb",
+   "dims_m": {
+    "x": 0.7265,
+    "y": 1.8886,
+    "z": 2.2231
+   },
+   "min_y": -0.0125,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 13,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.385,
+    "d_h": 1.177
+   },
+   "upright": true,
+   "height_ratio": 0.85,
+   "mesh": {
+    "tris": 101096,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0009,
+    "textures": 1,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
   },
   {
    "file": "candlestick.glb",
@@ -1210,41 +2117,6 @@
    "verdict": "good"
   },
   {
-   "file": "captain.glb",
-   "dims_m": {
-    "x": 0.7638,
-    "y": 0.3718,
-    "z": 1.7498
-   },
-   "min_y": 0.0,
-   "skinned": false,
-   "clips": [],
-   "bones": 0,
-   "biped": true,
-   "tallest_axis": "z",
-   "aspect": {
-    "w_h": 2.054,
-    "d_h": 4.706
-   },
-   "upright": false,
-   "height_ratio": 0.212,
-   "mesh": {
-    "tris": 44951,
-    "largest_share": 1.0,
-    "fragments": 1,
-    "degenerate": 0.0,
-    "textures": 3,
-    "textures_ok": true,
-    "nose": "-z",
-    "roof_peak_bin": 8
-   },
-   "quality_reasons": [
-    "lying down"
-   ],
-   "quality": 0.2,
-   "verdict": "poor"
-  },
-  {
    "file": "car.glb",
    "dims_m": {
     "x": 0.6062,
@@ -1282,6 +2154,110 @@
     "solidity": 0.992,
     "edges": 0.0169,
     "coverage": 0.18
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "caravan_leader.glb",
+   "dims_m": {
+    "x": 1.5114,
+    "y": 1.7502,
+    "z": 0.3799
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.864,
+    "d_h": 0.217
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44593,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality_reasons": [
+    "proportions"
+   ],
+   "quality": 0.5,
+   "verdict": "fair"
+  },
+  {
+   "file": "caravan_leader_anim.glb",
+   "dims_m": {
+    "x": 1.5113,
+    "y": 1.75,
+    "z": 0.3799
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.864,
+    "d_h": 0.217
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 52221,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0006,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality_reasons": [
+    "proportions"
+   ],
+   "quality": 0.5,
+   "verdict": "fair"
+  },
+  {
+   "file": "carriage.glb",
+   "dims_m": {
+    "x": 0.9998,
+    "y": 0.4398,
+    "z": 0.4135
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 2.273,
+    "d_h": 0.94
+   },
+   "upright": true,
+   "height_ratio": 0.44,
+   "mesh": {
+    "tris": 42211,
+    "largest_share": 0.9448,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-x",
+    "roof_peak_bin": 7
    },
    "quality": 1.0,
    "verdict": "good"
@@ -1465,11 +2441,73 @@
    "upright": true,
    "height_ratio": 0.853,
    "mesh": {
-    "tris": 77704,
-    "largest_share": 0.6531,
+    "tris": 92202,
+    "largest_share": 0.7076,
     "fragments": 2,
-    "degenerate": 0.0,
+    "degenerate": 0.0007,
     "textures": 1,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 9
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "cattle.glb",
+   "dims_m": {
+    "x": 0.3912,
+    "y": 1.0,
+    "z": 0.8292
+   },
+   "min_y": 0.0001,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.391,
+    "d_h": 0.829
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44880,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "cave_bat.glb",
+   "dims_m": {
+    "x": 0.2295,
+    "y": 0.1672,
+    "z": 0.4999
+   },
+   "min_y": 0.089,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.373,
+    "d_h": 2.99
+   },
+   "upright": false,
+   "height_ratio": 0.334,
+   "mesh": {
+    "tris": 44826,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
     "textures_ok": true,
     "nose": "-z",
     "roof_peak_bin": 9
@@ -1533,12 +2571,44 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44900,
+    "tris": 60228,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0004,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "cheese.glb",
+   "dims_m": {
+    "x": 0.9993,
+    "y": 0.6842,
+    "z": 1.0
+   },
+   "min_y": 0.0001,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.461,
+    "d_h": 1.462
+   },
+   "upright": true,
+   "height_ratio": 0.684,
+   "mesh": {
+    "tris": 44528,
     "largest_share": 1.0,
     "fragments": 1,
     "degenerate": 0.0,
-    "textures": 1,
-    "textures_ok": true
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 9
    },
    "quality": 1.0,
    "verdict": "good"
@@ -1678,10 +2748,106 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 43828,
+    "tris": 61376,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0005,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "cherry_blossom_petal.glb",
+   "dims_m": {
+    "x": 0.8422,
+    "y": 0.9999,
+    "z": 0.9306
+   },
+   "min_y": 0.0002,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.842,
+    "d_h": 0.931
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44529,
     "largest_share": 1.0,
     "fragments": 1,
     "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "child.glb",
+   "dims_m": {
+    "x": 1.1209,
+    "y": 1.2001,
+    "z": 0.2908
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.934,
+    "d_h": 0.242
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44931,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "child_anim.glb",
+   "dims_m": {
+    "x": 1.1209,
+    "y": 1.2,
+    "z": 0.2908
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.934,
+    "d_h": 0.242
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 49374,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.001,
     "textures": 1,
     "textures_ok": true
    },
@@ -1713,6 +2879,142 @@
     "fragments": 1,
     "degenerate": 0.0,
     "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "city_lights.glb",
+   "dims_m": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 1.0,
+    "d_h": 1.0
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 43807,
+    "largest_share": 0.7838,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 1
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "clay.glb",
+   "dims_m": {
+    "x": 0.5129,
+    "y": 0.9936,
+    "z": 1.0
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.516,
+    "d_h": 1.006
+   },
+   "upright": true,
+   "height_ratio": 0.994,
+   "mesh": {
+    "tris": 44211,
+    "largest_share": 0.501,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 1
+   },
+   "quality": 0.93,
+   "verdict": "fair"
+  },
+  {
+   "file": "clay_explorer_anim.glb",
+   "dims_m": {
+    "x": 1.5475,
+    "y": 1.75,
+    "z": 0.422
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.884,
+    "d_h": 0.241
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 79498,
+    "largest_share": 0.9801,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 0,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "clay_gardener_anim.glb",
+   "dims_m": {
+    "x": 1.5302,
+    "y": 1.75,
+    "z": 0.3473
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 22,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.874,
+    "d_h": 0.198
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 43587,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 0,
     "textures_ok": true
    },
    "quality": 1.0,
@@ -1893,6 +3195,104 @@
    "verdict": "good"
   },
   {
+   "file": "conductor.glb",
+   "dims_m": {
+    "x": 0.9224,
+    "y": 1.0001,
+    "z": 0.2541
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.922,
+    "d_h": 0.254
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44613,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "conductor_anim.glb",
+   "dims_m": {
+    "x": 0.9223,
+    "y": 1.0,
+    "z": 0.254
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.922,
+    "d_h": 0.254
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 57309,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0006,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "coral.glb",
+   "dims_m": {
+    "x": 0.0657,
+    "y": 0.3777,
+    "z": 1.0
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.174,
+    "d_h": 2.648
+   },
+   "upright": true,
+   "height_ratio": 0.378,
+   "mesh": {
+    "tris": 44933,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 0
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "corvette.glb",
    "dims_m": {
     "x": 1.0036,
@@ -2066,10 +3466,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 39636,
+    "tris": 52424,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0004,
     "textures": 1,
     "textures_ok": true
    },
@@ -2223,6 +3623,68 @@
    "verdict": "good"
   },
   {
+   "file": "crop_duster.glb",
+   "dims_m": {
+    "x": 0.9997,
+    "y": 0.3835,
+    "z": 0.973
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 2.607,
+    "d_h": 2.537
+   },
+   "upright": true,
+   "height_ratio": 0.384,
+   "mesh": {
+    "tris": 44524,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-x",
+    "roof_peak_bin": 9
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "crow.glb",
+   "dims_m": {
+    "x": 0.5466,
+    "y": 1.0,
+    "z": 0.9715
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.547,
+    "d_h": 0.972
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44999,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "crystal.glb",
    "dims_m": {
     "x": 0.1922,
@@ -2258,6 +3720,36 @@
     "solidity": 0.946,
     "edges": 0.0483,
     "coverage": 0.102
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "cub.glb",
+   "dims_m": {
+    "x": 0.6463,
+    "y": 0.9999,
+    "z": 0.8733
+   },
+   "min_y": 0.0001,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.646,
+    "d_h": 0.873
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44994,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true
    },
    "quality": 1.0,
    "verdict": "good"
@@ -2466,10 +3958,10 @@
    "upright": true,
    "height_ratio": 0.898,
    "mesh": {
-    "tris": 79999,
-    "largest_share": 0.7955,
+    "tris": 102541,
+    "largest_share": 0.623,
     "fragments": 3,
-    "degenerate": 0.0,
+    "degenerate": 0.0005,
     "textures": 1,
     "textures_ok": true,
     "nose": "-z",
@@ -2541,10 +4033,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 74693,
+    "tris": 97254,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0006,
     "textures": 1,
     "textures_ok": true
    },
@@ -2690,10 +4182,10 @@
    "upright": true,
    "height_ratio": 0.794,
    "mesh": {
-    "tris": 70664,
-    "largest_share": 0.6659,
+    "tris": 94359,
+    "largest_share": 0.7498,
     "fragments": 2,
-    "degenerate": 0.0,
+    "degenerate": 0.0008,
     "textures": 1,
     "textures_ok": true,
     "nose": "-z",
@@ -2877,6 +4369,70 @@
    },
    "quality": 1.0,
    "verdict": "good"
+  },
+  {
+   "file": "dune.glb",
+   "dims_m": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 1.0,
+    "d_h": 1.0
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44189,
+    "largest_share": 0.3785,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 1
+   },
+   "quality": 0.83,
+   "verdict": "fair"
+  },
+  {
+   "file": "egg.glb",
+   "dims_m": {
+    "x": 0.7334,
+    "y": 0.7339,
+    "z": 0.9999
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.999,
+    "d_h": 1.362
+   },
+   "upright": true,
+   "height_ratio": 0.734,
+   "mesh": {
+    "tris": 44996,
+    "largest_share": 0.503,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 5
+   },
+   "quality": 0.93,
+   "verdict": "fair"
   },
   {
    "file": "elephant.glb",
@@ -3696,6 +5252,38 @@
    "verdict": "good"
   },
   {
+   "file": "food_stall.glb",
+   "dims_m": {
+    "x": 0.5072,
+    "y": 0.8149,
+    "z": 0.9996
+   },
+   "min_y": 0.0006,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.622,
+    "d_h": 1.227
+   },
+   "upright": true,
+   "height_ratio": 0.815,
+   "mesh": {
+    "tris": 42299,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 6
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "ford_f-150.glb",
    "dims_m": {
     "x": 1.004,
@@ -3811,6 +5399,102 @@
    "verdict": "good"
   },
   {
+   "file": "frisbee.glb",
+   "dims_m": {
+    "x": 1.0002,
+    "y": 0.2922,
+    "z": 0.4392
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 3.423,
+    "d_h": 1.503
+   },
+   "upright": false,
+   "height_ratio": 0.292,
+   "mesh": {
+    "tris": 43044,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 3
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "frog.glb",
+   "dims_m": {
+    "x": 0.0716,
+    "y": 0.1455,
+    "z": 0.1508
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.492,
+    "d_h": 1.036
+   },
+   "upright": true,
+   "height_ratio": 0.965,
+   "mesh": {
+    "tris": 44976,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 5
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "galleon.glb",
+   "dims_m": {
+    "x": 1.0122,
+    "y": 0.876,
+    "z": 0.4007
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 1.155,
+    "d_h": 0.457
+   },
+   "upright": true,
+   "height_ratio": 0.865,
+   "mesh": {
+    "tris": 43879,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "gardener.glb",
    "dims_m": {
     "x": 0.8744,
@@ -3866,10 +5550,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 43586,
+    "tris": 57366,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0006,
     "textures": 1,
     "textures_ok": true
    },
@@ -4045,10 +5729,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 78359,
-    "largest_share": 0.9146,
+    "tris": 95797,
+    "largest_share": 0.8513,
     "fragments": 2,
-    "degenerate": 0.0,
+    "degenerate": 0.0005,
     "textures": 1,
     "textures_ok": true
    },
@@ -4122,6 +5806,38 @@
    "verdict": "good"
   },
   {
+   "file": "gla_shard.glb",
+   "dims_m": {
+    "x": 0.6035,
+    "y": 0.6236,
+    "z": 0.8
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.968,
+    "d_h": 1.283
+   },
+   "upright": true,
+   "height_ratio": 0.779,
+   "mesh": {
+    "tris": 44995,
+    "largest_share": 0.9651,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "gladiator.glb",
    "dims_m": {
     "x": 0.8461,
@@ -4177,11 +5893,41 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 43829,
+    "tris": 56007,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0003,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "glass_shard.glb",
+   "dims_m": {
+    "x": 0.6575,
+    "y": 0.9999,
+    "z": 0.838
+   },
+   "min_y": 0.0001,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.658,
+    "d_h": 0.838
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 41074,
     "largest_share": 1.0,
     "fragments": 1,
     "degenerate": 0.0,
-    "textures": 1,
+    "textures": 3,
     "textures_ok": true
    },
    "quality": 1.0,
@@ -4257,6 +6003,75 @@
     "textures_ok": true,
     "nose": "+x",
     "roof_peak_bin": 3
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "goat.glb",
+   "dims_m": {
+    "x": 0.3238,
+    "y": 0.8551,
+    "z": 0.9502
+   },
+   "min_y": 0.0506,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.379,
+    "d_h": 1.111
+   },
+   "upright": true,
+   "height_ratio": 0.9,
+   "mesh": {
+    "tris": 44891,
+    "largest_share": 0.9863,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "goat_anim.glb",
+   "dims_m": {
+    "x": 0.3237,
+    "y": 0.8549,
+    "z": 0.95
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 13,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.379,
+    "d_h": 1.111
+   },
+   "upright": true,
+   "height_ratio": 0.9,
+   "mesh": {
+    "tris": 68151,
+    "largest_share": 0.9655,
+    "fragments": 2,
+    "degenerate": 0.0007,
+    "textures": 1,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
    },
    "quality": 1.0,
    "verdict": "good"
@@ -4521,10 +6336,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 42309,
+    "tris": 59705,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0005,
     "textures": 1,
     "textures_ok": true
    },
@@ -4592,10 +6407,10 @@
    "upright": true,
    "height_ratio": 0.888,
    "mesh": {
-    "tris": 78777,
+    "tris": 101580,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0012,
     "textures": 1,
     "textures_ok": true,
     "nose": "-z",
@@ -4603,6 +6418,36 @@
    },
    "quality": 1.0,
    "verdict": "good"
+  },
+  {
+   "file": "grain_sack.glb",
+   "dims_m": {
+    "x": 0.5747,
+    "y": 1.0002,
+    "z": 0.8601
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.575,
+    "d_h": 0.86
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44650,
+    "largest_share": 0.5057,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 0.93,
+   "verdict": "fair"
   },
   {
    "file": "grape.glb",
@@ -4703,17 +6548,17 @@
    "upright": true,
    "height_ratio": 0.796,
    "mesh": {
-    "tris": 79983,
-    "largest_share": 0.5844,
+    "tris": 105819,
+    "largest_share": 0.6839,
     "fragments": 2,
-    "degenerate": 0.0,
+    "degenerate": 0.001,
     "textures": 1,
     "textures_ok": true,
     "nose": "-z",
     "roof_peak_bin": 8
    },
-   "quality": 0.99,
-   "verdict": "fair"
+   "quality": 1.0,
+   "verdict": "good"
   },
   {
    "file": "grizzly_bear.glb",
@@ -4795,6 +6640,36 @@
    "verdict": "good"
   },
   {
+   "file": "guest.glb",
+   "dims_m": {
+    "x": 0.2481,
+    "y": 0.9995,
+    "z": 0.787
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.248,
+    "d_h": 0.787
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44708,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "guide.glb",
    "dims_m": {
     "x": 0.345,
@@ -4833,6 +6708,68 @@
    },
    "quality": 0.77,
    "verdict": "good"
+  },
+  {
+   "file": "gull.glb",
+   "dims_m": {
+    "x": 0.2623,
+    "y": 0.6246,
+    "z": 0.9999
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.42,
+    "d_h": 1.601
+   },
+   "upright": true,
+   "height_ratio": 0.625,
+   "mesh": {
+    "tris": 44812,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "gumdrop.glb",
+   "dims_m": {
+    "x": 0.8989,
+    "y": 1.0,
+    "z": 0.9774
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.899,
+    "d_h": 0.977
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44860,
+    "largest_share": 0.5028,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 0.93,
+   "verdict": "fair"
   },
   {
    "file": "handcart.glb",
@@ -4961,11 +6898,110 @@
    "verdict": "good"
   },
   {
+   "file": "hedgehog.glb",
+   "dims_m": {
+    "x": 0.1508,
+    "y": 0.2057,
+    "z": 0.2491
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.733,
+    "d_h": 1.211
+   },
+   "upright": true,
+   "height_ratio": 0.826,
+   "mesh": {
+    "tris": 43706,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "hedgehog_anim.glb",
+   "dims_m": {
+    "x": 0.1514,
+    "y": 0.2064,
+    "z": 0.25
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 12,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.734,
+    "d_h": 1.211
+   },
+   "upright": true,
+   "height_ratio": 0.826,
+   "mesh": {
+    "tris": 62202,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0013,
+    "textures": 1,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "hidden_garden.glb",
+   "dims_m": {
+    "x": 0.6649,
+    "y": 0.9934,
+    "z": 0.3542
+   },
+   "min_y": 0.0003,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.669,
+    "d_h": 0.357
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 42694,
+    "largest_share": 0.709,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "hiker.glb",
    "dims_m": {
-    "x": 0.172,
+    "x": 0.8722,
     "y": 1.0001,
-    "z": 0.8722
+    "z": 0.172
    },
    "min_y": 0.0,
    "skinned": false,
@@ -4974,8 +7010,8 @@
    "biped": true,
    "tallest_axis": "y",
    "aspect": {
-    "w_h": 0.172,
-    "d_h": 0.872
+    "w_h": 0.872,
+    "d_h": 0.172
    },
    "upright": true,
    "height_ratio": 1.0,
@@ -4986,6 +7022,106 @@
     "degenerate": 0.0,
     "textures": 3,
     "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "hiker_anim.glb",
+   "dims_m": {
+    "x": 1.5262,
+    "y": 1.75,
+    "z": 0.301
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 22,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.872,
+    "d_h": 0.172
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 58363,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0006,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "hive.glb",
+   "dims_m": {
+    "x": 0.826,
+    "y": 0.6251,
+    "z": 0.9988
+   },
+   "min_y": 0.0003,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.321,
+    "d_h": 1.598
+   },
+   "upright": true,
+   "height_ratio": 0.626,
+   "mesh": {
+    "tris": 44358,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 2
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "honey.glb",
+   "dims_m": {
+    "x": 1.0002,
+    "y": 0.5543,
+    "z": 0.6024
+   },
+   "min_y": 0.226,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 1.804,
+    "d_h": 1.087
+   },
+   "upright": true,
+   "height_ratio": 0.554,
+   "mesh": {
+    "tris": 44951,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 0
    },
    "quality": 1.0,
    "verdict": "good"
@@ -5059,6 +7195,72 @@
     "textures_ok": true,
     "nose": "-z",
     "roof_peak_bin": 9
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "hot_dog_vendor.glb",
+   "dims_m": {
+    "x": 0.5419,
+    "y": 0.6,
+    "z": 0.2161
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.903,
+    "d_h": 0.36
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44675,
+    "largest_share": 0.6504,
+    "fragments": 4,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "hot_dog_vendor_anim.glb",
+   "dims_m": {
+    "x": 0.5488,
+    "y": 0.608,
+    "z": 0.1462
+   },
+   "min_y": -0.0033,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.903,
+    "d_h": 0.24
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 100736,
+    "largest_share": 0.7604,
+    "fragments": 4,
+    "degenerate": 0.0005,
+    "textures": 1,
+    "textures_ok": true
    },
    "quality": 1.0,
    "verdict": "good"
@@ -5209,6 +7411,38 @@
    "verdict": "good"
   },
   {
+   "file": "instrument_part.glb",
+   "dims_m": {
+    "x": 0.9997,
+    "y": 0.5786,
+    "z": 0.8227
+   },
+   "min_y": 0.2107,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 1.728,
+    "d_h": 1.422
+   },
+   "upright": true,
+   "height_ratio": 0.579,
+   "mesh": {
+    "tris": 43652,
+    "largest_share": 0.9676,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 3
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "jade_idol.glb",
    "dims_m": {
     "x": 0.5362,
@@ -5239,6 +7473,38 @@
    },
    "quality": 0.92,
    "verdict": "fair"
+  },
+  {
+   "file": "jellyfish.glb",
+   "dims_m": {
+    "x": 0.6231,
+    "y": 0.6191,
+    "z": 0.8003
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.006,
+    "d_h": 1.293
+   },
+   "upright": true,
+   "height_ratio": 0.774,
+   "mesh": {
+    "tris": 43919,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
   },
   {
    "file": "jewel.glb",
@@ -6580,6 +8846,38 @@
    "verdict": "good"
   },
   {
+   "file": "kelp.glb",
+   "dims_m": {
+    "x": 0.2751,
+    "y": 0.5948,
+    "z": 0.9482
+   },
+   "min_y": -0.2994,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.463,
+    "d_h": 1.594
+   },
+   "upright": true,
+   "height_ratio": 0.627,
+   "mesh": {
+    "tris": 23864,
+    "largest_share": 0.9393,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 3
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "key.glb",
    "dims_m": {
     "x": 0.1734,
@@ -6607,6 +8905,72 @@
     "textures_ok": true,
     "nose": "+z",
     "roof_peak_bin": 2
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "kid.glb",
+   "dims_m": {
+    "x": 1.0485,
+    "y": 1.1999,
+    "z": 0.279
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.874,
+    "d_h": 0.233
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44858,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "kid_anim.glb",
+   "dims_m": {
+    "x": 1.0485,
+    "y": 1.2,
+    "z": 0.279
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.874,
+    "d_h": 0.233
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 58447,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0002,
+    "textures": 1,
+    "textures_ok": true
    },
    "quality": 1.0,
    "verdict": "good"
@@ -6706,10 +9070,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 79124,
+    "tris": 91150,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0006,
     "textures": 1,
     "textures_ok": true
    },
@@ -6760,6 +9124,38 @@
    ],
    "quality": 0.2,
    "verdict": "poor"
+  },
+  {
+   "file": "lamp.glb",
+   "dims_m": {
+    "x": 0.9998,
+    "y": 0.4852,
+    "z": 0.3871
+   },
+   "min_y": 0.2579,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 2.061,
+    "d_h": 0.798
+   },
+   "upright": true,
+   "height_ratio": 0.485,
+   "mesh": {
+    "tris": 44295,
+    "largest_share": 0.531,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 4
+   },
+   "quality": 0.95,
+   "verdict": "fair"
   },
   {
    "file": "lantern.glb",
@@ -6839,6 +9235,70 @@
    "verdict": "good"
   },
   {
+   "file": "len.glb",
+   "dims_m": {
+    "x": 0.3104,
+    "y": 1.3308,
+    "z": 1.3357
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.233,
+    "d_h": 1.004
+   },
+   "upright": true,
+   "height_ratio": 0.996,
+   "mesh": {
+    "tris": 44956,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "lense.glb",
+   "dims_m": {
+    "x": 0.8889,
+    "y": 0.9313,
+    "z": 1.0024
+   },
+   "min_y": -0.0024,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.954,
+    "d_h": 1.076
+   },
+   "upright": true,
+   "height_ratio": 0.929,
+   "mesh": {
+    "tris": 40608,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "lifeguard.glb",
    "dims_m": {
     "x": 1.544,
@@ -6894,10 +9354,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 40712,
+    "tris": 57869,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0004,
     "textures": 1,
     "textures_ok": true
    },
@@ -6907,31 +9367,31 @@
   {
    "file": "log.glb",
    "dims_m": {
-    "x": 1.0,
-    "y": 0.3984,
-    "z": 0.271
+    "x": 1.0001,
+    "y": 1.0,
+    "z": 1.0
    },
-   "min_y": 0.0914,
+   "min_y": -0.0,
    "skinned": false,
    "clips": [],
    "bones": 0,
    "biped": false,
    "tallest_axis": "x",
    "aspect": {
-    "w_h": 2.51,
-    "d_h": 0.68
+    "w_h": 1.0,
+    "d_h": 1.0
    },
    "upright": true,
-   "height_ratio": 0.398,
+   "height_ratio": 1.0,
    "mesh": {
-    "tris": 2636,
-    "largest_share": 0.6813,
-    "fragments": 5,
+    "tris": 42949,
+    "largest_share": 0.7878,
+    "fragments": 3,
     "degenerate": 0.0,
     "textures": 3,
     "textures_ok": true,
     "nose": "+x",
-    "roof_peak_bin": 0
+    "roof_peak_bin": 1
    },
    "render": {
     "looks_like": 0.202,
@@ -7012,6 +9472,36 @@
    "verdict": "good"
   },
   {
+   "file": "lost_page.glb",
+   "dims_m": {
+    "x": 0.641,
+    "y": 0.9936,
+    "z": 0.7936
+   },
+   "min_y": 0.002,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.645,
+    "d_h": 0.799
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 112057,
+    "largest_share": 0.9142,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "lumberjack.glb",
    "dims_m": {
     "x": 0.8221,
@@ -7048,7 +9538,7 @@
     "y": 1.0,
     "z": 0.1957
    },
-   "min_y": -0.0,
+   "min_y": 0.0,
    "skinned": true,
    "clips": [
     "attack",
@@ -7067,10 +9557,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44898,
+    "tris": 61687,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0005,
     "textures": 1,
     "textures_ok": true
    },
@@ -7107,6 +9597,78 @@
     "roof_peak_bin": 1
    },
    "quality": 0.69,
+   "verdict": "fair"
+  },
+  {
+   "file": "mail_carrier.glb",
+   "dims_m": {
+    "x": 0.3176,
+    "y": 1.0,
+    "z": 0.2177
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.318,
+    "d_h": 0.218
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44769,
+    "largest_share": 0.9156,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality_reasons": [
+    "proportions"
+   ],
+   "quality": 0.5,
+   "verdict": "fair"
+  },
+  {
+   "file": "mail_carrier_anim.glb",
+   "dims_m": {
+    "x": 0.3176,
+    "y": 1.0,
+    "z": 0.2177
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.318,
+    "d_h": 0.218
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 59237,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0004,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality_reasons": [
+    "proportions"
+   ],
+   "quality": 0.5,
    "verdict": "fair"
   },
   {
@@ -7165,10 +9727,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44884,
+    "tris": 60311,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.001,
     "textures": 1,
     "textures_ok": true
    },
@@ -7210,6 +9772,104 @@
     "fragments": 2,
     "degenerate": 0.0,
     "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "milkweed.glb",
+   "dims_m": {
+    "x": 1.0,
+    "y": 0.0305,
+    "z": 0.6594
+   },
+   "min_y": 0.4854,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 32.787,
+    "d_h": 21.62
+   },
+   "upright": false,
+   "height_ratio": 0.03,
+   "mesh": {
+    "tris": 44895,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "monk.glb",
+   "dims_m": {
+    "x": 1.3299,
+    "y": 1.7499,
+    "z": 0.5659
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.76,
+    "d_h": 0.323
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44183,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "monk_anim.glb",
+   "dims_m": {
+    "x": 1.3299,
+    "y": 1.75,
+    "z": 0.5659
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.76,
+    "d_h": 0.323
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 46949,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0007,
+    "textures": 1,
     "textures_ok": true
    },
    "quality": 1.0,
@@ -7289,6 +9949,38 @@
    "verdict": "good"
   },
   {
+   "file": "moon_dust.glb",
+   "dims_m": {
+    "x": 0.9673,
+    "y": 0.9694,
+    "z": 1.0
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.998,
+    "d_h": 1.032
+   },
+   "upright": true,
+   "height_ratio": 0.969,
+   "mesh": {
+    "tris": 44507,
+    "largest_share": 0.5038,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 5
+   },
+   "quality": 0.93,
+   "verdict": "fair"
+  },
+  {
    "file": "moose.glb",
    "dims_m": {
     "x": 0.349,
@@ -7349,10 +10041,10 @@
    "upright": true,
    "height_ratio": 0.861,
    "mesh": {
-    "tris": 79885,
-    "largest_share": 0.8244,
+    "tris": 99391,
+    "largest_share": 0.8232,
     "fragments": 2,
-    "degenerate": 0.0,
+    "degenerate": 0.0004,
     "textures": 1,
     "textures_ok": true,
     "nose": "-z",
@@ -7386,6 +10078,43 @@
     "fragments": 2,
     "degenerate": 0.0,
     "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "mountain_goat_anim.glb",
+   "dims_m": {
+    "x": 0.3586,
+    "y": 0.8413,
+    "z": 0.95
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 13,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.426,
+    "d_h": 1.129
+   },
+   "upright": true,
+   "height_ratio": 0.886,
+   "mesh": {
+    "tris": 61634,
+    "largest_share": 0.8607,
+    "fragments": 2,
+    "degenerate": 0.0006,
+    "textures": 1,
     "textures_ok": true,
     "nose": "-z",
     "roof_peak_bin": 7
@@ -7520,14 +10249,14 @@
    "upright": true,
    "height_ratio": 0.728,
    "mesh": {
-    "tris": 78421,
+    "tris": 104784,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0013,
     "textures": 1,
     "textures_ok": true,
     "nose": "-z",
-    "roof_peak_bin": 8
+    "roof_peak_bin": 9
    },
    "quality": 1.0,
    "verdict": "good"
@@ -7709,6 +10438,79 @@
    "verdict": "good"
   },
   {
+   "file": "otter.glb",
+   "dims_m": {
+    "x": 0.4012,
+    "y": 0.352,
+    "z": 0.45
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.14,
+    "d_h": 1.278
+   },
+   "upright": true,
+   "height_ratio": 0.782,
+   "mesh": {
+    "tris": 79855,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "render": {
+    "looks_like": 0.924,
+    "looks_like_best": "a clean 3D render of a otter"
+   },
+   "quality": 0.95,
+   "verdict": "good"
+  },
+  {
+   "file": "otter_anim.glb",
+   "dims_m": {
+    "x": 0.4012,
+    "y": 0.352,
+    "z": 0.45
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 12,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.14,
+    "d_h": 1.278
+   },
+   "upright": true,
+   "height_ratio": 0.782,
+   "mesh": {
+    "tris": 79855,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 1,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "outlaw.glb",
    "dims_m": {
     "x": 1.5706,
@@ -7736,14 +10538,14 @@
     "textures_ok": true
    },
    "render": {
-    "looks_like": 0.6,
-    "looks_like_best": "a clean 3D render of a bandit"
+    "looks_like": 0.417,
+    "looks_like_best": "a clean 3D render of a outlaw"
    },
-   "quality": 0.76,
-   "verdict": "good",
    "quality_reasons": [
     "the bandit's figure (hat, beard, red bandana, coat, boots), 2026-10-16: three generations of the outlaw came out a headless coat or lying down"
-   ]
+   ],
+   "quality": 0.5,
+   "verdict": "good"
   },
   {
    "file": "outlaw_anim.glb",
@@ -7994,33 +10796,93 @@
    "verdict": "good"
   },
   {
-   "file": "pearl.glb",
+   "file": "passenger.glb",
    "dims_m": {
-    "x": 1.0,
-    "y": 0.4074,
-    "z": 1.0
+    "x": 1.0001,
+    "y": 0.3431,
+    "z": 0.4403
    },
-   "min_y": -0.0,
+   "min_y": 0.0,
    "skinned": false,
    "clips": [],
    "bones": 0,
    "biped": false,
    "tallest_axis": "x",
    "aspect": {
-    "w_h": 2.455,
-    "d_h": 2.455
+    "w_h": 2.915,
+    "d_h": 1.283
+   },
+   "upright": false,
+   "height_ratio": 0.343,
+   "mesh": {
+    "tris": 44185,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "peace.glb",
+   "dims_m": {
+    "x": 0.2856,
+    "y": 1.0001,
+    "z": 0.8452
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.286,
+    "d_h": 0.845
    },
    "upright": true,
-   "height_ratio": 0.407,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44751,
+    "largest_share": 0.5074,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 0.93,
+   "verdict": "fair"
+  },
+  {
+   "file": "pearl.glb",
+   "dims_m": {
+    "x": 0.4074,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "min_y": -0.2961,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.407,
+    "d_h": 1.0
+   },
+   "upright": true,
+   "height_ratio": 1.0,
    "mesh": {
     "tris": 44054,
     "largest_share": 0.4332,
     "fragments": 3,
     "degenerate": 0.0001,
     "textures": 3,
-    "textures_ok": true,
-    "nose": "+x",
-    "roof_peak_bin": 4
+    "textures_ok": true
    },
    "render": {
     "looks_like": 0.204,
@@ -8118,6 +10980,36 @@
    "verdict": "good"
   },
   {
+   "file": "people.glb",
+   "dims_m": {
+    "x": 0.1971,
+    "y": 1.0,
+    "z": 0.8087
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.197,
+    "d_h": 0.809
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 79888,
+    "largest_share": 0.9864,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "photograph.glb",
    "dims_m": {
     "x": 0.9468,
@@ -8209,12 +11101,81 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44598,
+    "tris": 59921,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0008,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "picker.glb",
+   "dims_m": {
+    "x": 0.2896,
+    "y": 0.7379,
+    "z": 0.9999
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.392,
+    "d_h": 1.355
+   },
+   "upright": true,
+   "height_ratio": 0.738,
+   "mesh": {
+    "tris": 44925,
     "largest_share": 1.0,
     "fragments": 1,
     "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "picker_anim.glb",
+   "dims_m": {
+    "x": 0.2896,
+    "y": 0.7379,
+    "z": 1.0
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 12,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.392,
+    "d_h": 1.355
+   },
+   "upright": true,
+   "height_ratio": 0.738,
+   "mesh": {
+    "tris": 66504,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0008,
     "textures": 1,
-    "textures_ok": true
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
    },
    "quality": 1.0,
    "verdict": "good"
@@ -8290,6 +11251,72 @@
    "verdict": "good"
   },
   {
+   "file": "pilot.glb",
+   "dims_m": {
+    "x": 1.4774,
+    "y": 1.7502,
+    "z": 0.3695
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.844,
+    "d_h": 0.211
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44958,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "pilot_anim.glb",
+   "dims_m": {
+    "x": 1.4773,
+    "y": 1.75,
+    "z": 0.3695
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.844,
+    "d_h": 0.211
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 63956,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0008,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "pine.glb",
    "dims_m": {
     "x": 0.0105,
@@ -8335,6 +11362,79 @@
    "verdict": "poor"
   },
   {
+   "file": "pirate_captain.glb",
+   "dims_m": {
+    "x": 0.8703,
+    "y": 1.7499,
+    "z": 0.4967
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.497,
+    "d_h": 0.284
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 79802,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "render": {
+    "looks_like": 0.446,
+    "looks_like_best": "a clean 3D render of a pirate captain"
+   },
+   "quality_reasons": [
+    "doubtful"
+   ],
+   "quality": 0.5,
+   "verdict": "fair"
+  },
+  {
+   "file": "pirate_captain_anim.glb",
+   "dims_m": {
+    "x": 0.8704,
+    "y": 1.75,
+    "z": 0.4967
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 22,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.497,
+    "d_h": 0.284
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 69465,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "pirate_ship.glb",
    "dims_m": {
     "x": 4.6927,
@@ -8365,6 +11465,68 @@
    },
    "quality": 0.57,
    "verdict": "fair"
+  },
+  {
+   "file": "plane.glb",
+   "dims_m": {
+    "x": 1.6523,
+    "y": 2.9997,
+    "z": 2.4232
+   },
+   "min_y": -0.6817,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.551,
+    "d_h": 0.808
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44695,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "plant.glb",
+   "dims_m": {
+    "x": 1.0002,
+    "y": 0.5434,
+    "z": 0.6515
+   },
+   "min_y": 0.2246,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 1.841,
+    "d_h": 1.199
+   },
+   "upright": true,
+   "height_ratio": 0.543,
+   "mesh": {
+    "tris": 44451,
+    "largest_share": 0.98,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-x",
+    "roof_peak_bin": 6
+   },
+   "quality": 1.0,
+   "verdict": "good"
   },
   {
    "file": "polar_bear.glb",
@@ -8501,10 +11663,76 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44912,
+    "tris": 66824,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0007,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "postwoman.glb",
+   "dims_m": {
+    "x": 1.4518,
+    "y": 1.7503,
+    "z": 0.421
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.829,
+    "d_h": 0.241
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44823,
     "largest_share": 1.0,
     "fragments": 1,
     "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "postwoman_anim.glb",
+   "dims_m": {
+    "x": 1.4515,
+    "y": 1.75,
+    "z": 0.421
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.829,
+    "d_h": 0.241
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 60760,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0005,
     "textures": 1,
     "textures_ok": true
    },
@@ -8612,6 +11840,43 @@
    "verdict": "good"
   },
   {
+   "file": "puppy_anim.glb",
+   "dims_m": {
+    "x": 0.2028,
+    "y": 0.4903,
+    "z": 0.6181
+   },
+   "min_y": 0.0003,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 13,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.414,
+    "d_h": 1.261
+   },
+   "upright": true,
+   "height_ratio": 0.793,
+   "mesh": {
+    "tris": 75534,
+    "largest_share": 0.6779,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 1,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "purple_plant.glb",
    "dims_m": {
     "x": 0.621,
@@ -8706,7 +11971,7 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 93039,
+    "tris": 93055,
     "largest_share": 1.0,
     "fragments": 1,
     "degenerate": 0.0005,
@@ -8805,6 +12070,100 @@
    "verdict": "poor"
   },
   {
+   "file": "repair_part.glb",
+   "dims_m": {
+    "x": 0.4796,
+    "y": 0.4917,
+    "z": 0.9998
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.975,
+    "d_h": 2.033
+   },
+   "upright": true,
+   "height_ratio": 0.492,
+   "mesh": {
+    "tris": 44513,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 5
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "repair_tool.glb",
+   "dims_m": {
+    "x": 0.1072,
+    "y": 0.9936,
+    "z": 0.9999
+   },
+   "min_y": -0.4473,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.108,
+    "d_h": 1.006
+   },
+   "upright": true,
+   "height_ratio": 0.994,
+   "mesh": {
+    "tris": 44144,
+    "largest_share": 0.584,
+    "fragments": 6,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 2
+   },
+   "quality": 0.99,
+   "verdict": "fair"
+  },
+  {
+   "file": "resonance.glb",
+   "dims_m": {
+    "x": 0.932,
+    "y": 1.0002,
+    "z": 0.9355
+   },
+   "min_y": -0.0001,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.932,
+    "d_h": 0.935
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 43879,
+    "largest_share": 0.4748,
+    "fragments": 4,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 0.91,
+   "verdict": "fair"
+  },
+  {
    "file": "rival.glb",
    "dims_m": {
     "x": 0.4291,
@@ -8846,6 +12205,38 @@
    ],
    "quality": 0.2,
    "verdict": "poor"
+  },
+  {
+   "file": "river_current.glb",
+   "dims_m": {
+    "x": 0.3149,
+    "y": 1.1875,
+    "z": 1.2632
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.265,
+    "d_h": 1.064
+   },
+   "upright": true,
+   "height_ratio": 0.94,
+   "mesh": {
+    "tris": 44303,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
   },
   {
    "file": "robot.glb",
@@ -8903,10 +12294,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44706,
+    "tris": 51688,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0004,
     "textures": 1,
     "textures_ok": true
    },
@@ -8969,10 +12360,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 42717,
+    "tris": 60475,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0008,
     "textures": 1,
     "textures_ok": true
    },
@@ -9017,6 +12408,38 @@
     "coverage": 0.085
    },
    "quality": 0.94,
+   "verdict": "good"
+  },
+  {
+   "file": "rover.glb",
+   "dims_m": {
+    "x": 0.9999,
+    "y": 0.4353,
+    "z": 0.3947
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 2.297,
+    "d_h": 0.907
+   },
+   "upright": true,
+   "height_ratio": 0.435,
+   "mesh": {
+    "tris": 43292,
+    "largest_share": 0.9816,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-x",
+    "roof_peak_bin": 5
+   },
+   "quality": 1.0,
    "verdict": "good"
   },
   {
@@ -9161,14 +12584,11 @@
     "textures_ok": true
    },
    "render": {
-    "looks_like": 0.457,
+    "looks_like": 0.717,
     "looks_like_best": "a clean 3D render of a samurai"
    },
-   "quality_reasons": [
-    "doubtful"
-   ],
-   "quality": 0.5,
-   "verdict": "fair"
+   "quality": 0.83,
+   "verdict": "good"
   },
   {
    "file": "samurai_anim.glb",
@@ -9196,10 +12616,108 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 66462,
+    "tris": 75103,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0005,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "sand.glb",
+   "dims_m": {
+    "x": 0.5836,
+    "y": 0.9572,
+    "z": 1.0
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.61,
+    "d_h": 1.045
+   },
+   "upright": true,
+   "height_ratio": 0.957,
+   "mesh": {
+    "tris": 44314,
     "largest_share": 1.0,
     "fragments": 1,
     "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 9
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "saxophonist.glb",
+   "dims_m": {
+    "x": 1.3922,
+    "y": 1.7501,
+    "z": 0.4484
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.795,
+    "d_h": 0.256
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44921,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "saxophonist_anim.glb",
+   "dims_m": {
+    "x": 1.3921,
+    "y": 1.75,
+    "z": 0.4484
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.795,
+    "d_h": 0.256
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 57863,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0005,
     "textures": 1,
     "textures_ok": true
    },
@@ -9394,6 +12912,70 @@
    "verdict": "good"
   },
   {
+   "file": "sea_monster.glb",
+   "dims_m": {
+    "x": 0.5703,
+    "y": 0.4151,
+    "z": 1.0
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.374,
+    "d_h": 2.409
+   },
+   "upright": true,
+   "height_ratio": 0.415,
+   "mesh": {
+    "tris": 44643,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "sea_turtle.glb",
+   "dims_m": {
+    "x": 0.6035,
+    "y": 0.6236,
+    "z": 0.8
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.968,
+    "d_h": 1.283
+   },
+   "upright": true,
+   "height_ratio": 0.779,
+   "mesh": {
+    "tris": 44995,
+    "largest_share": 0.9651,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "seal.glb",
    "dims_m": {
     "x": 0.425,
@@ -9453,6 +13035,102 @@
     "textures_ok": true,
     "nose": "+x",
     "roof_peak_bin": 2
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "seed.glb",
+   "dims_m": {
+    "x": 0.4842,
+    "y": 0.495,
+    "z": 1.0
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.978,
+    "d_h": 2.02
+   },
+   "upright": true,
+   "height_ratio": 0.495,
+   "mesh": {
+    "tris": 44862,
+    "largest_share": 0.5052,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 3
+   },
+   "quality": 0.93,
+   "verdict": "fair"
+  },
+  {
+   "file": "seed_packet.glb",
+   "dims_m": {
+    "x": 0.0295,
+    "y": 0.936,
+    "z": 1.0
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.032,
+    "d_h": 1.068
+   },
+   "upright": true,
+   "height_ratio": 0.936,
+   "mesh": {
+    "tris": 43708,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 5
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "seed_sack.glb",
+   "dims_m": {
+    "x": 0.4818,
+    "y": 0.5641,
+    "z": 1.0
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.854,
+    "d_h": 1.773
+   },
+   "upright": true,
+   "height_ratio": 0.564,
+   "mesh": {
+    "tris": 44989,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
    },
    "quality": 1.0,
    "verdict": "good"
@@ -9634,14 +13312,46 @@
    "upright": true,
    "height_ratio": 0.853,
    "mesh": {
-    "tris": 79995,
+    "tris": 103665,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0008,
     "textures": 1,
     "textures_ok": true,
     "nose": "-z",
     "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "shell.glb",
+   "dims_m": {
+    "x": 0.852,
+    "y": 0.8886,
+    "z": 1.0005
+   },
+   "min_y": -0.0001,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.959,
+    "d_h": 1.126
+   },
+   "upright": true,
+   "height_ratio": 0.888,
+   "mesh": {
+    "tris": 44784,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 5
    },
    "quality": 1.0,
    "verdict": "good"
@@ -9912,10 +13622,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 41394,
+    "tris": 53539,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0006,
     "textures": 1,
     "textures_ok": true
    },
@@ -10127,6 +13837,75 @@
    "verdict": "good"
   },
   {
+   "file": "snow_leopard.glb",
+   "dims_m": {
+    "x": 0.3073,
+    "y": 0.7178,
+    "z": 0.8999
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.428,
+    "d_h": 1.254
+   },
+   "upright": true,
+   "height_ratio": 0.798,
+   "mesh": {
+    "tris": 44952,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "snow_leopard_anim.glb",
+   "dims_m": {
+    "x": 0.3073,
+    "y": 0.7178,
+    "z": 0.9
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "walk"
+   ],
+   "bones": 12,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.428,
+    "d_h": 1.254
+   },
+   "upright": true,
+   "height_ratio": 0.798,
+   "mesh": {
+    "tris": 58532,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0005,
+    "textures": 1,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "snow_weasels.glb",
    "dims_m": {
     "x": 0.2764,
@@ -10195,6 +13974,38 @@
     "textures_ok": true,
     "nose": "-z",
     "roof_peak_bin": 8
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "snowball.glb",
+   "dims_m": {
+    "x": 0.9898,
+    "y": 0.8589,
+    "z": 1.0004
+   },
+   "min_y": -0.0003,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.152,
+    "d_h": 1.165
+   },
+   "upright": true,
+   "height_ratio": 0.859,
+   "mesh": {
+    "tris": 44900,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
    },
    "quality": 1.0,
    "verdict": "good"
@@ -10303,6 +14114,38 @@
     "coverage": 0.629
    },
    "quality": 0.98,
+   "verdict": "good"
+  },
+  {
+   "file": "soapbox_cart.glb",
+   "dims_m": {
+    "x": 1.0,
+    "y": 0.6092,
+    "z": 0.7411
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 1.641,
+    "d_h": 1.217
+   },
+   "upright": true,
+   "height_ratio": 0.609,
+   "mesh": {
+    "tris": 41233,
+    "largest_share": 0.8539,
+    "fragments": 4,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-x",
+    "roof_peak_bin": 6
+   },
+   "quality": 1.0,
    "verdict": "good"
   },
   {
@@ -10444,12 +14287,44 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 79925,
-    "largest_share": 0.7407,
+    "tris": 103977,
+    "largest_share": 0.8007,
     "fragments": 2,
-    "degenerate": 0.0,
+    "degenerate": 0.0004,
     "textures": 1,
     "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "space_debris.glb",
+   "dims_m": {
+    "x": 0.9233,
+    "y": 0.9389,
+    "z": 0.9999
+   },
+   "min_y": -0.0009,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.983,
+    "d_h": 1.065
+   },
+   "upright": true,
+   "height_ratio": 0.939,
+   "mesh": {
+    "tris": 44713,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 5
    },
    "quality": 1.0,
    "verdict": "good"
@@ -10485,6 +14360,36 @@
    },
    "quality": 0.63,
    "verdict": "fair"
+  },
+  {
+   "file": "space_station.glb",
+   "dims_m": {
+    "x": 0.4917,
+    "y": 0.9851,
+    "z": 0.673
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.499,
+    "d_h": 0.683
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 43571,
+    "largest_share": 0.952,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
   },
   {
    "file": "space_station_panel.glb",
@@ -10579,6 +14484,38 @@
    "verdict": "good"
   },
   {
+   "file": "stone_block.glb",
+   "dims_m": {
+    "x": 0.49,
+    "y": 0.9422,
+    "z": 0.9999
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.52,
+    "d_h": 1.061
+   },
+   "upright": true,
+   "height_ratio": 0.942,
+   "mesh": {
+    "tris": 44835,
+    "largest_share": 0.5055,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 6
+   },
+   "quality": 0.93,
+   "verdict": "fair"
+  },
+  {
    "file": "street_racer.glb",
    "dims_m": {
     "x": 1.5152,
@@ -10655,6 +14592,136 @@
    ]
   },
   {
+   "file": "sugar_cube.glb",
+   "dims_m": {
+    "x": 0.7554,
+    "y": 0.8226,
+    "z": 0.9999
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.918,
+    "d_h": 1.216
+   },
+   "upright": true,
+   "height_ratio": 0.823,
+   "mesh": {
+    "tris": 44925,
+    "largest_share": 0.5064,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
+   },
+   "quality": 0.93,
+   "verdict": "fair"
+  },
+  {
+   "file": "sumo_wrestler.glb",
+   "dims_m": {
+    "x": 0.8884,
+    "y": 0.9984,
+    "z": 0.2728
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.89,
+    "d_h": 0.273
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44888,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "sumo_wrestler_anim.glb",
+   "dims_m": {
+    "x": 0.8898,
+    "y": 1.0,
+    "z": 0.2732
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.89,
+    "d_h": 0.273
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 59730,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0005,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "sunflower.glb",
+   "dims_m": {
+    "x": 0.0975,
+    "y": 0.9958,
+    "z": 1.0006
+   },
+   "min_y": 0.0001,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.098,
+    "d_h": 1.005
+   },
+   "upright": true,
+   "height_ratio": 0.995,
+   "mesh": {
+    "tris": 44201,
+    "largest_share": 0.9565,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 7
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "superhero.glb",
    "dims_m": {
     "x": 1.3664,
@@ -10721,6 +14788,72 @@
     "largest_share": 0.6103,
     "fragments": 3,
     "degenerate": 0.0,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "surfer.glb",
+   "dims_m": {
+    "x": 1.4957,
+    "y": 1.7501,
+    "z": 0.3707
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.855,
+    "d_h": 0.212
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44957,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "surfer_anim.glb",
+   "dims_m": {
+    "x": 1.4956,
+    "y": 1.75,
+    "z": 0.3707
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.855,
+    "d_h": 0.212
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 54954,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0006,
     "textures": 1,
     "textures_ok": true
    },
@@ -10815,15 +14948,47 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44983,
-    "largest_share": 0.8399,
+    "tris": 59461,
+    "largest_share": 0.8789,
     "fragments": 2,
-    "degenerate": 0.0,
+    "degenerate": 0.0005,
     "textures": 1,
     "textures_ok": true
    },
    "quality": 1.0,
    "verdict": "good"
+  },
+  {
+   "file": "sword.glb",
+   "dims_m": {
+    "x": 0.9999,
+    "y": 0.0652,
+    "z": 0.6715
+   },
+   "min_y": 0.4655,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 15.336,
+    "d_h": 10.299
+   },
+   "upright": false,
+   "height_ratio": 0.065,
+   "mesh": {
+    "tris": 44685,
+    "largest_share": 0.4875,
+    "fragments": 4,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 4
+   },
+   "quality": 0.92,
+   "verdict": "fair"
   },
   {
    "file": "t-rex.glb",
@@ -10944,6 +15109,38 @@
    "verdict": "fair"
   },
   {
+   "file": "tea_leave.glb",
+   "dims_m": {
+    "x": 1.0,
+    "y": 0.0612,
+    "z": 0.2717
+   },
+   "min_y": 0.7267,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 16.34,
+    "d_h": 4.44
+   },
+   "upright": false,
+   "height_ratio": 0.061,
+   "mesh": {
+    "tris": 1756,
+    "largest_share": 0.8998,
+    "fragments": 4,
+    "degenerate": 0.0,
+    "textures": 2,
+    "textures_ok": true,
+    "nose": "-x",
+    "roof_peak_bin": 5
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "the_painting.glb",
    "dims_m": {
     "x": 0.6406,
@@ -10971,6 +15168,36 @@
     "textures_ok": true,
     "nose": "+z",
     "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "the_ruby.glb",
+   "dims_m": {
+    "x": 0.6266,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.627,
+    "d_h": 1.0
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44631,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0001,
+    "textures": 3,
+    "textures_ok": true
    },
    "quality": 1.0,
    "verdict": "good"
@@ -11158,10 +15385,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44917,
+    "tris": 67088,
     "largest_share": 1.0,
     "fragments": 1,
-    "degenerate": 0.0,
+    "degenerate": 0.0012,
     "textures": 1,
     "textures_ok": true
    },
@@ -11235,17 +15462,179 @@
    "upright": true,
    "height_ratio": 0.732,
    "mesh": {
-    "tris": 79969,
-    "largest_share": 0.5354,
+    "tris": 101503,
+    "largest_share": 0.5782,
     "fragments": 2,
-    "degenerate": 0.0,
+    "degenerate": 0.0005,
     "textures": 1,
     "textures_ok": true,
     "nose": "-z",
     "roof_peak_bin": 8
    },
-   "quality": 0.95,
+   "quality": 0.98,
    "verdict": "fair"
+  },
+  {
+   "file": "tightrope_walker.glb",
+   "dims_m": {
+    "x": 0.9357,
+    "y": 1.7501,
+    "z": 0.419
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.535,
+    "d_h": 0.239
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44908,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "tightrope_walker_anim.glb",
+   "dims_m": {
+    "x": 0.9357,
+    "y": 1.75,
+    "z": 0.419
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.535,
+    "d_h": 0.239
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 57605,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0004,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "tin_can.glb",
+   "dims_m": {
+    "x": 0.9137,
+    "y": 1.0004,
+    "z": 0.9526
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.913,
+    "d_h": 0.952
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 43752,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "toon_child.glb",
+   "dims_m": {
+    "x": 1.0485,
+    "y": 1.2001,
+    "z": 0.2847
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.874,
+    "d_h": 0.237
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44821,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "toon_child_anim.glb",
+   "dims_m": {
+    "x": 1.0485,
+    "y": 1.2,
+    "z": 0.2847
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.874,
+    "d_h": 0.237
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 32381,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 0,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
   },
   {
    "file": "toon_girl.glb",
@@ -11308,6 +15697,180 @@
     "fragments": 1,
     "degenerate": 0.0,
     "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "toon_kid.glb",
+   "dims_m": {
+    "x": 0.9,
+    "y": 1.2002,
+    "z": 0.3524
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.75,
+    "d_h": 0.294
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44873,
+    "largest_share": 0.9586,
+    "fragments": 3,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "toon_kid_anim.glb",
+   "dims_m": {
+    "x": 0.8998,
+    "y": 1.2,
+    "z": 0.3524
+   },
+   "min_y": 0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.75,
+    "d_h": 0.294
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 28906,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 0,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "toon_knight_anim.glb",
+   "dims_m": {
+    "x": 1.5248,
+    "y": 1.75,
+    "z": 0.3714
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.871,
+    "d_h": 0.212
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 79124,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 0,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "toon_ranger_anim.glb",
+   "dims_m": {
+    "x": 1.5464,
+    "y": 1.75,
+    "z": 0.3995
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 22,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.884,
+    "d_h": 0.228
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 70833,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 0,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "toon_woman_anim.glb",
+   "dims_m": {
+    "x": 1.4184,
+    "y": 1.75,
+    "z": 0.4248
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.811,
+    "d_h": 0.243
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 78638,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 0,
     "textures_ok": true
    },
    "quality": 1.0,
@@ -11556,10 +16119,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 79996,
-    "largest_share": 0.8422,
+    "tris": 94998,
+    "largest_share": 0.8671,
     "fragments": 2,
-    "degenerate": 0.0,
+    "degenerate": 0.0005,
     "textures": 1,
     "textures_ok": true
    },
@@ -11714,11 +16277,47 @@
   {
    "file": "walker_detective.glb",
    "dims_m": {
-    "x": 0.8661,
-    "y": 0.997,
-    "z": 0.1812
+    "x": 1.2832,
+    "y": 1.7503,
+    "z": 0.309
    },
-   "min_y": 0.0015,
+   "min_y": 0.0001,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.733,
+    "d_h": 0.177
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 21395,
+    "largest_share": 0.8895,
+    "fragments": 4,
+    "degenerate": 0.0,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "walker_man.glb",
+   "dims_m": {
+    "x": 1.5256,
+    "y": 1.7507,
+    "z": 0.3117
+   },
+   "min_y": -0.0005,
    "skinned": true,
    "clips": [
     "attack",
@@ -11731,17 +16330,53 @@
    "biped": true,
    "tallest_axis": "y",
    "aspect": {
-    "w_h": 0.869,
-    "d_h": 0.182
+    "w_h": 0.871,
+    "d_h": 0.178
    },
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 17598,
-    "largest_share": 1.0,
+    "tris": 13268,
+    "largest_share": 0.9567,
     "fragments": 1,
     "degenerate": 0.0,
-    "textures": 0,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "walker_photographer.glb",
+   "dims_m": {
+    "x": 1.5029,
+    "y": 1.753,
+    "z": 0.339
+   },
+   "min_y": -0.0026,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.857,
+    "d_h": 0.193
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 13182,
+    "largest_share": 0.8352,
+    "fragments": 6,
+    "degenerate": 0.0,
+    "textures": 1,
     "textures_ok": true
    },
    "quality": 1.0,
@@ -11782,6 +16417,42 @@
    },
    "quality": 1.0,
    "verdict": "good"
+  },
+  {
+   "file": "walker_woman.glb",
+   "dims_m": {
+    "x": 1.4155,
+    "y": 1.7527,
+    "z": 0.4269
+   },
+   "min_y": -0.0008,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 21,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.808,
+    "d_h": 0.244
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 17300,
+    "largest_share": 0.5435,
+    "fragments": 9,
+    "degenerate": 0.0,
+    "textures": 1,
+    "textures_ok": true
+   },
+   "quality": 0.96,
+   "verdict": "fair"
   },
   {
    "file": "wanderer.glb",
@@ -11857,6 +16528,38 @@
    "verdict": "good"
   },
   {
+   "file": "water.glb",
+   "dims_m": {
+    "x": 0.8903,
+    "y": 0.5281,
+    "z": 0.9997
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.686,
+    "d_h": 1.893
+   },
+   "upright": true,
+   "height_ratio": 0.528,
+   "mesh": {
+    "tris": 44497,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
    "file": "water_bender.glb",
    "dims_m": {
     "x": 0.165,
@@ -11898,6 +16601,36 @@
    ],
    "quality": 0.5,
    "verdict": "fair"
+  },
+  {
+   "file": "water_droplet.glb",
+   "dims_m": {
+    "x": 0.6255,
+    "y": 0.9146,
+    "z": 0.7066
+   },
+   "min_y": 0.0015,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.684,
+    "d_h": 0.773
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 297313,
+    "largest_share": 0.9747,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
   },
   {
    "file": "waterbender.glb",
@@ -11965,12 +16698,76 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 44956,
-    "largest_share": 0.9955,
+    "tris": 62847,
+    "largest_share": 0.9968,
     "fragments": 2,
-    "degenerate": 0.0,
+    "degenerate": 0.0004,
     "textures": 1,
     "textures_ok": true
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "wave.glb",
+   "dims_m": {
+    "x": 0.6187,
+    "y": 0.4865,
+    "z": 1.0
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 1.272,
+    "d_h": 2.055
+   },
+   "upright": true,
+   "height_ratio": 0.486,
+   "mesh": {
+    "tris": 44815,
+    "largest_share": 0.5077,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "-z",
+    "roof_peak_bin": 5
+   },
+   "quality": 0.93,
+   "verdict": "fair"
+  },
+  {
+   "file": "wendigo.glb",
+   "dims_m": {
+    "x": 0.4382,
+    "y": 0.9376,
+    "z": 1.0004
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "z",
+   "aspect": {
+    "w_h": 0.467,
+    "d_h": 1.067
+   },
+   "upright": true,
+   "height_ratio": 0.937,
+   "mesh": {
+    "tris": 44901,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+z",
+    "roof_peak_bin": 4
    },
    "quality": 1.0,
    "verdict": "good"
@@ -12013,6 +16810,76 @@
     "solidity": 0.587,
     "edges": 0.0476,
     "coverage": 0.057
+   },
+   "quality": 1.0,
+   "verdict": "good"
+  },
+  {
+   "file": "witch.glb",
+   "dims_m": {
+    "x": 0.8693,
+    "y": 1.7501,
+    "z": 0.6364
+   },
+   "min_y": -0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.497,
+    "d_h": 0.364
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 78955,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true
+   },
+   "render": {
+    "looks_like": 0.952,
+    "looks_like_best": "a clean 3D render of a witch"
+   },
+   "quality": 0.97,
+   "verdict": "good"
+  },
+  {
+   "file": "witch_anim.glb",
+   "dims_m": {
+    "x": 0.8693,
+    "y": 1.75,
+    "z": 0.6363
+   },
+   "min_y": -0.0,
+   "skinned": true,
+   "clips": [
+    "attack",
+    "idle",
+    "run",
+    "sneak",
+    "walk"
+   ],
+   "bones": 22,
+   "biped": true,
+   "tallest_axis": "y",
+   "aspect": {
+    "w_h": 0.497,
+    "d_h": 0.364
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 86294,
+    "largest_share": 1.0,
+    "fragments": 1,
+    "degenerate": 0.0005,
+    "textures": 1,
+    "textures_ok": true
    },
    "quality": 1.0,
    "verdict": "good"
@@ -12243,6 +17110,38 @@
    "verdict": "good"
   },
   {
+   "file": "wood_plank.glb",
+   "dims_m": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "min_y": 0.0,
+   "skinned": false,
+   "clips": [],
+   "bones": 0,
+   "biped": false,
+   "tallest_axis": "x",
+   "aspect": {
+    "w_h": 1.0,
+    "d_h": 1.0
+   },
+   "upright": true,
+   "height_ratio": 1.0,
+   "mesh": {
+    "tris": 44559,
+    "largest_share": 0.5854,
+    "fragments": 2,
+    "degenerate": 0.0,
+    "textures": 3,
+    "textures_ok": true,
+    "nose": "+x",
+    "roof_peak_bin": 1
+   },
+   "quality": 0.99,
+   "verdict": "fair"
+  },
+  {
    "file": "zombie.glb",
    "dims_m": {
     "x": 1.6061,
@@ -12302,10 +17201,10 @@
    "upright": true,
    "height_ratio": 1.0,
    "mesh": {
-    "tris": 64022,
-    "largest_share": 0.9028,
+    "tris": 80562,
+    "largest_share": 0.9227,
     "fragments": 3,
-    "degenerate": 0.0,
+    "degenerate": 0.0002,
     "textures": 1,
     "textures_ok": true
    },

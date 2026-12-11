@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ headless: 'new', executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--window-size=1600,900'] });
+const p = await b.newPage(); await p.setViewport({ width: 1600, height: 900 });
+await p.goto(`http://127.0.0.1:8789/games/${process.env.J}/dist/index.html?noguide=1`, { waitUntil: 'domcontentloaded' });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await wait(9000); await p.click('#startbtn').catch(() => {}); await wait(3500);
+await p.screenshot({ path: process.env.OUT + '_on.jpg', type: 'jpeg', quality: 90 });
+console.log(await p.evaluate(() => { const ps = window.__composer.passes; ps[0].enabled = false; return ps[0].constructor.name + ' ' + Object.keys(ps[0]).slice(0, 12).join(','); }));
+await wait(1200); await p.screenshot({ path: process.env.OUT + '_off.jpg', type: 'jpeg', quality: 90 });
+await b.close();

@@ -31,6 +31,15 @@ def main():
     import addon_utils
     import bpy  # noqa: F401
 
+    # (2026-12-10) THE ADD-ON TRAVELS WITH THE STUDIO. It was only found if someone had installed it
+    # into this Blender's own add-ons folder, so on a fresh Blender (a reinstall, a new version, a new
+    # user's machine) the bridge never came up and no new hero could be rigged. The copy in the repo is
+    # put on the path first; an installed copy is still used if this one is missing
+    _own = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blender_addons")
+    if os.path.isdir(os.path.join(_own, "fantasy_studio_bridge")) and _own not in sys.path:
+        sys.path.insert(0, _own)
+        print(f"[headless_bridge] add-on loaded from {_own}")
+
     # Enable the addon. This triggers register() which starts the socket server.
     addon_name = "fantasy_studio_bridge"
     try:

@@ -125,8 +125,9 @@ function crystalColours(words) {
 }
 
 export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words = '', clock = { value: 0 },
-                             lights = {} }) {
+                             lights = {}, hurt = null }) {
   const rnd = mulberry(seed * 13 + 5);
+  const traps = [];
   const n1 = vnoise(seed + 101), n2 = vnoise(seed + 202);
   const half = gsize / 2;
   const C0 = (level.cave && level.cave.ceiling) || 11;
@@ -386,6 +387,42 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
       S2.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       facts.sarcophagus = [+x.toFixed(1), +z.toFixed(1)];
     }
+    // THE TRAPS (2026-12-11): "past three traps", "a tomb full of traps" had none: the way to the sarcophagus
+    // was a walk. Where the sentence has traps, the passage is crossed by bands of sunken slabs pierced with
+    // holes, and bronze spikes come up through them on a beat: up for a breath, down for two. Wait for
+    // them to drop and walk over, or take a run and jump the band; stand on one as it rises and it bites.
+    // The count is the sentence's (two to five), three where it only says traps.
+    if (/\b(traps?|trapped|booby|spikes?|pitfalls?)\b/.test(words || '')) {
+      const WN = { two: 2, three: 3, four: 4, five: 5 };
+      const m = (words || '').match(/\b(\d|two|three|four|five)\s+(?:deadly\s+|ancient\s+|hidden\s+)?traps?\b/);
+      const want = Math.max(2, Math.min(5, m ? (WN[m[1]] || +m[1] || 3) : 3));
+      const segs = []; let total = 0;
+      for (let k = 0; k < path.length - 1; k++) { const L = Math.hypot(path[k + 1][0] - path[k][0], path[k + 1][1] - path[k][1]); segs.push(L); total += L; }
+      const slabM = new THREE.MeshStandardMaterial({ color: 0x6f5a3c, map: rmap, roughness: 0.95 }); slabM.userData.noAutoTex = true;
+      const holeM = new THREE.MeshBasicMaterial({ color: 0x050302 });
+      const spikeM = new THREE.MeshStandardMaterial({ color: 0xb8904a, metalness: 0.85, roughness: 0.35 });
+      const redM = new THREE.MeshStandardMaterial({ color: 0x8a2a1a, roughness: 0.8 });
+      for (let q = 0; q < want; q++) {
+        let d = total * (0.24 + 0.56 * (want === 1 ? 0.5 : q / (want - 1))), k = 0;
+        while (k < segs.length - 1 && d > segs[k]) { d -= segs[k]; k++; }
+        const ux = (path[k + 1][0] - path[k][0]) / (segs[k] || 1), uz = (path[k + 1][1] - path[k][1]) / (segs[k] || 1);
+        const x = path[k][0] + ux * d, z = path[k][1] + uz * d, y = hAt(x, z);
+        if (y > 0.8) continue;
+        let hw = 2.2; for (const sd of [1, -1]) for (let w = 1.5; w < 9; w += 0.5) if (hAt(x - uz * sd * w, z + ux * sd * w) > 1.2) { hw = Math.max(hw, w); break; } else hw = Math.max(hw, Math.min(w, 8));
+        const G = new THREE.Group(); G.position.set(x, y, z); G.rotation.y = Math.atan2(ux, uz); scene.add(G);
+        const LEN = 1.5, cols = Math.max(6, Math.round(hw * 2 / 0.55)), rows = 3;
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, 0.1, LEN), slabM); slab.position.y = 0.0; slab.receiveShadow = true; G.add(slab);
+        for (const sz of [-1, 1]) { const band = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, 0.03, 0.1), redM); band.position.set(0, 0.062, sz * (LEN / 2 - 0.05)); G.add(band); }   // a painted warning line, front and back
+        const holes = new THREE.InstancedMesh(new THREE.CircleGeometry(0.075, 10).rotateX(-Math.PI / 2), holeM, cols * rows);
+        const spikes = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.95, 8).translate(0, 0.475, 0), spikeM, cols * rows); spikes.castShadow = true;
+        const M4b = new THREE.Matrix4(); let i = 0;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const sx = -hw + (c + 0.5) * (hw * 2 / cols) + (r % 2 ? 0.12 : -0.12), sz = (r - 1) * 0.45;
+          M4b.makeTranslation(sx, 0.056, sz); holes.setMatrixAt(i, M4b); M4b.makeTranslation(sx, 0, sz); spikes.setMatrixAt(i, M4b); i++; }
+        G.add(holes); spikes.position.y = -1.0; G.add(spikes);
+        traps.push({ x, z, y, ux, uz, hw, half: LEN / 2 + 0.15, spikes, period: 3.0 + q * 0.35, ph: q * 1.3, k: 0 });
+      }
+      facts.traps = traps.length;
+    }
     tombFlames = flames;
   }
   // six coloured lights that walk with the hero from cluster to cluster
@@ -496,6 +533,16 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
     if (playerPos) roofLight.position.set(playerPos.x, Math.min(playerPos.y + 5.5, ceilAt(playerPos.x, playerPos.z) - 1.5), playerPos.z);
     for (const g of glows) g.L.intensity = g.base * (TOMB ? 0.75 + 0.25 * Math.sin(t * 11 + g.ph) * Math.sin(t * 4.7 + g.ph) : 0.9 + 0.1 * Math.sin(t * 1.3 + g.ph));
     for (const f of tombFlames) { const k = 0.85 + 0.3 * Math.sin(t * 11 + f.ph) * Math.sin(t * 7.3 + f.ph * 2); f.sp.scale.set(0.55 * (0.9 + 0.2 * k), 1.0 * k, 1); }
+    for (const tr of traps) {
+      // up for the first third of the beat (a fast thrust, a held breath, a slower fall), down for the rest
+      const u = (((t + tr.ph) % tr.period) + tr.period) % tr.period / tr.period;
+      const k = u < 0.05 ? u / 0.05 : u < 0.3 ? 1 : u < 0.4 ? 1 - (u - 0.3) / 0.1 : 0;
+      tr.k = k; tr.spikes.position.y = -1.0 + k * 1.0;
+      if (playerPos && k > 0.45 && hurt) {
+        const dx = playerPos.x - tr.x, dz = playerPos.z - tr.z, al = dx * tr.ux + dz * tr.uz, ac = -dx * tr.uz + dz * tr.ux;
+        if (Math.abs(al) < tr.half && Math.abs(ac) < tr.hw) hurt(1, tr);   // (whoever is told decides whether the feet were high enough to clear it)
+      }
+    }
     worms[0].material.opacity = 0.65 + 0.35 * Math.sin(t * 0.8);
     worms[1].material.opacity = 0.65 + 0.35 * Math.sin(t * 0.8 + 2.4);
     for (const d of drips) {
@@ -527,5 +574,5 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
       dg.attributes.position.needsUpdate = true;
     }
   }
-  return { update, clampCamera, ceilAt, facts: () => Object.assign({}, facts) };
+  return { update, clampCamera, ceilAt, traps, facts: () => Object.assign({}, facts) };
 }

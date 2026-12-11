@@ -241,13 +241,16 @@ def depth_face(depth_png: Path, dst: Path, prompt: str, neg: str, colour_ref=Non
                 "text, letters, logo, " + neg)
         kw = _long_prompt_kwargs(c, prompt, neg2)
     else:
-        neg2 = ("black and white, monochrome, grayscale, sepia, desaturated, "
+        # (2026-11-17) a costume of another century pulled five draws in six to an oil portrait, the
+        # sixth to a hand-tinted Victorian photograph: the picture is asked for as today's, of an actor
+        neg2 = ("black and white, monochrome, grayscale, sepia, desaturated, oil painting, portrait painting, old master, "
+                "vintage photograph, antique photo, hand-tinted, daguerreotype, faded, "
                 "illustration, drawing, line art, sketch, cartoon, anime, painting, vector art, flat colours, 3d render, cgi, "
                 "low poly, polygonal, faceted, geometric shapes, triangles, wireframe, stained glass, mosaic, outlines, "
                 "construction lines, guide lines, concentric lines, contour lines, signature, watermark, "
                 "text, letters, lettering, words, logo, badge text, "
                 "doll, mannequin, " + neg)
-        kw = _long_prompt_kwargs(c, "RAW colour photo, " + prompt + ", photorealistic, real skin, natural colour", neg2)
+        kw = _long_prompt_kwargs(c, "RAW modern digital colour photo, film still of an actor in costume, " + prompt + ", photorealistic, real skin, natural colour", neg2)
     mm = np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize((1024, 1024))) > 127
 
     def _skin_share(arr):
@@ -295,8 +298,25 @@ def depth_face(depth_png: Path, dst: Path, prompt: str, neg: str, colour_ref=Non
         with torch.no_grad():
             inp = cp(text=texts, images=[Image.fromarray(arr.astype(np.uint8))], return_tensors="pt", padding=True).to("cuda")
             return float(cm(**inp).logits_per_image.softmax(-1)[0, 0])
+    # A PHOTOGRAPH, NOT A PORTRAIT IN OILS (2026-11-17): the pirate captain's
+    # face came back an old oil painting, grey-green and soft, and scored on
+    # skin and open eyes like any photo; every later view was painted from it
+    # and the hero walked about with a stone-grey face. Each person's draw is
+    # also asked whether it is a real colour photograph.
+    def _photo(arr):
+        from transformers import CLIPModel, CLIPProcessor
+        global _CLIPF
+        if "_CLIPF" not in globals():
+            _CLIPF = (CLIPModel.from_pretrained("openai/clip-vit-base-patch32").to("cuda").eval(),
+                      CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32"))
+        cm, cp = _CLIPF
+        texts = ["a sharp colour photograph of a real person's face with natural skin",
+                 "an oil painting portrait", "a faded grey black and white photograph", "a grey marble statue head"]
+        with torch.no_grad():
+            inp = cp(text=texts, images=[Image.fromarray(arr.astype(np.uint8))], return_tensors="pt", padding=True).to("cuda")
+            return float(cm(**inp).logits_per_image.softmax(-1)[0, 0])
     _person = skin_wanted and style != "anime"
-    for _t in range(5 if _person else 3 if (colour_ref is not None or skin_wanted or hair_rgb is not None) else 1):
+    for _t in range(6 if _person else 3 if (colour_ref is not None or skin_wanted or hair_rgb is not None) else 1):
         g = torch.Generator("cuda").manual_seed(seed + 977 * _t + SEED_OFF)
         out = c(**kw, image=dimg, controlnet_conditioning_scale=cn_scale,
                 guidance_scale=6.0, num_inference_steps=34, generator=g, width=1024, height=1024).images[0]
@@ -304,12 +324,13 @@ def depth_face(depth_png: Path, dst: Path, prompt: str, neg: str, colour_ref=Non
         _s = (_skin_share(_a) if skin_wanted else (_fine(_a) if style != "anime" else
               (_hair_score(_a) if hair_rgb is not None else 1.0)))
         _po = _open(_a) if _person else 1.0
+        _pp = _photo(_a) if _person else 1.0
         if _person:
-            _s = _s * (0.25 + 0.75 * _po)
-        print("DEPTHFACE draw %d score %.3f open %.2f" % (_t, _s, _po), flush=True)
+            _s = _s * (0.25 + 0.75 * _po) * (0.2 + 0.8 * _pp)
+        print("DEPTHFACE draw %d score %.3f open %.2f photo %.2f" % (_t, _s, _po, _pp), flush=True)
         if _s > best_s:
             best_a, best_s = _a, _s
-        if _s >= (0.35 if skin_wanted else 0.8) and _po >= 0.6:
+        if _s >= (0.35 if skin_wanted else 0.8) * (0.6 if _person else 1.0) and _po >= 0.6 and _pp >= 0.55:
             break
     a = best_a
     if colour_ref is not None and mm.sum() > 1000:
@@ -323,8 +344,42 @@ def depth_face(depth_png: Path, dst: Path, prompt: str, neg: str, colour_ref=Non
         mu, sd = src.mean(0), src.std(0) + 1e-3
         k = 0.8                                           # most of the way to the reference's colouring
         a[mm] = (a[mm] - mu) / sd * (sd + (ref_sd - sd) * k) + (mu + (ref_mu - mu) * k)
+        if _person:
+            a = _skin_lock(a, mm, ref_mu)
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(dst)
     return True
+
+
+def _skin_lock(a, mm, ref_mu, tol=13.0, pull=0.8):
+    """THE PHOTO'S SKIN, NOT A BLUSH (2026-11-17). A whole-head colour match
+    moves the mean, and the botanist's hot magenta cheeks went through it
+    untouched (then a later hue fix ringed them green). In Lab, every warm
+    texel of the head whose a*b* lies further than tol from the photo's skin
+    is pulled most of the way back; lips (a little redder) stay inside tol,
+    grey eyes and dark hair (little chroma, low L) are not skin and are left."""
+    import numpy as np
+    from skimage import color
+    ref = color.rgb2lab(np.clip(np.asarray(ref_mu, np.float32) / 255.0, 0, 1)[None, None, :])[0, 0]
+    lab = color.rgb2lab(np.clip(a / 255.0, 0, 1))
+    ab = lab[..., 1:]
+    d = ab - ref[1:]
+    dist = np.linalg.norm(d, axis=-1)
+    chroma = np.linalg.norm(ab, axis=-1)
+    ang = np.degrees(np.arctan2(ab[..., 1], ab[..., 0]))
+    rang = float(np.degrees(np.arctan2(ref[2], ref[1])))
+    dang = np.abs((ang - rang + 180.0) % 360.0 - 180.0)
+    sk = mm & (chroma > 6.0) & (dang < 75.0) & (lab[..., 0] > 32.0) & (dist > tol)
+    if sk.sum() < 50:
+        return a
+    over = (dist - tol) / np.maximum(dist, 1e-3)
+    from PIL import Image, ImageFilter
+    w = np.asarray(Image.fromarray((sk * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255.0
+    w = np.where(mm, w, 0.0) * pull
+    lab2 = lab.copy()
+    lab2[..., 1:] = ab - d * (over * w)[..., None]
+    out = color.lab2rgb(lab2) * 255.0
+    print("SKINLOCK %d texels pulled to the photo's skin" % int(sk.sum()), flush=True)
+    return out.astype(np.float32)
 
 
 def _np_load(png: Path):
@@ -378,7 +433,7 @@ def photo_head_colour(ref: Path):
     import numpy as np
     from PIL import Image
     im = Image.open(ref).convert("RGB"); R = np.asarray(im, dtype=np.float32) / 255.0
-    fig, _ = _figure_mask(R)
+    fig, _B = _figure_mask(R, ref)
     ys = np.where(fig.any(1))[0]
     if len(ys) < 50:
         return None
@@ -394,22 +449,41 @@ def photo_head_colour(ref: Path):
     # blue) and not grey; matched on that, or not matched at all.
     r_, g_, b_ = px[:, 0], px[:, 1], px[:, 2]
     skin = (r_ > g_) & (g_ >= b_ * 0.9) & (r_ - b_ > 12) & (r_ - b_ < 120) & (r_ > 50) & ((r_ - g_) < 70)
+    # and never the wall: a warm grey backdrop passes every test above
+    _Bg = _B[top:top + int(0.13 * Hf)][band] * 255.0
+    skin &= np.linalg.norm(px - _Bg, axis=1) > 0.12 * 255.0
     px = px[skin]
     if len(px) < 200:
         return None
     return px.mean(0), px.std(0)
 
 
-def _figure_mask(R):
+def _figure_mask(R, ref=None):
     """The figure against a studio backdrop that is lit brighter in the middle
     than at its edges (2026-10-09): each row's level from its margins plus a
-    horizontal profile from the empty strip along the top of the frame."""
+    horizontal profile from the empty strip along the top of the frame.
+
+    THE CUT-OUT WHEN THERE IS ONE (2026-11-17): the pirate captain's photo has a
+    dark line along its top edge; the backdrop model called it figure, the crown
+    was put at the frame's top, and the "head" read for his skin was the warm
+    grey wall (131,120,107, spread 10). Every painting of his face was matched
+    to the wall. rembg's mask of the photo (<ref>_mask.png) is the figure."""
     import numpy as np
     H, W = R.shape[:2]; E = max(24, W // 16)
     row = np.median(np.concatenate([R[:, :E], R[:, -E:]], axis=1), axis=1)          # (H, 3)
     t = max(8, H // 40)
     prof = np.median(R[:t], axis=0) - row[:t].mean(0)                                 # (W, 3)
     B = row[:, None, :] + prof[None, :, :]
+    if ref is not None:
+        mp = Path(ref).with_name(Path(ref).stem + "_mask.png")
+        if mp.exists():
+            try:
+                from PIL import Image as _MI
+                M = np.asarray(_MI.open(mp).convert("L").resize((W, H))) > 127
+                if M.sum() > 0.01 * H * W:
+                    return M, B
+            except Exception:
+                pass
     fig = np.linalg.norm(R - B, axis=2) > 0.11
     fig &= (fig.sum(1, keepdims=True) > 3) & (fig.sum(0, keepdims=True) > 3)
     return fig, B
@@ -429,6 +503,41 @@ def _figure_top(fig):
     return None
 
 
+def photo_hat(ref: Path):
+    """Whether the reference photo's figure wears a hat (CLIP on the head's crop); None if unsure."""
+    import numpy as np
+    import torch
+    from PIL import Image
+    try:
+        im = Image.open(ref).convert("RGB"); R = np.asarray(im, dtype=np.float32) / 255.0
+        fig, _ = _figure_mask(R, ref)
+        ys = np.where(fig.any(1))[0]
+        top, bot = int(ys[0]), int(ys[-1])
+        _t = _figure_top(fig)
+        if _t is not None:
+            top = _t
+        Hf = bot - top
+        band = fig[top:top + int(0.16 * Hf)]
+        xs = np.where(band.any(0))[0]
+        cx, s = int((xs.min() + xs.max()) / 2), int(0.11 * Hf)
+        crop = im.crop((max(0, cx - s), max(0, top - s // 4), cx + s, top + 2 * s))
+        from transformers import CLIPModel, CLIPProcessor
+        global _CLIPF
+        if "_CLIPF" not in globals():
+            _CLIPF = (CLIPModel.from_pretrained("openai/clip-vit-base-patch32").to("cuda").eval(),
+                      CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32"))
+        cm, cp = _CLIPF
+        with torch.no_grad():
+            inp = cp(text=["a photo of a person wearing a hat", "a photo of a person's bare head with their hair showing"],
+                     images=[crop], return_tensors="pt", padding=True).to("cuda")
+            p = float(cm(**inp).logits_per_image.softmax(-1)[0, 0])
+        print("PHOTOHAT %.2f" % p, flush=True)
+        return True if p > 0.55 else (False if p < 0.45 else None)
+    except Exception as e:
+        print(f"[hdv] photo hat unsure: {type(e).__name__}: {e}")
+        return None
+
+
 def photo_hair(ref: Path) -> str:
     """The hair's tone from the top of the photo's figure, for the face prompt:
     a freely painted face gave a woman with a black bun a pale hairline (2026-10-08)."""
@@ -437,7 +546,7 @@ def photo_hair(ref: Path) -> str:
     try:
         im = Image.open(ref).convert("RGB"); R = np.asarray(im, dtype=np.float32) / 255.0
         W, H = im.size; E = max(24, W // 16)
-        fig, Bg = _figure_mask(R)
+        fig, Bg = _figure_mask(R, ref)
         ys = np.where(fig.any(1))[0]
         top, bot = int(ys[0]), int(ys[-1])
         _t = _figure_top(fig)
@@ -597,7 +706,12 @@ def upgrade(anim: Path, strength=0.62, verbose=True) -> str:
         # of the library repaint: the colour read off the photo's crown is the hat's on a hat-wearer
         # (the sheriff, the wizard, the outlaw all "black hair"), and the brim came back painted as
         # hair; and the side views never named the hair, so the archer's came back bald
-        _hat_on = bool(re.search(r"\b(hat|cap|helmet|hood|turban|bandana|beanie|visor|beret|bonnet)s?\b", outfit.lower()))
+        _hat_on = bool(re.search(r"\b(hat|cap|helmet|hood|turban|bandana|beanie|visor|beret|bonnet|tricorn|tricorne)s?\b", outfit.lower()))
+        # THE PHOTO DECIDES (2026-11-17): the pirate captain's wardrobe names a tricorn,
+        # his photo came back bareheaded with black hair, and with no hair asked for
+        # his side views painted it grey
+        if _hat_on and not (animal or noref or anime) and photo_hat(ref) is False:
+            _hat_on = False
         hair = "" if (animal or noref or anime or _hat_on) else photo_hair(ref)
         for si, (views, st) in enumerate(steps):
             pre = f"h{si}"
@@ -680,6 +794,18 @@ def upgrade(anim: Path, strength=0.62, verbose=True) -> str:
         if not (BACKUP / anim.name).exists():
             shutil.copy2(anim, BACKUP / anim.name)
         shutil.move(str(out), str(anim))
+        # A HOLE IS NOT PAINT (2026-12-09): the botanist's olive cheek and brow survived every repaint
+        # because the head's shell was punctured there and the patch was the inside of the back of
+        # his skull. Whatever was painted, the face is closed before it ships (tools/face_plug.py).
+        if os.environ.get("FS_FACE_PLUG", "1") != "0":
+            try:
+                if str(Path(__file__).resolve().parent) not in sys.path:
+                    sys.path.insert(0, str(Path(__file__).resolve().parent))
+                import face_plug as _fpl
+                if _fpl.plug(anim, verbose=False):
+                    line += " +plugged"
+            except Exception as e:
+                print(f"[hdv] face plug skipped: {type(e).__name__}: {e}", flush=True)
         keep = BK / "renders" / "_hd_views" / anim.stem
         keep.mkdir(parents=True, exist_ok=True)
         for f in tmp.glob("r_*.png"):

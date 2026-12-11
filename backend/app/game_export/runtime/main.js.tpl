@@ -2201,12 +2201,29 @@ async function main() {
     };
     const n = LVL.grid_n, gs = SPEC.world.size_m || 200;
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-      const x = (j / (n - 1) - 0.5) * gs, z = (i / (n - 1) - 0.5) * gs, r = ridge(x, z);
-      if (r > LVL.heights[i * n + j]) LVL.heights[i * n + j] = r;
+      const x = (j / (n - 1) - 0.5) * gs, z = (i / (n - 1) - 0.5) * gs, r = ridge(x, z), h0 = LVL.heights[i * n + j];
+      if (r > h0) LVL.heights[i * n + j] = r;
+      else {
+        // (2026-12-10) THE COURT IS CUT INTO THE HILL AS WELL AS RAISED ON IT: the ridge only ever lifted the
+        // ground, so where the land already stood higher (a fjord's wall) the hillside came up through the
+        // paving and buried the church to its eaves. Under the court and along the stair the ground is
+        // brought down to them, easing back up to the hill over a few metres
+        const dC = Math.max(Math.abs(x) - 16.5, (Z1 - 3) - z, z - (Z1 + PL + 1), 0), dS = Math.max(Math.abs(x) - 2.8, (Z0 - 2) - z, z - Z1, 0);
+        let hh = h0;
+        if (dC < 10) { const k = dC / 10, e = k * k * (3 - 2 * k); hh = Math.min(hh, TOP + (h0 - TOP) * e); }
+        if (dS < 7) { const c = crest(Math.min(Math.max(z, Z0), Z1)), k = dS / 7, e = k * k * (3 - 2 * k); hh = Math.min(hh, c + (h0 - c) * e); }
+        LVL.heights[i * n + j] = hh;
+      }
     }
     const BELL = [8.5, Z1 + PL - 3.2];
     if (LVL) { LVL.goal = [BELL[0] - 2.4, BELL[1] - 1.6]; LVL.enterable = null; LVL.enterables = []; }
-    return { Z0, Z1, TOP, PL, crest, BELL,
+    // AN ABBEY IS NOT A GOMPA (2026-12-10): "a viking chieftain rows a longship up a fjord to raid a
+    // cliffside monastery" sailed under Tibetan chortens and prayer flags. Where the sentence is a
+    // northern or a European one the monastery is a stone abbey: a nave under slate, a square tower,
+    // round-headed windows, high crosses on the way up. A Himalayan or a bare sentence keeps the gompa
+    const abbey = /\b(vikings?|norse\w*|saxons?|longships?|fjords?|abbeys?|abbots?|friars?|nuns?|priory|priories|benedictine\w*|cistercian\w*|franciscan\w*|trappist\w*|irish|ireland|scottish|scotland|english|england|welsh|wales|lindisfarne|iona|skellig|meteora|greek|greece|ital(?:y|ian)|tuscan\w*|french|france|spanish|spain|german\w*|alps|alpine|europe\w*|medi(?:a)?eval|knights?|crusad\w*|templars?|christian|cathedrals?|chapels?|gregorian|illuminated|manuscripts?|scribes?)\b/.test(w)
+      && !/\b(himalaya\w*|tibet\w*|nepal\w*|bhutan\w*|buddhis\w*|lamas?|lamaser\w*|gompa|zen|shaolin|chinese|china|kung ?fu|tiger'?s nest|sherpas?)\b/.test(w);
+    return { Z0, Z1, TOP, PL, crest, BELL, abbey,
       onStair: (x, z, m) => Math.abs(x) < 2.6 + (m || 0) && z > Z0 - 2 - (m || 0) && z < Z1 + 1 + (m || 0),
       onTop: (x, z, m) => Math.abs(x) < 15 + (m || 0) && z > Z1 - 3 - (m || 0) && z < Z1 + PL + (m || 0) };
   })();
@@ -3189,6 +3206,7 @@ async function main() {
   let DRIVING = false;
   // MOVEMENT FEEL (2026-09-22): the walk ramps, a landing dips, a slide leaves marks
   let walkV = 0, landDipA = 0, landDipPeak = 0, _wasG = true, runK = 0, driveFovK = 0;
+  let _coyote = 0, _jumpBuf = 0, _spaceWas = false, _skidT = 0;   // (2026-12-11) the jump's grace and the turn-about's skid
   let _lavaSafe = null;             // the last ground clear of the lava (a volcano world)
   const _wdir = new THREE.Vector3(0, 0, 1);
   window.__slip = 0; window.__handbrake = false;
@@ -3923,6 +3941,7 @@ async function main() {
       if (!_sea) {
         let _k = waterMesh.material.userData.waterKind;
         if (_k === 'lake' && LVL && LVL.river && LVL.river.creek) _k = 'creek';   // (2026-11-09) clear and running, not a lake's sky
+        else if (_k === 'lake' && LVL && LVL.river) _k = 'river';     // (2026-11-17) a river has no surf along its banks
         waterMesh.material.dispose();
         // (2026-11-05) the sky in the water is the sky you can see: the environment map stays bright under a storm
         // or a night, and a creek in a black storm shone white, the brightest thing in the picture
@@ -3937,6 +3956,10 @@ async function main() {
       bedG.rotateX(-Math.PI / 2);
       const bed = new THREE.Mesh(bedG, new THREE.MeshLambertMaterial({ color: 0x0a2b45 }));
       bed.position.y = waterMesh.position.y - 28;
+      // (2026-12-10) the deep bed lies under the sea floor, never through it: where the floor is a basin
+      // (a diver's reef with a wreck in its hollow) the flat bed cut across it as a navy sheet and hid the wreck
+      { let lo = Infinity; for (let i = -12; i <= 12; i++) for (let j = -12; j <= 12; j++) lo = Math.min(lo, hAt(i * gsize / 24, j * gsize / 24));
+        if (isFinite(lo)) bed.position.y = Math.min(bed.position.y, lo - 1.2); }
       bed.name = 'deepBed';
       scene.add(bed);
     }
@@ -4081,6 +4104,9 @@ async function main() {
       if (window.__skyDome) window.__skyDome.visible = false;
       if (window.__clouds) for (const sp of window.__clouds) sp.visible = false;
       CAVE = __createCave({ scene, level: LVL, gsize, hAt, camera, seed: SPEC.seed || 1, clock: WIND_U,
+        // (2026-12-11) a tomb's spikes bite: they call this with the trap, and it asks how high the feet are over the floor
+        hurt: (d, tr) => { try { const _pp = playerObj.position, _ft = body.translation().y - capHalf - capR - hAt(_pp.x, _pp.z);
+          if (_ft < 0.7) { playerHit(d, null, 'spikes'); popText('The spikes! Wait for them to drop, or jump the band.', '#ffb070'); } } catch (e) {} },
         words: [SPEC.prompt, SPEC.title, SPEC.world.name].filter(Boolean).join(' ').toLowerCase(),
         lights: { hemi, sun, csm, heroFill } });
       window.__cave = CAVE.facts();
@@ -5049,9 +5075,31 @@ async function main() {
       // a cobbled deck humped over it, low parapets with coping stones, moss
       // on the stone, and a stream bed of pebbles running under the arch.
       // It spans across the line of approach, its deck a step you can climb.
-      const SPAN = 8, RISE = 2.6, W = 2.8, mossM = MS({ color: 0x2c3d1b, roughness: 1 });
+      // ON THE RIVER ITSELF (2026-11-17): "a shepherd follows the river" walked the bank to a bridge
+      // over a painted stream of its own, the river ten metres off. A followed river's bridge stands
+      // on that river, at its nearest bend to the way's end, its span across the water, and the
+      // goal is its near end, where the walk along the bank steps onto it
+      const RV = (LVL && LVL.river && LVL.river.near && LVL.river.pts && LVL.river.pts.length > 2) ? LVL.river : null;
+      let SPAN = 8, RISE = 2.6;
+      const W = 2.8, mossM = MS({ color: 0x2c3d1b, roughness: 1 });
       const pp = (LVL && LVL.path && LVL.path.length > 1) ? LVL.path[LVL.path.length - 2] : [0, 0];
       G.rotation.y = Math.atan2(pp[0] - gp.x, pp[1] - gp.z) + Math.PI / 2;    // the span runs across the way you come
+      if (RV) {
+        let bk = 1, bd = 1e9;
+        for (let k = 1; k < RV.pts.length - 1; k++) { const d = Math.hypot(RV.pts[k][0] - gp.x, RV.pts[k][1] - gp.z); if (d < bd) { bd = d; bk = k; } }
+        const A = RV.pts[bk - 1], Bq = RV.pts[bk + 1], tx = Bq[0] - A[0], tz = Bq[1] - A[1], tl = Math.hypot(tx, tz) || 1;
+        const cx = RV.pts[bk][0], cz = RV.pts[bk][1], nx = -tz / tl, nz = tx / tl;
+        SPAN = Math.max(8, RV.w * 2.2 + 1.2); RISE = Math.min(3.3, 2.6 + (SPAN - 8) * 0.12);   // a packhorse arch, not a moon bridge
+        G.rotation.y = Math.atan2(tx / tl, tz / tl);          // local x (the span) at right angles to the flow: across it
+        const eL = SPAN / 2 + 2.6;
+        const yb = Math.max(hAt(cx + nx * eL, cz + nz * eL), hAt(cx - nx * eL, cz - nz * eL));
+        G.position.set(cx, yb, cz);
+        // the near end: the one on the walker's side of the water
+        const sg = ((gp.x - cx) * nx + (gp.z - cz) * nz) >= 0 ? 1 : -1;
+        const ex = cx + nx * sg * (eL + 0.6), ez = cz + nz * sg * (eL + 0.6);
+        goalPos.set(ex, hAt(ex, ez), ez);
+        window.__bridgeOnRiver = { x: cx, z: cz, span: SPAN };
+      }
       const R0 = (SPAN * SPAN / 4 + RISE * RISE) / (2 * RISE), CY = RISE - R0;   // the arch's circle
       const archY = (x) => CY + Math.sqrt(Math.max(0, R0 * R0 - x * x));
       // voussoirs round the arch, a ring of them on each face
@@ -5106,18 +5154,24 @@ async function main() {
       // the stream bed under the arch, and a few boulders at its banks
       // (2026-10-20) a stream of some length, its ends fading into the meadow,
       // over a bed of pebbles, and the grass kept off it and out of the arch
-      const SL = 26, fade = (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 128; const x = cv.getContext('2d');
+      const SL = RV ? 0 : 26, fade = (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 128; const x = cv.getContext('2d');
         const gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.18, '#fff'); gr.addColorStop(0.82, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)');
         x.fillStyle = gr; x.fillRect(0, 0, 8, 128); return new THREE.CanvasTexture(cv); })();
       const bedM = MS({ map: HDT('rock', 2, 14), color: 0x8a8476, roughness: 1, alphaMap: fade, transparent: true, depthWrite: false });
-      add(new THREE.PlaneGeometry(3.1, SL).rotateX(-Math.PI / 2), bedM, 0, 0.03, 0).receiveShadow = true;
-      const wetM = MS({ color: 0x1f3a40, roughness: 0.04, metalness: 0.0, transparent: true, opacity: 0.78, alphaMap: fade, depthWrite: false });
-      const wet = add(new THREE.PlaneGeometry(2.3, SL).rotateX(-Math.PI / 2), wetM, 0, 0.09, 0); wet.castShadow = false;
-      for (let k = 0; k < 30; k++) { const z = (r() - 0.5) * SL * 0.8, x = (r() < 0.5 ? -1 : 1) * (1.15 + r() * 0.6);
-        add(rock(0.1 + r() * 0.28, k * 2.3), stoneM, x, 0.06, z); }
-      for (let k = 0; k < 6; k++) add(rock(0.14 + r() * 0.12, 90 + k), stoneM, (r() - 0.5) * 1.4, 0.05, (r() - 0.5) * SL * 0.6);   // stones in the water
-      { const c = Math.cos(G.rotation.y), s = Math.sin(G.rotation.y);
-        (window.__grassHoles = window.__grassHoles || []).push({ x: gp.x, z: gp.z, c, s, hx: L + 0.2, hz: W / 2 + 0.15 }, { x: gp.x, z: gp.z, c, s, hx: 1.7, hz: SL * 0.46 }); }
+      if (!RV) {     // the river is its own water: no painted stream under a bridge that stands on one
+        add(new THREE.PlaneGeometry(3.1, SL).rotateX(-Math.PI / 2), bedM, 0, 0.03, 0).receiveShadow = true;
+        const wetM = MS({ color: 0x1f3a40, roughness: 0.04, metalness: 0.0, transparent: true, opacity: 0.78, alphaMap: fade, depthWrite: false });
+        const wet = add(new THREE.PlaneGeometry(2.3, SL).rotateX(-Math.PI / 2), wetM, 0, 0.09, 0); wet.castShadow = false;
+        for (let k = 0; k < 30; k++) { const z = (r() - 0.5) * SL * 0.8, x = (r() < 0.5 ? -1 : 1) * (1.15 + r() * 0.6);
+          add(rock(0.1 + r() * 0.28, k * 2.3), stoneM, x, 0.06, z); }
+        for (let k = 0; k < 6; k++) add(rock(0.14 + r() * 0.12, 90 + k), stoneM, (r() - 0.5) * 1.4, 0.05, (r() - 0.5) * SL * 0.6);   // stones in the water
+      } else {
+        // boulders at the springings, where the banks meet the abutments
+        for (let k = 0; k < 10; k++) { const sx = k < 5 ? -1 : 1; add(rock(0.18 + r() * 0.3, k * 4.1), stoneM, sx * (SPAN / 2 - 0.4 + r() * 1.2), 0.0, (r() - 0.5) * (W + 2.2)); }
+      }
+      { const c = Math.cos(G.rotation.y), s = Math.sin(G.rotation.y), Gx = G.position.x, Gz = G.position.z;
+        (window.__grassHoles = window.__grassHoles || []).push({ x: Gx, z: Gz, c, s, hx: L + 0.2, hz: W / 2 + 0.15 });
+        if (!RV) window.__grassHoles.push({ x: Gx, z: Gz, c, s, hx: 1.7, hz: SL * 0.46 }); }
       // solid: the body itself, so the deck can be walked over the hump and
       // the arch walked under (two end boxes stopped a player at the foot)
       G.updateMatrixWorld(true);
@@ -15030,12 +15084,16 @@ async function main() {
           holder.position.copy(CATTREE.catAt());
           startYaw = Math.atan2(CATTREE.nx, CATTREE.nz);
           CATTREE.cat = holder;
-        } else if (window.__ladder && !window.__ladder.cat && ent.behavior === 'static' && (SPEC.objectives || []).some(o => o.kind === 'reach'
-                   && new RegExp('\\b' + String(ent.name || '').toLowerCase() + '\\b').test(String(o.label || '').toLowerCase()))) {
+        } else if (window.__ladder && (window.__ladder.cats || []).length < 4 && ent.behavior === 'static' && (SPEC.objectives || []).some(o => o.kind === 'reach'
+                   && new RegExp('\\b' + String(ent.name || '').toLowerCase() + '(?:s|es|ren)?\\b').test(String(o.label || '').toLowerCase()))) {
           // the one to be rescued waits on the sill of the burning window, looking down at the street (2026-10-24)
-          holder.position.copy(window.__ladder.catAt);
-          startYaw = Math.atan2(window.__ladder.n[0], window.__ladder.n[1]);
-          window.__ladder.cat = holder;
+          // (2026-12-10) and where there are several, they wait along the sill and come down one ride at a time
+          const _LD = window.__ladder, _k = (_LD.cats = _LD.cats || []).length, _o = [0, 0.62, -0.62, 1.15][_k];
+          const _home = _LD.catAt.clone(); _home.x += _LD.side[0] * _o; _home.z += _LD.side[1] * _o;
+          (_LD.homes = _LD.homes || []).push(_home);
+          holder.position.copy(_home);
+          startYaw = Math.atan2(_LD.n[0], _LD.n[1]);
+          _LD.cats.push(holder); if (!_LD.cat) _LD.cat = holder;
         } else if (ent.behavior === 'static' && LVL && LVL.goal && (SPEC.objectives || []).some(o => o.kind === 'reach'
                    && new RegExp('\\b' + String(ent.name || '').toLowerCase() + '\\b').test(String(o.label || '').toLowerCase()))) {
           // the one to be rescued waits at the end of the climb, facing the way you come (2026-10-07)
@@ -18177,7 +18235,7 @@ async function main() {
     const cylG = new THREE.CylinderGeometry(1, 1, 1, 6); cylG.translate(0, 0.5, 0);
     const ropes = new THREE.InstancedMesh(cylG, ropeM, (K - 1) * 4 + K * 2); ropes.castShadow = true; ropes.frustumCulled = false; scene.add(ropes);
     // prayer flags on the hand ropes where the sentence is a Himalayan one
-    const wds = String(SPEC.prompt || '').toLowerCase(), FLAGS = !!MONK || /\b(monks?|tibet\w*|nepal\w*|bhutan\w*|himalaya\w*|buddhis\w*|sherpas?|lamas?)\b/.test(wds);
+    const wds = String(SPEC.prompt || '').toLowerCase(), FLAGS = (!!MONK && !MONK.abbey) || /\b(monks?|tibet\w*|nepal\w*|bhutan\w*|himalaya\w*|buddhis\w*|sherpas?|lamas?)\b/.test(wds);
     const NF = FLAGS ? Math.floor(span / 0.42) * 2 : 0;
     const flagG = new THREE.PlaneGeometry(0.2, 0.26); flagG.translate(0, -0.15, 0);
     const flags = NF ? new THREE.InstancedMesh(flagG, new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide }), NF) : null;
@@ -22955,7 +23013,7 @@ async function main() {
     // the basket stops a step to the side of the window, so the one on the sill is not behind the hero
     const top = new THREE.Vector3(RW.win[0] + nx * 1.0 + fx * 0.95, sill - 0.25, RW.win[2] + nz * 1.0 + fz * 0.95);
     const LD = { u: 0, cu: 0, phase: 'rest', basket: rest.clone(), rest, top, faceYaw: Math.atan2(-nx, -nz),
-                 catAt: new THREE.Vector3(RW.win[0] + nx * 0.4, sill, RW.win[2] + nz * 0.4), cat: null, n: [nx, nz] };
+                 catAt: new THREE.Vector3(RW.win[0] + nx * 0.4, sill, RW.win[2] + nz * 0.4), cat: null, n: [nx, nz], side: [fx, fz], saved: 0 };
     window.__ladder = LD;
     // the walk ends at the basket, not inside the engine
     if (LVL) LVL.goal = [rest.x, rest.z];
@@ -22974,15 +23032,16 @@ async function main() {
       boom.lookAt(_att);
       const L = _att.distanceTo(T);
       secs[1].position.z = Math.max(0, L - SEC) / 2; secs[2].position.z = Math.max(0, L - SEC);
-      const C = LD.cat;
-      if (C) {
-        if (LD.phase === 'cat') {           // over the sill and into the basket, in one hop
+      const cats = LD.cats || (LD.cat ? [LD.cat] : []), sv = LD.saved || 0;
+      for (let i = 0; i < cats.length; i++) { const C = cats[i], home = (LD.homes && LD.homes[i]) || LD.catAt;
+        if (i < sv) { const gx = rest.x - nx * 1.3 + fx * (1.5 + i * 0.75), gz = rest.z - nz * 1.3 + fz * (1.5 + i * 0.75); C.position.set(gx, hAt(gx, gz) + 0.02, gz); }   // down and safe on the pavement by the engine
+        else if (i > sv || LD.phase === 'rest' || LD.phase === 'up') C.position.copy(home);
+        else if (LD.phase === 'cat') {           // over the sill and into the basket, in one hop
           const k = ease(LD.cu);
-          _c0.copy(LD.catAt).lerp(_c1.set(LD.basket.x + fx * 0.45, LD.basket.y + 0.1, LD.basket.z + fz * 0.45), k);
+          _c0.copy(home).lerp(_c1.set(LD.basket.x + fx * 0.45, LD.basket.y + 0.1, LD.basket.z + fz * 0.45), k);
           _c0.y += Math.sin(Math.PI * k) * 0.6;
           C.position.copy(_c0);
-        } else if (LD.phase === 'down' || LD.phase === 'done') C.position.set(LD.basket.x + fx * 0.45, LD.basket.y + 0.1, LD.basket.z + fz * 0.45);
-        else C.position.copy(LD.catAt);
+        } else C.position.set(LD.basket.x + fx * 0.45, LD.basket.y + 0.1, LD.basket.z + fz * 0.45);
       }
     };
     window.__fireRescue = { win: RW.win, n: RW.n, foot, rest: [+rest.x.toFixed(1), +rest.z.toFixed(1)], top: [+top.x.toFixed(1), +top.y.toFixed(1), +top.z.toFixed(1)] };
@@ -24226,7 +24285,10 @@ async function main() {
       for (let i = 0; i < 3000; i++) { x.fillStyle = `rgba(30,28,24,${rk() * 0.15})`; x.fillRect(rk() * w, rk() * h, 2, 2); } }, true);
     const stoneM = M({ map: stoneT, roughness: 0.92 });
     const parts = { stone: [], white: [], maroon: [], gold: [], wood: [], dark: [] };
-    const box = (k, w, h, d, x, y, z, ry) => { const g = new THREE.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(x, y, z); parts[k].push(g.index ? g.toNonIndexed() : g); return g; };
+    const box = (k, w, h, d, x, y, z, ry) => { const g = new THREE.BoxGeometry(w, h, d);
+      if (k === 'ashlar') { const uv = g.attributes.uv; for (let f = 0; f < 6; f++) for (let q = 0; q < 4; q++) { const i = f * 4 + q; uv.setXY(i, uv.getX(i) * (f < 2 ? d : w) / 4.5, uv.getY(i) * (f === 2 || f === 3 ? d : h) / 4.5); } }   // an abbey's courses run at one size on every block
+      if (ry) g.rotateY(ry); g.translate(x, y, z); parts[k].push(g.index ? g.toNonIndexed() : g); return g; };
+    const mUV = (g, s) => { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * s, uv.getY(i) * s); return g; };
     // the stair: one step every 0.42 m up the crest, each a block on the ridge
     const RUN = 0.42;
     let steps = 0;
@@ -24304,7 +24366,72 @@ async function main() {
       torii(hx, cz - hd / 2 - 6, 6.0, 5.6, T, true);
       world.createCollider(RAPIER.ColliderDesc.cuboid(hw / 2, (hh + 0.9) / 2, hd / 2).setTranslation(hx, T + (hh + 0.9) / 2, cz));
     }
-    if (!JP) for (const [bx, bw, bh, bd] of [[-6, 14, 9, 10], [3.5, 7, 13, 7]]) {
+    const AB = !JP && !!K.abbey;
+    parts.ashlar = []; parts.slate = []; parts.iron = [];
+    // a round-headed opening: a dark slot with a half-round over it, in a wall facing -z (or turned by ry)
+    const arch = (k, x, y, z, w, h, ry) => {
+      const a = new THREE.BoxGeometry(w, h, 0.14).translate(0, h / 2, 0), b = new THREE.CylinderGeometry(w / 2, w / 2, 0.14, 14, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).translate(0, h, 0);
+      for (const g of [a, b]) { if (ry) g.rotateY(ry); g.translate(x, y, z); geo(k, g); } };
+    // a pitched roof: a prism `len` long on a `w` span rising `h`, its ridge along x (or along z with alongZ)
+    const gable = (k, x, y, z, w, h, len, alongZ) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, h); sh.closePath();
+      const g = mUV(new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false }), 1 / 3).translate(0, 0, -len / 2); if (!alongZ) g.rotateY(Math.PI / 2); g.translate(x, y, z); geo(k, g); };
+    // a high cross: a stepped base, a tapering shaft, the arms and the ring that ties them
+    const highCross = (x, z, s) => { const y = Math.min(hAt(x - 0.8 * s, z), hAt(x + 0.8 * s, z), hAt(x, z)) - 0.1;
+      box('ashlar', 1.5 * s, 0.4 * s, 1.5 * s, x, y + 0.2 * s, z); box('ashlar', 1.1 * s, 0.35 * s, 1.1 * s, x, y + 0.57 * s, z);
+      const sg = new THREE.BoxGeometry(0.46 * s, 3.0 * s, 0.3 * s); { const p = sg.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setX(i, p.getX(i) * 0.72); p.setZ(i, p.getZ(i) * 0.8); } }
+      sg.computeVertexNormals(); sg.translate(x, y + 2.25 * s, z); geo('ashlar', sg);
+      box('ashlar', 1.5 * s, 0.34 * s, 0.24 * s, x, y + 3.3 * s, z); box('ashlar', 0.32 * s, 0.9 * s, 0.24 * s, x, y + 3.75 * s, z);
+      geo('ashlar', new THREE.TorusGeometry(0.52 * s, 0.085 * s, 8, 28).translate(x, y + 3.3 * s, z));
+      for (const [bx2, by2] of [[0, 2.2], [0, 1.6], [0, 2.8]]) geo('ashlar', new THREE.SphereGeometry(0.075 * s, 8, 6).translate(x + bx2, y + by2 * s, z - 0.15 * s));   // bosses down the shaft
+      world.createCollider(RAPIER.ColliderDesc.cuboid(0.75 * s, 2.1 * s, 0.75 * s).setTranslation(x, y + 2.1 * s, z)); };
+    if (AB) {
+      const fz = (d) => cz - d / 2;                     // a block's front wall, the side the stair arrives at
+      // THE CHURCH: a nave 15 m long under a steep slate roof, lit by five round-headed windows between buttresses
+      const nx = -6.5, nw = 15, nh = 7.2, nd = 8.4;
+      box('ashlar', nw, nh, nd, nx, T + nh / 2, cz); box('ashlar', nw + 0.5, 0.5, nd + 0.5, nx, T + 0.25, cz);      // the walls on their plinth
+      box('ashlar', nw + 0.3, 0.3, nd + 0.3, nx, T + nh - 0.1, cz);                                                // the corbel table under the eaves
+      gable('slate', nx, T + nh, cz, nd + 0.9, 5.2, nw + 0.6); box('ashlar', nw + 0.9, 0.22, 0.3, nx, T + nh + 5.2, cz);
+      for (const sx of [-1, 1]) { const gw = new THREE.Shape(); gw.moveTo(-nd / 2, 0); gw.lineTo(nd / 2, 0); gw.lineTo(0, 4.9); gw.closePath();   // the stone gable under each end of the roof
+        geo('ashlar', mUV(new THREE.ExtrudeGeometry(gw, { depth: 0.5, bevelEnabled: false }), 1 / 4.5).translate(0, 0, -0.25).rotateY(Math.PI / 2).translate(nx + sx * (nw / 2 - 0.25), T + nh, cz)); }
+      for (let k = 0; k < 5; k++) { const wx = nx - nw / 2 + 1.9 + k * 2.8;
+        if (k !== 2) { arch('dark', wx, T + 2.6, fz(nd) - 0.02, 0.9, 2.2); box('ashlar', 1.3, 0.2, 0.3, wx, T + 2.5, fz(nd) - 0.08); }
+        arch('dark', wx, T + 2.6, cz + nd / 2 + 0.02, 0.9, 2.2);
+        if (k < 4) { const bg = new THREE.BoxGeometry(0.7, 5.6, 0.9); { const p = bg.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0 && p.getZ(i) < 0) p.setZ(i, p.getZ(i) + 0.45); }
+          bg.computeVertexNormals(); bg.translate(wx + 1.4, T + 2.8, fz(nd) - 0.4); geo('ashlar', bg); } }
+      // the west door: oak in three stepped round arches, a step up to it
+      { const dx = nx - nw / 2 + 1.9 + 2 * 2.8, dz = fz(nd);
+        arch('ashlar', dx, T, dz - 0.34, 3.0, 2.6); arch('dark', dx, T, dz - 0.42, 2.4, 2.4); arch('wood', dx, T, dz - 0.36, 1.9, 2.3);
+        box('iron', 1.9, 0.07, 0.04, dx, T + 0.7, dz - 0.45); box('iron', 1.9, 0.07, 0.04, dx, T + 1.7, dz - 0.45); box('iron', 0.05, 2.9, 0.04, dx, T + 1.45, dz - 0.45);
+        box('ashlar', 3.6, 0.2, 1.0, dx, T + 0.1, dz - 0.7);
+        geo('dark', new THREE.CylinderGeometry(0.7, 0.7, 0.14, 20).rotateX(Math.PI / 2).translate(dx, T + 5.6, dz - 0.02)); }   // a round window over it
+      world.createCollider(RAPIER.ColliderDesc.cuboid(nw / 2, nh / 2, nd / 2).setTranslation(nx, T + nh / 2, cz));
+      // THE TOWER at the nave's east end: square, in three stages marked by string courses, paired belfry openings, a slate cap and a cross
+      const tx = 4.2, tw = 6.0, tH = 16.5;
+      box('ashlar', tw, tH, tw, tx, T + tH / 2, cz);
+      for (const sy of [5.4, 10.6, tH - 0.15]) box('ashlar', tw + 0.36, 0.3, tw + 0.36, tx, T + sy, cz);
+      for (const [ox, oz, ry] of [[0, -1, 0], [0, 1, 0], [-1, 0, Math.PI / 2], [1, 0, Math.PI / 2]]) {
+        for (const o of [-0.85, 0.85]) arch('dark', tx + ox * (tw / 2 + 0.02) + (ox ? 0 : o), T + 11.8, cz + oz * (tw / 2 + 0.02) + (oz ? 0 : o), 0.95, 2.3, ry);
+        arch('dark', tx + ox * (tw / 2 + 0.02), T + 6.6, cz + oz * (tw / 2 + 0.02), 0.6, 1.5, ry); }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) box('ashlar', 0.8, tH * 0.62, 0.8, tx + sx * (tw / 2 - 0.1), T + tH * 0.31, cz + sz * (tw / 2 - 0.1));   // clasping buttresses
+      geo('slate', new THREE.ConeGeometry((tw + 0.5) / Math.SQRT2, 4.6, 4, 1).rotateY(Math.PI / 4).translate(tx, T + tH + 2.3, cz));
+      box('iron', 0.12, 1.7, 0.12, tx, T + tH + 5.3, cz); box('iron', 0.9, 0.12, 0.12, tx, T + tH + 5.65, cz);
+      world.createCollider(RAPIER.ColliderDesc.cuboid(tw / 2, tH / 2, tw / 2).setTranslation(tx, T + tH / 2, cz));
+      // THE DORTER on the far side of the court: a long low range with small windows, its roof ridge running away from you
+      const rx = 11.2, rw = 5.6, rh = 4.4, rd = 9.6, rz = cz + 0.4;
+      box('ashlar', rw, rh, rd, rx, T + rh / 2, rz); gable('slate', rx, T + rh, rz, rw + 0.8, 3.2, rd + 0.6, true);
+      for (const sz of [-1, 1]) { const gw = new THREE.Shape(); gw.moveTo(-rw / 2, 0); gw.lineTo(rw / 2, 0); gw.lineTo(0, 3.0); gw.closePath();
+        geo('ashlar', mUV(new THREE.ExtrudeGeometry(gw, { depth: 0.4, bevelEnabled: false }), 1 / 4.5).translate(0, 0, -0.2).translate(rx, T + rh, rz + sz * (rd / 2 - 0.2))); }
+      for (let k = 0; k < 3; k++) arch('dark', rx - rw / 2 - 0.02, T + 1.5, rz - rd / 2 + 1.8 + k * 3.0, 0.6, 1.3, Math.PI / 2);
+      arch('wood', rx, T, rz - rd / 2 - 0.04, 1.2, 1.9); arch('dark', rx, T + 4.6, rz - rd / 2 - 0.02, 0.5, 1.0);
+      box('ashlar', 0.9, 1.6, 0.9, rx + 1.2, T + rh + 2.6, rz + 2.0);                                              // the warming house chimney
+      world.createCollider(RAPIER.ColliderDesc.cuboid(rw / 2, rh / 2, rd / 2).setTranslation(rx, T + rh / 2, rz));
+      // a well in the court, and a row of grave slabs under the nave wall
+      geo('ashlar', new THREE.CylinderGeometry(0.85, 0.95, 0.8, 18, 1, true).translate(1.5, T + 0.4, cz - 7.5)); geo('dark', new THREE.CylinderGeometry(0.8, 0.8, 0.05, 18).translate(1.5, T + 0.5, cz - 7.5));
+      for (const sx of [-1, 1]) box('wood', 0.14, 1.9, 0.14, 1.5 + sx * 0.9, T + 0.95, cz - 7.5); box('wood', 2.1, 0.14, 0.14, 1.5, T + 1.9, cz - 7.5);
+      world.createCollider(RAPIER.ColliderDesc.cylinder(0.5, 0.95).setTranslation(1.5, T + 0.5, cz - 7.5));
+      for (let k = 0; k < 4; k++) box('ashlar', 0.8, 0.14, 1.9, nx - 5.2 + k * 1.5, T + 0.07, fz(nd) - 2.6);
+    }
+    if (!JP && !AB) for (const [bx, bw, bh, bd] of [[-6, 14, 9, 10], [3.5, 7, 13, 7]]) {
       const tapered = new THREE.BoxGeometry(bw, bh, bd); { const pa = tapered.attributes.position;
         for (let i = 0; i < pa.count; i++) if (pa.getY(i) > 0) { pa.setX(i, pa.getX(i) * 0.93); pa.setZ(i, pa.getZ(i) * 0.93); } }
       tapered.translate(bx, T + bh / 2, cz); parts.white.push(tapered.toNonIndexed());
@@ -24317,7 +24444,7 @@ async function main() {
       world.createCollider(RAPIER.ColliderDesc.cuboid(bw / 2, bh / 2, bd / 2).setTranslation(bx, T + bh / 2, cz));
     }
     // a door up the court's steps, with a maroon curtain
-    if (!JP) box('maroon', 2.0, 3.0, 0.15, -6, T + 1.5, cz - 10 * 0.965 / 2 - 0.1);
+    if (!JP && !AB) box('maroon', 2.0, 3.0, 0.15, -6, T + 1.5, cz - 10 * 0.965 / 2 - 0.1);
     // stupas: white bells on square plinths with a gold spire, at the foot, half way and at the top
     // A CHORTEN, NOT A BLOB (2026-10-08): a white bell on one plinth read as
     // an igloo. A Tibetan chorten climbs in parts: a stepped lion-throne base,
@@ -24350,10 +24477,11 @@ async function main() {
       world.createCollider(RAPIER.ColliderDesc.cylinder(1.1 * s, 0.75 * s).setTranslation(x, y + 2.4 * s, z)); };
     if (JP) { lantern(-3.2, K.Z0 - 3, 1.0); lantern(3.2, K.Z0 - 3, 1.0); lantern(-11, K.Z1 + 4, 1.3); lantern(11, K.Z1 + 4, 1.3);
       for (let z = K.Z0 + 8; z < K.Z1 - 4; z += 11) for (const sx of [-1, 1]) lantern(sx * 2.6, z, 0.75); }
+    else if (AB) { highCross(-3.6, K.Z0 - 3, 1.0); highCross(3.6, K.Z0 - 3, 1.0); highCross(-12.5, K.Z1 + 2.5, 1.25); }
     else { stupa(-3.6, K.Z0 - 3, 1.0); stupa(3.6, K.Z0 - 3, 1.0); stupa(-11, K.Z1 + 4, 1.3); stupa(11, K.Z1 + 4, 1.3); }
     // the bell pavilion at the cliff edge: four red posts, a roof, a bronze bell
     const [blx, blz] = K.BELL;
-    for (const [px, pz] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) box(JP ? 'verm' : 'maroon', 0.24, 3.4, 0.24, blx + px, T + 1.7, blz + pz);
+    for (const [px, pz] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) box(JP ? 'verm' : AB ? 'wood' : 'maroon', 0.24, 3.4, 0.24, blx + px, T + 1.7, blz + pz);
     { const rf = new THREE.ConeGeometry(2.6, 1.4, 4, 1); rf.rotateY(Math.PI / 4); rf.translate(blx, T + 4.0, blz); parts.dark.push(rf.toNonIndexed());
       const fin = new THREE.CylinderGeometry(0.05, 0.16, 0.7, 8); fin.translate(blx, T + 5.0, blz); parts.gold.push(fin.toNonIndexed()); }
     box('wood', 2.8, 0.22, 0.22, blx, T + 3.25, blz);
@@ -24368,10 +24496,10 @@ async function main() {
       for (let i = 1; i < n2; i++) { const t = i / n2, pnt = a.clone().lerp(b, t); pnt.y -= Math.sin(t * Math.PI) * L * 0.06;
         flags.push({ p: pnt, c: flagCols[i % 5], ry: Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2 }); } };
     if (JP) for (let z = K.Z0 + 1; z < K.Z1 - 1; z += 2.2) torii(0, z, 3.6, 3.4, Math.max(K.crest(z), hAt(0, z)) + 0.05, false);
-    if (!JP) for (let z = K.Z0 + 4; z < K.Z1 - 2; z += 8) { const ya = Math.max(K.crest(z), hAt(-1.7, z)), yb = Math.max(K.crest(z + 6), hAt(1.7, z + 6));
+    if (!JP && !AB) for (let z = K.Z0 + 4; z < K.Z1 - 2; z += 8) { const ya = Math.max(K.crest(z), hAt(-1.7, z)), yb = Math.max(K.crest(z + 6), hAt(1.7, z + 6));
       box('wood', 0.1, 3.4, 0.1, -1.75, ya + 1.7, z); box('wood', 0.1, 3.4, 0.1, 1.75, yb + 1.7, z + 6);
       string(new THREE.Vector3(-1.75, ya + 3.3, z), new THREE.Vector3(1.75, yb + 3.3, z + 6)); }
-    if (!JP) for (let k = 0; k < 6; k++) string(new THREE.Vector3(3.5, T + 9.5, cz), new THREE.Vector3(-14 + k * 5.6, T + 0.4, K.Z1 + 1 + (k % 2) * 3));
+    if (!JP && !AB) for (let k = 0; k < 6; k++) string(new THREE.Vector3(3.5, T + 9.5, cz), new THREE.Vector3(-14 + k * 5.6, T + 0.4, K.Z1 + 1 + (k % 2) * 3));
     if (flags.length) { const fg = new THREE.PlaneGeometry(0.34, 0.4); fg.translate(0, -0.2, 0);
       const fm = new THREE.InstancedMesh(fg, M({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide }), flags.length);
       const MX = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(1, 1, 1), C = new THREE.Color();
@@ -24385,6 +24513,19 @@ async function main() {
     plasterT.repeat.set(2, 1.5);
     const mats = { stone: stoneM, white: M({ map: plasterT, color: 0xffffff, roughness: 0.9 }), maroon: M({ color: 0x7a1e1a, roughness: 0.8 }),
                    gold: M({ color: 0xd8a830, roughness: 0.3, metalness: 0.9 }), wood: M({ color: 0x5a3c24, roughness: 0.85 }), dark: M({ color: 0x2a2420, roughness: 0.9 }),
+                   // an abbey's ashlar: big squared blocks, lichen-greyed, coursed; welsh slate; wrought iron
+                   ashlar: M({ map: (() => { const t = tex(512, 512, (x, w, h) => { x.fillStyle = '#56534d'; x.fillRect(0, 0, w, h);
+                     for (let yy = 0, r = 0; yy < h; yy += 64, r++) for (let xx = -((r % 2) * 64); xx < w; ) { const bw = 96 + Math.floor(rk() * 3) * 32, l = 40 + rk() * 13;
+                       x.fillStyle = `hsl(${38 + rk() * 30},${3 + rk() * 6}%,${l}%)`; x.fillRect(xx + 3, yy + 3, bw - 5, 59);
+                       const g = x.createLinearGradient(0, yy, 0, yy + 64); g.addColorStop(0, 'rgba(255,250,235,0.10)'); g.addColorStop(1, 'rgba(0,0,0,0.16)'); x.fillStyle = g; x.fillRect(xx + 3, yy + 3, bw - 5, 59); xx += bw; }
+                     for (let i = 0; i < 9000; i++) { x.fillStyle = rk() < 0.5 ? `rgba(24,22,18,${rk() * 0.16})` : `rgba(235,228,205,${rk() * 0.10})`; x.fillRect(rk() * w, rk() * h, 1 + rk() * 3, 1 + rk() * 3); }
+                     for (let i = 0; i < 60; i++) { const px = rk() * w, py = rk() * h, r = 6 + rk() * 22, g = x.createRadialGradient(px, py, 0, px, py, r);   // lichen
+                       g.addColorStop(0, rk() < 0.5 ? 'rgba(150,150,96,0.34)' : 'rgba(196,186,150,0.30)'); g.addColorStop(1, 'rgba(150,150,96,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); } }, true);
+                     return t; })(), roughness: 0.95 }),
+                   slate: M({ map: (() => { const t = tex(256, 256, (x, w, h) => { x.fillStyle = '#2d3238'; x.fillRect(0, 0, w, h);
+                     for (let yy = 0, r = 0; yy < h; yy += 16, r++) for (let xx = -((r % 2) * 12); xx < w; xx += 24) { x.fillStyle = `hsl(${205 + rk() * 20},${6 + rk() * 8}%,${17 + rk() * 9}%)`; x.fillRect(xx + 1, yy + 1, 22, 15);
+                       x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(xx + 1, yy + 14, 22, 2); } }, true); return t; })(), roughness: 0.75 }),
+                   iron: M({ color: 0x1a1a1c, roughness: 0.6, metalness: 0.7 }),
                    verm: M({ color: 0xc23a1c, roughness: 0.55 }), black: M({ color: 0x1c1a19, roughness: 0.8 }), glow: M({ color: 0xfff0c8, emissive: 0xffb050, emissiveIntensity: 1.6 }) };
     for (const k of Object.keys(parts)) if (parts[k].length) { const mesh = new THREE.Mesh(mergeGeometries(parts[k]), mats[k]); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); }
     // cloud lying across the slope below the summit
@@ -24398,7 +24539,10 @@ async function main() {
       sp.position.set(x, K.TOP * (0.38 + rk() * 0.2), z); const sc = 18 + rk() * 26; sp.scale.set(sc * 1.8, sc * 0.7, 1); scene.add(sp); clouds.push(sp); }
     let near = 0;
     window.__monkTick = (t, dt) => {
-      for (let i = 0; i < clouds.length; i++) clouds[i].position.x += Math.sin(i) * dt * 0.4;
+      // (2026-12-10) a cloud the camera is inside is a white screen: one thins to nothing as the eye comes within its own width
+      for (let i = 0; i < clouds.length; i++) { const c = clouds[i]; c.position.x += Math.sin(i) * dt * 0.4;
+        if (c.userData.o0 === undefined) c.userData.o0 = c.material.opacity;
+        const dc = c.position.distanceTo(camera.position), k = Math.max(0, Math.min(1, (dc - c.scale.x * 0.45) / (c.scale.x * 0.6))); c.material.opacity = c.userData.o0 * k * k * (3 - 2 * k); }
       const pp = playerObj.position, d = Math.hypot(pp.x - blx, pp.z - blz);
       near = Math.max(0, Math.min(1, near + (d < 4 ? dt : -dt * 0.3)));
       bellPivot.rotation.x = Math.sin(t * 2.2) * (0.04 + near * 0.32);
@@ -26926,7 +27070,11 @@ async function main() {
       if (evTimer.left <= 0) {
         const z = evTimer; evTimer = null;
         window.__evTimerEl.remove(); window.__evTimerEl = null;
-        if (z.onZero === 'lose') doLose(z.label); else doWin();
+        // (2026-12-10) the losing line says what happened, not the gauge's name
+        const _zl = String(z.label || '').toLowerCase();
+        if (z.onZero === 'lose') doLose(/^(air|fuel|battery|torch|lantern oil|candle|light)$/.test(_zl) ? `Out of ${_zl}.` : _zl === 'time left' ? 'Out of time.'
+          : /^(the tide|the storm|dawn|sunrise|sunset|dusk|nightfall|dark|midnight|noon|closing time|last orders|curfew|the flood|the lava)$/.test(_zl) ? `${z.label} came too soon.`
+          : /^(the bell|the clock|the alarm)$/.test(_zl) ? `${z.label} rang too soon.` : /^(the train|the ferry|the bus)$/.test(_zl) ? `${z.label} left without you.` : z.label); else doWin();
         return;
       }
     }
@@ -28671,6 +28819,9 @@ async function main() {
     }
     wp2.visible = false; wp3.visible = false;
     window.__wpnModels = wGroups;
+    // (2026-12-10) the hero's model can arrive after the arsenal was set up, and the blade then showed in a
+    // hand that was meant to be empty (a beekeeper who only dodges the bear): empty hands are empty here too
+    try { if (NO_ARMS) for (const g3 of wGroups) g3.visible = false; } catch (e) {}
     // A SWORD IS A SWORD'S LENGTH (2026-10-11): the weapons are made in
     // metres, but the hand bone carries the rig's own scale, and a generated
     // gladiator's 0.62 m blade came out 1.8 m, longer than his legs, dragging
@@ -29004,6 +29155,12 @@ async function main() {
     ? SPEC.player.attack
     // a hull is not handed a blade because sharks swim nearby: a ship fights
     // only when its spec gave it guns, and otherwise it outsails them
+    // (2026-12-10) "a beekeeper gathers honey from six hives while a bear prowls" put a sword in the
+    // beekeeper's hand. What only prowls, lurks or gives chase is kept away from, not fought: where the
+    // sentence asks for no fight and no step of the game is one, the hero stays unarmed and dodges
+    : (hostilesExist && !(SPEC.objectives || []).some(o => /^(defeat|eliminate|hunt|survive|defend)$/.test(o.kind))
+        && /\b(prowl\w*|lurk\w*|stalk\w*|roam\w*|gives? chase|chas(?:es|ing) (?:you|him|her|them)|sneak\w* past|hid(?:e|es|ing) from|avoid\w*|without waking|watch(?:es|ing)? out for)\b/.test(String(SPEC.prompt || '').toLowerCase())
+        && !/\b(fight\w*|battl\w*|slay\w*|kill\w*|defeat\w*|attack\w*|hunt\w*|swords?|defend\w*|duel\w*|shoot\w*|warriors?|knights?|soldiers?)\b/.test(String(SPEC.prompt || '').toLowerCase())) ? 'none'
     : (hostilesExist && !SPEC.player.buoyant ? (/^(ranger|hunter|archer)$/.test(String((SPEC.player && SPEC.player.name) || '').toLowerCase().trim()) ? 'ranged' : 'melee') : 'none');
   if (ATTACK !== 'none') {
     const hint = document.querySelector('#hud .hint');
@@ -29146,7 +29303,9 @@ async function main() {
     Object.assign(WEAPONS[0], { name: 'Scare', icon: '\u{1F47B}', desc: 'drift up close and press F' });
   window.__heroGun = ROLE_PICK === 'pistol' ? 'pistol'      // the guide tells a gunman to aim, not to strike
     : (SPEC.player && SPEC.player.attack === 'ranged' && _craft) ? 'guns' : null;
-  const NO_ARMS = (!ROLE_PICK && !_hostile) || !!TRAP;   // (2026-10-13) a trapped climber carries nothing to fight with
+  const NO_ARMS = (!ROLE_PICK && (!_hostile || ATTACK === 'none')) || !!TRAP;   // (2026-12-10) and a hero who will not fight what prowls holds nothing either   // (2026-10-13) a trapped climber carries nothing to fight with
+  // (the blade was made further up, before this was known, and where nothing can be attacked nothing below hides it)
+  if (NO_ARMS && window.__wpnModels) window.__wpnModels.forEach(g3 => { g3.visible = false; });
   let weaponIdx = (ATTACK !== 'none' && ROLE_PICK === 'pistol') ? 1 : 0, aimT = 0;
   const shells = [], blasts = [];
   // BLAST FX ARE POOLED, NOT CREATED (2026-08-07). Adding a PointLight
@@ -33826,6 +33985,25 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       // a hull heels a little into a turn; it does not pitch like a fish
       holder.rotation.x = BUOYANT ? 0 : leanP;
       holder.rotation.z = BUOYANT ? leanR * 0.45 : leanR;
+      // A PERSON SWIMS LYING IN THE WATER (2026-12-11): a diver stood bolt upright on nothing and ran on the
+      // spot whether he moved or not (the pace handed to his legs was his top speed, always). Someone with
+      // arms and legs lies forward along the way they are going and kicks; rising, the body tips up toward
+      // the surface, diving it tips down; still, they hang upright and tread water. The kick is the walk's
+      // legs at a swimmer's beat, the arms kept in to the sides, the way a diver fins
+      if (!BUOYANT && window.__personSwims === undefined) {
+        let _hb = false; try { holder.traverse(o => { if (o.isBone && /hand_R/i.test(o.name)) _hb = true; }); } catch (e) {}
+        window.__personSwims = _hb && !!(actions && actions.__walk);
+      }
+      if (!BUOYANT && window.__personSwims) {
+        const _mvK = horiz > 0.05 ? 1 : Math.abs(vv) > 0.05 ? 0.35 : 0;
+        window.__swimK = THREE.MathUtils.damp(window.__swimK || 0, _mvK, 3.2, dt);
+        const _prone = 1.32 * window.__swimK - THREE.MathUtils.clamp(vv * 0.16, -0.38, 0.5) * (0.4 + 0.6 * window.__swimK);
+        window.__swimP = THREE.MathUtils.damp(window.__swimP || 0, _prone, 4, dt);
+        holder.rotation.x = window.__swimP + Math.sin(performance.now() / 520) * 0.035;
+        holder.rotation.z = leanR * 1.3 + Math.sin(performance.now() / 430) * 0.05 * window.__swimK;      // the roll of the kick
+        speed = horiz > 0.05 ? Math.min(horiz, 1.35 + (mv.run ? 0.9 : 0)) : Math.abs(vv) > 0.05 ? 0.7 : 0;   // the legs' pace: a kick, not a sprint
+        window.__swimState = { prone: +holder.rotation.x.toFixed(2), k: +window.__swimK.toFixed(2), legs: +speed.toFixed(2) };
+      }
     } else {
       if (VIEW === 'side') {
         // side-scroller: A/D (or ←→) run the lane, Space jumps — W/S unused
@@ -33859,8 +34037,21 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       }
       // GRAMMAR: jump — grounded Space gives a real ballistic arc through the
       // same collider (platformers unlock from this one verb)
-      if (gameStarted && keys.Space && kcc.computedGrounded() && downT <= 0) { vy = 7.2; sfx('step'); }
-      vy = Math.max(vy - 9.81 * dt, -25);
+      // A JUMP HAS WEIGHT (2026-12-11). Every jump was the same jump: 2.4 m up and a second and a half in
+      // the air whether Space was tapped or held, falling as slowly as it rose, and with Space held the
+      // hero hopped again the frame it landed. Measured, then rebuilt on what a jump is made of:
+      //   - it is asked for by a press, not by a held key (one press, one jump)
+      //   - a press a moment early is remembered and a step off an edge is forgiven (0.14 s and 0.12 s)
+      //   - let go on the way up and the rise is cut short: a tap is a hop, a hold is the full jump
+      //   - the fall is heavier than the rise, so the body comes down like a body and not like a balloon
+      // A platformer's islands are spaced for the old arc, so a platform world keeps it exactly.
+      const _gr0 = kcc.computedGrounded(), _spNow = !!keys.Space, _spEdge = _spNow && !_spaceWas; _spaceWas = _spNow;
+      const _PF = VIEW === 'side' || !!(SPEC.world && SPEC.world.platforms);
+      _coyote = _gr0 ? 0.12 : Math.max(0, _coyote - dt);
+      _jumpBuf = _spEdge ? 0.14 : Math.max(0, _jumpBuf - dt);
+      if (gameStarted && downT <= 0 && (_PF ? (_spNow && _gr0) : (_jumpBuf > 0 && _coyote > 0 && vy <= 0.5))) { vy = _PF ? 7.2 : 6.5; _jumpBuf = 0; _coyote = 0; sfx('step'); }
+      { let _g = 9.81; if (!_gr0 && !_PF) { if (vy > 0 && !_spNow) _g *= 2.6; else if (vy <= 0) _g *= 1.65; }
+        vy = Math.max(vy - _g * dt, -28); }
       // airborne body language: tilt back on the rise, forward into the fall —
       // the cheap half of jump articulation until the jump clip lands
       const airTilt = kcc.computedGrounded() ? 0
@@ -33872,22 +34063,47 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       // THE WALK RAMPS (2026-09-22): full speed in the first frame and a dead
       // stop in the next read as a puppet. Speed eases up over a third of a
       // second and down a little faster, along the last direction held.
-      if (dir.lengthSq() > 1e-4) { _wdir.copy(dir); _mmWantYaw = Math.atan2(dir.x, dir.z); }
-      const wantV = speed * _aimK;
+      // MOMENTUM (2026-12-11). Measured: from a flat-out run the hero stopped in 0.4 m, turned about in a
+      // tenth of a second, and steered in mid-air as freely as on the ground. A body carries its speed:
+      //   - a run takes a few strides to stop, and more the faster it was going
+      //   - turned about at speed, the feet dig in and skid to a stop before the body goes the other way
+      //   - at speed the heading swings round in an arc, at a walk it still turns on the spot
+      //   - in the air the body keeps the speed and heading it left the ground with, steered only a little
+      //   - a slope under the feet slows the climb and quickens the descent
+      const _airb = !_gr0 && _coyote <= 0 && !_PF, _hasDir = dir.lengthSq() > 1e-4;   // (in the air for more than a stride: a run downhill skims the ground between steps and is not a flight)
+      let _wantScale = 1;
+      if (_hasDir) {
+        _mmWantYaw = Math.atan2(dir.x, dir.z);
+        const _dot = _wdir.x * dir.x + _wdir.z * dir.z;
+        if (_PF || walkV < 0.4) { _wdir.copy(dir); _skidT = 0; }
+        else if (_airb) { _wdir.lerp(dir, 1 - Math.exp(-1.6 * dt)).normalize(); }
+        else if (_dot < -0.35 && walkV > Math.max(1.6, P.walk_speed * 0.9)) { _skidT = 0.25; _wantScale = 0; }      // the skid: brake first
+        else if (_skidT > 0 && walkV > 1.0) { _skidT -= dt; _wantScale = 0; }
+        else { _skidT = 0; const _tk = 16 / (1 + Math.max(0, walkV - P.walk_speed) * 0.22);                        // the faster, the wider the arc
+          if (_dot < -0.9) _wdir.copy(dir); else _wdir.lerp(dir, 1 - Math.exp(-_tk * dt)).normalize(); }
+      } else _skidT = 0;
+      let _slopeK = 1;
+      if (_gr0 && !_PF && !INTERIOR && _hasDir) {
+        const _bt = body.translation(), _ft = _bt.y - capHalf - capR, _h0 = hAt(_bt.x, _bt.z);
+        if (Math.abs(_ft - _h0) < 0.4) { const _rise = hAt(_bt.x + _wdir.x * 0.8, _bt.z + _wdir.z * 0.8) - hAt(_bt.x - _wdir.x * 0.2, _bt.z - _wdir.z * 0.2);
+          _slopeK = _rise > 0.08 ? Math.max(0.6, 1 - (_rise - 0.08) * 0.75) : _rise < -0.1 ? Math.min(1.12, 1 - (_rise + 0.1) * 0.3) : 1; }
+      }
+      window.__moveState = { skid: _skidT > 0, slope: +_slopeK.toFixed(2), air: _airb, coyote: +_coyote.toFixed(2) };
+      const wantV = speed * _aimK * _wantScale * _slopeK;
       if (MM) {
         // THE BODY CURVES (2026-10-03): with motion matching the velocity
         // eases as a vector, so a change of direction is an arc a person
         // could run (and the database has run), not a turn on a dime; the
         // pace eases as before
         _mmWant.set(dir.lengthSq() > 1e-4 ? dir.x : 0, 0, dir.lengthSq() > 1e-4 ? dir.z : 0).multiplyScalar(wantV);
-        const _mr = wantV > walkV ? 7 : 10;
+        const _mr = _airb ? (wantV > walkV ? 2.2 : 0.5) : wantV > walkV ? 7 : _skidT > 0 ? 9 : walkV > P.walk_speed * 1.5 ? 5.5 : 10;
         _mmV.x = THREE.MathUtils.damp(_mmV.x, _mmWant.x, _mr, dt);
         _mmV.z = THREE.MathUtils.damp(_mmV.z, _mmWant.z, _mr, dt);
         walkV = Math.hypot(_mmV.x, _mmV.z);
         if (walkV > 1e-3) _wdir.set(_mmV.x / walkV, 0, _mmV.z / walkV);
         if (walkV < 0.02 && wantV === 0) { walkV = 0; _mmV.set(0, 0, 0); }
       } else {
-        walkV = THREE.MathUtils.damp(walkV, wantV, wantV > walkV ? 9 : 14, dt);
+        walkV = THREE.MathUtils.damp(walkV, wantV, _airb ? (wantV > walkV ? 2.6 : 0.5) : wantV > walkV ? 9 : _skidT > 0 ? 9 : walkV > P.walk_speed * 1.5 ? 6 : 14, dt);
         if (walkV < 0.02 && wantV === 0) walkV = 0;
       }
       speed = walkV;
@@ -33982,7 +34198,10 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (LD.phase === 'up') LD.u = Math.min(1, LD.u + dt / 7);
       if (LD.phase === 'up' && LD.u >= 1) { LD.phase = 'cat'; LD.cu = 0; }
       if (LD.phase === 'cat') { LD.cu = Math.min(1, LD.cu + dt / 1.1); if (LD.cu >= 1) { LD.phase = 'down'; popText('Got you!', '#ffd27a'); try { sfx('pickup'); } catch (e) {} } }
-      if (LD.phase === 'down') { LD.u = Math.max(0, LD.u - dt / 6); if (LD.u <= 0) { LD.phase = 'done'; if (live) advanceStep(); } }
+      if (LD.phase === 'down') { LD.u = Math.max(0, LD.u - dt / 6); if (LD.u <= 0) {
+        const _n = (LD.cats || []).length, _left = _n - ((LD.saved || 0) + 1);
+        if (_left > 0) { LD.saved = (LD.saved || 0) + 1; LD.phase = 'rest'; popText(_left === 1 ? 'One more up there. Back up the ladder.' : _left + ' more up there. Back up the ladder.', '#ffd27a'); }   // (2026-12-10) one ride for each of them
+        else { LD.phase = 'done'; if (live) advanceStep(); } } }
       const riding = LD.phase === 'up' || LD.phase === 'cat' || LD.phase === 'down';
       if (!LD.hintEl) { LD.hintEl = document.createElement('div'); LD.hintEl.style.cssText = 'position:fixed;left:50%;bottom:21%;transform:translateX(-50%);padding:6px 14px;border-radius:6px;background:rgba(14,10,8,.62);color:#ffe6c8;font:600 15px var(--f-ui, system-ui);pointer-events:none;display:none;z-index:30'; document.body.appendChild(LD.hintEl); }
       const hint = LD.phase === 'rest' ? (live && near ? 'Press E to raise the ladder' : '') : LD.phase === 'up' ? 'Raising the ladder' : '';
@@ -33992,7 +34211,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         modelYaw = dampAngle(modelYaw, LD.faceYaw, 8, dt);
         LD._tgt = { x: LD.basket.x, y: LD.basket.y + 0.1 + _hOff, z: LD.basket.z };
       } else LD._tgt = null;
-      window.__ladderState = { phase: LD.phase, u: +LD.u.toFixed(2) };
+      window.__ladderState = { phase: LD.phase, u: +LD.u.toFixed(2), saved: LD.saved || 0, of: (LD.cats || []).length };
     }
     if (BELLY && gameStarted) {
       const _sl = !!(mv.run && mv.mag > 0.2);
@@ -34131,7 +34350,9 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     const cm = kcc.computedMovement();
     {   // a hard landing has weight: the camera dips by how hard, and springs back
       const _gNow = kcc.computedGrounded();
-      if (_gNow && !_wasG && vy < -4.5) { landDipA = Math.min(0.30, -vy * 0.028); landDipPeak = Math.max(landDipPeak, landDipA); }
+      if (_gNow && !_wasG && vy < -4.0) { landDipA = Math.min(0.30, -vy * 0.028); landDipPeak = Math.max(landDipPeak, landDipA); }
+      // (2026-12-11) and a long drop is landed on bent knees: it takes most of the run out of the legs
+      if (_gNow && !_wasG && vy < -11) { const _k = Math.max(0.35, 1 - (-vy - 11) * 0.06); walkV *= _k; try { _mmV.multiplyScalar(_k); } catch (e) {} }
       _wasG = _gNow;
     }
     if (kcc.computedGrounded()) vy = 0;

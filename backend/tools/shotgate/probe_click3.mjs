@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ headless:'new', executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe', args:['--use-angle=d3d11','--enable-unsafe-swiftshader','--window-size=1280,760'] });
+const p = await b.newPage(); await p.setViewport({ width:1280, height:760 });
+await p.goto('http://127.0.0.1:8790/?fresh=1&nointro=1', { waitUntil:'domcontentloaded' }); await new Promise(r=>setTimeout(r,4500));
+await p.mouse.click(640, 380); await new Promise(r=>setTimeout(r,300));
+await p.keyboard.press('Digit2'); await p.keyboard.press('Tab'); await new Promise(r=>setTimeout(r,900));
+const before = await p.evaluate(() => { const F = window.__factory, TY = F.TYPES; const out = []; F.cells.forEach((f, fi) => f.forEach((col, i) => col.forEach((c, j) => { if (c.t === TY.BELT) out.push([fi, i, j]); }))); return out; });
+const t = await p.evaluate(() => { const F = window.__factory; const sc = F.screenOf(0, 12, 9); return { x: Math.round(sc[0]), y: Math.round(sc[1]) }; });
+await p.mouse.click(t.x, t.y); await new Promise(r=>setTimeout(r,400));
+const after = await p.evaluate(() => { const F = window.__factory, TY = F.TYPES; const out = []; F.cells.forEach((f, fi) => f.forEach((col, i) => col.forEach((c, j) => { if (c.t === TY.BELT) out.push([fi, i, j]); }))); return out; });
+const added = after.filter(a => !before.some(b => b[0] === a[0] && b[1] === a[1] && b[2] === a[2]));
+console.log('clicked at', t, '| new belts at', JSON.stringify(added));
+const cam = await p.evaluate(() => { const c = window.__camera; const F = window.__factory; const w = F.tileWorld(0, 12, 9); return { pos: c.position.toArray().map(v => +v.toFixed(1)), fov: c.fov, aspect: +c.aspect.toFixed(3), tile: w.map(v => +v.toFixed(1)), added: null }; });
+console.log('camera', JSON.stringify(cam));
+const where = await p.evaluate(a => { const F = window.__factory; return a.map(t => F.screenOf(t[0], t[1], t[2]).map(v => Math.round(v))); }, added);
+console.log('the new belt projects to', JSON.stringify(where));
+await b.close();

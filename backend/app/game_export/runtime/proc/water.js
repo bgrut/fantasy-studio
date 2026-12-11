@@ -33,6 +33,12 @@ const LOOKS = {
   // (2026-11-09) a creek is a hand to a knee deep and clear: you see its pebbles through it, the colour is the
   // bed's and a little peat, and it runs. As a lake it held the whole overcast sky and read as wet concrete
   creek: { col: 0x262a18, opacity: 0.55, rough: 0.22, env: 0.2, ripple: 0.3, scale: 1.0, weed: 0, speed: 2.4, creek: 1 },
+  // (2026-11-17) a river runs: no surf lies along its banks. As a lake, a broken line of foam ran down both
+  // sides of it the whole way and read as frost on an autumn day. Shaded as a creek, deeper and darker
+  // its bank a narrow band of dark wet stones (a creek's pale gravel, metres wide on a river's sloping bed, read
+  // as a concrete kerb), its riffles faint and its glints spread (sun on them read as floes of ice)
+  river: { col: 0x16302c, opacity: 0.86, rough: 0.2, env: 0.45, ripple: 0.2, scale: 0.9, weed: 0, speed: 1.8, creek: 1,
+           bed: 'vec3(0.13, 0.12, 0.085)', bedD: 0.22, rif: 0.08, rifR: 0.3 },
 };
 
 /** the kind of water a world's words ask for */
@@ -162,10 +168,10 @@ float wave(vec2 p){
     // (2026-11-09) a creek: clear over its gravel at the edge, peat-dark in the run, and the run's riffles catch
     // the light in short broken glints, not a band of surf along a beach
     float rif = smoothstep(0.62, 0.9, wn(vWPos.xz * vec2(2.3, 0.9) + vec2(uTime * 0.9, uTime * 0.25)) * 0.7 + br * 0.45);
-    diffuseColor.rgb = mix(vec3(0.30, 0.29, 0.22), diffuseColor.rgb, smoothstep(0.0, 0.45, dep));
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.58, 0.54), rif * smoothstep(0.08, 0.3, dep) * 0.22);
+    diffuseColor.rgb = mix(${L.bed || 'vec3(0.30, 0.29, 0.22)'}, diffuseColor.rgb, smoothstep(0.0, ${(L.bedD || 0.45).toFixed(2)}, dep));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.58, 0.54), rif * smoothstep(0.08, 0.3, dep) * ${(L.rif || 0.22).toFixed(2)});
     diffuseColor.a *= mix(0.35, 1.0, smoothstep(0.0, 0.5, dep)) * smoothstep(0.0, 0.06, dep);
-    roughnessFactor = mix(roughnessFactor, 0.12, rif * 0.5);` : `
+    roughnessFactor = mix(roughnessFactor, ${(L.rifR || 0.12).toFixed(2)}, rif * 0.5);` : `
     // the shallows take the bed's colour, the edge goes clear, and foam lies
     // in a broken line just off the bank, breathing with the ripples
     diffuseColor.rgb = mix(vec3(0.24, 0.27, 0.2), diffuseColor.rgb, smoothstep(0.0, 1.1, dep));

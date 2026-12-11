@@ -1736,6 +1736,26 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     if not spec.win_text or "collect" in (spec.win_text or "").lower():
                         spec.win_text = f"You rescued the {_who}!"
                     job.setdefault("notes", []).append(f"rescue: the {_who} waits at the end; reaching them wins")
+                # SEVERAL TO BRING DOWN (2026-12-10): "a firefighter rescues three cats from a burning
+                # apartment block" read "Bring apartment block down from the burning window", with the cats
+                # as three pickups lying in the street. A number of them is that many at the window, and the
+                # ladder goes up once for each
+                _WN = {"two": 2, "three": 3, "four": 4}
+                _cn = _cre2.search(r"\b(?:rescue|rescues|rescuing|save|saves|saving)\s+(\d|two|three|four)\s+(?:(?:trapped|stranded|stuck|little|frightened|scared)\s+)?([a-z]+)", _cp2)
+                if (_cn and not _cm and getattr(spec, "genre", "") != "factory"
+                        and _cre2.search(r"\b(burning|on fire|ablaze|blaz\w+|in flames)\b", _cp2)
+                        and _cre2.search(r"\b(buildings?|apartments?|blocks?|houses?|towers?|flats?|tenements?|hotels?|offices?|windows?|skyscrapers?)\b", _cp2)):
+                    from app.game_export.spec import ObjectiveSpec as _RSO, EntitySpec as _RSE
+                    _n = max(2, min(4, int(_cn.group(1)) if _cn.group(1).isdigit() else _WN[_cn.group(1)]))
+                    _many = _cn.group(2)
+                    _one = {"children": "child", "people": "person", "puppies": "puppy", "babies": "baby", "men": "man", "women": "woman"}.get(
+                        _many, _many[:-1] if _many.endswith("s") and not _many.endswith("ss") else _many)
+                    _keep = [o for o in spec.objectives if o.kind in ("defeat", "eliminate", "hunt", "survive")]
+                    spec.objectives = _keep + [_RSO(kind="reach", label=f"the {['', '', 'two', 'three', 'four'][_n]} {_many}", count=1)]
+                    spec.entities = [e for e in spec.entities if not _cre2.search(r"\b" + _one, (e.name or "").lower())]
+                    spec.entities.append(_RSE(name=_one, behavior="static", count=_n, speed=0.0, height_m=library.default_height(_one) if hasattr(library, "default_height") else 1.7))
+                    spec.win_text = f"All {['', '', 'two', 'three', 'four'][_n]} {_many} are down and safe!"
+                    job.setdefault("notes", []).append(f"rescue: {_n} {_many} at the burning window; the ladder goes up once for each")
             except Exception as _rse:
                 job.setdefault("notes", []).append(f"rescue rule skipped: {_rse}")
             # A WESTERN HAS A SHERIFF (2026-10-06): "a wild west sheriff stops
@@ -2354,7 +2374,14 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 spec.world.weather = "none"
                 job.setdefault("notes", []).append("the deep: no sunlight comes down here; the creatures light it")
             job.setdefault("notes", []).append("under the sea: a seabed under the water, the hero swims")
-        if (getattr(spec.world, "archetype", "plain") == "cave"
+        # A TOMB YOU GO DOWN INTO IS UNDERGROUND (2026-12-10): "an archaeologist descends into an egyptian
+        # tomb by torchlight to find the golden sarcophagus past three traps" was open dunes at night with
+        # a well where the sarcophagus should be. The tomb was only built when the sentence also said cave
+        # or underground; a pharaoh's tomb, a burial chamber or the inside of a pyramid is under the ground
+        _etomb = bool(_fre.search(r"\b(egypt\w*|pharaoh\w*|hieroglyph\w*|mumm(?:y|ies)|nile|sarcophag\w*|valley of the kings|tutankhamun|anubis)\b", _ptl)
+                      and _fre.search(r"\b(tombs?|burial chambers?|sarcophag\w*|(?:inside|into|within|under|beneath)\s+(?:a\s+|an\s+|the\s+)?(?:great\s+|ancient\s+)?pyramid)\b", _ptl)
+                      and not _fre.search(r"\b(outside|in front of|entrance to|at the foot of|museum|exhibit\w*)\b", _ptl))
+        if (getattr(spec.world, "archetype", "plain") == "cave" and not _etomb
                 and not _fre.search(r"\b(caves?|caverns?|grottos?|grottoes|underground|subterranean|catacombs?|mines?|tunnels?|crypts?|lairs?|dens?)\b", _ptl)):
             spec.world.archetype = "plain"
             job.setdefault("notes", []).append("not a cave: the sentence names none")
@@ -2365,7 +2392,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # (level.py carves it, proc/cave.js roofs and lights it).
         if (base_spec is None and getattr(spec.world, "archetype", "plain") not in ("volcano", "archipelago")
                 and spec.world.sky != "space" and "underwater" not in (spec.world.name or "").lower()
-                and _fre.search(r"\b(caves?|caverns?|grottos?|grottoes|underground|subterranean|catacombs?)\b", _ptl)):
+                and (_etomb or _fre.search(r"\b(caves?|caverns?|grottos?|grottoes|underground|subterranean|catacombs?)\b", _ptl))):
             spec.world.archetype = "cave"
             spec.world.sky = "night"
             spec.world.weather = "none"
@@ -2698,6 +2725,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     (r"\b(street rac\w*|racers?|drift\w*|tuner|car meet|getaway driver)\b", "street racer"),
                     (r"\b(canyoneer\w*|slot canyons?|rock climb\w*|lone climber|climber trapped|trapped climber)\b", "canyoneer"),
                     # a heist is played by a thief, not an explorer (2026-10-10)
+                    # (2026-12-11) "a train robber leaps between the carriages of a steam train" was the explorer in
+                    # a safari hat: whoever robs a train, a stagecoach or a frontier bank is the outlaw
+                    (r"\b(train robber\w*|rob(?:s|bing)? (?:a |the )?(?:train|stagecoach)|stagecoach robber\w*|outlaws?|desperados?|bandits?|highwaym[ae]n)\b", "outlaw"),
                     (r"\b(heist|steal|stealing|thief|burglar|burgle|robbery|safecracker|sneak in|break in)", "burglar"),
                     # a cyberpunk runner wears a dark hoodie, not safari khaki (2026-10-11)
                     (r"\b(hacker|hacking|cyberpunk|netrunner|cyber ?city|neon city|dystopian city)\b", "thug"),
@@ -2775,6 +2805,28 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # garden. In a toon, anime or clay game a person is made in that look,
         # once, under its own name ("toon gardener"); the role the runtime reads
         # (weapons, flight, the guide's lines) stays the plain one.
+        # THE HERO IS THE SENTENCE'S WHOLE NAME FOR THEM (2026-12-10): "a mail carrier delivers five letters"
+        # came back from the planner as a hero called "carrier", which the library does not know, so one
+        # was made: a silver lump shaped like a van, lying on its side in the snow. Where the planner kept
+        # only the last word of a two-word role the sentence uses, and the library knows the two-word role,
+        # that is who is cast. And a mail carrier is the postman (his own model's head has no sides)
+        try:
+            _wl0 = (want or "").lower().strip()
+            if _wl0 and " " not in _wl0:
+                _cw = _fre.search(r"\b([a-z]+)[ -]" + _fre.escape(_wl0) + r"s?\b", (req.prompt or "").lower())
+                if _cw and library.resolve(f"{_cw.group(1)} {_wl0}") and not (BACKEND_ROOT / "assets" / "library" / f"{_wl0}_anim.glb").exists():
+                    want = f"{_cw.group(1)} {_wl0}"
+                    spec.player.name = want
+                    cast = want
+                    pattern = guess_pattern(want)
+                    job.setdefault("notes", []).append(f"hero named in full: '{want}' (the planner had kept only '{_wl0}')")
+            _STANDIN = {"mail carrier": "postman", "letter carrier": "postman", "mailman": "postman", "postal worker": "postman", "postwoman": "postman"}
+            if (want or "").lower().strip() in _STANDIN:
+                want = _STANDIN[(want or "").lower().strip()]
+                cast = want
+                pattern = guess_pattern(want)
+        except Exception as _hne:
+            job.setdefault("notes", []).append(f"hero name rule skipped: {_hne}")
         _LOOK = {"cartoon": "toon", "kawaii": "toon", "comic": "toon", "storybook": "toon",
                  "watercolor": "toon", "anime": "anime", "claymation": "clay"}.get(spec.style or "")
         if (_LOOK and pattern == "biped" and want and not want.startswith(_LOOK + " ")
@@ -3375,7 +3427,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 _hpw = _hre.sub(r"\bsnow[ -]?(?:board\w*|mobiles?|plou?ghs?|plows?|m[ae]n|shoes?|leopards?|owls?|globes?|white|drops?|cones?)\b", " ", _hp)
                 _wx = ("snow" if _hre.search(r"\b(snow\w*|blizzard\w*|snowfall|falling snow|sleet)\b", _hpw)
                        # (2026-10-22) "keeps the light burning through a hurricane" stood in sunshine
-                       else "rain" if _hre.search(r"\b(rain\w*|storm\w*|downpour|drizzl\w*|thunder\w*|monsoon|showers?|hurricanes?|typhoons?|cyclones?|tempest\w*|gales?|squalls?)\b", _hp)
+                       # (2026-12-11) to storm a place is to take it, not weather: "a knight storms a castle gatehouse" rained
+                       else "rain" if _hre.search(r"\b(rain\w*|storm\w*|downpour|drizzl\w*|thunder\w*|monsoon|showers?|hurricanes?|typhoons?|cyclones?|tempest\w*|gales?|squalls?)\b",
+                                                  _hre.sub(r"\bstorm(?:s|ed|ing)?\s+(?:in(?:to)?\s+|through\s+|up\s+|out\s+|off\s+)?(?:a|an|the|his|her|their|its)\s+(?!storm)", " ", _hp))
                        else None)
                 if _wx and spec.world.weather != _wx and spec.world.sky not in ("space", "mars"):
                     job.setdefault("notes", []).append(f"weather {spec.world.weather} -> {_wx} (the sentence says so)")
@@ -4255,6 +4309,35 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 continue
             sane.append(ob)
         spec.objectives = sane
+        # A DEADLINE THE SENTENCE SETS IS KEPT (2026-12-10): "a deep sea diver ... recovers the captain's
+        # chest before the air runs out" was planned as "survive air", which was dropped for want of an
+        # enemy, and the dive had all the time in the world. What a sentence says must be done before
+        # (the air runs out, closing time, midnight, the tide, the bell) is a clock on the screen, sized to
+        # the work, and running out of it loses the game
+        try:
+            import re as _dre
+            _dp = (req.prompt or "").lower()
+            _dm = (_dre.search(r"\bbefore (?:the |his |her |their |your )?(air|oxygen|breath|tank|fuel|battery|batteries|torch|lantern|candle|light|time|tide|storm|dawn|sunrise|sunset|dusk|nightfall|dark|midnight|noon|closing time|the bell|bell|clock|alarm|guards?|train|ferry|bus|flood|lava|ice|snow|rain)"
+                               r"(?:\s+(?:runs? out|runs? dry|is gone|dies|goes out|burns? out|comes? in|rises?|hits?|arrives?|breaks?|falls?|tolls?|rings?|strikes?(?: \w+)?|leaves?|departs?|returns?|melts?|sets?|closes?|wake\w*))?\b", _dp)
+                   or _dre.search(r"\bbefore (closing|last orders|curfew|the deadline|the timer|time runs out|it is too late|it's too late)\b", _dp))
+            if (_dm and getattr(spec, "genre", "") != "factory"
+                    and not any("timer:" in a for ev in spec.events for a in ev.then)
+                    and not any(o.kind in ("survive", "defend", "race") for o in spec.objectives)):
+                from app.game_export.spec import EventSpec as _DEV
+                _what = _dm.group(1)
+                _lab = {"air": "Air", "oxygen": "Air", "breath": "Air", "tank": "Air", "fuel": "Fuel", "battery": "Battery", "batteries": "Battery",
+                        "torch": "Torch", "lantern": "Lantern oil", "candle": "Candle", "light": "Light", "tide": "The tide", "storm": "The storm",
+                        "dawn": "Dawn", "sunrise": "Sunrise", "sunset": "Sunset", "dusk": "Dusk", "nightfall": "Nightfall", "dark": "Dark",
+                        "midnight": "Midnight", "noon": "Noon", "closing time": "Closing time", "closing": "Closing time", "last orders": "Last orders",
+                        "the bell": "The bell", "bell": "The bell", "clock": "The clock", "alarm": "The alarm", "train": "The train", "ferry": "The ferry",
+                        "bus": "The bus", "flood": "The flood", "lava": "The lava", "curfew": "Curfew"}.get(_what, "Time left")
+                _work = sum(max(1, min(int(o.count or 1), 12)) for o in spec.objectives if o.kind not in ("reach",)) + sum(1 for o in spec.objectives if o.kind == "reach")
+                _secs = int(max(120, min(480, 75 + 38 * _work)))
+                spec.events = [ev for ev in spec.events if not _dre.search(r"dwindl|running out|runs? out|hurry", " ".join(ev.then).lower())]
+                spec.events.insert(0, _DEV(when="time>1", then=[f"timer:{_secs}:{_lab}:lose"]))
+                job.setdefault("notes", []).append(f"deadline: '{_dm.group(0)}' is a clock on the screen ({_lab}, {_secs} s); running out loses")
+        except Exception as _dle:
+            job.setdefault("notes", []).append(f"deadline rule skipped: {_dle}")
         # MORE THAN ONE IS PLURAL (2026-10-11): "Defeat 3 opponent", "Put down 3
         # opponent": a counted label reads in the plural, last word only
         _INVAR = {"fish", "sheep", "deer", "moose", "bison", "salmon", "trout", "aircraft", "people", "children",
@@ -4683,6 +4766,19 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 and not _fre.search(r"\b(sea|ocean|underwater|islands?|isle|archipelago|atoll|lagoon|space|moon|mars|city|sunken|streets?|cave\w*)\b", _pw7)):
             _river = _creek = True
             job.setdefault("notes", []).append("a creek through the land: the bridges have something to cross")
+        # (2026-11-17) A RIVER YOU FOLLOW: "a shepherd follows the river through an autumn valley" laid the
+        # river twenty metres off behind the trees. Followed, walked along, gone up or down, it runs at the
+        # path's shoulder (build_level river_near), in sight the whole way
+        _river_near = _river and not _creek and bool(_fre.search(
+            r"\b(?:follow\w*|along|alongside|beside|down|up|by)\s+(?:the\s+|a\s+)?(?:\w+\s+)?(?:rivers?|riverbanks?|stream)\b|\b(?:up|down)(?:river|stream)\b|\briverside\b", _pw7))
+        if _river_near:
+            job.setdefault("notes", []).append("the river is followed: it runs at the path's shoulder")
+            # and a walk along a river goes somewhere on it: with nothing to reach, the way ends
+            # where an old stone bridge crosses the water (the runtime lays it on the river itself)
+            if not any(o.kind in ("reach", "defend", "escort", "race", "serve", "accuse") for o in spec.objectives):
+                from app.game_export.spec import ObjectiveSpec as _BOS
+                spec.objectives.append(_BOS(kind="reach", label="the old stone bridge", count=1))
+                job.setdefault("notes", []).append("the river walk ends at an old stone bridge")
         if _river and _arch == "archipelago":
             _arch = "plain"
             spec.world.archetype = "plain"
@@ -4855,7 +4951,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # A SLOT CANYON IS A CRACK, NOT A GORGE (2026-10-13)
             slot=bool(_fre.search(r"\b(slot canyons?|slot|narrows|crevices?|fissures?|trapped in (?:a|the) canyon|pinned|wedged)\b", (req.prompt or "").lower())
                       and _fre.search(r"\b(canyons?|gorges?|crevices?|fissures?|narrows|ravines?)\b", (req.prompt or "").lower())),
-            river=_river, creek=_creek, layout=(_design or {}).get("layout", "route"), headland=bool(_coast and _hilltown), stack=_stack,
+            river=_river, creek=_creek, river_near=_river_near, layout=(_design or {}).get("layout", "route"), headland=bool(_coast and _hilltown), stack=_stack,
             aloft=(spec.player.ride or "") == "plane" and not (_fjord or _coast or job.get("_naval")),
             # (2026-10-24) a crop duster over Kansas flew 37 m hills: farm and prairie country is flat
             # (2026-10-25) cliff ledges to leap between: a goat, an ibex, a climber among crags
@@ -5195,10 +5291,27 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             from app.game_export.extractor import MYSTERY_WORDS as _MYW2
             if _ik == "cafe" and not _heist and not _re3.search(_MYW2, _pl):
                 from app.game_export.spec import ObjectiveSpec as _OS, EntitySpec as _ES
-                _nm = _re3.search(r"\b(\d+)\s+(?:orders?|drinks?|coffees?|customers?|cups?)\b", _pl)
-                _n = max(3, min(int(_nm.group(1)), 30)) if _nm else 8
+                # (2026-12-10) "a chef cooks five dishes in a busy paris bistro kitchen" asked for 8 orders:
+                # the count is the sentence's, said in words or figures, of dishes as much as of orders
+                _WNUM = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "a dozen": 12, "twenty": 20}
+                _nm = _re3.search(r"\b(\d+|two|three|four|five|six|seven|eight|nine|ten|twelve|a dozen|twenty)\s+(?:\w+\s+)?(?:orders?|drinks?|coffees?|customers?|cups?|dish(?:es)?|meals?|plates?|courses?|"
+                                  r"bowls?|pizzas?|burgers?|cocktails?|teas?|lattes?|espressos?|sandwich(?:es)?|guests?|diners?|tables?)\b", _pl)
+                _n = max(3, min(int(_nm.group(1)) if _nm.group(1).isdigit() else _WNUM[_nm.group(1)], 30)) if _nm else 8
                 spec.objectives = [_OS(kind="serve", label="orders", count=_n)]
-                spec.entities = [e for e in spec.entities if e.behavior not in ("hostile", "guard", "wander", "follow")]
+                # "before closing time" is the service's clock (the deadline rule above ran on the planner's
+                # own steps, which a service game replaces)
+                _cl = _re3.search(r"\bbefore (closing(?: time)?|last orders|midnight|dawn|sunrise|the bell|the rush ends|time runs out)\b", _pl)
+                if _cl and not any("timer:" in a for ev in spec.events for a in ev.then):
+                    from app.game_export.spec import EventSpec as _CEV
+                    _clab = {"closing": "Closing time", "closing time": "Closing time", "last orders": "Last orders", "midnight": "Midnight", "dawn": "Dawn",
+                             "sunrise": "Sunrise", "the bell": "The bell"}.get(_cl.group(1), "Time left")
+                    spec.events.insert(0, _CEV(when="time>1", then=[f"timer:{int(min(480, 90 + 42 * _n))}:{_clab}:lose"]))
+                    job.setdefault("notes", []).append(f"deadline: '{_cl.group(0)}' is a clock on the screen ({_clab})")
+                # (and the same build filled the room with eight copies of the chef, cast as traffic and
+                # painted like cars: nobody in a cafe is a vehicle, and nobody there is the hero twice)
+                _hero = (spec.player.name or "").lower()
+                spec.entities = [e for e in spec.entities if e.behavior not in ("hostile", "guard", "wander", "follow", "vehicle", "flee")
+                                 and (e.name or "").lower() != _hero]
                 # the people come in after the cast was resolved to meshes, so
                 # each takes a dressed walker (or the woman) directly
                 _wl2 = BACKEND_ROOT / "assets" / "library"
@@ -6192,6 +6305,8 @@ async def upload_scene(request: __import__("fastapi").Request):
                     "http://127.0.0.1:11434/api/chat",
                     data=_json.dumps({
                         "model": "gemma3:12b", "stream": False,
+                        "options": {"num_ctx": int(__import__("os").environ.get(
+                            "OLLAMA_NUM_CTX", "16384"))},
                         "messages": [{"role": "user", "content":
                             "Describe this scene for a 360 panorama prompt in "
                             "one line: setting, time of day, weather, mood, "

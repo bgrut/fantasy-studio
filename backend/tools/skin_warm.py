@@ -95,11 +95,16 @@ def fix(path: Path, band: float = 0.14, dry: bool = False) -> str:
     # round to a warm skin hue, a little less saturated; a soft edge so a
     # cheek does not end in a seam
     soft = np.asarray(Image.fromarray((skin * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))).astype(np.float32) / 255.0
-    nh = np.where(skin | (soft > 0), 0.055, hh)
+    # BLENDED IN COLOUR, NOT IN HUE (2026-11-17): the soft edge mixed hue numbers,
+    # and halfway between magenta (0.9) and skin (0.055) is 0.47, cyan: every
+    # warmed cheek came back ringed in green leaves (the botanist). The warm
+    # tone is made whole, then mixed with the original in RGB.
     hsv2 = hsv.copy()
-    hsv2[..., 0] = hh * (1 - soft) + nh * soft
-    hsv2[..., 1] = ss * (1 - soft) + np.minimum(ss * 0.85, 0.55) * soft
-    out = Image.fromarray((hsv2 * 255).clip(0, 255).astype(np.uint8), 'HSV').convert('RGB')
+    hsv2[..., 0] = np.where(skin | (soft > 0), 0.055, hh)
+    hsv2[..., 1] = np.where(skin | (soft > 0), np.minimum(ss * 0.85, 0.55), ss)
+    warm = np.asarray(Image.fromarray((hsv2 * 255).clip(0, 255).astype(np.uint8), 'HSV').convert('RGB')).astype(np.float32)
+    orig = np.asarray(img).astype(np.float32)
+    out = Image.fromarray((orig * (1 - soft[..., None]) + warm * soft[..., None]).clip(0, 255).astype(np.uint8))
     if dry:
         return f'{path.name}: would warm {n} texels ({n / (W * H):.2%})'
     buf = io.BytesIO()

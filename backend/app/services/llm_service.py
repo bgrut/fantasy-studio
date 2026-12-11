@@ -215,6 +215,9 @@ def query_llm(
         "options": {
             "temperature": temperature,
             "num_predict": max_tokens,
+            # the same window the planner asks for (orchestrator/llm.py):
+            # a fresh Ollama gives 4,096 and cuts long prompts silently
+            "num_ctx": int(os.environ.get("OLLAMA_NUM_CTX", "16384")),
         },
     }
 

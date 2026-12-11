@@ -506,7 +506,7 @@ LAVA_LEVEL = -0.45     # the lava's surface; a channel's floor lies at -1.4
 RIVER_LEVEL = -0.5     # a river's surface; its bed lies at -1.7
 
 
-def _river_course(seed: int, half: float, path: list[list[float]], creek: bool = False) -> dict:
+def _river_course(seed: int, half: float, path: list[list[float]], creek: bool = False, near: bool = False) -> dict:
     """A RIVER RUNS BESIDE THE WAY (2026-10-17). "An explorer canoes down a
     jungle river" and "a scout follows the river back to camp" stood by a
     round lake: a river was only ever a water region. It is a channel now,
@@ -519,11 +519,19 @@ def _river_course(seed: int, half: float, path: list[list[float]], creek: bool =
     A CREEK CROSSES THE WAY (2026-10-27). "a kid splashes through a shallow
     creek catching frogs" stood beside a river six metres wide twenty metres
     off. A creek is narrow and shallow and it wanders: it meanders back and
-    forth across the route, so the walk splashes through it again and again."""
+    forth across the route, so the walk splashes through it again and again.
+
+    A RIVER YOU FOLLOW IS IN SIGHT (2026-11-17). "a shepherd follows the river through an autumn
+    valley" walked a meadow with the water twenty metres off behind the trees, and ended at a
+    beacon. Followed, the river runs at the path's shoulder: its bank top a few metres from the way
+    the whole walk (near=True), its own bends kept small so it does not swing away."""
     import math as _m
     r = random.Random(seed * 13 + 7)
     side = 1 if r.random() < 0.5 else -1
     off = r.uniform(20.0, 24.0)
+    _w_near = r.uniform(4.5, 6.0) if near else None
+    if near:
+        off = _w_near * 1.1 + 8.0          # and its own small bends (+-3.2 m) never reach the path
     # the route, densely resampled, and each sample's left normal
     dense = []
     for k in range(len(path) - 1):
@@ -565,11 +573,12 @@ def _river_course(seed: int, half: float, path: list[list[float]], creek: bool =
         # (2026-11-09) and a creek wanders on a small scale too: bends every twenty metres or so, a metre and a
         # half each way, so its banks are not a canal's between the long sweeps that bring it across the way
         m = (_m.sin(run * fr + ph) * 8.0 + _m.sin(run * fr * 2.7 + 1.3) * 1.2
-             + _m.sin(run * 0.29 + ph * 1.7 + 0.6) * 1.5 + _m.sin(run * 0.47 + ph * 0.6 + 2.1) * 0.7) if creek else off + _m.sin(run * fr + ph) * 3.0
+             + _m.sin(run * 0.29 + ph * 1.7 + 0.6) * 1.5 + _m.sin(run * 0.47 + ph * 0.6 + 2.1) * 0.7) if creek else off + (_m.sin(run * fr + ph) * 1.0 + _m.sin(run * 0.13 + ph * 1.3) * 1.6 + _m.sin(run * 0.31 + ph * 0.7) * 0.6 if near else _m.sin(run * fr + ph) * 3.0)
         q = [round(p[0] + nx * side * m, 2), round(p[1] + nz * side * m, 2)]
         if abs(q[0]) < half * 1.15 and abs(q[1]) < half * 1.15:
             pts.append(q)
-    return {"pts": pts[::2] if len(pts) > 160 else pts, "w": round(r.uniform(1.7, 2.4) if creek else r.uniform(4.5, 6.5), 2), "creek": creek}
+    return {"pts": pts[::2] if len(pts) > 160 else pts, "w": round(r.uniform(1.7, 2.4) if creek else (_w_near or r.uniform(4.5, 6.5)), 2), "creek": creek,
+            "near": near, "side": side}
 
 
 def _stack_plan(seed: int, half: float, ang: float) -> dict:
@@ -628,7 +637,7 @@ def build_level(seed: int, size_m: float, n_objectives: int = 0,
                 regions: list[dict] | None = None,
                 archetype: str = "plain", terrain_form: str = "natural", sea: bool = False,
                 fjord: bool = False, coast: bool = False, harbor: bool = False, slot: bool = False,
-                river: bool = False, creek: bool = False, layout: str = "route", aloft: bool = False, aloft_relief: str = "hills", ledges: bool = False,
+                river: bool = False, creek: bool = False, river_near: bool = False, layout: str = "route", aloft: bool = False, aloft_relief: str = "hills", ledges: bool = False,
                 headland: bool = False, stack: bool = False) -> dict:
     """Deterministic LevelPlan. Returns a JSON-safe dict for the runtime.
 
@@ -796,7 +805,7 @@ def build_level(seed: int, size_m: float, n_objectives: int = 0,
     lava = _lava_channels(seed, half, goal) if _arch == "volcano" else []
     lava_segs = [(c["w"], c["pts"][k], c["pts"][k + 1])
                  for c in lava for k in range(len(c["pts"]) - 1)]
-    riv = _river_course(seed, half, path, creek=creek) if (river and not lava and not slot and _arch != "cave") else None
+    riv = _river_course(seed, half, path, creek=creek, near=river_near and not creek) if (river and not lava and not slot and _arch != "cave") else None
     riv_segs = [(riv["pts"][k], riv["pts"][k + 1]) for k in range(len(riv["pts"]) - 1)] if riv else []
     heights: list[float] = []
     _anoise = _aloft_noise(seed) if (aloft or ledges) else None
@@ -1113,7 +1122,8 @@ def build_level(seed: int, size_m: float, n_objectives: int = 0,
                              # the cone stands past the goal, beyond the playfield
                              "cone_dir": [round(goal[0] / gl, 3), round(goal[1] / gl, 3)]}
     if riv:
-        out_level["river"] = {"level": RIVER_LEVEL, "w": riv["w"], "pts": riv["pts"], "creek": bool(riv.get("creek"))}
+        out_level["river"] = {"level": RIVER_LEVEL, "w": riv["w"], "pts": riv["pts"], "creek": bool(riv.get("creek")),
+                              "near": bool(riv.get("near")), "side": riv.get("side", 1)}
     if raster is not None:
         out_level["regions"] = raster
         out_level["regions_src"] = regions     # edits re-parse from here

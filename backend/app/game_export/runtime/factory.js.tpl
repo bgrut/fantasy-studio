@@ -1862,8 +1862,22 @@ function buildPlating(pl, ground, grown) {
   float wRp = 0.0;
   vec4 wMk = texture2D(uWater, vMapUv);
   float wWat = smoothstep(0.42, 0.62, wMk.r);
+  // (2026-11-17) A BROOK HAS A SHALLOW EDGE: one flat navy from bank to bank, it read as a strip of
+  // asphalt, from the air as a crack. How deep a texel lies is how much water is round it (the mask is
+  // a few texels wide): at the edge the bed's gravel shows through clear water, in the middle it is dark
+  float wDeep = 0.0;
+  if (wWat > 0.004) {
+    vec2 wPx = vec2(1.0 / 1024.0);
+    float wS = 0.0;
+    for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398; vec2 o = vec2(cos(a), sin(a));
+      wS += texture2D(uWater, vMapUv + o * wPx * 1.6).r + texture2D(uWater, vMapUv + o * wPx * 3.0).r; }
+    wDeep = smoothstep(0.5, 1.0, wS / 16.0);
+  }
   diffuseColor.rgb *= 1.0 - 0.5 * smoothstep(0.35, 0.85, wMk.b) * (1.0 - wWat);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.010, 0.026, 0.034), wWat);`)
+  // wet gravel: dark and warm, each pebble its own tone (a pale even band read as a concrete kerb)
+  float wPb = texture2D(uRip, vMapUv * uRipK * 0.55).r;
+  vec3 wGrav = vec3(0.04, 0.034, 0.022) * (0.55 + 0.9 * wPb) * clamp(texture2D(uSoil, vMapUv * uSoilK * 3.1).rgb / vec3(0.1526, 0.1091, 0.0642), 0.5, 1.8);
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(wGrav, vec3(0.010, 0.026, 0.034), wDeep), wWat);`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
   roughnessFactor = mix(roughnessFactor, 0.07, wWat);
   roughnessFactor = mix(roughnessFactor, 0.62, smoothstep(0.5, 0.9, wMk.b) * (1.0 - wWat));`)
@@ -1885,11 +1899,16 @@ function buildPlating(pl, ground, grown) {
     // the night over it: dark looking down into the bed, the violet sky at a slant, and the planet's
     // light caught and broken on the ripples. (The environment map's flat blue read as paint.)
     float wF2 = pow(1.0 - max(dot(normal, normalize(vViewPosition)), 0.0), 2.5);
-    vec3 wSky = mix(vec3(0.02, 0.058, 0.066), mix(vec3(0.05, 0.05, 0.15), vec3(0.03, 0.12, 0.13), 0.5 + 0.5 * sin(vMapUv.x * 60.0 + vMapUv.y * 41.0)), wF2);
+    // (2026-11-17) the sky it holds is THIS sky: the nebula's violet and rose at a slant (a dim navy read as paint)
+    float wNb = 0.5 + 0.5 * sin(vMapUv.x * 23.0 + vMapUv.y * 17.0 + 1.7);
+    vec3 wSky = mix(vec3(0.02, 0.058, 0.066), mix(vec3(0.11, 0.055, 0.22), vec3(0.19, 0.06, 0.15), wNb), wF2);
     float wGl = smoothstep(0.02, 0.5, wRp + wF2 * 0.22);
-    vec3 wC = wSky * (0.45 + 1.5 * wGl) + vec3(0.5, 0.3, 0.17) * wGl * wGl * wGl * (0.1 + 0.55 * wF2) + reflectedLight.directSpecular * 0.6;
+    vec3 wTop = wSky * (0.55 + 1.6 * wGl) + vec3(0.5, 0.3, 0.17) * wGl * wGl * wGl * (0.1 + 0.55 * wF2) + reflectedLight.directSpecular * 0.6;
+    // through the surface: the lit gravel at the edge (a little cooled by the water), the dark of the pool in the middle
+    vec3 wBody = mix(outgoingLight * vec3(0.66, 0.8, 0.78), vec3(0.008, 0.02, 0.026), wDeep);
+    vec3 wC = mix(wBody, wTop, clamp(0.12 + 0.68 * wDeep + 0.5 * wF2, 0.0, 1.0));
     // and a pale line where it meets the bank, the meniscus that says the surface is wet
-    wC += vec3(0.05, 0.065, 0.07) * smoothstep(0.42, 0.5, wMk.r) * (1.0 - smoothstep(0.5, 0.74, wMk.r));
+    wC += vec3(0.022, 0.03, 0.032) * smoothstep(0.42, 0.5, wMk.r) * (1.0 - smoothstep(0.5, 0.74, wMk.r));
     outgoingLight = mix(outgoingLight, wC, wWat);
   }
   #include <opaque_fragment>`);
@@ -2748,7 +2767,57 @@ for (let k = 0; k < 320; k++) {
     }
   }
 }
-if (typeof SPEC !== 'undefined' && SPEC.city) scatterSpots.length = 0;   // a town's ground is its own: no vents or bolts
+// THE RIM (2026-12-10): a grown world ended at a ruled line; the meadow ran to the corner and stopped like a
+// sheet of card, and from orbit the worldlet was a box with a wire round it. The twelve edges carry a broken
+// kerb of weathered rock now: lumps that wrap the corner, with smaller stones and pebbles lying just inside on
+// either face, in runs with bare stretches between so it reads as worn and not as a border. They ride the
+// stones' own two batches (no new draw call), on their own clock (no layout moves), and a run gives way to
+// anything built on the edge tile on either side of it.
+const rimSpots = [];
+{
+  let sd = 9241 + (SPEC.seed | 0);
+  const r4 = () => (sd = (sd * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+  const tileAt = (f, p) => { const F = FACES[f];
+    return [Math.max(0, Math.min(N - 1, Math.floor(p.dot(V(F.u)) / T + N / 2))), Math.max(0, Math.min(N - 1, Math.floor(p.dot(V(F.v)) / T + N / 2)))]; };
+  const _b = new THREE.Matrix4(), _x = new THREE.Vector3(), _z = new THREE.Vector3(), _yaw = new THREE.Quaternion();
+  for (let fa = 0; fa < 6; fa++) for (let fb = fa + 1; fb < 6; fb++) {
+    const na = V(FACES[fa].n), nb = V(FACES[fb].n);
+    if (Math.abs(na.dot(nb)) > 0.5) continue;                       // opposite faces share no edge
+    const e = new THREE.Vector3().crossVectors(na, nb), bis = na.clone().add(nb).normalize(), mid = na.clone().add(nb).multiplyScalar(HALF);
+    // a slow random level along the edge: where it is high the kerb is heaped, where it is low the edge is bare
+    const knots = []; for (let k = 0; k <= Math.ceil(HALF * 2 / 5) + 1; k++) knots.push(r4());
+    const level = (t) => { const x = (t + HALF) / 5, k = Math.floor(x), q = x - k, s = q * q * (3 - 2 * q); return knots[k] * (1 - s) + knots[k + 1] * s; };
+    for (let t = -HALF + 0.3; t < HALF - 0.3; t += 0.38 + r4() * 0.55) {
+      const lv = level(t);
+      if (lv < 0.34 || r4() > 0.35 + lv * 0.75) continue;
+      const p = mid.clone().addScaledVector(e, t), roll = r4();
+      const ta = tileAt(fa, p), tb = tileAt(fb, p);
+      const spot = { fa, ia: ta[0], ja: ta[1], fb, ib: tb[0], jb: tb[1], m: new THREE.Matrix4() };
+      let up, s, kind;
+      if (roll < 0.42) {
+        // a lump over the corner itself: stood on the bisector and sunk, so it caps the edge and shows on both faces
+        kind = 0; s = (0.7 + r4() * 0.95) * (0.7 + lv * 0.7);
+        up = bis.clone().addScaledVector(r4() < 0.5 ? na : nb, r4() * 0.35).addScaledVector(e, (r4() - 0.5) * 0.3).normalize();
+        p.addScaledVector(bis, -0.1 * s).addScaledVector(r4() < 0.5 ? na : nb, -r4() * 0.12);
+        spot.sy = 2.6 + r4() * 1.5;                                  // the turf stone is a flat loaf; a kerb stone is a lump
+      } else {
+        // a stone or a spill of pebbles lying on one face, within a stride of the edge
+        const onA = r4() < 0.5, n = onA ? na : nb, o = onA ? nb : na;
+        kind = roll < 0.6 ? 0 : 1; s = kind === 0 ? 0.4 + r4() * 0.5 : 0.7 + r4() * 0.8;
+        up = n.clone();
+        p.addScaledVector(o, -(0.22 + r4() * r4() * 1.3)).addScaledVector(n, kind === 0 ? -0.04 * s : 0.01);
+        spot.sy = kind === 0 ? 0.9 + r4() * 0.5 : 1;
+      }
+      _x.copy(e).addScaledVector(up, -e.dot(up)).normalize(); _z.crossVectors(_x, up);
+      _yaw.setFromAxisAngle(up, r4() * Math.PI * 2);
+      spot.m.compose(p, new THREE.Quaternion().setFromRotationMatrix(_b.makeBasis(_x, up, _z)).premultiply(_yaw), new THREE.Vector3(s, s * spot.sy, s));
+      spot.kind = kind;
+      rimSpots.push(spot);
+    }
+  }
+}
+if (typeof SPEC !== 'undefined' && SPEC.city) { scatterSpots.length = 0; rimSpots.length = 0; }   // a town's ground is its own: no vents or bolts
 
 // OUTCROPS (2026-09-26). Past the starter line a face was a bare plane with
 // hatches on it, and the hatches read as ore because nothing else was there.
@@ -4029,6 +4098,12 @@ function rebuildBelts() {
     } else if (sp.kind === 0) { if (sv < MAX_SCATTER) scatterVent.setMatrixAt(sv++, _dm); }
     else if (sb < MAX_SCATTER) scatterBolt.setMatrixAt(sb++, _dm);
   }
+  // the rim's kerb, where nothing is built on the edge tile either side of it
+  if (stony) for (const sp of rimSpots) {
+    if (cells[sp.fa][sp.ia][sp.ja].t !== EMPTY || cells[sp.fb][sp.ib][sp.jb].t !== EMPTY) continue;
+    if (sp.kind === 0) { if (st < MAX_SCATTER) scatterStone.setMatrixAt(st++, sp.m); }
+    else if (sq < MAX_SCATTER) scatterPebble.setMatrixAt(sq++, sp.m);
+  }
   scatterVent.count = sv; scatterBolt.count = sb; scatterStone.count = st; scatterPebble.count = sq;
   for (const m of [scatterVent, scatterBolt, scatterStone, scatterPebble]) {
     m.instanceMatrix.needsUpdate = true;
@@ -4104,7 +4179,7 @@ function contactTexture() {
 // itself; instanced, so several hundred pieces cost two draw calls; and hidden
 // under anything built on their tile, because a vent poking through a smelter
 // is worse than no vent at all.
-const MAX_SCATTER = 900;
+const MAX_SCATTER = 1800;
 const scatterMats = new THREE.MeshStandardMaterial({
   color: 0x707ba8, roughness: 0.82, metalness: 0.3,
   vertexColors: true, envMapIntensity: 0.6 });

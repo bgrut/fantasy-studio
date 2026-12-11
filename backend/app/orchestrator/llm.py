@@ -9,7 +9,8 @@ loop.
 
 Env vars:
     OLLAMA_HOST   = http://127.0.0.1:11434  (default)
-    OLLAMA_MODEL  = qwen2.5-coder:7b        (default, override per call)
+    OLLAMA_MODEL  = gemma3:12b              (default, override per call)
+    OLLAMA_NUM_CTX = 16384                  (context window asked for per call)
 """
 
 import json
@@ -28,6 +29,9 @@ DEFAULT_HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
 # GPUs, and is already validated on the user's hardware (Aurora uses it too).
 DEFAULT_MODEL = os.environ.get("OLLAMA_MODEL", "gemma3:12b")
 DEFAULT_TIMEOUT = float(os.environ.get("OLLAMA_TIMEOUT", "300"))
+# The context window the studio asks Ollama for on every call. One value for
+# every caller: Ollama reloads the model whenever the window changes.
+NUM_CTX = int(os.environ.get("OLLAMA_NUM_CTX", "16384"))
 
 
 class OllamaError(Exception):
@@ -102,6 +106,20 @@ class OllamaClient:
 
         On plain text, message.content is the assistant response.
         """
+        # THE WINDOW IS OURS TO ASK FOR (2026-12-10). A fresh Ollama serves
+        # every model with a 4,096-token window, and the OpenAI-shaped
+        # endpoint has no way to ask for more: the planner's prompt is far
+        # longer than that, so Ollama cut the front off it without a word
+        # and every sentence fell through to the keyword reader. The native
+        # endpoint takes the window per request, so the studio asks for the
+        # one it needs and no machine has to be configured by hand. Anything
+        # that is not Ollama (no /api/chat) still gets the OpenAI shape.
+        try:
+            return self._chat_native(messages, tools, model, temperature,
+                                     max_tokens)
+        except _NoNativeEndpoint:
+            pass
+
         body: Dict[str, Any] = {
             "model": model or self.model,
             "messages": messages,
@@ -112,24 +130,104 @@ class OllamaClient:
             body["tools"] = tools
         if max_tokens is not None:
             body["max_tokens"] = max_tokens
-
-        data = json.dumps(body).encode("utf-8")
-        req = urllib.request.Request(
-            f"{self.host}/v1/chat/completions",
-            data=data,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8", errors="replace")
-            raise OllamaError(f"HTTP {e.code} from Ollama: {err_body}")
-        except urllib.error.URLError as e:
-            raise OllamaError(f"can't reach Ollama at {self.host}: {e}")
+        payload = self._post("/v1/chat/completions", body)
 
         choices = payload.get("choices", [])
         if not choices:
             raise OllamaError(f"Ollama returned no choices: {payload}")
         return choices[0].get("message", {})
+
+    # ───────────────────────────────────────────────────────────────────
+    # Native /api/chat — the only endpoint that takes a context window
+    # ───────────────────────────────────────────────────────────────────
+
+    def _post(self, path: str, body: Dict[str, Any]) -> Dict[str, Any]:
+        req = urllib.request.Request(
+            f"{self.host}{path}",
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")
+            if e.code in (404, 405) and path == "/api/chat" and "model" not in err_body.lower():
+                raise _NoNativeEndpoint()
+            raise OllamaError(f"HTTP {e.code} from Ollama: {err_body}")
+        except urllib.error.URLError as e:
+            raise OllamaError(f"can't reach Ollama at {self.host}: {e}")
+
+    def _chat_native(self, messages, tools, model, temperature, max_tokens):
+        options: Dict[str, Any] = {"temperature": temperature,
+                                   "num_ctx": NUM_CTX}
+        if max_tokens is not None:
+            options["num_predict"] = max_tokens
+        body: Dict[str, Any] = {
+            "model": model or self.model,
+            "messages": [_to_native(m) for m in messages],
+            "stream": False,
+            "options": options,
+        }
+        if tools:
+            body["tools"] = tools
+        payload = self._post("/api/chat", body)
+        msg = payload.get("message")
+        if not isinstance(msg, dict):
+            raise OllamaError(f"Ollama returned no message: {payload}")
+        # hand back the OpenAI shape every caller already reads
+        calls = []
+        for i, tc in enumerate(msg.get("tool_calls") or []):
+            fn = dict(tc.get("function") or {})
+            args = fn.get("arguments")
+            if not isinstance(args, str):
+                fn["arguments"] = json.dumps(args if args is not None else {})
+            calls.append({"id": tc.get("id") or f"call_{i}",
+                          "type": "function", "function": fn})
+        out = {"role": msg.get("role", "assistant"),
+               "content": msg.get("content") or ""}
+        if calls:
+            out["tool_calls"] = calls
+        return out
+
+
+class _NoNativeEndpoint(Exception):
+    pass
+
+
+def _to_native(m: Dict[str, Any]) -> Dict[str, Any]:
+    """One OpenAI-shaped message as Ollama's own endpoint wants it: text in
+    `content`, pictures as bare base64 in `images`, tool arguments as an
+    object rather than a JSON string."""
+    out = {k: v for k, v in m.items() if k != "tool_call_id"}
+    content = m.get("content")
+    if isinstance(content, list):
+        texts, images = [], []
+        for part in content:
+            if not isinstance(part, dict):
+                continue
+            if part.get("type") == "text":
+                texts.append(part.get("text") or "")
+            elif part.get("type") == "image_url":
+                url = (part.get("image_url") or {}).get("url") or ""
+                images.append(url.split(",", 1)[1] if url.startswith("data:")
+                              and "," in url else url)
+        out["content"] = "\n".join(texts)
+        if images:
+            out["images"] = images
+    elif content is None:
+        out["content"] = ""
+    if m.get("tool_calls"):
+        calls = []
+        for tc in m["tool_calls"]:
+            fn = dict(tc.get("function") or {})
+            args = fn.get("arguments")
+            if isinstance(args, str):
+                try:
+                    fn["arguments"] = json.loads(args) if args.strip() else {}
+                except ValueError:
+                    fn["arguments"] = {}
+            calls.append({"function": fn})
+        out["tool_calls"] = calls
+    return out

@@ -183,10 +183,24 @@ _AFLOAT = re.compile(r"\b(seas?|ocean\w*|ships?|boats?|harbou?rs?|coast\w*|islan
                      r"stations?|space\w*|lighthouses?|ports?|reefs?|underwater|sunken|diver?s?|submarine\w*|navy|fleet|crew)\b", re.I)
 
 
+# (2026-11-17) "a shepherd follows the river through an autumn valley" was told on "The Shepherd's
+# Recipe Card". A recipe card belongs where something is cooked or grown for the table; a report, a
+# dispatcher and a work order belong to a town, an emergency or a place of work
+_KITCHEN = re.compile(r"\b(cook\w*|chefs?|bak\w*|kitchens?|recipes?|food|caf[eé]s?|restaurants?|baristas?|diners?|pies?|soups?|"
+                      r"bread|cakes?|jam|harvest\w*|orchards?|farm\w*|gardens?|grandm\w*|picnic\w*|feasts?|markets?)\b", re.I)
+_WORKADAY = re.compile(r"\b(city|cities|town|streets?|police|detectives?|crimes?|heists?|thie(?:f|ves)|burglars?|rescue\w*|fire\w*|"
+                       r"paramedics?|ambulances?|taxis?|couriers?|deliver\w*|zombies?|stations?|labs?|laborator\w*|offices?|"
+                       r"malls?|hospitals?|prisons?|trains?|airports?|traffic|factor\w*|mines?|engineers?|mechanics?|storms?|floods?)\b", re.I)
+
+
 def _forms_for(prompt: str, modern: bool) -> list:
     forms = _FORMS_OLD if _OLD.search(prompt or '') and not modern else _FORMS
     if not _AFLOAT.search(prompt or ''):
         forms = [f for f in forms if "log" not in f and "captain" not in f]
+    if not _KITCHEN.search(prompt or ''):
+        forms = [f for f in forms if "recipe" not in f]
+    if not (modern or _WORKADAY.search(prompt or '')):
+        forms = [f for f in forms if not any(w in f for w in ("incident report", "dispatcher", "work order"))]
     return forms
 
 

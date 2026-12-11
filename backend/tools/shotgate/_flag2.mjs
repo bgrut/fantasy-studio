@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ headless:'new', executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe', args:['--use-angle=d3d11','--enable-unsafe-swiftshader','--window-size=1600,900'] });
+const p = await b.newPage(); await p.setViewport({width:1600,height:900});
+await p.goto('http://127.0.0.1:8790/?fresh=1&noguide=1', { waitUntil:'domcontentloaded', timeout:90000 });
+await new Promise(r=>setTimeout(r,12000));
+await p.keyboard.press('KeyG').catch(()=>{});
+await p.keyboard.down('KeyW'); await new Promise(r=>setTimeout(r,1300)); await p.keyboard.up('KeyW');
+await new Promise(r=>setTimeout(r,1500));
+await p.screenshot({ path: process.env.OUT + '/flag_close.jpg', type:'jpeg', quality:90 });
+await p.keyboard.press('Tab'); await new Promise(r=>setTimeout(r,2500));
+await p.screenshot({ path: process.env.OUT + '/flag_over.jpg', type:'jpeg', quality:90 });
+await b.close();

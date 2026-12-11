@@ -51,11 +51,26 @@ def ensure_bridge(verbose: bool = True) -> bool:
     import subprocess
     import time
     exe = r"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
+    # (2026-12-10) the machine may carry another Blender than the one written here (5.3 after the
+    # reinstall): where that path is not on disk, the one config.py found by looking is used
+    if not __import__("os").path.exists(exe):
+        try:
+            from app.config import BLENDER_EXE as _found_blender
+            exe = str(_found_blender)
+        except Exception:
+            pass
     try:
         from app.main import get_setting   # lazy: avoids circular import at load time
         exe = get_setting("blender_executable_path") or exe
     except Exception:
         pass
+    # (2026-12-10) and a saved setting can name a Blender that is gone too (the old machine's 5.1)
+    if not __import__("os").path.exists(exe):
+        try:
+            from app.config import BLENDER_EXE as _found_blender2
+            exe = str(_found_blender2)
+        except Exception:
+            pass
     try:
         subprocess.Popen(
             [exe, "--background", "--python",
@@ -1647,6 +1662,14 @@ def fix_facing_on_disk(hero_glb: Path, verbose: bool = True) -> None:
     elif verbose:
         print(f"[bake] disk facing: toes {r.get('toe')} heel {r.get('heel')} of height; forward at {r.get('forward_deg'):.0f} deg")
     exe = r"C:\Program Files\Blender Foundation\Blender 5.1\\blender.exe"
+    # (2026-12-10) the machine may carry another Blender than the one written here (5.3 after the
+    # reinstall): where that path is not on disk, the one config.py found by looking is used
+    if not __import__("os").path.exists(exe):
+        try:
+            from app.config import BLENDER_EXE as _found_blender
+            exe = str(_found_blender)
+        except Exception:
+            pass
     try:
         from app.main import get_setting
         exe = get_setting("blender_executable_path") or exe

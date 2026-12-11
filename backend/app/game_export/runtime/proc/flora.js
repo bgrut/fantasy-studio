@@ -1550,6 +1550,10 @@ export function biomeFor(words, arch, groundHSL) {
     out.dens = arch === 'dead' ? 0.12 : arch === 'cypress' ? 0.45 : 1.0;
   }
   if (crystal && !out.kinds.some(k => k.kind === 'crystal')) out.kinds.push({ kind: 'crystal', weight: 0.25 });
+  // (2026-12-10) AN ORCHARD ANYWHERE HAS ITS APPLE TREES: "six hives in an alpine orchard" took the Alps'
+  // spruce and pine, which have no apple among them, and the orchard's rows stood empty. The apple is
+  // there for the rows to plant, at a weight too small to scatter it through the forest
+  if (has(/orchards?|apple trees?|cider/) && !out.kinds.some(k => k.kind === 'apple')) out.kinds.push({ kind: 'apple', weight: 0.02 });
   return out;
 }
 
