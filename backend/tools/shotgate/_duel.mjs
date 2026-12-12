@@ -22,6 +22,13 @@ while (Date.now() - t0 < SECS * 1000) { const s = await st(); last = s; if (s.wo
     if (shots < 3) { await w(180); await p.screenshot({ path: `${process.env.OUT}_fight${shots++}.jpg`, type: 'jpeg', quality: 86 }); } await w(320); }
   await w(60); }
 if (walking) await p.keyboard.up('KeyW'); await w(1500);
+// with nobody left standing, walk on to where the way ends (GOAL=1)
+if (process.env.GOAL) { const g = await p.evaluate(() => window.__game.goal()); await p.keyboard.down('KeyW'); await p.keyboard.down('ShiftLeft');
+  for (let i = 0; i < 700; i++) { const q = await p.evaluate(() => window.__game.pos()); const via = (process.env.VIA ? JSON.parse(process.env.VIA) : []).find(v => !v.done);
+    const tg = via ? via : g; if (via && Math.hypot(q[0] - via[0], q[2] - via[1]) < 1.2) via.done = true;
+    await p.evaluate((x, z) => window.__game.face(x, z), tg[0], tg[1]); if (!via && Math.hypot(q[0] - g[0], q[2] - g[1]) < 1.0) break; await w(50); }
+  await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft'); await w(2500);
+  console.log('at the end', JSON.stringify(await p.evaluate(() => ({ pos: window.__game.pos().map(v => +v.toFixed(1)), gaol: window.__gaol || null, card: (document.querySelector('#endcard, .endcard, #win, .win') || {}).innerText }))).slice(0, 300)); }
 const e = await st();
 console.log('after', ((Date.now() - t0) / 1000).toFixed(0) + 's', JSON.stringify({ hs: e.hs.map(h => [h.dead, h.hp]), won: e.won, lost: e.lost, hearts: e.hearts }), 'hud', JSON.stringify(await p.evaluate(() => (document.querySelector('#objective, #quest, .objective') || {}).innerText)));
 await p.screenshot({ path: `${process.env.OUT}_end.jpg`, type: 'jpeg', quality: 86 });

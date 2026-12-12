@@ -148,6 +148,8 @@ class GameExportRequest(BaseModel):
 # make a prompt a factory are few and deterministic, so read them here — the
 # same way the swim guard reads "ocean" — and hold the genre to what they say.
 import re as _fre
+# (2026-12-12) to storm a castle, a gatehouse or a keep: come at from outside (COURTYARD storm in the runtime)
+_STORM_CASTLE_RE = r"\bstorm(?:s|ed|ing)?\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,2}(?:castles?|gatehouses?|keeps?|fortress\w*|citadels?|strongholds?)\b"
 _FACTORY_WORDS = _fre.compile(
     r"\b(factor(y|ies)|conveyor\w*|automat\w*|refiner\w*|smelt\w*|foundr(y|ies)|"
     r"production line|assembly line|logistics|supply chain|"
@@ -2426,6 +2428,50 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 job.setdefault("notes", []).append("the land draws itself: " + ", ".join(sorted(set(_drop))) + " left to the world, not made as props")
         except Exception as _le:
             job.setdefault("notes", []).append(f"land rule skipped: {_le}")
+        # (2026-12-12) a roof robbery's loot is something the library has, settled here before anything is made:
+        # "pieces of gold" had a lump of gold generated on the spot by the fallback engine (the rule after the
+        # planner's props, "A ROBBERY ON THE ROOFS", sets the rest)
+        try:
+            _rp0 = (req.prompt or "").lower()
+            if (base_spec is None and _fre.search(r"\b(trains?|locomotives?|railways?|railroads?|steam engines?)\b", _rp0)
+                    and _fre.search(r"\b(robb\w*|heists?|hold-?ups?|bandits?|outlaws?)\b", _rp0)):
+                for _o0 in spec.objectives:
+                    if _o0.kind == "collect" and not library.resolve((_o0.label or "").rstrip("s")):
+                        _o0.label = "gold chests"
+                spec.entities = [e for e in spec.entities if not _fre.search(r"\b(satchels?|strongbox\w*|safes?|loot|gold|chests?|money ?bags?)\b", (e.name or "").lower())]
+        except Exception:
+            pass
+        # A CASTLE STORMED (2026-12-12): the fight is the guards the sentence counts, two on the bridge's end
+        # and the rest in the ward; whoever is to be freed waits behind bars in the gaol at the keep, played by
+        # the nearest person the library has (a king by the prince, named as the king over his head)
+        try:
+            _scp = (req.prompt or "").lower()
+            if _fre.search(_STORM_CASTLE_RE, _scp) and base_spec is None and getattr(spec, "genre", "") not in ("factory", "towerdefense"):
+                from app.game_export.spec import EntitySpec as _SCE, ObjectiveSpec as _SCO
+                _wn2 = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
+                _gm = _fre.search(r"\b(\d+|two|three|four|five|six)\s+(?:[a-z-]+\s+)?(guards?|soldiers?|knights?|sentr(?:y|ies)|men-at-arms|defenders?)\b", _scp)
+                _gn = max(2, min(6, (int(_gm.group(1)) if _gm and _gm.group(1).isdigit() else _wn2.get(_gm.group(1), 4)) if _gm else 4))
+                _hos = [e for e in spec.entities if e.behavior == "hostile"]
+                if _hos:
+                    _hos[0].count = _gn
+                    spec.entities = [e for e in spec.entities if e.behavior != "hostile" or e is _hos[0]]
+                else:
+                    spec.entities.append(_SCE(name="knight", behavior="hostile", count=_gn, hp=3))
+                _held = _fre.search(r"\b(?:free[sd]?|freeing|rescu\w+|sav(?:e|es|ing)|releas\w+|liberat\w+)\s+(?:the|a|an|his|her|their)\s+(?:[a-z-]+\s+)?(king|queen|princess|prince|prisoners?|captives?|hostages?|lord|lady|knight|wizard)\b", _scp)
+                _lab = "the keep"
+                if _held:
+                    _who = _held.group(1).rstrip("s")
+                    _body = {"king": "prince", "queen": "princess", "princess": "princess", "prince": "prince", "lord": "prince", "lady": "princess",
+                             "knight": "knight", "wizard": "wizard"}.get(_who, "man")
+                    if not library.resolve(_body):
+                        _body = "man"
+                    spec.entities = [e for e in spec.entities if not _fre.search(r"\b(king|queen|princess|prince|prisoners?|captives?|hostages?)\b", (e.name or "").lower()) or e.behavior == "hostile"]
+                    spec.entities.append(_SCE(name=_body, behavior="static", count=1, role=f"the {_who}"))
+                    _lab = f"the {_who} in the gaol"
+                spec.objectives = [_SCO(kind="defeat", label="guards", count=_gn), _SCO(kind="reach", label=_lab, count=1)]
+                job.setdefault("notes", []).append(f"a castle stormed: over the drawbridge, {_gn} guards at the gate and in the ward, " + (f"{_lab} to free" if _held else "the keep to take"))
+        except Exception as _sce:
+            job.setdefault("notes", []).append(f"storm rule skipped: {_sce}")
         # A SUMO WRESTLER IS A SUMO WRESTLER (2026-10-27): "a sumo wrestler pushes rivals out of the ring at
         # a tokyo tournament" was played by the explorer against five men in street clothes. The hero and
         # the rivals are rikishi, made once and shared; the runtime builds the ring (SUMO) and the bouts
@@ -2483,7 +2529,18 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     for _pw in _pm.group(1).split():
                         _skip.add(_pw); _skip.add(_pw.rstrip("s"))
                 cand = None
-                for wd in _ptext.replace(",", " ").replace(".", " ").split():
+                # (2026-12-12) WHO WORKS OR ROBS A THING IS NOT THE THING: "a train robber leaps between the
+                # carriages" came back one time in four with the hero 'player', and the first noun that
+                # resolved was the train: you drove the locomotive. A noun that only says whose robber,
+                # driver or guard it is, is not a candidate; the person is
+                _ptoks = _ptext.replace(",", " ").replace(".", " ").split()
+                _agent = r"^(?:robbers?|bandits?|thie(?:f|ves)|drivers?|conductors?|guards?|porters?|engineers?|firem[ae]n|inspectors?|stationmasters?|hoppers?|spotters?|captains?|pilots?|riders?)$"
+                for _ti in range(len(_ptoks) - 1):
+                    if _fre.match(_agent, _ptoks[_ti + 1]):
+                        _skip.add(_ptoks[_ti]); _skip.add(_ptoks[_ti].rstrip("s"))
+                        if _fre.match(r"^(?:robbers?|bandits?)$", _ptoks[_ti + 1]) and cand is None:
+                            cand = "robber"
+                for wd in ([] if cand else _ptoks):
                     w = (wd[:-3] + "y") if wd.endswith("ies") else \
                         (wd[:-1] if wd.endswith("s") and not wd.endswith("ss") else wd)
                     if w.endswith("'s"):
@@ -4398,6 +4455,26 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             if _tr:
                 spec.entities = [e for e in spec.entities if e not in _tr]
                 job.setdefault("notes", []).append("the train is built on its line: " + ", ".join(e.name for e in _tr) + " left out as props")
+        # (2026-12-12) A ROBBERY ON THE ROOFS HAS ITS LOOT AND ITS END: the same sentence came back with
+        # "reach the safe carriage", "collect 3 satchels", "collect the strongbox" or nothing to take at all,
+        # and loot the library lacked was made on the spot. Whoever robs a train along its roofs takes
+        # three chests from the roofs and ends the run on the tender, behind the engine
+        try:
+            _rp = (req.prompt or "").lower()
+            if (spec.player.mode != "drive" and "objectives" not in (spec.locked or [])
+                    and _fre.search(r"\b(trains?|locomotives?|railways?|railroads?|steam engines?)\b", _rp)
+                    and _fre.search(r"\b(robb\w*|heists?|hold-?ups?|bandits?|outlaws?)\b", _rp)
+                    and _fre.search(r"\b(leap\w*|jump\w*|roofs?|rooftops?|robb\w*|heists?|hold-?ups?)\b", _rp)):
+                from app.game_export.spec import ObjectiveSpec as _TRO
+                _loot = next((o for o in spec.objectives if o.kind == "collect"), None)
+                if _loot is None or not library.resolve((_loot.label or "").rstrip("s")):
+                    _loot = _TRO(kind="collect", label="gold chests", count=3)
+                _loot.count = max(2, min(_loot.count or 3, 4))
+                spec.objectives = [_loot, _TRO(kind="reach", label="the engine", count=1)]
+                spec.entities = [e for e in spec.entities if e.behavior not in ("guard",) and not _fre.search(r"\b(satchels?|strongbox\w*|safes?|loot|chests?)\b", (e.name or "").lower())]
+                job.setdefault("notes", []).append(f"a robbery along the roofs: take {_loot.count} {_loot.label} from the roofs, then reach the engine")
+        except Exception as _tre2:
+            job.setdefault("notes", []).append(f"roof robbery rule skipped: {_tre2}")
         # (2026-10-25) a game is never left with nothing to do: rules after the planner can drop every
         # step it wrote (a fox at a henhouse lost its eggs and played as an empty garden)
         if not spec.objectives and getattr(spec, "genre", "") not in ("factory", "racing", "sports", "towerdefense", "citybuilder"):
@@ -5234,8 +5311,12 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # wound or mended is its own shaft of stairs round a pendulum, the clock room at the top
         _clockt = _re3.search(r"\b(clock ?towers?|clocktowers?|belfr(?:y|ies)|bell ?towers?|big ben|campaniles?)\b", _pl) and _re3.search(
             r"\b(inside|within|climb\w*|gears?|cogs?|pendulums?|mechanism|clockwork|stairs?|staircase|wind(?:s|ing)? (?:the|up)|mend\w*|fix\w*|repair\w*)\b", _pl)
+        # (2026-12-12) a castle stormed is come at from outside: "a knight storms a castle gatehouse ... frees the
+        # king from the dungeon" was the dungeon's rooms from the first step. The runtime builds the castle
+        # (COURTYARD, storm); only "inside" still takes the player indoors
+        _stormc = bool(_re3.search(_STORM_CASTLE_RE, _pl)) and not _im
         if ((_im and (_im.group(1) or not _city_heist))
-                or " dungeon" in _pl or (_heist and _bld and not _city_heist) or _venue or _clockt):
+                or (" dungeon" in _pl and not _stormc) or (_heist and _bld and not _city_heist) or _venue or _clockt):
             from app.game_export.level import build_interior
             _ik_raw = ("clocktower" if _clockt else None) or (_im.group(1) if _im else None) \
                 or (_bld.group(1) if (_heist and _bld) else None) \

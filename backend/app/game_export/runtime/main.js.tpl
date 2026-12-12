@@ -1968,17 +1968,28 @@ async function main() {
     const gridH = (x, z) => { const fx = (x / S + 0.5) * (n - 1), fz = (z / S + 0.5) * (n - 1);
       const j = Math.max(0, Math.min(n - 2, Math.floor(fx))), i = Math.max(0, Math.min(n - 2, Math.floor(fz))), a = Math.min(1, Math.max(0, fx - j)), b = Math.min(1, Math.max(0, fz - i));
       return (hs[i * n + j] * (1 - a) + hs[i * n + j + 1] * a) * (1 - b) + (hs[(i + 1) * n + j] * (1 - a) + hs[(i + 1) * n + j + 1] * a) * b; };
-    const P0 = LVL.path.map(p => new THREE.Vector3(p[0], 0, p[1]));
-    const d0 = P0[0].clone().sub(P0[1]).normalize(), d1 = P0[P0.length - 1].clone().sub(P0[P0.length - 2]).normalize();
-    P0.unshift(P0[0].clone().addScaledVector(d0, 34)); P0.push(P0[P0.length - 1].clone().addScaledVector(d1, 22));
-    const curve = new THREE.CatmullRomCurve3(P0, false, 'centripetal', 0.5);
+    // (2026-12-12) THE TRAIN RUNS: a roof run is on a moving train, and a train that keeps moving needs a line
+    // without an end. The line is a circuit through the country, passing under where you start
+    const ROOF = WALK && /\b(leap\w*|jump\w*|roofs?|rooftops?|robb\w*|heists?|hold-?ups?)\b/.test(w);
+    const LOOP = ROOF && S >= 190 && !!LVL.goal;
+    let P0;
+    if (LOOP) { const gl = Math.hypot(LVL.goal[0], LVL.goal[1]) || 1, ux = LVL.goal[0] / gl, uz = LVL.goal[1] / gl, R = Math.max(40, Math.min(85, (S / 2 - 16) / 2)), a0 = Math.atan2(-uz, -ux);
+      P0 = []; for (let k = 0; k < 48; k++) { const a = a0 + k / 48 * Math.PI * 2; P0.push(new THREE.Vector3(ux * R + Math.cos(a) * R, 0, uz * R + Math.sin(a) * R)); } }
+    else { P0 = LVL.path.map(p => new THREE.Vector3(p[0], 0, p[1]));
+      const d0 = P0[0].clone().sub(P0[1]).normalize(), d1 = P0[P0.length - 1].clone().sub(P0[P0.length - 2]).normalize();
+      P0.unshift(P0[0].clone().addScaledVector(d0, 34)); P0.push(P0[P0.length - 1].clone().addScaledVector(d1, 22)); }
+    const curve = new THREE.CatmullRomCurve3(P0, LOOP, 'centripetal', 0.5);
     const len = curve.getLength(), N = Math.max(40, Math.ceil(len / 2));
     const pts = curve.getSpacedPoints(N).map(v => ({ x: v.x, z: v.z, y: gridH(v.x, v.z) }));
     // the grade: smoothed hard, then held to 4 % between neighbours
     let ys = pts.map(q => q.y);
     for (let pass = 0; pass < 6; pass++) ys = ys.map((_, i) => { let a = 0, c = 0; for (let k = -8; k <= 8; k++) { const q = ys[Math.max(0, Math.min(ys.length - 1, i + k))]; a += q; c++; } return a / c; });
     const step = len / N;
-    for (let i = 1; i < ys.length; i++) ys[i] = Math.max(ys[i - 1] - 0.04 * step, Math.min(ys[i - 1] + 0.04 * step, ys[i]));
+    if (LOOP) {   // a circuit closes on itself: smoothed round the join, its rises and falls halved about the mean
+      const M9 = ys.length - 1; ys = ys.slice(0, M9);
+      for (let pass = 0; pass < 8; pass++) ys = ys.map((_, i) => { let a = 0; for (let k = -12; k <= 12; k++) a += ys[((i + k) % M9 + M9) % M9]; return a / 25; });
+      const mean = ys.reduce((a, c) => a + c, 0) / M9; ys = ys.map(y => mean + (y - mean) * 0.5); ys.push(ys[0]); }
+    else for (let i = 1; i < ys.length; i++) ys[i] = Math.max(ys[i - 1] - 0.04 * step, Math.min(ys[i - 1] + 0.04 * step, ys[i]));
     pts.forEach((q, i) => { q.y = ys[i]; });
     // cut and fill: the bed is level across, the ground eased into it either side
     const nearest = (x, z) => { let bi = 0, bd = 1e9; for (let i = 0; i < pts.length; i++) { const d = (pts[i].x - x) ** 2 + (pts[i].z - z) ** 2; if (d < bd) { bd = d; bi = i; } } return [bi, Math.sqrt(bd)]; };
@@ -1988,19 +1999,24 @@ async function main() {
       else if (d < 12) { const t = (d - 3.6) / 8.4, s2 = t * t * (3 - 2 * t); hs[i * n + j] = pts[bi].y * (1 - s2) + hs[i * n + j] * s2; }
     }
     // tangent at an arc length
-    const at = (sA) => { const u = Math.max(0, Math.min(1, sA / len)), v = curve.getPointAt(u), tg = curve.getTangentAt(u), k = Math.min(pts.length - 1, Math.round(u * N));
+    const at = (sA) => { const u = LOOP ? ((sA / len) % 1 + 1) % 1 : Math.max(0, Math.min(1, sA / len)), v = curve.getPointAt(u), tg = curve.getTangentAt(u), k = LOOP ? Math.min(pts.length - 2, Math.floor(u * N)) : Math.min(pts.length - 1, Math.round(u * N));
       const k2 = Math.min(pts.length - 1, k + 1), f = u * N - k; return { x: v.x, z: v.z, y: pts[k].y + (pts[k2].y - pts[k].y) * Math.max(0, f), tx: tg.x, tz: tg.z }; };
-    const s0 = 34;                                    // the spawn stands 34 m along the line
+    const s0 = LOOP ? 0 : 34;                         // the spawn stands 34 m along the line (a circuit starts under it)
+    // arc length and signed offset of a point from the line, to the centimetre (the nearest sample is two metres coarse)
+    const sLat = (x, z) => { const i = nearest(x, z)[0]; let best = null;
+      for (let j of [i - 1, i]) { if (LOOP) j = ((j % N) + N) % N; if (j < 0 || j > N - 1) continue; const a = pts[j], b = pts[j + 1], ex = b.x - a.x, ez = b.z - a.z, L2 = ex * ex + ez * ez || 1;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * ex + (z - a.z) * ez) / L2)), qx = a.x + ex * t, qz = a.z + ez * t, d = Math.hypot(x - qx, z - qz);
+        if (!best || d < best[2]) { const l = Math.sqrt(L2); best = [(j + t) * step, (x - qx) * (-ez / l) + (z - qz) * (ex / l), d]; } }
+      return best || [0, 0, 1e9]; };
     // on foot, the train stands ahead along the line, its last coach a few steps on, its engine where the walk ends
     let train = null;
     // (2026-12-12) ALONG THE ROOFS: "a train robber leaps between the carriages of a steam train" stood on
     // the track behind the train. Whoever leaps, robs or runs the roofs starts on the last coach's roofwalk:
     // the coaches stand a stride and a half apart, each gap a running jump, the loot lies on the roofs
     // ahead, and the way ends on the tender behind the engine's cab. Miss a jump and it costs a heart
-    const ROOF = WALK && /\b(leap\w*|jump\w*|roofs?|rooftops?|robb\w*|heists?|hold-?ups?)\b/.test(w);
-    if (WALK && ROOF) { const pitch = 13.4, nC = Math.max(3, Math.min(6, Math.floor((len - s0 - 46) / pitch) + 1)), front = s0 + 16 + (nC - 1) * pitch;
+    if (WALK && ROOF) { const pitch = LOOP ? 12.6 : 13.4, nC = LOOP ? 5 : Math.max(3, Math.min(6, Math.floor((len - s0 - 46) / pitch) + 1)), front = s0 + 16 + (nC - 1) * pitch;
       const TOP = 4.11;                                                  // the roofwalk's boards above the rail bed
-      train = { nC, back: s0 - 5.5, front, pitch, roof: true, TOP };
+      train = { nC, back: s0 - 5.5, front, pitch, roof: true, TOP, loop: LOOP, travel: 0, v: 0 };
       const q = at(front - 9.5); LVL.goal = [q.x, q.z];
       const cs = (k) => front - 16 - k * pitch;                          // arc length of coach k's middle (0 is behind the tender)
       LVL.collect_points = (LVL.collect_points || []).map((_, i, arr) => { const k = Math.max(0, nC - 2 - Math.floor(i * (nC - 1) / Math.max(1, arr.length))), a = at(cs(k) + (i % 2 ? 2.6 : -2.6));
@@ -2010,7 +2026,7 @@ async function main() {
     else if (WALK) { const nC = Math.max(3, Math.min(6, Math.floor((len - s0 - 40) / 12.5))), back = s0 + 8, front = back + nC * 12.2 + 12;
       train = { nC, back, front: Math.min(front, len - 12) };
       const q = at(train.front - 3), nx = -q.tz, nz = q.tx; LVL.goal = [q.x + nx * 2.8, q.z + nz * 2.8]; }
-    return { curve, len, pts, at, s0, walk: WALK, train, near: (x, z, m) => nearest(x, z)[1] < 2.8 + (m || 0), sNear: (x, z) => nearest(x, z)[0] / N * len };
+    return { curve, len, pts, at, sLat, s0, walk: WALK, train, near: (x, z, m) => nearest(x, z)[1] < 2.8 + (m || 0), sNear: (x, z) => nearest(x, z)[0] / N * len };
   })();
   // ── A BEACH (2026-10-11) ───────────────────────────────────────────────
   // a coast level (build_level coast=True): sand down to the sea on +s. The
@@ -2477,9 +2493,14 @@ async function main() {
       // those you fight stand in a line before the hall's steps; anyone else keeps to the walls
       const spot = (hostile, i, cnt) => hostile ? [(i - (cnt - 1) / 2) * 4.2, HZ - HD / 2 - 6.5 - (i % 2) * 1.6]
         : [(i % 2 ? 1 : -1) * (W / 2 - 4.5), 4 + (i >> 1) * 6];
-      return { kind: 'temple', W, Z0, Z1, T, WH, HZ, HW, HD, base, inside, spot, near: (x, z, m) => inside(x, z, 8 + (m || 0)) };
+      return { kind: 'temple', W, Z0, Z1, T, WH, HZ, HW, HD, base, inside, spot, homeOf: () => [0, 15, 6], near: (x, z, m) => inside(x, z, 8 + (m || 0)) };
     }
-    if (!yardW || !castleW || /\b(ruin\w*|sandcastles?|bouncy|siege\w*|besieg\w*)\b/.test(w)) return null;
+    // (2026-12-12) A CASTLE STORMED: "a knight storms a castle gatehouse, fights four guards and frees the king from
+    // the dungeon" began in a bare stone room. To storm a castle is to come at it from outside: you start
+    // on the road before the moat, the drawbridge down and the portcullis up, guards on the bridge's end
+    // and in the ward, and whoever is held is behind bars in the gaol at the foot of the keep
+    const stormW = castleW && /\bstorm(?:s|ed|ing)?\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,2}(?:castles?|gatehouses?|keeps?|fortress\w*|citadels?|strongholds?)\b/.test(w);
+    if ((!yardW && !stormW) || !castleW || /\b(ruin\w*|sandcastles?|bouncy|siege\w*|besieg\w*)\b/.test(w)) return null;
     const n = LVL.grid_n, S = LVL.size_m, hs = LVL.heights;
     const W = 48, Z0 = -7, Z1 = 37, T = 2.4, WH = 9.5;
     const base = hs[Math.round((n - 1) / 2) * n + Math.round((n - 1) / 2)] || 0;
@@ -2494,6 +2515,18 @@ async function main() {
     LVL.path = [[0, 0], LVL.goal];
     if (LVL) { LVL.enterable = null; LVL.enterables = []; }
     const inside = (x, z, m) => Math.abs(x) < W / 2 + (m || 0) && z > Z0 - (m || 0) && z < Z1 + (m || 0);
+    if (stormW) {
+      const SPZ = Z0 - 30, MZ = Z0 - 6.2, kf = KZ - KD / 2, CX = -5.6, CD = 3.4;      // spawn, the moat's middle, the keep's front, the gaol
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (j / (n - 1) - 0.5) * S, z = (i / (n - 1) - 0.5) * S;
+        // the road in is level with the gate; the moat is cut along the whole front, eased at its ends
+        if (z < Z0 && z > SPZ - 8) { const k = Math.min(1, Math.max(0, 1 - (Math.abs(x) - 6) / 9)) * Math.min(1, Math.max(0, (z - (SPZ - 8)) / 8)); hs[i * n + j] += (base - hs[i * n + j]) * k * k * (3 - 2 * k); }
+        const dm = Math.abs(z - MZ); if (dm < 4.6 && Math.abs(x) < W / 2 + 12) { const e = Math.min(1, (W / 2 + 12 - Math.abs(x)) / 6); hs[i * n + j] -= 1.7 * (0.5 + 0.5 * Math.cos(Math.PI * dm / 4.6)) * e; } }
+      LVL.goal = [CX, +(kf - CD - 1.3).toFixed(2)]; LVL.path = [[0, SPZ], [0, Z0], [0, 8], LVL.goal]; LVL.landmarks = []; LVL.pois = [];
+      const spot = (hostile, i, cnt) => hostile ? (i < 2 ? [(i ? 1 : -1) * 2.4, Z0 - 13.5] : [(i % 2 ? 1 : -1) * 3.6, Z0 + 9 + (i >> 1) * 2.2]) : [CX, kf - 1.5];
+      const homeOf = (hostile, i) => i < 2 ? [0, Z0 - 13.5, 2.4] : [0, Z0 + 12, 5];
+      return { W, Z0, Z1, T, WH, KZ, KD, base, inside, storm: true, spawn: [0, SPZ], MZ, CX, CD, spot, homeOf,
+               near: (x, z, m) => inside(x, z, 8 + (m || 0)) || (Math.abs(x) < 9 + (m || 0) && z > SPZ - 6 && z <= Z0) };
+    }
     return { W, Z0, Z1, T, WH, KZ, KD, base, inside, near: (x, z, m) => inside(x, z, 8 + (m || 0)) };
   })();
 
@@ -3276,6 +3309,7 @@ async function main() {
     if (INTERIOR.kind === 'attic') _sp.z = h0[1] + h0[3] / 2 - 5.4;
     if (INTERIOR.kind === 'clocktower') { _sp.x = 1.3; _sp.z = -1.6; }   // (2026-10-27) at the foot of the stair, the well open above   // (2026-10-26) up by the hatch, room for the camera behind, the window ahead
   }
+  if (COURTYARD && COURTYARD.spawn) { _sp.x = COURTYARD.spawn[0]; _sp.z = COURTYARD.spawn[1]; }   // (2026-12-12) on the road before the castle
   // wall segments [x1,z1,x2,z2] that block a guard's line of sight
   const SIGHT = [];
   function canSee(ax, az, bx, bz) {
@@ -14965,7 +14999,7 @@ async function main() {
               if (m.map) { if (_flatStyle) cartoonizeTexture(m); else if (!(o.geometry && o.geometry.attributes._mr)) despeckleTexture(m); else { m.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); m.map.needsUpdate = true; } }
               if (m.emissive !== undefined) {
                 if (dark && m.map) m.emissiveMap = m.map;
-                if (hostile) m.emissive.setRGB(dark ? 0.30 : 0.10, dark ? 0.16 : 0.02, dark ? 0.16 : 0.02);
+                if (hostile) { m.emissive.setRGB(dark ? 0.25 : 0.06, dark ? 0.232 : 0.02, dark ? 0.232 : 0.02); m.userData.hostE = m.emissive.clone(); }   // (2026-12-12) the same lift as anyone under a dim sky, a shade warmer: at 0.30/0.16 guards in polished armour were pink
                 else if (dark) m.emissive.setScalar(0.24);
                 m.needsUpdate = true;
               }
@@ -15331,7 +15365,7 @@ async function main() {
                     hp: ent.hp || 3, cd: 0, dead: false, dieT: 0, mats, anim, dormant, spectral: !!ent.spectral,
                     vessel: _vessel ? { draft: (ent.height_m || 6) * 0.12 } : null });
         // in a temple court they keep to the open flags before the hall: nobody strolls through its walls (2026-12-12)
-        if (COURTYARD && COURTYARD.spot && ent.behavior !== 'guide') npcs[npcs.length - 1].home = [0, 15, 6];
+        if (COURTYARD && COURTYARD.spot && ent.behavior !== 'guide') npcs[npcs.length - 1].home = COURTYARD.homeOf(hostile, i);
         // GLOWING CREATURES GLOW (2026-10-25): "a deep sea diver discovering a cave of glowing jellyfish"
         // had grey jellyfish in sunlit water. A jellyfish in the deep or in a sentence that says it
         // glows is bioluminescent: its bell lit from within in its own colour, translucent, pulsing as
@@ -18174,12 +18208,68 @@ async function main() {
       for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; blk(0.8, 1.0, 0.55, sx * (gap + 2.6) + Math.cos(a) * 3.25, 14.1, Z0 - 0.4 + Math.sin(a) * 3.25, false, -a); }
       world.createCollider(RAPIER.ColliderDesc.cylinder(6.5, 3.2).setTranslation(sx * (gap + 2.6), Y + 6.5, Z0 - 0.4)); }
     blk(gap * 2 + 0.2, WH + 2 - 5.6, T + 1.2, 0, 5.6 + (WH + 2 - 5.6) / 2, Z0, false);
-    { const pg = []; for (let i = -6; i <= 6; i++) pg.push(new THREE.BoxGeometry(0.09, 4.9, 0.09).translate(i * 0.46, Y + 0.65 + 2.45, Z0 + T / 2 + 0.3));
+    if (!Q.storm) { const pg = []; for (let i = -6; i <= 6; i++) pg.push(new THREE.BoxGeometry(0.09, 4.9, 0.09).translate(i * 0.46, Y + 0.65 + 2.45, Z0 + T / 2 + 0.3));
       for (let j = 0; j < 9; j++) pg.push(new THREE.BoxGeometry(gap * 2, 0.08, 0.08).translate(0, Y + 0.9 + j * 0.56, Z0 + T / 2 + 0.3));
       for (let i = -6; i <= 6; i++) pg.push(new THREE.ConeGeometry(0.07, 0.3, 4).rotateX(Math.PI).translate(i * 0.46, Y + 0.5, Z0 + T / 2 + 0.3));
       for (const g2 of pg) put(g2, ironM);
       put(new THREE.BoxGeometry(gap * 2, 5.4, 0.12).translate(0, Y + 2.7, Z0 - 0.7), darkWoodM);
       col(gap, 3, 0.5, 0, 3, Z0 + T / 2 + 0.3); }
+    if (Q.storm) {
+      const rod = (ax, ay, az, bx, by, bz, r, m) => { const d = new THREE.Vector3(bx - ax, by - ay, bz - az), L = d.length(), g = new THREE.CylinderGeometry(r, r, L, 6);
+        g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate((ax + bx) / 2, Y + (ay + by) / 2, (az + bz) / 2); put(g, m); };
+      // THE WAY IN: the portcullis drawn up into the arch, its points showing; the gates swung back against the passage walls
+      for (let i = -6; i <= 6; i++) { put(new THREE.BoxGeometry(0.09, 1.5, 0.09).translate(i * 0.46, Y + 4.95, Z0 + T / 2 + 0.3), ironM); put(new THREE.ConeGeometry(0.07, 0.3, 4).rotateX(Math.PI).translate(i * 0.46, Y + 4.08, Z0 + T / 2 + 0.3), ironM); }
+      for (let j = 0; j < 3; j++) put(new THREE.BoxGeometry(gap * 2, 0.08, 0.08).translate(0, Y + 4.4 + j * 0.5, Z0 + T / 2 + 0.3), ironM);
+      for (const sx of [-1, 1]) { put(new THREE.BoxGeometry(0.14, 5.2, gap - 0.2).translate(sx * (gap - 0.12), Y + 2.6, Z0 + T / 2 + 0.7 + gap / 2), darkWoodM);
+        for (const y of [0.8, 2.6, 4.4]) put(new THREE.BoxGeometry(0.18, 0.14, gap - 0.3).translate(sx * (gap - 0.14), Y + y, Z0 + T / 2 + 0.7 + gap / 2), ironM); }
+      // THE DRAWBRIDGE over the moat: oak planks on two beams, down on its chains, trestles under it, a rail either side
+      const B0 = Z0 - 11.6, B1 = Z0 - 1.1, BL = B1 - B0, BW = 4.6;
+      for (let k = 0; k < Math.round(BL / 0.42); k++) { const l = 0.92 + rY() * 0.16; put(new THREE.BoxGeometry(BW - rY() * 0.06, 0.12, 0.4).translate(0, Y + 0.02 + (rY() - 0.5) * 0.015, B0 + 0.21 + k * 0.42), k % 5 === 0 ? darkWoodM : timberM); }
+      for (const sx of [-1, 1]) { put(new THREE.BoxGeometry(0.34, 0.36, BL).translate(sx * (BW / 2 - 0.3), Y - 0.2, (B0 + B1) / 2), darkWoodM);
+        put(new THREE.BoxGeometry(0.12, 0.12, BL - 0.6).translate(sx * (BW / 2 - 0.08), Y + 0.95, (B0 + B1) / 2), darkWoodM);
+        for (let k = 0; k <= 5; k++) put(new THREE.BoxGeometry(0.12, 0.95, 0.12).translate(sx * (BW / 2 - 0.08), Y + 0.5, B0 + 0.4 + k * (BL - 0.8) / 5), darkWoodM);
+        col(0.08, 0.6, BL / 2, sx * (BW / 2 - 0.08), 0.6, (B0 + B1) / 2);
+        rod(sx * (BW / 2 - 0.25), 0.15, B0 + 0.5, sx * (gap + 0.3), 7.2, Z0 - 0.9, 0.035, ironM);
+        for (const tz of [Q.MZ - 1.6, Q.MZ + 1.6]) { rod(sx * 1.5, -0.3, tz, sx * 2.0, -2.2, tz, 0.11, darkWoodM); } }
+      for (const tz of [Q.MZ - 1.6, Q.MZ + 1.6]) put(new THREE.BoxGeometry(4.4, 0.22, 0.22).translate(0, Y - 0.45, tz), darkWoodM);
+      col(BW / 2, 0.16, BL / 2, 0, -0.08, (B0 + B1) / 2);
+      // the moat's water: still, dark, the sky in it
+      { const wm = new THREE.Mesh(new THREE.PlaneGeometry(W + 30, 9.4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x18282a, roughness: 0.22, metalness: 0.0, transparent: true, opacity: 0.93 }));
+        wm.material.userData.noAutoTex = true; wm.position.set(0, Y - 0.82, Q.MZ); wm.receiveShadow = true; scene.add(wm); }
+      // torches in iron brackets either side of the gate and by the gaol, alight
+      const flameT = cvT(64, 64, (g, Wd) => { const gr = g.createRadialGradient(32, 42, 2, 32, 34, 30); gr.addColorStop(0, 'rgba(255,240,190,1)'); gr.addColorStop(0.4, 'rgba(255,150,40,0.8)'); gr.addColorStop(1, 'rgba(255,80,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, Wd, Wd); });
+      const torch = (x, y, z, lit) => { rod(x, y - 0.5, z, x, y, z, 0.035, darkWoodM); put(new THREE.CylinderGeometry(0.09, 0.05, 0.2, 8).translate(x, Y + y + 0.05, z), ironM);
+        const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); fl.position.set(x, Y + y + 0.42, z); fl.scale.set(0.5, 0.8, 1); scene.add(fl);
+        const pl = lit ? new THREE.PointLight(0xff8a3a, 9, 13, 1.8) : null; if (pl) { pl.position.set(x, Y + y + 0.5, z); scene.add(pl); }
+        const ph = rY() * 6; fl.onBeforeRender = () => { const t = performance.now() / 1000 + ph; fl.scale.set(0.46 + Math.sin(t * 9) * 0.06, 0.78 + Math.sin(t * 13 + 1) * 0.12, 1); if (pl) pl.intensity = 9 * (0.85 + 0.15 * Math.sin(t * 11) * Math.sin(t * 7.3)); }; };
+      torch(-(gap + 0.5), 3.0, Z0 - T / 2 - 0.75, true); torch(gap + 0.5, 3.0, Z0 - T / 2 - 0.75, false);
+      // THE GAOL at the foot of the keep: a stone lock-up against its wall, barred across the front, straw and a bench within
+      const kf2 = Q.KZ - Q.KD / 2, CX = Q.CX, CD = Q.CD, CW = 5.2, CH = 3.0, fz = kf2 - CD;
+      for (const sx of [-1, 1]) blk(0.55, CH, CD, CX + sx * (CW / 2 - 0.27), CH / 2, kf2 - CD / 2, true);
+      blk(CW + 0.5, 0.45, CD + 0.5, CX, CH + 0.22, kf2 - CD / 2 + 0.1, true); blk(CW, 0.5, 0.55, CX, CH - 0.25, fz, false);
+      for (let k = 0; k < 6; k++) blk(0.5, 0.3, 0.3, CX - CW / 2 + 0.45 + k * (CW - 0.9) / 5, CH + 0.6, fz - 0.05, false);
+      put(new THREE.BoxGeometry(CW - 1.1, 0.08, CD - 0.3).translate(CX, Y + 0.07, kf2 - CD / 2), hayM);
+      put(new THREE.BoxGeometry(1.7, 0.1, 0.5).translate(CX + 1.1, Y + 0.5, kf2 - 0.45), darkWoodM); for (const o of [-0.7, 0.7]) put(new THREE.BoxGeometry(0.1, 0.5, 0.45).translate(CX + 1.1 + o, Y + 0.25, kf2 - 0.45), darkWoodM);
+      put(new THREE.CylinderGeometry(0.2, 0.16, 0.34, 12).translate(CX - 1.6, Y + 0.2, kf2 - 0.5), timberM);
+      put(new THREE.TorusGeometry(0.09, 0.02, 6, 12).translate(CX - 0.6, Y + 1.5, kf2 - 0.06), ironM); rod(CX - 0.6, 1.42, kf2 - 0.08, CX - 0.75, 0.3, kf2 - 0.6, 0.018, ironM);
+      // the bars: fixed either side, the door of them in the middle on its hinges, a lock plate on it
+      const DW = 1.2, bx0 = CX - CW / 2 + 0.6, bx1 = CX + CW / 2 - 0.6;
+      for (let x = bx0; x <= bx1 + 0.01; x += 0.2) { if (Math.abs(x - CX) < DW / 2) continue; put(new THREE.CylinderGeometry(0.025, 0.025, CH - 0.5, 6).translate(x, Y + (CH - 0.5) / 2, fz), ironM); }
+      for (const y of [0.25, 1.35, 2.3]) for (const [xa, xb] of [[bx0, CX - DW / 2], [CX + DW / 2, bx1]]) put(new THREE.BoxGeometry(xb - xa, 0.07, 0.05).translate((xa + xb) / 2, Y + y, fz), ironM);
+      col((CX - DW / 2 - bx0) / 2 + 0.2, CH / 2, 0.12, (bx0 + CX - DW / 2) / 2 - 0.2, CH / 2, fz); col((bx1 - CX - DW / 2) / 2 + 0.2, CH / 2, 0.12, (bx1 + CX + DW / 2) / 2 + 0.2, CH / 2, fz);
+      const cdoor = new THREE.Group(); cdoor.position.set(CX - DW / 2, Y, fz); scene.add(cdoor);
+      { const dm = []; for (let k = 0; k <= 5; k++) dm.push(new THREE.CylinderGeometry(0.025, 0.025, CH - 0.55, 6).translate(0.06 + k * (DW - 0.12) / 5, (CH - 0.55) / 2, 0));
+        for (const y of [0.2, 1.3, 2.35]) dm.push(new THREE.BoxGeometry(DW, 0.07, 0.05).translate(DW / 2, y, 0));
+        dm.push(new THREE.BoxGeometry(0.22, 0.3, 0.09).translate(DW - 0.16, 1.3, 0));
+        const dmesh = new THREE.Mesh(mergeGeometries(dm.map(g => g.index ? g.toNonIndexed() : g), false), ironM); dmesh.castShadow = true; cdoor.add(dmesh);
+        const dcol = world.createCollider(RAPIER.ColliderDesc.cuboid(DW / 2, CH / 2, 0.1).setTranslation(CX, Y + CH / 2, fz));
+        // the run ends at the gaol's door: it swings out, and whoever was held is free to walk
+        let freed = false; dmesh.onBeforeRender = () => { if (!freed && typeof won !== 'undefined' && won) { freed = true; try { world.removeCollider(dcol, false); } catch (e) {} window.__gaol.open = true; }
+          if (freed) cdoor.rotation.y += (1.95 - cdoor.rotation.y) * 0.06; }; }
+      torch(CX + CW / 2 + 0.25, 2.3, fz - 0.3, true);
+      window.__gaol = { at: [CX, +(kf2 - CD / 2).toFixed(2)], door: [CX, +fz.toFixed(2)], open: false };
+      window.__storm = { spawn: Q.spawn, bridge: [+B0.toFixed(1), +B1.toFixed(1)], moat: Q.MZ, gate: Z0 };
+    }
     // THE KEEP: a great square tower with turrets at its corners, lit windows, steps to the door
     const KZ = Q.KZ, KD = Q.KD, KW = 16, KH = 20, kf = KZ - KD / 2;
     blk(KW, KH, KD, 0, KH / 2, KZ, true); blk(KW + 0.9, 1.3, KD + 0.9, 0, 0.65, KZ, false);
@@ -20623,6 +20713,7 @@ async function main() {
       const place = (o, sC, half) => { const a = RAIL.at(sC), b = RAIL.at(sC - 4); o.position.set(a.x, a.y + 0.25, a.z); o.lookAt(a.x + (a.x - b.x), a.y + 0.25 + (a.y - b.y), a.z + (a.z - b.z));
         const yawC = Math.atan2(a.x - b.x, a.z - b.z);
         const rotC = { x: 0, y: Math.sin(yawC / 2), z: 0, w: Math.cos(yawC / 2) };
+        if (T.loop) return;                                   // a running train carries you on its decks (T.step below), not on standing blocks
         if (T.roof && o !== loco) {   // the roofwalk is the footing, the roof's shoulders fall away a step below it
           world.createCollider(RAPIER.ColliderDesc.cuboid(1.4, 1.75, half).setTranslation(a.x, a.y + 0.25 + 1.75, a.z).setRotation(rotC));
           world.createCollider(RAPIER.ColliderDesc.cuboid(0.85, 0.2, half - 0.05).setTranslation(a.x, a.y + T.TOP - 0.2, a.z).setRotation(rotC)); }
@@ -20632,8 +20723,44 @@ async function main() {
       // its lamp lit, its windows glowing on the snow, steam drifting off it while it waits
       const _lp = RAIL.at(T.front + 1), _lpl = new THREE.PointLight(0xffd8a0, 8, 22, 1.6); _lpl.position.set(_lp.x, _lp.y + 3, _lp.z); scene.add(_lpl);
       if (_nightT) for (let k = 0; k < coaches.length; k += 2) { const a = RAIL.at(T.front - 16 - k * (T.pitch || 12.2)), L2 = new THREE.PointLight(0xffc070, 5, 9, 1.8); L2.position.set(a.x, a.y + 2.4, a.z); scene.add(L2); }
-      window.__trainStand = { coaches: coaches.length, front: +T.front.toFixed(1), goal: LVL.goal, roof: !!T.roof, pitch: T.pitch || 12.2, mids: coaches.map(C => [+C.position.x.toFixed(2), +C.position.z.toFixed(2)]) };
-      let pk = 0; RAIL.idle = (dt) => { pk += dt; if (pk > 0.7) { pk = 0; const P2 = puffs[pi++ % puffs.length]; const c = loco.userData.chimney; if (c) { c.getWorldPosition(P2.sp.position); P2.t = 0; } }
+      if (T.loop) {
+        // THE TRAIN RUNS (2026-12-12): it pulls away when play begins and keeps its speed round the circuit. The
+        // roofwalks and the tender are decks that move; whoever stands on them, or is in the air over them,
+        // goes with the train, and so do the loot on the roofs and the place the run ends
+        const cars = [{ o: loco, s: T.front - 5, loco: true }].concat(coaches.map((C, k) => ({ o: C, s: T.cs(k) })));
+        const setCar = (c) => { const a = RAIL.at(c.s + T.travel), b = RAIL.at(c.s + T.travel - 4), fl = Math.hypot(a.x - b.x, a.z - b.z) || 1;
+          c.o.position.set(a.x, a.y + 0.25, a.z); c.o.lookAt(a.x + (a.x - b.x), a.y + 0.25 + (a.y - b.y), a.z + (a.z - b.z)); if (c.loco) c.o.rotation.y += Math.PI;
+          c.x = a.x; c.z = a.z; c.y = a.y; c.fx = (a.x - b.x) / fl; c.fz = (a.z - b.z) / fl; };
+        cars.forEach(setCar);
+        const TEND = 3.75;                                    // the top of the tender's coal above the rail bed
+        window.__deckAt = (x, z, feetY) => { let top = null;
+          for (const c of cars) { const dx = x - c.x, dz = z - c.z, al = dx * c.fx + dz * c.fz, la = -dx * c.fz + dz * c.fx; if (Math.abs(la) > 1.25) continue;
+            const h = c.loco ? (al > -6.6 && al < -2.0 ? c.y + TEND : null) : (Math.abs(al) < 5.5 ? c.y + T.TOP : null);
+            if (h !== null && feetY > h - 1.2 && (top === null || h > top)) top = h; }   // a hand on the edge is enough
+          return top; };
+        const rel = (sA) => { let r = ((sA - T.travel) % RAIL.len + RAIL.len) % RAIL.len; if (r > RAIL.len / 2) r -= RAIL.len; return r; };
+        T.zone = (x, z, feetY) => { const [sh, lat] = RAIL.sLat(x, z), r = rel(sh);
+          return { on: r > T.back - 2.5 && r < T.front - 1 && Math.abs(lat) < 2.4 && feetY > RAIL.at(sh).y + 2.4, rel: r, sh, lat }; };
+        const bound = [], seen = new WeakSet();
+        T.step = (px, pz, feetY, dt, rolling) => {
+          T.v += ((rolling ? 6.5 : 0) - T.v) * (1 - Math.exp(-dt * 0.45)); const ds = T.v * dt; let d = null;
+          const zn = T.zone(px, pz, feetY);
+          if (zn.on && ds > 0) { const a0 = RAIL.at(zn.sh), a1 = RAIL.at(zn.sh + ds);
+            let dy = Math.atan2(a1.tx, a1.tz) - Math.atan2(a0.tx, a0.tz); dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+            d = { x: (a1.x - a1.tz * zn.lat) - (a0.x - a0.tz * zn.lat), z: (a1.z + a1.tx * zn.lat) - (a0.z + a0.tx * zn.lat), y: a1.y - a0.y, yaw: dy }; }
+          T.travel += ds; cars.forEach(setCar);
+          if (loco.userData.wheels) for (const wh of loco.userData.wheels) wh.rotation.x += ds / wh.userData.r;
+          // the end of the run rides on the tender; the loot rides on the roofs it was laid on
+          { const q = RAIL.at(T.front - 9.5 + T.travel); LVL.goal[0] = q.x; LVL.goal[1] = q.z; if (goalPos) goalPos.set(q.x, q.y + TEND, q.z); if (goalMesh && goalMesh.position) goalMesh.position.set(q.x, q.y + TEND + 1.2, q.z); }
+          // (whatever was laid on a roof was laid where the train stood before it pulled away)
+          if (typeof collectibles !== 'undefined') for (const c of collectibles) { if (seen.has(c)) continue; seen.add(c);
+            const [sc, lc, dc] = RAIL.sLat(c.mesh.position.x, c.mesh.position.z); if (dc < 1.6 && c.baseY > RAIL.at(sc).y + 3) bound.push({ c, s: sc, lat: lc, dy: c.baseY - RAIL.at(sc).y }); }
+          for (const q of bound) { if (!q.c.mesh.parent) continue; const a = RAIL.at(q.s + T.travel); q.c.mesh.position.x = a.x - a.tz * q.lat; q.c.mesh.position.z = a.z + a.tx * q.lat; q.c.baseY = a.y + q.dy; }
+          return d; };
+        window.__trainRun = () => ({ v: +T.v.toFixed(2), travel: +T.travel.toFixed(1), len: +RAIL.len.toFixed(0), loot: bound.length, cars: cars.map(c => [+c.x.toFixed(2), +c.z.toFixed(2)]) });
+      }
+      window.__trainStand = { coaches: coaches.length, loop: !!T.loop, front: +T.front.toFixed(1), goal: LVL.goal, roof: !!T.roof, pitch: T.pitch || 12.2, mids: coaches.map(C => [+C.position.x.toFixed(2), +C.position.z.toFixed(2)]) };
+      let pk = 0; RAIL.idle = (dt) => { pk += dt * (1 + (T.v || 0) * 0.5); if (pk > 0.7) { pk = 0; const P2 = puffs[pi++ % puffs.length]; const c = loco.userData.chimney; if (c) { c.getWorldPosition(P2.sp.position); P2.t = 0; } }
         for (const P2 of puffs) { if (P2.t > 4) { P2.sp.material.opacity = 0; continue; } P2.t += dt; P2.sp.position.y += dt * 1.1; P2.sp.position.x += dt * 0.5;
           const sc = 0.8 + P2.t * 1.4; P2.sp.scale.set(sc, sc, 1); P2.sp.material.opacity = 0.45 * (1 - P2.t / 4); } };
     }
@@ -29961,7 +30088,7 @@ async function main() {
     dmgNumber(n.obj.position, dmg);
     for (const m of n.mats) { if (m.emissive) m.emissive.setHex(0xff4444); }
     setTimeout(() => { for (const m of n.mats) {
-      if (m.emissive) m.emissive.setRGB(0.30, 0.16, 0.16); } }, 120);
+      if (m.emissive) { if (m.userData.hostE) m.emissive.copy(m.userData.hostE); else m.emissive.setRGB(0.30, 0.16, 0.16); } } }, 120);
     if (n.hp <= 0) {
       n.dead = true; kills++; sfx('hit');
       if (window.__defend) window.__defend.paid(n, !!quiet);
@@ -34627,6 +34754,9 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (along > 0) { desired.x -= c.ux * along; desired.z -= c.uz * along; }
       { const lat = desired.x * -c.uz + desired.z * c.ux; desired.x -= -c.uz * lat * 0.65; desired.z -= c.ux * lat * 0.65; }   // gripped, you edge round, you do not walk round
       desired.x += c.ux * c.move - c.uz * c.side; desired.z += c.uz * c.move + c.ux * c.side; window.__sumoContact = null; }
+    if (RAIL && RAIL.train && RAIL.train.step) {   // (2026-12-12) a running train carries whoever is on it, and turns them with it
+      const t9 = body.translation(), c9 = RAIL.train.step(t9.x, t9.z, t9.y - (capHalf + capR), dt, gameStarted && !won && !lost);
+      if (c9) { desired.x += c9.x; desired.z += c9.z; desired.y += c9.y; yaw += c9.yaw; modelYaw += c9.yaw; } }
     window.__onDeck = false;
     if (window.__deckAt) { const t0 = body.translation(), dk = window.__deckAt(t0.x + desired.x, t0.z + desired.z, t0.y - (capHalf + capR));
       if (dk !== null && vy <= 0.5) { const want = dk + capHalf + capR + 0.01; if (t0.y + desired.y <= want + 0.04) { desired.y = want - t0.y; vy = 0; window.__onDeck = true; } } }
@@ -34665,10 +34795,13 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     // OFF THE ROOFS (2026-12-12): a missed jump between the coaches, or a step off the roof's shoulder,
     // costs a heart and stands the hero back on the middle of the coach they left
     if (RAIL && RAIL.train && RAIL.train.roof && gameStarted && !won && !lost) {
-      const T2 = RAIL.train, rx = t.x + cm.x, rz = t.z + cm.z, sN = RAIL.sNear(rx, rz), feetY = t.y + cm.y - (capHalf + capR);
-      if (feetY < RAIL.at(sN).y + 2.2 && sN > T2.back - 6 && sN < T2.front + 6) {
-        let k = T2.nC - 1; while (k > 0 && T2.cs(k - 1) <= sN + 1.2) k--;
-        const a = RAIL.at(T2.cs(k));
+      const T2 = RAIL.train, rx = t.x + cm.x, rz = t.z + cm.z, feetY = t.y + cm.y - (capHalf + capR);
+      let fell = false, sR = 0;
+      if (T2.loop) { const zn = T2.zone(rx, rz, feetY); fell = !zn.on; sR = zn.rel; if (fell) (window.__roofFallAt = window.__roofFallAt || []).push([+zn.rel.toFixed(2), +zn.lat.toFixed(2), +(feetY - RAIL.at(zn.sh).y).toFixed(2)]); }
+      else { const sN = RAIL.sNear(rx, rz); fell = feetY < RAIL.at(sN).y + 2.2 && sN > T2.back - 6 && sN < T2.front + 6; sR = sN; }
+      if (fell) {
+        let k = T2.nC - 1; while (k > 0 && T2.cs(k - 1) <= sR + 1.2) k--;
+        const a = RAIL.at(T2.cs(k) + (T2.travel || 0));
         body.setNextKinematicTranslation({ x: a.x, y: a.y + T2.TOP + capHalf + capR + 0.25, z: a.z });
         vy = 0; walkV = 0;
         playerHit(1, null, 'Fell from the train.');
