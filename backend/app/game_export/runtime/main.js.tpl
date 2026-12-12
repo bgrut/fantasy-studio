@@ -1993,7 +1993,21 @@ async function main() {
     const s0 = 34;                                    // the spawn stands 34 m along the line
     // on foot, the train stands ahead along the line, its last coach a few steps on, its engine where the walk ends
     let train = null;
-    if (WALK) { const nC = Math.max(3, Math.min(6, Math.floor((len - s0 - 40) / 12.5))), back = s0 + 8, front = back + nC * 12.2 + 12;
+    // (2026-12-12) ALONG THE ROOFS: "a train robber leaps between the carriages of a steam train" stood on
+    // the track behind the train. Whoever leaps, robs or runs the roofs starts on the last coach's roofwalk:
+    // the coaches stand a stride and a half apart, each gap a running jump, the loot lies on the roofs
+    // ahead, and the way ends on the tender behind the engine's cab. Miss a jump and it costs a heart
+    const ROOF = WALK && /\b(leap\w*|jump\w*|roofs?|rooftops?|robb\w*|heists?|hold-?ups?)\b/.test(w);
+    if (WALK && ROOF) { const pitch = 13.4, nC = Math.max(3, Math.min(6, Math.floor((len - s0 - 46) / pitch) + 1)), front = s0 + 16 + (nC - 1) * pitch;
+      const TOP = 4.11;                                                  // the roofwalk's boards above the rail bed
+      train = { nC, back: s0 - 5.5, front, pitch, roof: true, TOP };
+      const q = at(front - 9.5); LVL.goal = [q.x, q.z];
+      const cs = (k) => front - 16 - k * pitch;                          // arc length of coach k's middle (0 is behind the tender)
+      LVL.collect_points = (LVL.collect_points || []).map((_, i, arr) => { const k = Math.max(0, nC - 2 - Math.floor(i * (nC - 1) / Math.max(1, arr.length))), a = at(cs(k) + (i % 2 ? 2.6 : -2.6));
+        return [a.x, a.z, a.y + TOP + 0.75]; });
+      LVL.enterable = null; LVL.enterables = [];
+      train.cs = cs; }
+    else if (WALK) { const nC = Math.max(3, Math.min(6, Math.floor((len - s0 - 40) / 12.5))), back = s0 + 8, front = back + nC * 12.2 + 12;
       train = { nC, back, front: Math.min(front, len - 12) };
       const q = at(train.front - 3), nx = -q.tz, nz = q.tx; LVL.goal = [q.x + nx * 2.8, q.z + nz * 2.8]; }
     return { curve, len, pts, at, s0, walk: WALK, train, near: (x, z, m) => nearest(x, z)[1] < 2.8 + (m || 0), sNear: (x, z) => nearest(x, z)[0] / N * len };
@@ -2441,6 +2455,30 @@ async function main() {
     const w = [SPEC.prompt, SPEC.world && SPEC.world.name].filter(Boolean).join(' ').toLowerCase();
     const yardW = /\b(court ?yards?|baileys?|castle yards?|castle grounds|inner wards?|outer wards?|ward of the castle|within the (?:castle )?walls|inside the (?:castle )?walls)\b/.test(w);
     const castleW = /\b(castles?|keeps?|fortress\w*|citadels?|strongholds?|forts?|baileys?|wards?)\b/.test(w);
+    // A TEMPLE COURTYARD (2026-12-12): "a samurai duels three ronin in a snowy temple courtyard at dusk"
+    // stood in a pine wood with a flag in the snow. The court is the place: plastered walls under tiled
+    // copings, the gate shut behind you, the hall across the flags at the head of its steps, stone
+    // lanterns lit down the way to it, the bell under its roof, the water basin, banners on their
+    // poles, and those you have come to fight waiting before the hall (built below: kind 'temple')
+    if (/\bcourt ?yards?\b/.test(w) && !castleW && /\b(temples?|shrines?|dojos?|monaster(?:y|ies)|pagodas?)\b/.test(w) && !/\b(ruin\w*|sunken|jungle|maya\w*|aztec|egypt\w*)\b/.test(w)) {
+      const n = LVL.grid_n, S = LVL.size_m, hs = LVL.heights;
+      const W = 40, Z0 = -8, Z1 = 38, T = 0.7, WH = 2.9;
+      const base = hs[Math.round((n - 1) / 2) * n + Math.round((n - 1) / 2)] || 0;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const x = (j / (n - 1) - 0.5) * S, z = (i / (n - 1) - 0.5) * S;
+        const d = Math.max(Math.abs(x) - W / 2, z - Z1, Z0 - z);
+        const t = Math.min(1, Math.max(0, 1 - (d - 4) / 14)), k = t * t * (3 - 2 * t);
+        hs[i * n + j] = hs[i * n + j] + (base - hs[i * n + j]) * k;
+      }
+      const HZ = Z1 - 8.5, HW = 16, HD = 10;                              // the hall against the north wall
+      LVL.goal = [0, 15]; LVL.path = [[0, 0], LVL.goal];
+      LVL.enterable = null; LVL.enterables = []; LVL.landmarks = []; LVL.pois = [];
+      const inside = (x, z, m) => Math.abs(x) < W / 2 + (m || 0) && z > Z0 - (m || 0) && z < Z1 + (m || 0);
+      // those you fight stand in a line before the hall's steps; anyone else keeps to the walls
+      const spot = (hostile, i, cnt) => hostile ? [(i - (cnt - 1) / 2) * 4.2, HZ - HD / 2 - 6.5 - (i % 2) * 1.6]
+        : [(i % 2 ? 1 : -1) * (W / 2 - 4.5), 4 + (i >> 1) * 6];
+      return { kind: 'temple', W, Z0, Z1, T, WH, HZ, HW, HD, base, inside, spot, near: (x, z, m) => inside(x, z, 8 + (m || 0)) };
+    }
     if (!yardW || !castleW || /\b(ruin\w*|sandcastles?|bouncy|siege\w*|besieg\w*)\b/.test(w)) return null;
     const n = LVL.grid_n, S = LVL.size_m, hs = LVL.heights;
     const W = 48, Z0 = -7, Z1 = 37, T = 2.4, WH = 9.5;
@@ -15250,6 +15288,9 @@ async function main() {
             holder.position.y = hAt(holder.position.x, holder.position.z);
           }
         }
+        // a temple court: everyone inside its walls, on the open flags; those you fight wait before the hall (2026-12-12)
+        if (COURTYARD && COURTYARD.spot && ent.behavior !== 'vehicle' && ent.behavior !== 'guide' && ent.behavior !== 'companion' && ent.behavior !== 'escort') {
+          const q = COURTYARD.spot(hostile, i, ent.count || 1); holder.position.set(q[0], hAt(q[0], q[1]), q[1]); if (hostile) startYaw = Math.PI; }
         scene.add(holder);
         // per-instance animation: idle/walk/run clips crossfade with movement
         let anim = null;
@@ -15289,6 +15330,8 @@ async function main() {
                     pen: holder.userData.fsPen || null,     // venue he never leaves
                     hp: ent.hp || 3, cd: 0, dead: false, dieT: 0, mats, anim, dormant, spectral: !!ent.spectral,
                     vessel: _vessel ? { draft: (ent.height_m || 6) * 0.12 } : null });
+        // in a temple court they keep to the open flags before the hall: nobody strolls through its walls (2026-12-12)
+        if (COURTYARD && COURTYARD.spot && ent.behavior !== 'guide') npcs[npcs.length - 1].home = [0, 15, 6];
         // GLOWING CREATURES GLOW (2026-10-25): "a deep sea diver discovering a cave of glowing jellyfish"
         // had grey jellyfish in sunlit water. A jellyfish in the deep or in a sentence that says it
         // glows is bioluminescent: its bell lit from within in its own colour, translucent, pulsing as
@@ -15762,7 +15805,8 @@ async function main() {
         if (_grace) {
           if (!n.target || Math.hypot(n.target[0] - n.obj.position.x, n.target[1] - n.obj.position.z) < 0.6) {
             const a0 = Math.atan2(n.obj.position.x - playerPos.x, n.obj.position.z - playerPos.z) + (rngN() - 0.5) * 1.6;
-            n.target = [n.obj.position.x + Math.sin(a0) * 5, n.obj.position.z + Math.cos(a0) * 5]; }
+            n.target = n.home ? [n.home[0] + (rngN() - 0.5) * n.home[2] * 2, n.home[1] + (rngN() - 0.5) * n.home[2] * 2]   // (2026-12-12) on its own ground, not off through a wall
+                              : [n.obj.position.x + Math.sin(a0) * 5, n.obj.position.z + Math.cos(a0) * 5]; }
           tx = n.target[0]; tz = n.target[1];
         }
         else if (pSafe && (d < 14 || nSafe)) {
@@ -15785,7 +15829,8 @@ async function main() {
           n.cd -= dt;
           if (n.cd <= 0) { n.cd = 1.2; playerHit(1, n); }
         } else if (!n.target || Math.hypot(n.target[0] - n.obj.position.x, n.target[1] - n.obj.position.z) < 0.6) {
-          n.target = [(rngN() - 0.5) * gsize * 0.6, (rngN() - 0.5) * gsize * 0.6];
+          n.target = n.home ? [n.home[0] + (rngN() - 0.5) * n.home[2] * 2, n.home[1] + (rngN() - 0.5) * n.home[2] * 2]   // (2026-12-12) one that keeps to its ground paces it
+                            : [(rngN() - 0.5) * gsize * 0.6, (rngN() - 0.5) * gsize * 0.6];
           tx = n.target[0]; tz = n.target[1];
         } else { tx = n.target[0]; tz = n.target[1]; }
       } else if (n.behavior === 'guard' && !won && !lost) {
@@ -17905,6 +17950,146 @@ async function main() {
     return { makeBarrel, makeCrate, makePot, smash, strike, tick, list, burst };
   })();
 
+  // ── THE TEMPLE COURT, BUILT (see COURTYARD above, kind 'temple') ────────
+  if (COURTYARD && COURTYARD.kind === 'temple') {
+    const Q = COURTYARD, W = Q.W, Z0 = Q.Z0, Z1 = Q.Z1, T = Q.T, WH = Q.WH, Y = Q.base, rT = mulberry32((SPEC.seed || 1) * 67 + 11);
+    const snowy = SPEC.world.weather === 'snow' || !!SNOW_GROUND, dim = ['night', 'dusk', 'sunset'].includes(SPEC.world.sky);
+    const _mc = new Map(), M2 = (o) => { const key = JSON.stringify(o, (k, v) => (v && v.isTexture ? v.uuid : v)); if (_mc.has(key)) return _mc.get(key); const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; _mc.set(key, m); return m; };
+    const cvT = (wd, ht, draw) => { const cv = document.createElement('canvas'); cv.width = wd; cv.height = ht; draw(cv.getContext('2d'), wd, ht);
+      const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
+    const bucket = new Map(), put = (geo, m) => { if (!bucket.has(m)) bucket.set(m, []); bucket.get(m).push(geo.index ? geo.toNonIndexed() : geo); };
+    const col = (hx, hy, hz, x, y, z) => world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, Y + y, z));
+    const mUV = (g, k) => { g = g.index ? g.toNonIndexed() : g; const ps = g.attributes.position, nr = g.attributes.normal, uv = g.attributes.uv;
+      for (let i = 0; i < ps.count; i++) { const ax = Math.abs(nr.getX(i)), ay = Math.abs(nr.getY(i)), x = ps.getX(i), y = ps.getY(i), z = ps.getZ(i);
+        if (ay > 0.6) uv.setXY(i, x * k, z * k); else if (ax > 0.6) uv.setXY(i, z * k, y * k); else uv.setXY(i, x * k, y * k); } return g; };
+    const TLt = new THREE.TextureLoader(), tx = (nm) => { const t = TLt.load('textures/' + nm + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const stoneM = M2({ map: tx('stone'), normalMap: HDN('stone', 1, 1), color: 0xa8a298, roughness: 0.94 });
+    const plasterM = M2({ map: tx('plaster'), color: 0xece6d8, roughness: 0.95 }), tileM = M2({ map: HDT('roof', 1, 1), normalMap: HDN('roof', 1, 1), color: 0x4c5654, roughness: 0.7 });
+    const woodT = cvT(128, 256, (g, Wd, H) => { g.fillStyle = '#3a2418'; g.fillRect(0, 0, Wd, H); for (let k = 0; k < 46; k++) { g.strokeStyle = `rgba(${rT() < 0.5 ? '18,10,6' : '110,74,48'},0.3)`; g.lineWidth = 1 + rT() * 2; const x0 = rT() * Wd; g.beginPath(); g.moveTo(x0, 0); for (let y = 0; y <= H; y += 32) g.lineTo(x0 + Math.sin(y * 0.02 + k) * 3, y); g.stroke(); } });
+    const woodM = M2({ map: woodT, roughness: 0.82 }), redM = M2({ map: woodT, color: 0xd8513a, roughness: 0.55 }), ironM = M2({ color: 0x24221f, metalness: 0.7, roughness: 0.45 });
+    const bronzeM = M2({ color: 0x6f6a3c, metalness: 0.75, roughness: 0.5 }), snowM = M2({ color: 0xf4f6fa, roughness: 0.96 }), ropeM = M2({ color: 0xcdb98a, roughness: 0.95 });
+    const box = (w, h, d, x, y, z, m, k, rx, ry) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); g.translate(x, Y + y, z); put(k ? mUV(g, k) : g, m); };
+    const cyl = (r0, r1, h, x, y, z, m, seg, rx, rz) => { const g = new THREE.CylinderGeometry(r0, r1, h, seg || 14); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, Y + y, z); put(g, m); };
+    // THE FLAGS: big dressed stones, snow lying on all but the swept way to the hall and the trodden ground of the duel
+    const L = Z1 - Z0;
+    const flagT = cvT(1024, 1024, (g, Wd, H) => { g.fillStyle = '#3c3a36'; g.fillRect(0, 0, Wd, H);
+      for (let r = 0; r < 8; r++) { let x = -rT() * 120; while (x < Wd) { const w = 150 + rT() * 130, l = 0.78 + rT() * 0.3; g.fillStyle = `rgb(${Math.round(132 * l)},${Math.round(128 * l)},${Math.round(120 * l)})`; g.fillRect(x + 3, r * 128 + 3, w - 6, 122);
+          for (let k = 0; k < 60; k++) { g.fillStyle = `rgba(${rT() < 0.5 ? '255,252,244' : '18,16,14'},0.06)`; g.fillRect(x + rT() * w, r * 128 + rT() * 128, 3 + rT() * 14, 2 + rT() * 6); } x += w; } }
+      for (let k = 0; k < 160; k++) { g.fillStyle = `rgba(70,84,50,${0.08 + rT() * 0.14})`; g.beginPath(); g.ellipse(rT() * Wd, rT() * H, 3 + rT() * 12, 2 + rT() * 5, rT() * 3, 0, 7); g.fill(); } });
+    flagT.repeat.set((W - T) / 7, (L - T) / 7);
+    { const g = new THREE.PlaneGeometry(W - T, L - T, 2, 2); g.rotateX(-Math.PI / 2); g.translate(0, Y + 0.03, (Z0 + Z1) / 2);
+      const fl = new THREE.Mesh(g, M2({ map: flagT, bumpMap: flagT, bumpScale: 0.8, roughness: 0.9, color: dim ? 0xc8c2b8 : 0xe0dace })); fl.receiveShadow = true; scene.add(fl); }
+    if (snowy) { const cover = cvT(1024, 1024, (g, Wd, H) => { g.clearRect(0, 0, Wd, H); g.fillStyle = 'rgba(244,247,252,0.97)'; g.fillRect(0, 0, Wd, H);
+        const u = (x) => (x / (W - T) + 0.5) * Wd, v = (z) => (1 - (z - Z0) / L) * H;
+        g.globalCompositeOperation = 'destination-out';
+        // the swept way, the worn ground before the hall, footprints wandering off both
+        const way = g.createLinearGradient(u(-2.6), 0, u(2.6), 0); way.addColorStop(0, 'rgba(0,0,0,0)'); way.addColorStop(0.25, 'rgba(0,0,0,0.85)'); way.addColorStop(0.75, 'rgba(0,0,0,0.85)'); way.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = way; g.fillRect(u(-2.6), v(Q.HZ - Q.HD / 2 - 2), u(2.6) - u(-2.6), v(Z0 + 1) - v(Q.HZ - Q.HD / 2 - 2));
+        const rg = g.createRadialGradient(u(0), v(15), 10, u(0), v(15), Wd * 9 / (W - T)); rg.addColorStop(0, 'rgba(0,0,0,0.8)'); rg.addColorStop(0.7, 'rgba(0,0,0,0.55)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = rg; g.beginPath(); g.arc(u(0), v(15), Wd * 9 / (W - T), 0, 7); g.fill();
+        // trails of footprints: left and right, a stride apart, wandering from the way to the bell, the basin and the walls
+        const px = Wd / (W - T);
+        for (let tr = 0; tr < 22; tr++) { let fx = (rT() - 0.5) * 6, fz = Z0 + 3 + rT() * (L - 16), fa = (rT() < 0.5 ? 0 : Math.PI) + (rT() - 0.5) * 1.6; const steps = 14 + Math.floor(rT() * 30);
+          for (let st = 0; st < steps; st++) { fa += (rT() - 0.5) * 0.3; fx += Math.cos(fa) * 0.68; fz += Math.sin(fa) * 0.68; if (Math.abs(fx) > W / 2 - 1.5 || fz < Z0 + 1.5 || fz > Z1 - 12) break;
+            const sd = st % 2 ? 0.12 : -0.12, qx = fx - Math.sin(fa) * sd, qz = fz + Math.cos(fa) * sd;
+            g.fillStyle = `rgba(0,0,0,${0.3 + rT() * 0.3})`; g.beginPath(); g.ellipse(u(qx), v(qz), 0.055 * px, 0.14 * px, -fa + Math.PI / 2, 0, 7); g.fill(); } }
+        g.globalCompositeOperation = 'source-over';
+        for (let k = 0; k < 500; k++) { g.fillStyle = `rgba(190,205,228,${0.05 + rT() * 0.08})`; g.beginPath(); g.ellipse(rT() * Wd, rT() * H, 12 + rT() * 50, 6 + rT() * 18, rT() * 3, 0, 7); g.fill(); } });
+      cover.wrapS = cover.wrapT = THREE.ClampToEdgeWrapping;
+      const g = new THREE.PlaneGeometry(W - T, L - T, 40, 44); g.rotateX(-Math.PI / 2); const ps = g.attributes.position;
+      for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), z = ps.getZ(i) + (Z0 + Z1) / 2, edge = Math.min(W / 2 - Math.abs(x), z - Z0, Z1 - z);   // the snow drifts up against the walls
+        ps.setY(i, 0.06 + Math.max(0, 1 - edge / 3.5) * 0.3 + 0.03 * Math.sin(x * 0.9 + z * 0.6)); }
+      g.computeVertexNormals(); g.translate(0, Y, (Z0 + Z1) / 2);
+      const sn = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: cover, transparent: true, alphaTest: 0.08, roughness: 0.97, color: dim ? 0xdfe6f2 : 0xffffff })); sn.material.userData.noAutoTex = true; sn.receiveShadow = true; scene.add(sn); }
+    // THE WALLS: a stone footing, white plaster between dark posts, a tiled coping pitched both ways, snow along its ridge
+    const wall = (x0, z0, x1, z1) => { const along = Math.abs(x1 - x0) > Math.abs(z1 - z0), Lw = Math.hypot(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+      const sz = (a, b) => along ? [a, b] : [b, a];
+      { const [w, d] = sz(Lw, T + 0.2); box(w, 0.6, d, cx, 0.3, cz, stoneM, 0.35); }
+      { const [w, d] = sz(Lw, T); box(w, WH - 0.6, d, cx, 0.6 + (WH - 0.6) / 2, cz, plasterM, 0.3); }
+      { const [w, d] = sz(Lw, T + 0.08); box(w, 0.2, d, cx, WH - 0.5, cz, woodM); box(w, 0.14, d, cx, 0.72, cz, woodM); }
+      const N = Math.max(2, Math.round(Lw / 3.6));
+      for (let i = 0; i <= N; i++) { const t = i / N; box(along ? 0.24 : T + 0.12, WH - 0.6, along ? T + 0.12 : 0.24, x0 + (x1 - x0) * t, 0.6 + (WH - 0.6) / 2, z0 + (z1 - z0) * t, woodM); }
+      for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(along ? Lw + 0.3 : 0.95, 0.09, along ? 0.95 : Lw + 0.3); if (along) g.rotateX(s * 0.5); else g.rotateZ(-s * 0.5);
+        g.translate(cx + (along ? 0 : s * 0.4), Y + WH + 0.2, cz + (along ? s * 0.4 : 0)); put(mUV(g, 0.45), tileM); }
+      cyl(0.1, 0.1, Lw + 0.3, cx, WH + 0.43, cz, tileM, 8, along ? 0 : Math.PI / 2, along ? Math.PI / 2 : 0);
+      if (snowy) { const [w, d] = sz(Lw + 0.2, 0.5); box(w, 0.12, d, cx, WH + 0.5, cz, snowM); }
+      col(along ? Lw / 2 : T / 2 + 0.1, WH / 2 + 0.6, along ? T / 2 + 0.1 : Lw / 2, cx, WH / 2 + 0.6, cz); };
+    const GW = 2.4;                                                        // half the gate's opening
+    wall(-W / 2, Z0, -GW - 0.4, Z0); wall(GW + 0.4, Z0, W / 2, Z0); wall(-W / 2, Z1, W / 2, Z1); wall(-W / 2, Z0, -W / 2, Z1); wall(W / 2, Z0, W / 2, Z1);
+    // THE GATE behind you: two great posts and their lesser pair, the doors barred, a roof of tile over all
+    for (const sx of [-1, 1]) { cyl(0.3, 0.34, 4.6, sx * (GW + 0.1), 2.3, Z0, redM, 16); cyl(0.42, 0.42, 0.3, sx * (GW + 0.1), 0.15, Z0, stoneM, 16); cyl(0.2, 0.22, 3.6, sx * (GW + 0.1), 1.8, Z0 + 1.5, redM, 12);
+      box(0.2, 0.24, 1.7, sx * (GW + 0.1), 3.3, Z0 + 0.75, redM); }
+    box(GW * 2 + 1.6, 0.36, 0.4, 0, 4.0, Z0, redM); box(GW * 2 + 2.6, 0.3, 0.36, 0, 4.55, Z0, redM);
+    for (const sx of [-1, 1]) { box(GW - 0.04, 3.7, 0.12, sx * GW / 2, 1.95, Z0, woodM); for (const y of [0.6, 1.9, 3.2]) box(GW - 0.1, 0.12, 0.16, sx * GW / 2, y, Z0 + 0.02, ironM);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { const g = new THREE.SphereGeometry(0.045, 6, 5); g.translate(sx * (0.35 + i * 0.55), Y + 0.9 + j * 0.6, Z0 + 0.09); put(g, ironM); } }
+    box(GW * 2 - 0.3, 0.16, 0.16, 0, 1.5, Z0 + 0.14, woodM);                                                         // the bar across them
+    for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(GW * 2 + 4.2, 0.12, 2.5); g.rotateX(s * 0.42); g.translate(0, Y + 5.2, Z0 + s * 1.1); put(mUV(g, 0.45), tileM);
+      if (snowy) { const g2 = new THREE.BoxGeometry(GW * 2 + 3.9, 0.1, 1.9); g2.rotateX(s * 0.42); g2.translate(0, Y + 5.36, Z0 + s * 0.95); put(g2, snowM); } }
+    cyl(0.14, 0.14, GW * 2 + 4.3, 0, 5.72, Z0, tileM, 8, 0, Math.PI / 2);
+    col(GW + 0.6, 2.6, 0.4, 0, 2.6, Z0);
+    // THE HALL across the court: three roofs over white plaster and red posts, at the head of its steps
+    const hf = Q.HZ - Q.HD / 2;                                            // the hall's front, world z
+    { const P = buildPagoda({ w: Q.HW, d: Q.HD, st: 4.4 }); P.g.position.set(0, Y + 0.9, Q.HZ); P.g.rotation.y = Math.PI; scene.add(P.g);
+      box(Q.HW + 5, 0.9, Q.HD + 5, 0, 0.45, Q.HZ, stoneM, 0.3); col(Q.HW / 2 + 2.5, 0.45, Q.HD / 2 + 2.5, 0, 0.45, Q.HZ); col(Q.HW / 2 + 0.3, 5, Q.HD / 2 + 0.3, 0, 5.9, Q.HZ);
+      for (let k = 0; k < 4; k++) { const top = 0.9 - (k + 1) * 0.18 + 0.0, zc = hf - 2.5 - 0.2 - k * 0.4; box(7, top, 0.4, 0, top / 2, zc, stoneM, 0.35); col(3.5, top / 2, 0.2, 0, top / 2, zc); }
+      // the doors of dark lattice, the offering chest before them, the rope and its bell, lanterns under the eave
+      for (const sx of [-1, 1]) { box(1.5, 3.1, 0.1, sx * 0.8, 0.9 + 0.55 + 1.55, hf - 0.1, woodM); for (let i = 0; i < 5; i++) box(0.05, 3.0, 0.14, sx * (0.2 + i * 0.3), 0.9 + 0.55 + 1.55, hf - 0.13, ironM); }
+      box(1.9, 0.75, 0.9, 0, 0.9 + 0.38, hf - 1.5, woodM); for (let i = -3; i <= 3; i++) box(0.12, 0.05, 0.86, i * 0.25, 0.9 + 0.78, hf - 1.5, ironM);
+      cyl(0.045, 0.045, 2.6, 0, 0.9 + 3.1, hf - 0.9, ropeM, 8); { const g = new THREE.SphereGeometry(0.2, 12, 10); g.translate(0, Y + 0.9 + 4.4, hf - 0.9); put(g, bronzeM); }
+      const litM = M2({ color: 0xffe2b0, emissive: 0xffa040, emissiveIntensity: dim ? 2.4 : 0.9, roughness: 0.6 });
+      for (const sx of [-1, 1]) { cyl(0.26, 0.26, 0.62, sx * 3.2, 0.9 + 3.4, hf - 0.7, litM, 12); cyl(0.2, 0.2, 0.06, sx * 3.2, 0.9 + 3.74, hf - 0.7, ironM, 12); cyl(0.2, 0.2, 0.06, sx * 3.2, 0.9 + 3.06, hf - 0.7, ironM, 12); }
+      if (dim) { const pl = new THREE.PointLight(0xffa860, 14, 22, 1.7); pl.position.set(0, Y + 3.8, hf - 2.2); scene.add(pl); } }
+    // STONE LANTERNS down the way, lit; the nearest pair and the farthest throw their light on the snow
+    { const zs = [3, 9.5, 20.5, hf - 5.2]; zs.forEach((z, k) => { for (const sx of [-1, 1]) { const t = buildToro(); t.scale.setScalar(1.25); t.position.set(sx * 4.4, Y + 0.02, z); scene.add(t);
+          world.createCollider(RAPIER.ColliderDesc.cylinder(1.2, 0.45).setTranslation(sx * 4.4, Y + 1.2, z));
+          if (snowy) { const g = new THREE.ConeGeometry(0.6, 0.22, 6); g.translate(sx * 4.4, Y + 2.72, z); put(g, snowM); } }
+        if (dim && (k === 0 || k === 2)) { const pl = new THREE.PointLight(0xffb060, 9, 13, 1.8); pl.position.set(0, Y + 2.0, z); scene.add(pl); } }); }
+    // THE BELL under its roof, east of the way: four posts leaning in, a hipped roof, the bronze bell and its striking beam
+    { const bx = W / 2 - 8.5, bz = 7.5; box(5.2, 0.7, 5.2, bx, 0.35, bz, stoneM, 0.35); col(2.6, 0.35, 2.6, bx, 0.35, bz);
+      for (const sx of [-1, 1]) for (const sz2 of [-1, 1]) { const g = new THREE.CylinderGeometry(0.17, 0.22, 3.7, 12); g.rotateZ(sx * 0.07); g.rotateX(-sz2 * 0.07); g.translate(bx + sx * 1.75, Y + 0.7 + 1.85, bz + sz2 * 1.75); put(g, woodM);
+        world.createCollider(RAPIER.ColliderDesc.cylinder(1.9, 0.24).setTranslation(bx + sx * 1.75, Y + 2.6, bz + sz2 * 1.75)); }
+      for (const s of [-1, 1]) { box(4.1, 0.24, 0.24, bx, 4.3, bz + s * 1.6, woodM); box(0.24, 0.24, 4.1, bx + s * 1.6, 4.3, bz, woodM); box(4.1, 0.16, 0.16, bx, 1.5, bz + s * 1.72, woodM); }
+      box(0.3, 0.3, 3.5, bx, 4.3, bz, woodM);
+      { const g = new THREE.ConeGeometry(4.3, 1.9, 4, 1); g.rotateY(Math.PI / 4); g.translate(bx, Y + 4.45 + 0.95, bz); put(mUV(g, 0.45), tileM);
+        if (snowy) { const g2 = new THREE.ConeGeometry(3.4, 1.5, 4, 1); g2.rotateY(Math.PI / 4); g2.translate(bx, Y + 4.45 + 1.22, bz); put(g2, snowM); } }
+      { const prof = [[0.0, 1.5], [0.1, 1.5], [0.16, 1.42], [0.5, 1.3], [0.58, 1.05], [0.62, 0.4], [0.66, 0.12], [0.72, 0.0], [0.6, 0.0]].map(([r, y]) => new THREE.Vector2(r, y));
+        const g = new THREE.LatheGeometry(prof, 24); g.translate(bx, Y + 2.2, bz); put(g, bronzeM); cyl(0.05, 0.05, 0.7, bx, 4.0, bz, ironM, 8);
+        for (const y of [0.35, 0.95]) cyl(0.67, 0.67, 0.05, bx, 2.2 + y, bz, bronzeM, 24); }
+      cyl(0.13, 0.13, 2.6, bx - 1.9, 2.75, bz, woodM, 10, 0, Math.PI / 2); for (const o of [-0.8, 0.8]) cyl(0.02, 0.02, 1.5, bx - 1.9 + o, 3.5, bz, ropeM, 6); }
+    // THE WATER BASIN west of the way: a trough cut from one stone under its own small roof, ladles laid across it
+    { const bx = -(W / 2 - 8.5), bz = 7.5; box(2.6, 0.7, 1.3, bx, 0.55, bz, stoneM, 0.5); box(2.9, 0.2, 1.6, bx, 0.1, bz, stoneM, 0.5); col(1.3, 0.5, 0.65, bx, 0.5, bz);
+      { const g = new THREE.PlaneGeometry(2.2, 0.9); g.rotateX(-Math.PI / 2); g.translate(bx, Y + 0.86, bz); put(g, snowy ? M2({ color: 0xcfe0ea, roughness: 0.15, metalness: 0.1 }) : M2({ color: 0x24404a, roughness: 0.08, metalness: 0.3 })); }
+      box(2.5, 0.06, 0.08, bx, 0.94, bz - 0.2, woodM); for (const o of [-0.6, 0.1, 0.7]) { cyl(0.012, 0.012, 0.6, bx + o, 0.97, bz + 0.05, woodM, 6, Math.PI / 2); cyl(0.06, 0.05, 0.08, bx + o, 0.97, bz + 0.36, woodM, 10); }
+      for (const sx of [-1, 1]) for (const sz2 of [-1, 1]) cyl(0.09, 0.1, 2.7, bx + sx * 1.6, 1.35, bz + sz2 * 1.0, woodM, 10);
+      for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(4.2, 0.1, 1.9); g.rotateX(s * 0.45); g.translate(bx, Y + 3.05, bz + s * 0.8); put(mUV(g, 0.45), tileM);
+        if (snowy) { const g2 = new THREE.BoxGeometry(4.0, 0.1, 1.4); g2.rotateX(s * 0.45); g2.translate(bx, Y + 3.2, bz + s * 0.7); put(g2, snowM); } }
+      cyl(0.1, 0.1, 4.3, bx, 3.46, bz, tileM, 8, 0, Math.PI / 2); }
+    // BANNERS on their poles along both walls: white cloth, the temple's mark brushed down it
+    { const banT = cvT(128, 512, (g, Wd, H) => { g.fillStyle = '#ece6d6'; g.fillRect(0, 0, Wd, H); g.fillStyle = '#8a1c14'; g.fillRect(0, 0, Wd, 26); g.fillRect(0, H - 14, Wd, 14);
+        g.strokeStyle = '#17120e'; g.lineCap = 'round';
+        for (let c = 0; c < 4; c++) { const cy = 80 + c * 104; for (let s = 0; s < 5; s++) { g.lineWidth = 7 + rT() * 7; g.beginPath(); const x0 = 28 + rT() * 72, y0 = cy - 34 + rT() * 68; g.moveTo(x0, y0); g.quadraticCurveTo(x0 + (rT() - 0.5) * 60, y0 + (rT() - 0.5) * 40, 28 + rT() * 72, cy - 34 + rT() * 68); g.stroke(); } }
+        for (let k = 0; k < 30; k++) { g.fillStyle = 'rgba(60,50,40,0.05)'; g.fillRect(0, rT() * H, Wd, 2 + rT() * 6); } });
+      const banM = new THREE.MeshStandardMaterial({ map: banT, side: THREE.DoubleSide, roughness: 0.9 }); banM.userData.noAutoTex = true;
+      const bans = [];
+      for (const sx of [-1, 1]) for (const z of [13, 19, 25]) { const x = sx * (W / 2 - 1.6); cyl(0.045, 0.06, 6.2, x, 3.1, z, woodM, 8); cyl(0.03, 0.03, 0.95, x - sx * 0.45, 6.0, z, woodM, 6, 0, Math.PI / 2);
+        const g = new THREE.PlaneGeometry(0.85, 4.2, 4, 14); g.translate(0, -2.1, 0); const b = new THREE.Mesh(g, banM); b.position.set(x - sx * 0.47, Y + 5.95, z); b.rotation.y = Math.PI / 2; b.castShadow = true; scene.add(b); bans.push(b); }
+      // the cloth stirs: its foot swings more than its head
+      const _b0 = bans.map(b => b.geometry.attributes.position.array.slice());
+      bans[0].onBeforeRender = () => { const t = performance.now() / 1000; bans.forEach((b, k) => { const ps = b.geometry.attributes.position, o = _b0[k];
+          for (let i = 0; i < ps.count; i++) { const y = -o[i * 3 + 1] / 4.2; ps.setZ(i, Math.sin(t * 1.7 + k * 1.3 + y * 3.2) * 0.16 * y + Math.sin(t * 2.9 + o[i * 3] * 4 + k) * 0.03 * y); }
+          ps.needsUpdate = true; }); }; }
+    // BRAZIERS either side of the duelling ground: iron baskets on three legs, the coals alight
+    for (const sx of [-1, 1]) { const x = sx * 9.5, z = 15; for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283, g = new THREE.CylinderGeometry(0.03, 0.03, 1.15, 6); g.rotateZ(0.28); g.rotateY(a); g.translate(x + Math.cos(a) * 0.2, Y + 0.56, z - Math.sin(a) * 0.2); put(g, ironM); }
+      { const g = new THREE.CylinderGeometry(0.42, 0.26, 0.4, 12, 1, true); g.translate(x, Y + 1.25, z); put(g, M2({ color: 0x24221f, metalness: 0.7, roughness: 0.45, side: THREE.DoubleSide })); }
+      { const g = new THREE.SphereGeometry(0.34, 10, 6, 0, 6.283, 0, 1.4); g.scale(1, 0.45, 1); g.translate(x, Y + 1.3, z); put(g, M2({ color: 0x40140a, emissive: 0xff5a14, emissiveIntensity: 3.2, roughness: 0.9 })); }
+      world.createCollider(RAPIER.ColliderDesc.cylinder(0.7, 0.4).setTranslation(x, Y + 0.7, z));
+      const pl = new THREE.PointLight(0xff7a30, dim ? 16 : 6, 16, 1.8); pl.position.set(x, Y + 1.9, z); scene.add(pl);
+      const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: cvT(64, 64, (g, Wd) => { const gr = g.createRadialGradient(32, 40, 2, 32, 34, 30); gr.addColorStop(0, 'rgba(255,240,190,1)'); gr.addColorStop(0.4, 'rgba(255,150,40,0.8)'); gr.addColorStop(1, 'rgba(255,80,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, Wd, Wd); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      fl.position.set(x, Y + 1.75, z); fl.scale.set(0.9, 1.3, 1); scene.add(fl);
+      fl.onBeforeRender = () => { const t = performance.now() / 1000 + sx; fl.scale.set(0.85 + Math.sin(t * 9) * 0.1, 1.25 + Math.sin(t * 13 + 1) * 0.18, 1); pl.intensity = (dim ? 16 : 6) * (0.85 + 0.15 * Math.sin(t * 11) * Math.sin(t * 7.3)); }; }
+    for (const [m, geos] of bucket) { const mesh = new THREE.Mesh(mergeGeometries(geos, false), m); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); }
+    window.__templeCourt = { w: W, z0: Z0, z1: Z1, hall: [0, Q.HZ], lanterns: 8, banners: 6, snow: snowy, dim };
+  } else
   // ── THE COURTYARD, BUILT (see COURTYARD above) ──────────────────────────
   if (COURTYARD) {
     const Q = COURTYARD, W = Q.W, Z0 = Q.Z0, Z1 = Q.Z1, T = Q.T, WH = Q.WH, Y = Q.base, rY = mulberry32((SPEC.seed || 1) * 61 + 7);
@@ -20406,6 +20591,16 @@ async function main() {
       const bandM = new THREE.Mesh(new THREE.BoxGeometry(2.72, 0.9, 10.6), creamM); bandM.position.y = 2.55; C.add(bandM);
       for (let wi = -4; wi <= 4; wi++) for (const sd of [-1, 1]) { const wn = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.7, 0.85), glassM); wn.position.set(sd * 1.37, 2.6, wi * 1.15); C.add(wn); }
       const rf = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 11.1, 16, 1, false, -0.75, 1.5).rotateX(-Math.PI / 2), MAT({ color: 0x3a3a3a, roughness: 0.7, side: THREE.DoubleSide })); rf.position.y = 2.3; C.add(rf);   // (2026-10-25) the arc up, not on its side
+      if (RAIL.train && RAIL.train.roof) {   // (2026-12-12) a roofwalk of boards on saddles down the middle, a ladder at each end, a brake wheel on its staff
+        const brdM = MAT({ color: 0x7a5c3a, roughness: 0.85 });
+        for (const bx of [-0.25, 0, 0.25]) { const bd2 = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.05, 10.9), brdM); bd2.position.set(bx, 3.835, 0); C.add(bd2); }
+        for (let sz2 = -5; sz2 <= 5; sz2 += 1.25) { const sd2 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.07, 0.09), blackM); sd2.position.set(0, 3.78, sz2); C.add(sd2); }
+        for (const ez of [-5.56, 5.56]) { for (const lx of [0.75, 1.15]) { const lr = new THREE.Mesh(new THREE.BoxGeometry(0.04, 3.0, 0.04), blackM); lr.position.set(lx, 2.2, ez); C.add(lr); }
+          for (let ry = 0.9; ry < 3.7; ry += 0.35) { const rg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.03, 0.03), blackM); rg.position.set(0.95, ry, ez); C.add(rg); }
+          const pf = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.08, 0.6), blackM); pf.position.set(0, 0.95, ez + Math.sign(ez) * 0.3); C.add(pf);
+          for (const hx of [-1.2, 1.2]) { const hr = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.0, 0.04), blackM); hr.position.set(hx, 1.45, ez + Math.sign(ez) * 0.55); C.add(hr); } }
+        const st2 = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.5, 6), blackM); st2.position.set(-0.95, 3.9, 5.3); C.add(st2);
+        const bw = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 6, 16).rotateX(Math.PI / 2), blackM); bw.position.set(-0.95, 4.66, 5.3); C.add(bw); }
       for (const bz of [-3.6, 3.6]) for (const wz of [-0.7, 0.7]) for (const sd of [-0.72, 0.72]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.14, 16).rotateZ(Math.PI / 2), blackM); wh.position.set(sd, 0.78, bz + wz); C.add(wh); }
       C.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(C); coaches.push(C); }
     // steam: puffs from the chimney, more when the regulator is open
@@ -20427,13 +20622,17 @@ async function main() {
       const T = RAIL.train, loco = buildLoco(); scene.add(loco);
       const place = (o, sC, half) => { const a = RAIL.at(sC), b = RAIL.at(sC - 4); o.position.set(a.x, a.y + 0.25, a.z); o.lookAt(a.x + (a.x - b.x), a.y + 0.25 + (a.y - b.y), a.z + (a.z - b.z));
         const yawC = Math.atan2(a.x - b.x, a.z - b.z);
-        world.createCollider(RAPIER.ColliderDesc.cuboid(1.4, 2.0, half).setTranslation(a.x, a.y + 2.2, a.z).setRotation({ x: 0, y: Math.sin(yawC / 2), z: 0, w: Math.cos(yawC / 2) })); };
+        const rotC = { x: 0, y: Math.sin(yawC / 2), z: 0, w: Math.cos(yawC / 2) };
+        if (T.roof && o !== loco) {   // the roofwalk is the footing, the roof's shoulders fall away a step below it
+          world.createCollider(RAPIER.ColliderDesc.cuboid(1.4, 1.75, half).setTranslation(a.x, a.y + 0.25 + 1.75, a.z).setRotation(rotC));
+          world.createCollider(RAPIER.ColliderDesc.cuboid(0.85, 0.2, half - 0.05).setTranslation(a.x, a.y + T.TOP - 0.2, a.z).setRotation(rotC)); }
+        else world.createCollider(RAPIER.ColliderDesc.cuboid(1.4, 2.0, half).setTranslation(a.x, a.y + 2.2, a.z).setRotation(rotC)); };
       place(loco, T.front - 5, 6.4); loco.rotation.y += Math.PI;               // the engine's own forward is its -Z
-      coaches.forEach((C, k) => place(C, T.front - 16 - k * 12.2, 5.6));
+      coaches.forEach((C, k) => place(C, T.front - 16 - k * (T.pitch || 12.2), T.roof ? 5.5 : 5.6));
       // its lamp lit, its windows glowing on the snow, steam drifting off it while it waits
       const _lp = RAIL.at(T.front + 1), _lpl = new THREE.PointLight(0xffd8a0, 8, 22, 1.6); _lpl.position.set(_lp.x, _lp.y + 3, _lp.z); scene.add(_lpl);
-      if (_nightT) for (let k = 0; k < coaches.length; k += 2) { const a = RAIL.at(T.front - 16 - k * 12.2), L2 = new THREE.PointLight(0xffc070, 5, 9, 1.8); L2.position.set(a.x, a.y + 2.4, a.z); scene.add(L2); }
-      window.__trainStand = { coaches: coaches.length, front: +T.front.toFixed(1), goal: LVL.goal };
+      if (_nightT) for (let k = 0; k < coaches.length; k += 2) { const a = RAIL.at(T.front - 16 - k * (T.pitch || 12.2)), L2 = new THREE.PointLight(0xffc070, 5, 9, 1.8); L2.position.set(a.x, a.y + 2.4, a.z); scene.add(L2); }
+      window.__trainStand = { coaches: coaches.length, front: +T.front.toFixed(1), goal: LVL.goal, roof: !!T.roof, pitch: T.pitch || 12.2, mids: coaches.map(C => [+C.position.x.toFixed(2), +C.position.z.toFixed(2)]) };
       let pk = 0; RAIL.idle = (dt) => { pk += dt; if (pk > 0.7) { pk = 0; const P2 = puffs[pi++ % puffs.length]; const c = loco.userData.chimney; if (c) { c.getWorldPosition(P2.sp.position); P2.t = 0; } }
         for (const P2 of puffs) { if (P2.t > 4) { P2.sp.material.opacity = 0; continue; } P2.t += dt; P2.sp.position.y += dt * 1.1; P2.sp.position.x += dt * 0.5;
           const sc = 0.8 + P2.t * 1.4; P2.sp.scale.set(sc, sc, 1); P2.sp.material.opacity = 0.45 * (1 - P2.t / 4); } };
@@ -27477,8 +27676,92 @@ async function main() {
     const wrap = new THREE.Group(); wrap.add(g); g.rotation.y = Math.PI; wrap.userData.rover = true;
     return wrap;
   }
+  // A MOON BUGGY WITH ITS DRIVER (2026-12-12): "an astronaut drives a rover across the moon" walked
+  // beside a parked rover. A crewed rover is the open car the Apollo crews drove: an aluminium
+  // frame a hand above the dust, four wire-mesh wheels under dust guards, two seats side by side,
+  // the hand controller between them, the umbrella dish and the camera at the front, the tool
+  // pallet behind, and the astronaut sitting in it, suit, pack and gold visor. Nose on +Z.
+  function makeBuggy(cp) {
+    const g = new THREE.Group();
+    const M = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
+    const alu = M({ color: 0xc4c8cc, roughness: 0.42, metalness: 0.8 }), dark = M({ color: 0x1c1e22, roughness: 0.55, metalness: 0.3 });
+    const guard = M({ color: 0xc8843a, roughness: 0.6 }), web = M({ color: 0xd8d2c0, roughness: 0.85 }), foil = M({ color: 0xd4a640, roughness: 0.3, metalness: 0.95 });
+    const suit = M({ color: 0xf0eee8, roughness: 0.8 }), grey = M({ color: 0x8a8d92, roughness: 0.75 }), visor = M({ color: 0xc89a2a, roughness: 0.08, metalness: 1.0 }), red = M({ color: 0xb0261c, roughness: 0.6 });
+    // the wheel's mesh: woven wire you can see through, chevron treads riveted round it
+    const meshT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+      x.clearRect(0, 0, 128, 128); x.strokeStyle = '#b9bdc2'; x.lineWidth = 4;
+      for (let i = -128; i < 256; i += 10) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 128, 128); x.moveTo(i + 128, 0); x.lineTo(i, 128); x.stroke(); }
+      x.fillStyle = '#6e7278'; for (let i = 0; i < 8; i++) { x.save(); x.translate(i * 16 + 8, 64); x.beginPath(); x.moveTo(-6, -52); x.lineTo(0, -40); x.lineTo(6, -52); x.lineTo(6, -44); x.lineTo(0, -32); x.lineTo(-6, -44); x.fill(); x.beginPath(); x.moveTo(-6, 28); x.lineTo(0, 40); x.lineTo(6, 28); x.lineTo(6, 36); x.lineTo(0, 48); x.lineTo(-6, 36); x.fill(); x.restore(); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 1); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const wire = M({ map: meshT, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.4, metalness: 0.7 });
+    const add = (geo, mat, x, y, z, par) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; (par || g).add(m); return m; };
+    const strut = (a, b, r, mat, par) => { const d = new THREE.Vector3().subVectors(b, a), L = d.length(); const m = add(new THREE.CylinderGeometry(r, r, L, 8), mat || alu, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, par);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m; };
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), WR = 0.41, HX = 0.92, HZ = 1.15, DY = 0.52;
+    // the frame: two side rails, cross tubes, a floor pan under the crew, the battery boxes in the nose
+    for (const sx of [-1, 1]) { strut(V(sx * 0.55, DY, -1.45), V(sx * 0.55, DY, 1.45), 0.04); strut(V(sx * 0.55, DY, 1.45), V(sx * 0.3, DY + 0.05, 1.62), 0.035); }
+    for (const z of [-1.45, -0.75, 0.0, 0.7, 1.45]) strut(V(-0.55, DY, z), V(0.55, DY, z), 0.035);
+    add(new THREE.BoxGeometry(1.12, 0.03, 1.5), alu, 0, DY + 0.03, -0.1);
+    add(new THREE.BoxGeometry(0.9, 0.3, 0.55), foil, 0, DY + 0.2, 1.2); add(new THREE.BoxGeometry(0.92, 0.02, 0.57), web, 0, DY + 0.36, 1.2);
+    // four wheels: a hub, spokes, the woven tyre, and a dust guard over each
+    const wheels = [];
+    for (const sx of [-1, 1]) for (const z of [HZ, -HZ]) {
+      const W = new THREE.Group(); W.position.set(sx * HX, WR, z); g.add(W);
+      const tyre = add(new THREE.CylinderGeometry(WR, WR, 0.24, 28, 1, true), wire, 0, 0, 0, W); tyre.rotation.z = Math.PI / 2;
+      const inner = add(new THREE.CylinderGeometry(WR * 0.86, WR * 0.86, 0.2, 20, 1, true), M({ color: 0x9a9da2, roughness: 0.5, metalness: 0.6, side: THREE.DoubleSide, transparent: true, opacity: 0.35 }), 0, 0, 0, W); inner.rotation.z = Math.PI / 2;
+      const hub = add(new THREE.CylinderGeometry(0.13, 0.13, 0.2, 14), alu, 0, 0, 0, W); hub.rotation.z = Math.PI / 2;
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, sp = add(new THREE.BoxGeometry(0.03, WR * 0.78, 0.02), alu, sx * 0.1, Math.cos(a) * WR * 0.45, Math.sin(a) * WR * 0.45, W); sp.rotation.x = a; }
+      W.userData.r = WR; wheels.push(W);
+      // suspension arms from the frame, the guard arched over the wheel on its stays
+      strut(V(sx * 0.55, DY, z - 0.12), V(sx * (HX - 0.14), WR, z), 0.03); strut(V(sx * 0.55, DY + 0.1, z + 0.12), V(sx * (HX - 0.14), WR + 0.06, z), 0.025);
+      const gd = add(new THREE.CylinderGeometry(WR + 0.09, WR + 0.09, 0.3, 20, 1, true, Math.PI / 2 - 1.25, 2.5), guard, sx * HX, WR, z); gd.rotation.z = Math.PI / 2; gd.material.side = THREE.DoubleSide;
+      strut(V(sx * 0.55, DY + 0.12, z), V(sx * (HX - 0.12), WR * 2 + 0.07, z), 0.015);
+    }
+    // two seats of webbing on tube frames, footrests, the console with its hand controller between them
+    for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(0.46, 0.04, 0.44), web, sx * 0.3, DY + 0.34, -0.3); const bk = add(new THREE.BoxGeometry(0.46, 0.5, 0.04), web, sx * 0.3, DY + 0.62, -0.55); bk.rotation.x = -0.14;
+      for (const ox of [-0.23, 0.23]) strut(V(sx * 0.3 + ox, DY, -0.52), V(sx * 0.3 + ox, DY + 0.86, -0.6), 0.016);
+      add(new THREE.BoxGeometry(0.4, 0.02, 0.26), alu, sx * 0.3, DY + 0.1, 0.52).rotation.x = -0.4; }
+    add(new THREE.BoxGeometry(0.2, 0.3, 0.26), dark, 0, DY + 0.5, 0.18); add(new THREE.BoxGeometry(0.34, 0.2, 0.05), grey, 0, DY + 0.74, 0.3).rotation.x = -0.5;
+    strut(V(0, DY + 0.64, 0.02), V(0, DY + 0.78, 0.02), 0.014, dark); add(new THREE.BoxGeometry(0.12, 0.03, 0.04), dark, 0, DY + 0.79, 0.02);
+    // the umbrella dish of gold mesh on its mast, the camera on the other corner, the whip aerial
+    strut(V(-0.42, DY + 0.36, 1.32), V(-0.42, DY + 1.55, 1.32), 0.022);
+    const dish = add(new THREE.ConeGeometry(0.46, 0.2, 24, 1, true), M({ color: 0xd8b24a, roughness: 0.35, metalness: 0.9, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }), -0.42, DY + 1.66, 1.32); dish.rotation.x = Math.PI + 0.35;
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; strut(V(-0.42, DY + 1.58, 1.32), V(-0.42 + Math.cos(a) * 0.44, DY + 1.74, 1.32 + Math.sin(a) * 0.44 * 0.94 + 0.05), 0.006, dark); }
+    strut(V(0.42, DY + 0.36, 1.36), V(0.42, DY + 1.0, 1.36), 0.02); add(new THREE.BoxGeometry(0.16, 0.14, 0.3), foil, 0.42, DY + 1.08, 1.38);
+    const ln = add(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 12), dark, 0.42, DY + 1.08, 1.56); ln.rotation.x = Math.PI / 2;
+    strut(V(0.5, DY, -1.4), V(0.5, DY + 1.5, -1.42), 0.008);
+    // the pallet behind the seats: sample bags, the rake and the tongs, a folded flag in its tube
+    add(new THREE.BoxGeometry(1.0, 0.36, 0.5), web, 0, DY + 0.22, -1.15); add(new THREE.BoxGeometry(0.4, 0.26, 0.3), suit, -0.22, DY + 0.53, -1.15); add(new THREE.BoxGeometry(0.3, 0.2, 0.3), grey, 0.25, DY + 0.5, -1.15);
+    strut(V(0.42, DY + 0.4, -1.3), V(0.46, DY + 1.25, -1.36), 0.012); strut(V(-0.44, DY + 0.4, -1.32), V(-0.46, DY + 1.1, -1.38), 0.012); add(new THREE.BoxGeometry(0.2, 0.03, 0.02), alu, 0.46, DY + 1.26, -1.36);
+    // THE ASTRONAUT, seated on the left: pack on the seat back, hands to the controller, boots on the rest
+    { const A = new THREE.Group(); A.position.set(-0.3, DY + 0.36, -0.3); g.add(A);
+      const torso = add(new THREE.CapsuleGeometry(0.2, 0.3, 4, 12), suit, 0, 0.36, -0.06, A); torso.rotation.x = -0.12; torso.scale.set(1.12, 1, 0.92);
+      add(new THREE.BoxGeometry(0.42, 0.56, 0.2), suit, 0, 0.46, -0.3, A); add(new THREE.BoxGeometry(0.3, 0.1, 0.16), grey, 0, 0.78, -0.3, A);    // the life-support pack and its top
+      add(new THREE.BoxGeometry(0.24, 0.2, 0.08), grey, 0, 0.36, 0.14, A);                                                                             // the chest control unit
+      add(new THREE.SphereGeometry(0.19, 20, 14), suit, 0, 0.82, -0.04, A);
+      const vz = add(new THREE.SphereGeometry(0.165, 20, 14, 0, Math.PI * 2, 0.25, 1.35), visor, 0, 0.82, 0.02, A); vz.rotation.x = Math.PI / 2;
+      add(new THREE.BoxGeometry(0.12, 0.02, 0.2), red, 0, 1.0, -0.05, A);                                                                             // the commander's stripe over the helmet
+      for (const sx of [-1, 1]) {
+        strut(V(sx * 0.11, 0.06, 0.02), V(sx * 0.12, 0.1, 0.42), 0.085, suit, A);                       // thigh
+        strut(V(sx * 0.12, 0.1, 0.42), V(sx * 0.12, -0.2, 0.72), 0.075, suit, A);                       // shin
+        add(new THREE.BoxGeometry(0.13, 0.1, 0.3), grey, sx * 0.12, -0.24, 0.8, A).rotation.x = -0.4;    // boot
+        strut(V(sx * 0.24, 0.56, -0.04), V(sx * 0.28, 0.3, 0.14), 0.065, suit, A);                      // upper arm
+        strut(V(sx * 0.28, 0.3, 0.14), V(sx === 1 ? 0.28 : -0.2, 0.3, 0.36), 0.055, suit, A);           // forearm; the right reaches the controller
+        add(new THREE.SphereGeometry(0.065, 10, 8), grey, sx === 1 ? 0.29 : -0.2, 0.3, 0.4, A);
+        add(new THREE.BoxGeometry(0.03, 0.02, 0.1), red, sx * 0.3, 0.44, 0.04, A);
+      } }
+    g.userData.wheels = wheels;
+    // the wheels turn by the ground the car has covered, whoever is driving it
+    { const _lp = new THREE.Vector3(), _np = new THREE.Vector3(), _fw = new THREE.Vector3(); let _has = false;
+      wheels[0].children[2].onBeforeRender = () => { g.getWorldPosition(_np);
+        if (_has) { g.getWorldDirection(_fw); const d = (_np.x - _lp.x) * _fw.x + (_np.z - _lp.z) * _fw.z; if (Math.abs(d) < 2) for (const W of wheels) W.rotation.x += d / WR; }
+        _lp.copy(_np); _has = true; }; }
+    const wrap = new THREE.Group(); wrap.add(g); g.rotation.y = Math.PI; wrap.userData.rover = true; wrap.userData.buggy = true; wrap.userData.wheels = wheels;
+    return wrap;
+  }
   function buildCar(cp) {
     if (cp && cp.type === 'kart') return makeKart(cp, 0);
+    if (cp && cp.type === 'buggy') return makeBuggy(cp);
     if (cp && cp.type === 'soapbox') return makeSoapbox(cp, 0);
     if (cp && cp.type === 'rover') return makeRover(cp);
     // LOFTED CARS (2026-10-01): proc/car.js builds the body as one skin with
@@ -28921,6 +29204,7 @@ async function main() {
   function hullY(w) { return w + P.height_m / 2 - Math.min(0.8, 0.12 * P.height_m); }
   function spawnHeight(x, z) {
     const g = hAt(x, z) + P.height_m / 2 + 0.15;
+    if (RAIL && RAIL.train && RAIL.train.roof) return RAIL.at(RAIL.sNear(x, z)).y + RAIL.train.TOP + P.height_m / 2 + 0.2;   // on the roofwalk
     if (SPEC.player.mode === 'fly') return g + (window.__asteroids || window.__orbit ? 34 : 6);   // in an asteroid field, up among the rocks              // airborne start
     if (SPEC.player.mode === 'swim' && SPEC.world.water_level != null) {
       // a hull sits ON the waterline; a whale hangs somewhere below it
@@ -34376,6 +34660,20 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         if (typeof popText === 'function') popText('Too hot!', '#ff9a4a');
       } else if (kcc.computedGrounded() && VOLC.edgeDist(lx, lz) > 2.5) {
         _lavaSafe = { x: lx, y: t.y + cm.y, z: lz };
+      }
+    }
+    // OFF THE ROOFS (2026-12-12): a missed jump between the coaches, or a step off the roof's shoulder,
+    // costs a heart and stands the hero back on the middle of the coach they left
+    if (RAIL && RAIL.train && RAIL.train.roof && gameStarted && !won && !lost) {
+      const T2 = RAIL.train, rx = t.x + cm.x, rz = t.z + cm.z, sN = RAIL.sNear(rx, rz), feetY = t.y + cm.y - (capHalf + capR);
+      if (feetY < RAIL.at(sN).y + 2.2 && sN > T2.back - 6 && sN < T2.front + 6) {
+        let k = T2.nC - 1; while (k > 0 && T2.cs(k - 1) <= sN + 1.2) k--;
+        const a = RAIL.at(T2.cs(k));
+        body.setNextKinematicTranslation({ x: a.x, y: a.y + T2.TOP + capHalf + capR + 0.25, z: a.z });
+        vy = 0; walkV = 0;
+        playerHit(1, null, 'Fell from the train.');
+        if (typeof popText === 'function') popText('Missed the jump!', '#ffb060');
+        window.__roofFalls = (window.__roofFalls || 0) + 1;
       }
     }
     stepCarry(dt);

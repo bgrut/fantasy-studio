@@ -1508,7 +1508,10 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     or (_fre.search(r"\b(shepherds?|shepherdess|goatherds?|cowboys?|cowherds?|drovers?|gooseherds?|swineherds?)\b", (req.prompt or "").lower())
                         and _fre.search(r"\b(sheep|cattle|cows?|goats?|geese|pigs?|herds?|flocks?)\b", (req.prompt or "").lower()) and None)
                 if _hm is None and _fre.search(r"\b(shepherds?|shepherdess)\b", (req.prompt or "").lower()) and _fre.search(r"\bsheep\b", (req.prompt or "").lower()):
-                    _hm = _fre.search(r"(?:())(sheep)", "sheep")
+                    # (2026-12-12) "a shepherd guides ten sheep down an alpine pass" asked for six: the
+                    # count is the sentence's own wherever a number stands before the sheep
+                    _hm = _fre.search(r"\b(\d+|two|three|four|five|six|seven|eight|nine|ten|twelve)\s+(sheep)\b", (req.prompt or "").lower()) \
+                        or _fre.search(r"(?:())(sheep)", "sheep")
                 if _hm and getattr(spec, "genre", "") != "factory":
                     from app.game_export.spec import ObjectiveSpec as _HOS, EntitySpec as _HES
                     _an = _hm.group(2)
@@ -3082,6 +3085,21 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             job.setdefault("notes", []).append(
                 f"'{spec.player.name}' races on wheels. A race objective "
                 "implies a driver's seat, so the hero starts in a car")
+        # WHO DRIVES A ROVER SITS IN IT (2026-12-12): "an astronaut drives a rover across the moon to
+        # collect four rock samples" walked beside a parked rover. A person the sentence has driving
+        # a rover or a moon buggy takes its seat: the runtime builds the crewed buggy round them
+        _crew_rover = False
+        if (pattern == "biped" and player_glb and (spec.player.mode or "walk") == "walk"
+                and getattr(spec, "genre", "adventure") != "factory"
+                and library.default_height(spec.player.name or "man") >= 1.0
+                and _fre.search(r"\b(?:driv(?:es?|ing)|steers?|steering|pilots?|piloting|rides?|riding|races?|racing)\s+(?:(?:a|an|the|his|her|their)\s+)?(?:[a-z-]+\s+){0,2}?"
+                                r"(?:rovers?|moon ?bugg(?:y|ies)|lunar bugg(?:y|ies)|lunar roving vehicles?)\b", (req.prompt or "").lower())):
+            pattern = "vehicle"
+            _race_seated = True
+            _crew_rover = True
+            spec.entities = [e for e in spec.entities if not _fre.search(r"\b(rovers?|bugg(?:y|ies))\b", (e.name or "").lower())]
+            job.setdefault("notes", []).append(
+                f"'{spec.player.name}' drives the rover: a crewed moon buggy, the driver in its seat")
         if player_glb and pattern == "vehicle":
             spec.player.mode = "drive"
             # A DRIVE-MODE CAR'S NO-SHIFT TOP SPEED *IS* walk_speed
@@ -3185,6 +3203,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     _cp = {"_class": "planetary rover", "type": "rover", "length": 3.3, "width": 2.5, "bodyH": 0.5, "bodyY": 0.75,
                            "cabinLen": 0.3, "cabinH": 0.82, "cabinX": 0.0, "wheelR": 0.32, "wheelBase": 1.9, "paint": 0xe8e4da}
                     spec.player.walk_speed, spec.player.run_speed = min(max(spec.player.walk_speed, 4.0), 6.0), min(max(spec.player.run_speed, 8.0), 11.0)
+                    if _crew_rover:
+                        _cp.update({"_class": "crewed moon buggy", "type": "buggy", "length": 3.1, "width": 2.1, "bodyH": 0.4, "bodyY": 0.52,
+                                    "cabinH": 1.48, "wheelR": 0.41, "wheelBase": 2.3})   # 2.3 m to the top of the dish
                 if _cp:
                     _cls = _cp.pop("_class", "sedan")
                     spec.player.car_params = _cp

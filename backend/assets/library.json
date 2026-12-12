@@ -383,6 +383,5 @@
   "ronin": "assets/library/ronin.glb",
   "hawk": "assets/library/hawk.glb",
   "rabbit": "assets/library/rabbit.glb",
-  "purse": "assets/library/purse.glb",
-  "king": "assets/library/king.glb"
+  "purse": "assets/library/purse.glb"
 }
