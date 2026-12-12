@@ -180,13 +180,51 @@ else:
     RW=rig.matrix_world.to_3x3()
     RWi=RW.inverted()
     srcW=src.matrix_world.to_3x3()
-    Cal={}
+    Cal={}; Lvl={}
     for t,s in MAP.items():
         Rs=Rz@srcW@src.data.bones[s].matrix_local.to_3x3()
         Rt=RW@RB[t]
         ds=(Rs@Vector((0,1,0))).normalized(); dt=(Rt@Vector((0,1,0))).normalized()
+        # THE HAND CONTINUES THE FOREARM (2026-12-11). CMU's hand joint is a
+        # stub a tenth of a unit long whose two children are the finger base
+        # and the thumb, so its rest direction is their average and points at
+        # the ceiling, not along the hand. Matched against that, every hero's
+        # hand was turned a right angle out at the wrist through the whole
+        # walk, run and attack, palms up, the pose of someone carrying a tray.
+        # At rest an actor's hand lies along the forearm, so the forearm's
+        # rest direction is the hand's.
+        if t in ("hand_L","hand_R") and MAP.get("lowarm_"+t[-1]) and src.data.bones.get(MAP["lowarm_"+t[-1]]) is not None:
+            ds=((Rz@srcW@src.data.bones[MAP["lowarm_"+t[-1]]].matrix_local.to_3x3())@Vector((0,1,0))).normalized()
         C=ds.rotation_difference(dt).to_matrix()
+        # THE FACE LOOKS WHERE THE ACTOR'S DOES (2026-12-11). Matching bone
+        # directions is right for a limb and wrong for a head: our head bone
+        # runs from the neck to the crown, wherever the hat or the hair puts
+        # the crown, and turning that line onto the actor's upright one tipped
+        # every chin up through the walk. The neck and the head take the
+        # actor's turn from the reference pose and nothing else, so a level
+        # gaze in the source is the level gaze the mesh was modelled with.
+        if t in ("neck","head"): C=Matrix.Identity(3)
         Cal[t]=( (C@Rs).inverted(), Rt )
+    # A PERSON WAITING LOOKS AHEAD (2026-12-11). The standing take's performer
+    # carries the neck and head some twenty degrees forward of the suit's own
+    # reference pose, and every hero stood with the head bowed. For a clip that
+    # is not a gait, the neck and the head keep their movement and lose that
+    # mean lean: the average direction over the slice is turned back onto the
+    # reference direction.
+    if (not CYCLIC) and LOOPBLEND:
+        try:
+            _n=max(8,int(min((hi-lo)/max(src_fps/float(FPS),1e-6), 6.0*FPS)))
+            for t in ("neck","head"):
+                if not MAP.get(t): continue
+                _acc=Vector((0,0,0))
+                for _i in range(0,_n,max(1,_n//24)):
+                    _fr=lo+_i*(src_fps/float(FPS)); sc.frame_set(int(_fr)); bpy.context.view_layer.update()
+                    _acc+=(Rz@(src.matrix_world@sb[MAP[t]].matrix).to_3x3())@Vector((0,1,0))
+                if _acc.length>1e-6:
+                    _rest=((Rz@srcW@src.data.bones[MAP[t]].matrix_local.to_3x3())@Vector((0,1,0))).normalized()
+                    Lvl[t]=_acc.normalized().rotation_difference(_rest).to_matrix()
+        except Exception:
+            Lvl={}
     # ── the samples: one whole cycle for a cyclic clip
     win=hi-lo
     if CYCLIC and MAP.get("upleg_L") and MAP.get("upleg_R") and MAP.get("lowleg_L") and MAP.get("lowleg_R"):
@@ -254,6 +292,7 @@ else:
             pb=rig.pose.bones[t]; s=MAP[t]
             inv,Rt=Cal[t]
             Wt=(Rz@SW(s).to_3x3())@inv@Rt
+            if t in Lvl: Wt=Lvl[t]@Wt
             M=RWi@Wt
             head=pb.matrix.translation.copy()
             if t=="hips" and hips_rest_head is not None:

@@ -528,17 +528,17 @@ def _build_reference_prompt(slots: Dict[str, Any], style: str) -> tuple[str, str
             # trousers and boots keeps the wizard and gives the legs a shape
             # (2026-10-16) the hat and the blue came last and were dropped: a brown
             # cloak and a fur cap. The pointed hat and the colour lead now
-            "wizard":    "an elderly wizard in a tall pointed wide-brimmed deep blue felt hat and a heavy deep blue knee-length wool robe with silver-stitched cuffs, a leather belt, dark trousers and leather boots, a long white beard, a kind lined face showing, holding nothing, fully clothed, fantasy character",
+            "wizard":    "an elderly wizard in a tall pointed wide-brimmed deep blue felt hat and a heavy deep blue knee-length wool robe with narrow sleeves and silver-stitched cuffs, a leather belt, dark trousers and leather boots, a long white beard, a kind lined face showing, holding nothing, fully clothed, fantasy character",
             "sorcerer":  "sorcerer, ornate robe, arcane staff, fantasy character",
             "witch":     "witch, flowing dress, pointed hat, fantasy character",
             "mage":      "mage, hooded robe, glowing staff, fantasy character",
             "knight":    "knight in full plate armor, helmet, tabard, medieval",
             "viking":    "viking warrior, fur and leather armor, round shield, braided beard",
-            "samurai":   "samurai warrior, layered lamellar armor, kabuto helmet, katana at the hip",
+            "samurai":   "a samurai warrior in dark lacquered lamellar armor laced with red cord, close-fitting armored sleeves, a kabuto helmet with the face showing, a sheathed katana worn at the hip, both hands open and empty, holding nothing, fully clothed, normal proportions",
             # (2026-10-14) "black hooded outfit, fantasy" came out as grey
             # tights and boots under a black tabard, a stage burglar; "cotton
             # cross-front jacket" alone drew a white karate gi, so the colour leads
-            "ninja":     "a shinobi dressed head to toe in deep navy-black, every garment dark and nothing white: a dark wrapped cross-front jacket, dark baggy trousers bound at the shins with dark cloth wrappings, black split-toe tabi boots, a black hood and face cloth showing only the eyes, a dark sash with a short sword on the back, feudal Japan, fully clothed, normal proportions",
+            "ninja":     "a shinobi dressed head to toe in deep navy-black, every garment dark and nothing white: a dark wrapped cross-front jacket with narrow sleeves bound at the wrists, dark baggy trousers bound at the shins with dark cloth wrappings, black split-toe tabi boots, a black hood and face cloth showing only the eyes, a dark sash with a short sword on the back, feudal Japan, fully clothed, normal proportions",
             "gladiator": "gladiator, roman segmented armor, helmet, shield",
             "barbarian": "barbarian warrior, fur clothing, leather straps, muscular",
             "pirate":    "pirate, tricorn hat, long coat, sash, fantasy",
@@ -568,7 +568,7 @@ def _build_reference_prompt(slots: Dict[str, Any], style: str) -> tuple[str, str
             # suit and became a flayed mesh. Each role gets the wardrobe a
             # reader expects, in the same voice as the entries above.
             "scientist": "scientist wearing a white lab coat over a collared shirt and dark trousers, safety glasses, id badge, plain shoes",
-            "detective": "detective in a beige trench coat over a shirt and tie, fedora hat, dark trousers, leather shoes",
+            "detective": "a detective in a belted beige trench coat with plain narrow sleeves over a white shirt and a dark tie, a brown fedora hat, dark trousers, brown leather shoes, the face showing, both hands open and empty, holding nothing, fully clothed, normal proportions",
             # (2026-10-17) "a green field jacket" came out a pale lime shirt that
             # glowed in every forest it guided; dark olive drab, a face showing
             "ranger":    "a forest ranger with a weathered face showing, wearing a dark olive-drab canvas field jacket with button pockets over a grey wool shirt, tan khaki work trousers, a brown leather belt, a tan wide-brimmed felt ranger hat, brown leather hiking boots, holding nothing, fully clothed, normal proportions",
@@ -624,7 +624,7 @@ def _build_reference_prompt(slots: Dict[str, Any], style: str) -> tuple[str, str
             "waiter":    "waiter in a black waistcoat over a white shirt, a long black apron, dark trousers, fully clothed",
             "waitress":  "waitress in a black waistcoat over a white shirt, a long black apron, dark trousers, fully clothed",
             "bartender": "bartender in a dark waistcoat over a white shirt with rolled sleeves, dark trousers, fully clothed",
-            "baker":     "baker in a white baker's jacket and a flour-dusted apron, a white cap, fully clothed",
+            "baker":     "a baker in a white double-breasted baker's jacket with long narrow sleeves, a cream apron tied at the waist, a white cap, dark trousers and brown work shoes, the face showing, both hands open and empty, holding nothing, nothing on the floor, fully clothed, normal proportions",
             # (2026-10-16) came out hatless in a smeared shirt; the hat and the
             # star lead, the shirt is a plain solid colour
             "sheriff":   "a frontier sheriff in a tan wide-brimmed cowboy hat and a dark brown leather vest with a silver star badge over a plain solid light blue cotton shirt, a red neckerchief, dark brown wool trousers, a leather gun belt with a holster, brown cowboy boots, a weathered moustached face showing, holding nothing, fully clothed, normal proportions",
@@ -643,7 +643,7 @@ def _build_reference_prompt(slots: Dict[str, Any], style: str) -> tuple[str, str
             "sumo wrestler": "a heavy-set Japanese sumo wrestler with a very large round build, black hair oiled into a chonmage topknot, wearing a long patterned indigo cotton yukata robe tied with a wide sash, white tabi socks and wooden geta sandals, fully clothed, face showing",
             "rikishi":   "a heavy-set Japanese sumo wrestler with a very large round build, black hair oiled into a chonmage topknot, wearing a long patterned indigo cotton yukata robe tied with a wide sash, white tabi socks and wooden geta sandals, fully clothed, face showing",
             # (2026-10-28) the man who leads a desert caravan on foot: robes and a head cloth against the sun
-            "caravan leader": "a weathered desert caravan leader in a long loose indigo-blue cotton robe over light trousers, a wide cloth sash at the waist, an indigo head cloth wrapped as a turban with the tail loose over one shoulder and the face uncovered and showing, leather sandals, a wooden staff held at the side, fully clothed, normal proportions",
+            "caravan leader": "a weathered desert caravan leader in a long loose indigo-blue cotton robe over light trousers, a wide cloth sash at the waist, an indigo head cloth wrapped as a turban with the tail loose over one shoulder and the face uncovered and showing, leather sandals, sleeves close at the wrists, both hands open and empty, holding nothing, fully clothed, normal proportions",
             "child":     "a cheerful child in a bright striped t-shirt, colourful dungarees and sneakers, fully clothed",
             "kid":       "a cheerful child in a bright striped t-shirt, colourful dungarees and sneakers, fully clothed",
             # (2026-10-09) every one of these came out wrong without an entry: the
@@ -669,7 +669,7 @@ def _build_reference_prompt(slots: Dict[str, Any], style: str) -> tuple[str, str
             "postman":   "postman in a plain navy blue uniform jacket and trousers, a peaked cap, a brown leather satchel strap across the chest, black shoes, no logos, fully clothed",
             "postwoman": "postwoman in a plain navy blue uniform jacket and trousers, a peaked cap, a brown leather satchel strap across the chest, black shoes, no logos, fully clothed",
             "mail carrier": "mail carrier in a plain navy blue uniform jacket and trousers, a peaked cap, a brown leather satchel strap across the chest, black shoes, no logos, fully clothed",
-            "diver":     "scuba diver in a full black wetsuit with blue side panels, a dive mask pushed up on the forehead, an air tank on the back, dive boots, fully covered",
+            "diver":     "a scuba diver standing upright on dry land in a full black neoprene wetsuit with blue side panels, a dive mask pushed up on the forehead with the face showing, a small air tank on the back, black dive boots, both hands open and empty, holding nothing, fully covered, normal proportions",
             # (2026-10-14) a pilgrim was the park ranger in a lime shirt
             # a pale hemp robe read as bare skin to the dress check, and a hat
             # worn low drew no face under it: grey-brown cloth, the hat on the back

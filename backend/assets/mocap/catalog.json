@@ -5,9 +5,9 @@
   "actions": {
     "walk": {
       "clips": [
+        "07_01.bvh",
         "02_01.bvh",
         "02_02.bvh",
-        "07_01.bvh",
         "08_01.bvh",
         "35_01.bvh"
       ],
@@ -18,7 +18,8 @@
         0.98
       ],
       "cyclic": true,
-      "verified": true
+      "verified": true,
+      "note": "07_01 leads since 2026-12-11. MEASURED with a Blender probe over each take's window: 02_01 bends the elbow 12 to 65 degrees and never straightens the knee past 11, so the forward forearm rode near level and the walk sat low; 07_01 bends the elbow 5 to 48, swings the upper arm to 26 from straight down and straightens the knee in stance; 35_01 holds the elbow 22 to 33 with almost no swing. WATCHED front and side on three heroes at four points of the cycle."
     },
     "run": {
       "clips": [
