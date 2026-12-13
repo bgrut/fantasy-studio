@@ -575,9 +575,23 @@ for o in meshes:
     lin = np.where(vcol <= 0.04045, vcol / 12.92, ((vcol + 0.055) / 1.055) ** 2.4)
 
     # 3. the coat: vertex colour, no sheet, no UVs, one roughness
+    # (2026-12-12) a body that arrives carrying colour layers of its own (the fallback engine's meshes have
+    # two) kept them in front of the coat: the coat went out as COLOR_2, the game drew COLOR_0, and the
+    # ronin played white as plaster; the photo fit that follows then had nothing to agree with and died.
+    # The coat is the only colour the body carries
+    for _old in [a.name for a in me.color_attributes]:
+        try:
+            me.color_attributes.remove(me.color_attributes[_old])
+        except Exception:
+            pass
     ca = me.attributes.new(name="Coat", type="FLOAT_COLOR", domain="POINT")
     ca.data.foreach_set("color", np.concatenate([lin, np.ones((nv, 1))], axis=1).astype(np.float32).ravel())
     me.color_attributes.active_color = ca
+    try:                                         # and it is the one that is drawn and exported first
+        me.color_attributes.render_color_index = me.color_attributes.find("Coat")
+        me.color_attributes.active_color_index = me.color_attributes.find("Coat")
+    except Exception:
+        pass
     coat = bpy.data.materials.new("Coat")
     try:
         coat.use_nodes = True

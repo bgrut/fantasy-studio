@@ -2441,6 +2441,22 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 spec.entities = [e for e in spec.entities if not _fre.search(r"\b(satchels?|strongbox\w*|safes?|loot|gold|chests?|money ?bags?)\b", (e.name or "").lower())]
         except Exception:
             pass
+        # A TRAVERSE HAS ITS WORK (2026-12-12): "an astronaut drives a rover across the moon" came back as one
+        # step, "reach the beacon", sixty metres off. Who drives a rover across the Moon is out to bring
+        # stone home: three samples lie out on the plain (the library's own, nothing made), and the drive ends
+        # back at the lander
+        try:
+            _mp = (req.prompt or "").lower()
+            if (base_spec is None and "objectives" not in (spec.locked or []) and getattr(spec, "genre", "") not in ("factory", "racing", "towerdefense", "citybuilder")
+                    and _fre.search(r"\b(moon|lunar)\b", _mp) and not _fre.search(r"\b(moon ?base|lunar base|orbit\w*|station|honeymoon|moonl\w+|full moon|mars)\b", _mp)
+                    and _fre.search(r"\b(rovers?|moon ?bugg(?:y|ies)|lunar bugg(?:y|ies)|lunar roving vehicles?)\b", _mp)
+                    and not any(o.kind in ("collect", "defeat", "escort", "deliver", "race", "photograph") for o in spec.objectives)
+                    and library.resolve("rock sample")):
+                from app.game_export.spec import ObjectiveSpec as _MNO
+                spec.objectives = [_MNO(kind="collect", label="rock samples", count=3), _MNO(kind="reach", label="the lander", count=1)]
+                job.setdefault("notes", []).append("a traverse across the Moon: three rock samples on the way, then back to the lander")
+        except Exception as _mne:
+            job.setdefault("notes", []).append(f"moon traverse rule skipped: {_mne}")
         # A CASTLE STORMED (2026-12-12): the fight is the guards the sentence counts, two on the bridge's end
         # and the rest in the ward; whoever is to be freed waits behind bars in the gaol at the keep, played by
         # the nearest person the library has (a king by the prince, named as the king over his head)

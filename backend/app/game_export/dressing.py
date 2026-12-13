@@ -345,6 +345,14 @@ def game_scatter(setting: str | None, archetype: str | None = None,
     if table is _ARCH_RECIPES_REAL and re.search(r"\b(alien|xeno\w*|extraterrestrial|exoplanet|planet)\b", (setting or "").lower()):
         rec = [e for e in [(_PH_ROCK, 10, 2, 2.6), (_PH_SMALLROCK, 14, 2, 1.4)]
                if any((PROPS_DIR / f"{n}.glb").exists() for n in e[0])] or rec
+    # NOTHING GROWS ON THE MOON (2026-12-12): "an astronaut drives a rover across the moon" took the plain's
+    # recipe in every style: ferns, gazanias and dry branches lay in the dust. The Moon and Mars get their
+    # own stone (the scanned moon rocks) and nothing that was ever alive
+    _sl = (setting or "").lower()
+    if re.search(r"\b(moon|lunar|mars|martian|asteroids?)\b", _sl) and not re.search(
+            r"\b(forest|woods?|jungle|garden|meadow|full moon|harvest moon|under the moon|blood moon|moon ?base|lunar base|festival|new year)\b", _sl):
+        rec = [e for e in [(["ph_moon_rock_01", "ph_boulder_01"], 10, 2, 2.4), (_PH_SMALLROCK, 16, 2, 1.4)]
+               if any((PROPS_DIR / f"{n}.glb").exists() for n in e[0])] or [e for e in (rec or []) if e[0] not in (_PH_UNDER, _PH_FLOWER, _PH_LITTER)]
     # A SWAMP IS NOT A MEADOW (2026-10-10): "a misty swamp at dawn" took the
     # plain's recipe, sixteen flat-crowned island trees and gazania flowers,
     # and read as a savanna. Wetland is dead snags standing in it, ferns,

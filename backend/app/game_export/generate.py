@@ -402,6 +402,12 @@ def _ensure_asset_generate(kind: str, pattern: str | None, target_tris: int | No
                 exe = get_setting("blender_executable_path") or exe
             except Exception:
                 pass
+            if not __import__("os").path.exists(exe):       # (2026-12-12) the saved setting can name a Blender that is gone too
+                try:
+                    from app.config import BLENDER_EXE as _found_blender4
+                    exe = str(_found_blender4)
+                except Exception:
+                    pass
             with _tf.TemporaryDirectory() as td:
                 r = _sp.run([exe, "--background", "--python",
                              str(BACKEND_ROOT / "scripts" / "_facing_refmatch.py"),

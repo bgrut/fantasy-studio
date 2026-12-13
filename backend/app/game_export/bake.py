@@ -1675,6 +1675,15 @@ def fix_facing_on_disk(hero_glb: Path, verbose: bool = True) -> None:
         exe = get_setting("blender_executable_path") or exe
     except Exception:
         pass
+    # (2026-12-12) the saved setting can name a Blender that is gone as well (it was read after the
+    # check above, and put the old machine's 5.1 back): any body the toes said to turn failed to rig
+    # with "file not found", and the build quietly used the unrigged statue instead (the three ronin)
+    if not __import__("os").path.exists(exe):
+        try:
+            from app.config import BLENDER_EXE as _found_blender3
+            exe = str(_found_blender3)
+        except Exception:
+            pass
     # A ROBE HIDES THE FEET (2026-10-13): the toes decide which way a body
     # faces, and under a floor-length robe they were read off the hem at the
     # back: the regenerated buddhist monk came out with his face on the back

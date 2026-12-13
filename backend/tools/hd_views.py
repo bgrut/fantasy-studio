@@ -642,7 +642,10 @@ def upgrade(anim: Path, strength=0.62, verbose=True) -> str:
             extras = extras + ([] if (animal or plated) else ["--matte"]) + (["--mask", str(_mask)] if (not noref and not animal and _mask.exists()) else [])
             r = subprocess.run([str(BLENDER_EXE), "--background", "--python", str(FRONT), "--", str(src), str(ref), str(dst)] + extras,
                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
-            line = next((l for l in (r.stdout or "").splitlines() if l.startswith(("HDF ", "HDFAIL"))), "HDFAIL no result")
+            line = next((l for l in (r.stdout or "").splitlines() if l.startswith(("HDF ", "HDFAIL"))), None)
+            if line is None:      # (2026-12-12) say why: "no result" hid a script that had died in Blender
+                _why = [l for l in ((r.stderr or "") + "\n" + (r.stdout or "")).splitlines() if l.strip() and ("Error" in l or "error" in l or "Traceback" in l or "File " in l)]
+                line = "HDFAIL no result" + ((": " + " | ".join(_why[-4:])[:400]) if _why else "")
             return line if (line.startswith("HDF ") and dst.exists()) else (line if not line.startswith("HDF ") else "HDFAIL no output")
 
         outfit = wardrobe(kind) if not animal else f"real {kind}"
