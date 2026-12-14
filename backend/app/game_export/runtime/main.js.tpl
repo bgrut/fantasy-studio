@@ -30919,7 +30919,7 @@ async function main() {
     const _newW = /\b(city|cities|cyber\w*|neon|space|station|lasers?|robots?|guns?|rifles?|pistols?|western|saloon|sheriff|cowboys?|modern|police|heist|bank|tanks?|military|army|mars|moon|aliens?|subway|skyscrapers?|museum|airport|prison|trains?|cars?|trucks?|helicopters?)\b/.test(_ctxW);
     const wpnOf = (n) => {
       if (n.quad) return null;
-      const nm = String(n.name || '').toLowerCase(), r = n.role;
+      const nm = String(n._kind || n.name || '').toLowerCase(), r = n.role;
       if (/\b(ronin|samurai|ninjas?|shogun|ashigaru|shinobi)\b/.test(nm)) return { w: 'katana', shot: 'star', k: r === 'boss' ? 1.12 : 1 };
       if (/\b(pirates?|corsairs?|buccaneers?)\b/.test(nm)) return { w: 'cutlass', shot: 'knife', k: 1 };
       if (/\b(orcs?|goblins?|trolls?|ogres?|barbarians?)\b/.test(nm)) return { w: 'club', shot: 'rock', k: (r === 'boss' || r === 'brute') ? 1.25 : 1 };
@@ -31008,7 +31008,11 @@ async function main() {
           // (2026-12-12) a knight storming a castle met a boss called "The knight": the one who leads a castle's
           // guard is its captain, and a foe who shares the hero's name is the rival of that name
           const _hn = String((SPEC.player && SPEC.player.name) || '').toLowerCase().trim();
-          b.name = _bm ? 'Alpha ' + _bn : (COURTYARD && COURTYARD.storm) ? 'The captain of the guard' : (_hn && _hn === _bn.toLowerCase()) ? 'The rival ' + _bn : 'The ' + _bn;
+          // (2026-12-13) "defeat the rival" was fought against "The knight": when the game asks for one named foe by their
+          // part in the story, the boss answers to that part
+          b._kind = _bn;   // what they are, kept for the weapon rule once the name is a title
+          const _one = (SPEC.objectives || []).find(o => o.kind === 'defeat' && (o.count || 1) === 1 && /^(the )?(rival|champion|usurper|traitor|duke|warlord|chieftain|tyrant|nemesis|challenger|opponent|assassin|pretender|sorcerer|necromancer|warden|baron)$/i.test(String(o.label || '').trim()));
+          b.name = _bm ? 'Alpha ' + _bn : (COURTYARD && COURTYARD.storm) ? 'The captain of the guard' : _one ? 'The ' + String(_one.label).trim().toLowerCase().replace(/^the /, '') : (_hn && _hn === _bn.toLowerCase()) ? 'The rival ' + _bn : 'The ' + _bn;
           CB.boss = b;
           document.getElementById('fsbossname').textContent = b.name;
         }

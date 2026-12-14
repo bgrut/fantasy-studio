@@ -217,7 +217,7 @@ _TRUE_HEIGHT = (
     (("sheep", "goat", "lamb", "boar", "pig"), 0.95), (("gazelle", "antelope", "impala"), 1.05),
     (("cheetah", "leopard", "panther", "cougar", "puma", "jaguar", "lynx"), 0.9),
     (("lion", "lioness", "tiger"), 1.2), (("bear", "panda"), 1.4), (("grizzly",), 1.5), (("gorilla",), 1.55),
-    (("deer", "reindeer", "caribou", "zebra", "donkey"), 1.45), (("horse", "pony", "stallion", "mare", "cow", "bull", "ox", "bison", "buffalo"), 1.7),
+    (("deer", "reindeer", "caribou", "zebra", "donkey"), 1.45), (("horse", "pony", "stallion", "mare", "cow", "cattle", "bull", "ox", "bison", "buffalo"), 1.7), (("cub",), 0.7), (("wendigo",), 2.4),
     (("elk", "moose", "camel", "llama"), 2.2), (("rhino", "rhinoceros", "hippo", "hippopotamus"), 1.8),
     (("elephant", "mammoth"), 3.2), (("giraffe",), 5.0), (("kangaroo",), 1.5), (("monkey", "chimp", "chimpanzee", "ape", "lemur"), 0.8),
     (("crocodile", "alligator", "caiman"), 3.5), (("snake", "serpent", "cobra", "python", "viper"), 1.8),
@@ -268,7 +268,7 @@ def default_height(kind: str) -> float:
     # was sized as a dog (0.6 m). A person-word last is a person's height
     try:
         from app.game_export.generate import _BIPED
-        if _last in _BIPED:
+        if _last in _BIPED or (len(_last) > 4 and _last[:-1] in _BIPED and _last.endswith("s")):   # (2026-12-13) "guests" are guests
             return 1.75
     except Exception:
         pass
@@ -295,7 +295,7 @@ def default_height(kind: str) -> float:
     # gladiator went into the arena at 1.0 m, the unknown default
     try:
         from app.game_export.generate import _BIPED
-        if _last in _BIPED:
+        if _last in _BIPED or (len(_last) > 4 and _last[:-1] in _BIPED and _last.endswith("s")):   # (2026-12-13) "guests" are guests
             return 1.75
     except Exception:
         pass

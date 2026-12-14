@@ -3847,6 +3847,16 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 job.setdefault("notes", []).append(f"the {ent.name} scenery is left out: the pickups are the {ent.name}")
                 continue
             ekind = "man" if (ent.name.lower() in _HUMAN_ALIASES or getattr(ent, "spectral", False)) else ent.name   # a ghost is played by the walker, drawn spectral
+            # A ROLE IS NOT A BODY (2026-12-13). An audit of the library found meshes filed under
+            # role words by old builds: "guide" is a car lying on its side, "rival" a purple
+            # flower, "mice" a mouse on its back. A person named only by their part in the game
+            # is the generic person, dressed by the setting below; a plural or a spaced spelling
+            # is played by the rigged figure the library already has.
+            if ent.behavior != "vehicle" and ekind.lower().strip() in ("guide", "guides", "rival", "rivals"):
+                ekind = "man"
+            _same = {"mice": "mouse", "water bender": "waterbender", "water_bender": "waterbender", "cat burglar": "burglar", "cat_burglar": "burglar", "lost cub": "cub", "lost_cub": "cub"}.get(ekind.lower().strip())
+            if _same and (BACKEND_ROOT / "assets" / "library" / f"{_same}_anim.glb").exists():
+                ekind = _same
             # A WOMAN IS NOT A THUG (2026-10-13): "woman" was folded into the
             # generic man, and the man is swapped for the light walkers (the
             # hoodie, the shirt and boots), so the lighthouse's guide, written
@@ -3867,7 +3877,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                                      # an arena's opponents are gladiators, the hero's own figure if need be
                                      (r"\b(roman|rome|colosseum|coliseum|gladiators?|legion\w*|centurions?)\b", ("gladiator", "gladiator*")),
                                      (r"\b(western|frontier|saloon|cowboys?|outlaws?|high noon|sheriff)\b", ("bandit", "cowboy")),
-                                     (r"\b(medieval|knights?|castles?|kingdom|crusade\w*)\b", ("knight", "knight*"))):   # the soldier is modern: camouflage and a rifle
+                                     (r"\b(medieval|knights?|castles?|kingdom|crusade\w*|palaces?|princes?|princess\w*|royal\w*)\b", ("knight", "knight*"))):   # the soldier is modern: camouflage and a rifle
                     if _fre.search(_epat, _era_s):
                         _hero_n = (spec.player.name or "").lower().strip()
                         for _ef in _efig:
@@ -4015,6 +4025,33 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 except Exception as ge:
                     job.setdefault("notes", []).append(
                         f"entity '{ekind}' generation failed ({type(ge).__name__}). Skipped")
+            # NOBODY IS CAST AS A STATUE WITHOUT A WORD (2026-12-13). When the rig bake fails,
+            # ensure_playable hands back the unrigged mesh, and three ronin stood in a T-pose
+            # and slid at the hero with no note anywhere. A person who has to move and has no
+            # skeleton is played by a rigged understudy, and the build says so; an animal keeps
+            # its own mesh (a kin of another species is worse than a glide) and the build says so.
+            if (glb and not str(glb).startswith("proc:") and not _factory_genre
+                    and ent.behavior not in ("static", "vehicle")
+                    and guess_pattern(ekind) in ("biped", "quadruped")
+                    and str(glb).lower().endswith(".glb") and not _glb_rigged(glb)):
+                # only a known human trade takes a human understudy: a robot or a snowman
+                # that could not be rigged is not a man in a hoodie
+                from app.game_export.generate import _BIPED as _HUMANS
+                _is_person = (ekind.lower().replace("_", " ").split() or [""])[-1] in _HUMANS
+                if guess_pattern(ekind) == "biped":
+                    _us = None
+                    for _uc in (("man", "woman") if _is_person else ()):
+                        _ug = ensure_playable(_uc, verbose=False)
+                        if _ug and _glb_rigged(_ug):
+                            _us = (_uc, _ug); break
+                    if _us:
+                        job.setdefault("notes", []).append(
+                            f"the {ekind} has no skeleton yet (the rig bake did not finish), so a {_us[0]} plays the part in this build")
+                        ekind, glb = _us
+                    else:
+                        job.setdefault("notes", []).append(f"the {ekind} has no skeleton yet: it stands still in this build")
+                else:
+                    job.setdefault("notes", []).append(f"the {ekind} has no skeleton yet: it glides without a gait in this build")
             if glb:
                 ent.name = ekind
                 # NPCs GET THE LIGHT BAKE (2026-08-07). man_anim.glb is 49MB:

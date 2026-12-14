@@ -64,6 +64,7 @@ _BIPED = ("canyoneer", "investigator", "racer", "hunter", "archer", "soldier", "
           # (2026-10-11) the classifier made a gladiator's opponent a prop, which
           # went to image-to-3D, and a gondolier a fish
           "opponent", "rival", "challenger", "foe", "combatant", "gondolier", "patron",
+          "guest", "bride", "groom", "dancer", "courtier", "nobleman", "duke", "duchess", "servant", "butler", "maid", "bystander", "passerby", "pedestrian",   # (2026-12-13) twenty guests stood a metre tall at a prince's duel: nobody had listed them as people
           "swimmer", "diver", "frogman", "snorkeler", "snorkeller", "bather", "sunbather", "lifeguard", "skater", "diner", "spectator",
           "centurion", "legionary", "legionnaire", "raider", "berserker", "pharaoh", "archaeologist",
           # (2026-10-06) the classifier made a snowboarder and a skateboarder
