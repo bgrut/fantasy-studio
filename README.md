@@ -29,9 +29,15 @@
 ---
 
 <div align="center">
+<img src=".github/assets/games/v29/hero-collage.jpg" alt="Six of the newest games made by Fantasy Studio from one sentence each" width="900"/>
+
+<sub>The newest (December): a castle stormed to free the king · a samurai's duel in a snowy temple court · a robbery along the roofs of a moving train · a crewed buggy on the Moon · a mine cart through an abandoned gold mine · a courier on a motorbike in a rainy neon city. In-game captures of real builds.</sub>
+
+<br/>
+
 <img src=".github/assets/games/v25/hero-collage.jpg" alt="Six recent games made by Fantasy Studio from one sentence each" width="900"/>
 
-<sub>The newest: a blacksmith at the anvil in a mountain smithy · a camel caravan crossing the dunes at sunset · a Taipei night-market alley · kids on the line for a soapbox race down a village hill · wildflowers and crystal in Crystal Works' meadow · Crystal Works at dusk under its nebula. In-game captures of real builds.</sub>
+<sub>From the autumn: a blacksmith at the anvil in a mountain smithy · a camel caravan crossing the dunes at sunset · a Taipei night-market alley · kids on the line for a soapbox race down a village hill · wildflowers and crystal in Crystal Works' meadow · Crystal Works at dusk under its nebula. In-game captures of real builds.</sub>
 
 <br/>
 
@@ -65,6 +71,20 @@ The same studio still renders **cinematic video** in Blender (see [Video mode](#
 Every picture below is an unedited in-game capture of a build made from the sentence under it, on one machine, with the HUD hidden.
 
 ### Newest builds
+
+December: games with more in them to do. A castle you storm from the road, over the drawbridge and past four armed guards to the gaol; a duel in a walled temple court under snow; a steam train that runs its circuit while you leap its roofs for the gold; the Moon with craters, a lander and a buggy you drive; a gold mine with its track, timbers and lamps, ridden in a mine cart; a motorbike with its rider in a rainy city; fires you lay and light before nightfall; a wizard who carries a staff. Every person in the library can now walk, and whoever fights for a living is armed.
+
+<div align="center">
+
+| | |
+|---|---|
+| <img src=".github/assets/games/v29/castle-ward.jpg" width="430"/><br/><sub>*"a knight storms a castle gatehouse, fights four guards and frees the king from the dungeon"*<br/>You start on the road outside. The moat is water and drowns, the drawbridge is down on its chains, and the guards hold the bridge and the ward with sword, mace and crossbow. The king waits behind bars at the foot of the keep.</sub> | <img src=".github/assets/games/v29/temple-duel.jpg" width="430"/><br/><sub>*"a samurai duels three ronin in a snowy temple courtyard at dusk"*<br/>Plastered walls, the hall at the head of its steps, stone lanterns lit down the way, a bronze bell, snow on every roof and swept from the duelling ground. The ronin carry katanas.</sub> |
+| <img src=".github/assets/games/v29/train-roofs.jpg" width="430"/><br/><sub>*"a train robber leaps between the carriages of a steam train in a canyon"*<br/>The train pulls away when play begins and keeps running round its line. The roofs are decks that move and carry you; the gold lies ahead, the gaps are running jumps.</sub> | <img src=".github/assets/games/v29/moon-buggy.jpg" width="430"/><br/><sub>*"an astronaut drives a rover across the moon"*<br/>Dust pocked with craterlets, craters cut into the ground, scanned moon rocks, and a crewed buggy built in code with the astronaut in its seat: three rock samples to bring back.</sub> |
+| <img src=".github/assets/games/v29/moon-lander.jpg" width="430"/><br/><sub>Same game, where the drive ends: the lander on its four legs in gold foil, the flag, the instruments set out on the plain.</sub> | <img src=".github/assets/games/v29/mine-cart.jpg" width="430"/><br/><sub>*"a miner rides a mine cart through an abandoned gold mine collecting five nuggets before the tunnel collapses"*<br/>A narrow track on its sleepers, timber sets holding the roof, a lamp on every other cap, ore heaps by the rails, gold in the walls.</sub> |
+| <img src=".github/assets/games/v29/mine-miner.jpg" width="430"/><br/><sub>Same game, the cart: iron-bound planks on four flanged wheels, ore heaped behind the miner, the cap lamp lit. A script drove it to all five nuggets and the way out in 103 seconds.</sub> | <img src=".github/assets/games/v29/courier.jpg" width="430"/><br/><sub>*"a courier on a motorbike outruns two police cars through a rainy cyberpunk city to deliver a package before midnight"*<br/>The bike is built in code with its rider on it and the delivery box on the rack; it leans into its turns. Midnight is a clock on the screen.</sub> |
+| <img src=".github/assets/games/v29/campfire.jpg" width="430"/><br/><sub>*"a park ranger tracks a wounded bear through an autumn forest and lights three campfires before nightfall"*<br/>Each fire is laid cold in its own clearing; hold E and it catches, burns and lights the ground round it.</sub> | <img src=".github/assets/games/v29/wizard-staff.jpg" width="430"/><br/><sub>*"a wizard defends a library tower from a dragon at midnight"*<br/>A wizard carries a staff with a lit crystal at its head, not a knight's sword.</sub> |
+
+</div>
 
 November: fog that is a grey day and swallows the far forest; heroes the sentence names (a pirate captain, a botanist); a drowned city with things floating in it; in Crystal Works a smelter wears its site; stations worth defending; in Crystal Works a smelter by the water or over the heat works faster; creeks you can see into, with stepping stones a foot can find; broken bridges you walk up to, mend and cross; levels that hold to their sentence (a sea stack you climb, a village on land); five new things a game can make you do; faces with three times the detail; and Crystal Works' ground rebuilt grass blade by grass blade.
 
@@ -259,6 +279,7 @@ The same studio renders **cinematic video** in Blender: real frames, no diffusio
 Fantasy Studio is built in public, solo, and measured rather than hoped about.
 
 - **How close is the first build?** A benchmark builds 24 everyday sentences, plays each, and has a local vision model judge it against its sentence (strictly). October's runs averaged about **3 of 5 for matching the sentence** and **2.2 of 5 for looks**, with 12 to 30 percent of games passing every check. (A run on 4 November broke down when the development machine's disk filled and is not counted; the next clean run will be posted here.) Familiar settings land close; a sentence that asks for a kind of place, vehicle or scale the engine has no builder for yet comes out plausible but wrong, and each of those becomes a builder (the giant kitchen, the surf and the sky islands above were all fixed that way this month).
+- **Sentences nobody has tried** still show faults on their first build. Five new ones were built on 14 December (a motorbike courier, a wizard's library, a gold mine, a pirate boarding, a ranger's campfires) and every one needed work: the courier walked, the mine was a crystal cave on a green floor, the ranger had no fires to light. Four were mended that day; the boarding action is still a sea battle. Each round of these goes into the [changelog](CHANGELOG.md) with what was and was not fixed.
 - **Characters** generated for the first time vary in quality; a character check scores each one and retries poor ones, but faces and hands can still be soft.
 - **Performance:** the first seconds of a new world can stutter while its shaders compile. The long freezes seen in testing were traced in November to Chrome's sandboxed GPU process on the development machine, which took about 1.7 s per shader where Edge, the engine the desktop app runs on, took about 7 ms. Shared games played in Chrome on an affected machine can still freeze at the start. After loading, worlds hold 60 fps on the development machine (an RTX 5070 Ti).
 - **Code signing** for the installer is being set up.

@@ -2911,6 +2911,9 @@ async function main() {
     const w = [SPEC.prompt, SPEC.world && SPEC.world.name].filter(Boolean).join(' ').toLowerCase();
     if (!/\b(parks?|city park|public park|picnic\w*|playgrounds?|dog park)\b/.test(w)) return null;
     if (/\b(national|theme|amusement|skate|car|water|trailer|jurassic|safari|business|industrial|ball|wildlife|state) parks?\b|\bparking\b|\bpark(?:s|ed|ing)? (?:the|a|his|her|their) (?:car|truck|bike)\b/.test(w)) return null;
+    // (2026-12-14) "a park ranger tracks a wounded bear through an autumn forest" laid a city park's gravel walks,
+    // benches, lamps and litter bins in the forest: a park ranger, warden or keeper is a job, not the place
+    if (!/\b(parks?|city park|public park|picnic\w*|playgrounds?|dog park)\b/.test(w.replace(/\bpark (rangers?|wardens?|keepers?|service|police)\b/g, ' '))) return null;
     const r = mulberry32((SPEC.seed || 1) + 3737);
     const C = [0, 30], RING = 24, POND = [24, 52, 9], PLAY = [-27, 47], PIC = [[-13, 13], [-5, 7], [13, 11]];
     if (Array.isArray(LVL.heights) && LVL.grid_n) {
@@ -10034,6 +10037,17 @@ async function main() {
         return treeK[0];
       };
       const keepClear = [];
+      // (2026-12-14) a fire is laid in a clearing: the first ones stood in a thicket and one against a trunk. Where
+      // the fires go is settled here, before anything is planted, and nothing woody grows within six metres
+      try { const _co = (SPEC.objectives || []).find(o => o.kind === 'repair' && /\bunlit\b/.test(String(o.label || '')));
+        if (_co && LVL && !window.__campSpots) { const r = mulberry32((SPEC.seed || 3) * 977 + 41), N = _co.count, S = LVL.size_m || 200, sp = [];
+          for (let k = 0; k < N; k++) { let x = 0, z = 0;
+            for (let t = 0; t < 30; t++) { const a = k / N * Math.PI * 2 + r() * 1.1, d = 24 + r() * Math.min(60, S * 0.2); x = Math.cos(a) * d; z = Math.sin(a) * d;
+              if (!sp.some(q => Math.hypot(q[0] - x, q[1] - z) < 22)) break; }
+            sp.push([x, z]); }
+          window.__campSpots = sp; }
+        for (const q of (window.__campSpots || [])) keepClear.push([q[0], q[1], 6]);
+      } catch (e) {}
       if (LVL) {
         if (LVL.goal) keepClear.push([LVL.goal[0], LVL.goal[1], 7]);
         for (const p of (LVL.collect_points || [])) keepClear.push([p[0], p[1], 4]);
@@ -14493,6 +14507,7 @@ async function main() {
       if (o.kind === 'defend') return `Hold the ${o.label || 'keep'} through ${o.count} waves. T builds a tower`;
       if (o.kind === 'accuse') return `Name ${o.label || 'the killer'}. E questions a suspect, Y accuses them`;
       if (o.kind === 'serve') return `Serve ${o.count} ${o.label || 'orders'}. E makes a drink at a station and hands it over`;
+      if (o.kind === 'repair' && /\bunlit\b/.test(String(o.label || ''))) return `Light ${o.count} ${String(o.label).replace(/\bunlit\s+/, '')}. Hold E at each ring of stones`;
       if (o.kind === 'repair' && /\b(trees?|pines?|oaks?|logs?|timber)\b/.test(String(o.label || ''))) return `Chop down ${o.count} ${o.label}. Hold E at each marked trunk`;
       if (o.kind === 'repair' && /\bhives?\b/.test(String(o.label || ''))) return /\bhoney/.test(String(SPEC.prompt || '').toLowerCase()) ? `Take the honey from ${o.count} ${o.label}. Hold E at each one` : `Check ${o.count} ${o.label}. Hold E at each one`;
       if (o.kind === 'repair' && /\b(thirsty|wilting|dry)\b/.test(String(o.label || ''))) return `Water ${o.count} ${o.label}. Hold E at each tray`;
@@ -15019,10 +15034,21 @@ async function main() {
         // seat for a windscreen and pink lamps, parked beside the player's
         // built car. A rival named only as a car is built by the same code,
         // its own shape and paint.
-        const _carNpc = ent.behavior === 'vehicle' && !_kartNpc && !(SPEC.player && SPEC.player.ride) && SPEC.player && SPEC.player.car_params
-          && /^(?:(?:rival|race|racing|sports|street|muscle|police)\s+)?(?:car|racer|rival|racecar)s?$/i.test(String(ent.name || '').trim());
+        // (2026-12-14) and a police car that hunts you is a car too: "outruns two police cars" met two copies of
+        // the hero's own motorbike, glowing red. Black and white, a light bar turning on the roof
+        const _copNpc = ent.behavior !== 'static' && SPEC.player && SPEC.player.car_params && !(SPEC.player && SPEC.player.ride)
+          && /^(?:police|cop|patrol|squad|sheriff'?s?)\s+(?:cars?|cruisers?|interceptors?|vehicles?)$|^(?:cruisers?|cops?|police|patrol cars?)$/i.test(String(ent.name || '').trim());
+        const _carNpc = _copNpc || (ent.behavior === 'vehicle' && !_kartNpc && !(SPEC.player && SPEC.player.ride) && SPEC.player && SPEC.player.car_params
+          && /^(?:(?:rival|race|racing|sports|street|muscle|police)\s+)?(?:car|racer|rival|racecar)s?$/i.test(String(ent.name || '').trim()));
         const _carK = npcs.length;
         const inst = _kartNpc ? (SPEC.player.car_params.type === 'soapbox' ? makeSoapbox(null, npcs.length + 1) : makeKart(null, npcs.length + 1))
+                   : _copNpc ? (() => { const car = buildCar({ type: 'sedan', paint: 0x14161a }); { const _hb = car.getObjectByName('headBeams'); if (_hb && _hb.parent) _hb.parent.remove(_hb); } const bx = new THREE.Box3().setFromObject(car), top = bx.max.y, cx = (bx.min.x + bx.max.x) / 2, cz = (bx.min.z + bx.max.z) / 2;
+                       const long = (bx.max.x - bx.min.x) > (bx.max.z - bx.min.z), bar = new THREE.Group(); bar.position.set(cx, top - 0.3, cz);   // on the roof, under the tip of the aerial if (!long) bar.rotation.y = Math.PI / 2; car.add(bar);
+                       const mk = (c, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.42), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 3 })); m.material.userData.noAutoTex = true; m.position.z = z; bar.add(m); return m; };
+                       const base = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 1.1), new THREE.MeshStandardMaterial({ color: 0x101012 })); base.material.userData.noAutoTex = true; base.position.y = -0.05; bar.add(base);
+                       const rd = mk(0xff1a1a, -0.3), bl = mk(0x1a4aff, 0.3);
+                       rd.onBeforeRender = () => { const f = Math.floor(performance.now() / 160) % 2; rd.material.emissiveIntensity = f ? 5 : 0.3; bl.material.emissiveIntensity = f ? 0.3 : 5; };
+                       return car; })()
                    : _carNpc ? buildCar({ type: ['sports', 'coupe', 'sedan', 'sports', 'compact', 'coupe'][_carK % 6],
                                           paint: [0x1d4fd8, 0xf2c230, 0x1e1e22, 0xe8e8ea, 0x2fae5a, 0xe86a1a][_carK % 6] })
                    : (_shipNpc && /\b(longships?|drakkars?|vikings?)\b/i.test(String(SPEC.prompt || ''))) ? buildLongship({ seed: (SPEC.seed || 1) + npcs.length * 13 + 5, sail: [[0x2e4a7a, 0xe9e2cf], [0x1e1e1e, 0xd8b030], [0x3d6b3a, 0xe9e2cf]][npcs.length % 3] })
@@ -15056,9 +15082,10 @@ async function main() {
               // "some characters' faces are blurry"
               if (m.map) { if (_flatStyle) cartoonizeTexture(m); else if (!(o.geometry && o.geometry.attributes._mr)) despeckleTexture(m); else { m.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); m.map.needsUpdate = true; } }
               if (m.emissive !== undefined) {
-                if (dark && m.map) m.emissiveMap = m.map;
-                if (hostile) { m.emissive.setRGB(dark ? 0.25 : 0.06, dark ? 0.232 : 0.02, dark ? 0.232 : 0.02); m.userData.hostE = m.emissive.clone(); }   // (2026-12-12) the same lift as anyone under a dim sky, a shade warmer: at 0.30/0.16 guards in polished armour were pink
-                else if (dark) m.emissive.setScalar(0.24);
+                if (dark && m.map && !_copNpc) m.emissiveMap = m.map;
+                if (hostile && _copNpc) { m.userData.hostE = m.emissive.clone(); }   // its own paint and its own lamps
+                else if (hostile) { m.emissive.setRGB(dark ? 0.25 : 0.06, dark ? 0.232 : 0.02, dark ? 0.232 : 0.02); m.userData.hostE = m.emissive.clone(); }   // (2026-12-12) the same lift as anyone under a dim sky, a shade warmer: at 0.30/0.16 guards in polished armour were pink
+                else if (dark && !_copNpc) m.emissive.setScalar(0.24);
                 m.needsUpdate = true;
               }
               if (hostile) mats.push(m);
@@ -15121,6 +15148,7 @@ async function main() {
         const b2 = new THREE.Box3().setFromObject(inst);
         const holder = new THREE.Group();
         inst.position.y = -b2.min.y;
+        if (_copNpc) { inst.position.y = 0; inst.rotation.y = -Math.PI / 2; }   // built in metres on its wheels, nose along +X: turned to drive nose first
         holder.add(inst);
         // THE CAST FACED BACKWARDS (2026-10-07). The hero was found walking
         // backwards in August: these bodies are built with their front on
@@ -16458,6 +16486,18 @@ async function main() {
     } catch (e) {
       console.warn('[game] collect asset fell back to orb:', e.message);
     }
+  }
+  // (2026-12-14) GOLD IS GOLD: "collecting five nuggets" in a gold mine had a lump made on the spot by the
+  // image-to-3D engine. A nugget is built here: a fist of beaten gold, lumpy, bright, no two alike in the hand
+  for (let ci = 0; ci < steps.length; ci++) {
+    const st = steps[ci];
+    if (st.kind !== 'collect' || collectTpl[ci] || !/\b(gold(?:en)? nuggets?|nuggets?|gold ore|lumps? of gold|gold)\b/.test(String(st.label || '').toLowerCase())) continue;
+    const r = mulberry32((SPEC.seed || 1) * 7 + 77), grp = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color: 0xf2b52c, roughness: 0.32, metalness: 1.0, emissive: 0x8a5208, emissiveIntensity: 0.9, flatShading: true });
+    gm.userData.noAutoTex = true;
+    for (let k = 0; k < 5; k++) { const geo = new THREE.IcosahedronGeometry(0.11 + r() * 0.07, 1), pa = geo.attributes.position;
+      for (let v = 0; v < pa.count; v++) { const n = 1 + (Math.sin(pa.getX(v) * 31 + k) * Math.cos(pa.getY(v) * 27) + Math.sin(pa.getZ(v) * 23)) * 0.12; pa.setXYZ(v, pa.getX(v) * n, pa.getY(v) * n * 0.8, pa.getZ(v) * n); }
+      geo.computeVertexNormals(); const m = new THREE.Mesh(geo, gm); m.position.set((r() - 0.5) * 0.2, 0.12 + (r() - 0.5) * 0.08, (r() - 0.5) * 0.2); m.rotation.set(r() * 6, r() * 6, r() * 6); m.castShadow = true; grp.add(m); }
+    collectTpl[ci] = grp;
   }
   // ── CREATURES TO CATCH (2026-10-13) ─────────────────────────────────────
   // "catching wild elemental creatures that race alongside the cars" handed
@@ -27124,6 +27164,8 @@ async function main() {
     if (st.kind === 'capture') return `Hold ${n} ground. Eight seconds each, and do not step off.`;
     if (st.kind === 'repair' && /\b(hikers?|climbers?|skiers?|campers?|people|children|kids?|survivors?|villagers?|explorers?|walkers?|tourists?|scouts?|lost)\b/.test(String(l)))
       return `${n} ${l} out there somewhere. Each has lit a red flare; follow the red light up the slope and get to them.`;
+    if (st.kind === 'repair' && /\bunlit\b/.test(String(l)))
+      return `${n} ${String(l).replace(/\bunlit\s+/, '')} are laid and cold. Find each ring of stones, crouch at it and hold E until the tinder catches.`;
     if (st.kind === 'repair' && /\bhives?\b/.test(String(l)))
       return /\bhoney/.test(String(SPEC.prompt || '').toLowerCase())
         ? `${n} ${l} heavy with honey. Find each by its cloud of bees and the ribboned cane beside it; stand at it and hold E while the lid comes up and you lift out a frame of comb.`
@@ -27195,6 +27237,7 @@ async function main() {
     if (st.kind === 'escort') return `Escort ${st.label || 'your charge'} to the beacon. Keep them alive`;
     if (st.kind === 'serve') return `Serve ${st.count} ${st.label || 'orders'}`;
     if (st.kind === 'ride') return `Ride ${st.count} ${st.label || 'waves'}`;
+    if (st.kind === 'repair' && /\bunlit\b/.test(String(st.label || ''))) return `Light ${st.count} ${String(st.label).replace(/\bunlit\s+/, '')}`;
     if (st.kind === 'repair' && /\b(trees?|pines?|oaks?|logs?|timber)\b/.test(String(st.label || ''))) return `Chop down ${st.count} ${st.label}`;
     if (st.kind === 'repair' && /\bhives?\b/.test(String(st.label || ''))) return (/\bhoney/.test(String(SPEC.prompt || '').toLowerCase()) ? 'Honey from ' : 'Check ') + `${st.count} ${st.label}`;
     if (st.kind === 'repair' && /\b(thirsty|wilting|dry)\b/.test(String(st.label || ''))) return `Water ${st.count} ${st.label}`;
@@ -28088,7 +28131,159 @@ async function main() {
     const wrap = new THREE.Group(); wrap.add(g); g.rotation.y = Math.PI; wrap.userData.rover = true; wrap.userData.buggy = true; wrap.userData.wheels = wheels;
     return wrap;
   }
+  // WHO RIDES A MOTORBIKE SITS ON IT (2026-12-14): "a courier on a motorbike outruns two police cars" walked
+  // down the avenue with a sword. The bike is built in metres: two spoked wheels in fat tyres, telescopic
+  // forks, a tank in the sentence's paint, the engine and its pipe, a headlamp that is lit, the courier's
+  // box on the rack; the rider in jacket and full-face helmet, knees to the tank, hands on the bars. It
+  // leans into its turns.
+  function makeMotorbike(cp) {
+    const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+    const M = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
+    const paint = M({ color: (cp && cp.paint) || 0xc8281e, roughness: 0.28, metalness: 0.55 }), dark = M({ color: 0x16171a, roughness: 0.6, metalness: 0.3 });
+    const steel = M({ color: 0xb8bcc2, roughness: 0.25, metalness: 0.95 }), rubber = M({ color: 0x0e0e10, roughness: 0.9 }), seatM = M({ color: 0x1c1a18, roughness: 0.8 });
+    const jacket = M({ color: 0x24272c, roughness: 0.7 }), jeans = M({ color: 0x2a3548, roughness: 0.85 }), helm = M({ color: 0xe8e6e0, roughness: 0.25, metalness: 0.2 }), visor = M({ color: 0x0a0c10, roughness: 0.05, metalness: 1.0 });
+    const boxM = M({ color: 0xe0a020, roughness: 0.6 }), lampM = M({ color: 0xfff4d8, emissive: 0xffe9b0, emissiveIntensity: 3.0 }), tailM = M({ color: 0xff2a1a, emissive: 0xff1a10, emissiveIntensity: 2.2 });
+    const add = (geo, mat, x, y, z, par) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; (par || body).add(m); return m; };
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const strut = (a, b, r, mat, par) => { const d = new THREE.Vector3().subVectors(b, a), L = d.length(); const m = add(new THREE.CylinderGeometry(r, r, L, 10), mat || steel, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, par);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m; };
+    const WR = 0.31, FZ = 0.74, RZ = -0.7;
+    const wheels = [];
+    for (const z of [FZ, RZ]) {
+      const W = new THREE.Group(); W.position.set(0, WR, z); body.add(W);
+      const ty = add(new THREE.TorusGeometry(WR - 0.065, 0.065, 12, 30), rubber, 0, 0, 0, W); ty.rotation.y = Math.PI / 2; ty.scale.z = z < 0 ? 1.5 : 1.15;
+      const rim = add(new THREE.TorusGeometry(WR - 0.125, 0.014, 6, 26), steel, 0, 0, 0, W); rim.rotation.y = Math.PI / 2;
+      const hub = add(new THREE.CylinderGeometry(0.045, 0.045, 0.12, 12), steel, 0, 0, 0, W); hub.rotation.z = Math.PI / 2;
+      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, sp = add(new THREE.CylinderGeometry(0.004, 0.004, WR - 0.13, 4), steel, (k % 2 ? 0.02 : -0.02), Math.cos(a) * (WR - 0.13) / 2, Math.sin(a) * (WR - 0.13) / 2, W); sp.rotation.x = a; }
+      const disc = add(new THREE.CylinderGeometry(0.13, 0.13, 0.006, 20), steel, 0.05, 0, 0, W); disc.rotation.z = Math.PI / 2;
+      W.userData.r = WR; wheels.push(W);
+    }
+    // forks, yokes and bars; the lamp, the clocks, the front mudguard
+    for (const sx of [-1, 1]) { strut(V(sx * 0.09, WR, FZ), V(sx * 0.09, 0.98, FZ - 0.3), 0.022); strut(V(sx * 0.09, WR, FZ), V(sx * 0.09, 0.6, FZ - 0.14), 0.03, dark); }
+    add(new THREE.BoxGeometry(0.24, 0.03, 0.07), steel, 0, 0.9, FZ - 0.265).rotation.x = -0.4;
+    strut(V(-0.36, 1.06, FZ - 0.4), V(0.36, 1.06, FZ - 0.4), 0.014, dark); for (const sx of [-1, 1]) { strut(V(sx * 0.09, 0.98, FZ - 0.3), V(sx * 0.2, 1.06, FZ - 0.4), 0.014, dark); strut(V(sx * 0.27, 1.06, FZ - 0.4), V(sx * 0.37, 1.06, FZ - 0.4), 0.02, rubber);
+      add(new THREE.SphereGeometry(0.035, 8, 6), dark, sx * 0.34, 1.16, FZ - 0.38).scale.set(1.5, 1, 0.3); strut(V(sx * 0.3, 1.06, FZ - 0.4), V(sx * 0.34, 1.15, FZ - 0.38), 0.005, dark); }
+    const lamp = add(new THREE.CylinderGeometry(0.085, 0.07, 0.1, 18), dark, 0, 0.9, FZ - 0.12); lamp.rotation.x = Math.PI / 2;
+    add(new THREE.CircleGeometry(0.078, 18), lampM, 0, 0.9, FZ - 0.066);
+    add(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 12), dark, 0, 1.02, FZ - 0.3).rotation.x = 1.0;
+    const fg = add(new THREE.CylinderGeometry(WR + 0.03, WR + 0.03, 0.12, 18, 1, true, Math.PI / 2 - 0.9, 1.5), paint, 0, WR, FZ); fg.rotation.z = Math.PI / 2; fg.material.side = THREE.DoubleSide;
+    // the frame, the tank, the seat, the tail
+    strut(V(0, 0.92, FZ - 0.32), V(0, 0.42, 0.26), 0.022, dark); strut(V(0, 0.42, 0.26), V(0, 0.36, -0.3), 0.022, dark); strut(V(0, 0.92, FZ - 0.32), V(0, 0.78, -0.2), 0.022, dark);
+    const tank = add(new THREE.SphereGeometry(0.2, 20, 14), paint, 0, 0.84, 0.18); tank.scale.set(0.82, 0.62, 1.5);
+    add(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 12), steel, 0, 0.965, 0.22);
+    const seat = add(new THREE.BoxGeometry(0.26, 0.08, 0.62), seatM, 0, 0.8, -0.36); seat.geometry.translate(0, 0, 0);
+    const tail = add(new THREE.BoxGeometry(0.2, 0.1, 0.3), paint, 0, 0.8, -0.78); tail.rotation.x = 0.12;
+    add(new THREE.BoxGeometry(0.12, 0.04, 0.02), tailM, 0, 0.81, -0.94);
+    const rg = add(new THREE.CylinderGeometry(WR + 0.035, WR + 0.035, 0.14, 18, 1, true, Math.PI / 2 + 0.2, 1.3), dark, 0, WR, RZ); rg.rotation.z = Math.PI / 2; rg.material.side = THREE.DoubleSide;
+    // the engine: crankcase, a finned cylinder, the pipe swept back to its silencer; the swingarm and shocks
+    add(new THREE.BoxGeometry(0.26, 0.2, 0.34), dark, 0, 0.42, 0.04); const cyl = add(new THREE.CylinderGeometry(0.085, 0.09, 0.24, 14), steel, 0, 0.6, 0.1); cyl.rotation.x = 0.35;
+    for (let k = 0; k < 5; k++) { const f = add(new THREE.CylinderGeometry(0.105, 0.105, 0.008, 14), steel, 0, 0.53 + k * 0.035, 0.075 + k * 0.012); f.rotation.x = 0.35; }
+    for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 16), steel, sx * 0.14, 0.42, 0.04).rotation.z = Math.PI / 2;
+    strut(V(0.1, 0.62, 0.22), V(0.14, 0.34, 0.3), 0.022); strut(V(0.14, 0.34, 0.3), V(0.16, 0.32, -0.3), 0.022); strut(V(0.16, 0.32, -0.3), V(0.17, 0.42, -0.9), 0.045);
+    for (const sx of [-1, 1]) { strut(V(sx * 0.07, 0.4, -0.12), V(sx * 0.07, WR, RZ), 0.02, dark); strut(V(sx * 0.1, 0.74, -0.5), V(sx * 0.09, WR + 0.03, RZ + 0.03), 0.018); }
+    for (const sx of [-1, 1]) { strut(V(sx * 0.12, 0.36, -0.06), V(sx * 0.24, 0.36, -0.06), 0.012, dark); }   // footpegs
+    // the courier's box on its rack
+    add(new THREE.BoxGeometry(0.3, 0.02, 0.3), dark, 0, 0.9, -0.82); add(new THREE.BoxGeometry(0.4, 0.34, 0.38), boxM, 0, 1.09, -0.84); add(new THREE.BoxGeometry(0.42, 0.035, 0.4), dark, 0, 1.27, -0.84);
+    add(new THREE.BoxGeometry(0.2, 0.12, 0.004), M({ color: 0xf4f0e6, roughness: 0.6 }), 0, 1.1, -1.032);
+    // THE RIDER: leaning to the bars, knees in to the tank, boots on the pegs
+    { const A = new THREE.Group(); A.position.set(0, 0.84, -0.34); body.add(A);
+      const torso = add(new THREE.CapsuleGeometry(0.17, 0.34, 4, 12), jacket, 0, 0.36, 0.1, A); torso.rotation.x = 0.42; torso.scale.set(1.15, 1, 0.85);
+      add(new THREE.BoxGeometry(0.3, 0.3, 0.12), M({ color: 0x3a3d44, roughness: 0.8 }), 0, 0.42, -0.07, A).rotation.x = 0.42;       // a rucksack
+      add(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), jacket, 0, 0.66, 0.25, A).rotation.x = 0.3;
+      const hd = add(new THREE.SphereGeometry(0.155, 20, 16), helm, 0, 0.8, 0.3, A); hd.scale.set(0.95, 1, 1.12);
+      const vz = add(new THREE.SphereGeometry(0.158, 20, 8, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.34, 0.5), visor, 0, 0.81, 0.3, A); vz.scale.set(0.95, 1, 1.12);
+      add(new THREE.BoxGeometry(0.2, 0.07, 0.1), helm, 0, 0.7, 0.42, A);                                                       // the chin bar
+      add(new THREE.BoxGeometry(0.05, 0.012, 0.3), paint, 0, 0.955, 0.3, A);                                                  // the stripe over the helmet
+      for (const sx of [-1, 1]) {
+        strut(V(sx * 0.1, 0.02, 0.02), V(sx * 0.16, -0.02, 0.44), 0.08, jeans, A);                         // thigh
+        strut(V(sx * 0.16, -0.02, 0.44), V(sx * 0.19, -0.44, 0.3), 0.062, jeans, A);                       // shin, back to the peg
+        add(new THREE.BoxGeometry(0.1, 0.09, 0.26), dark, sx * 0.19, -0.48, 0.33, A);                       // boot
+        strut(V(sx * 0.2, 0.54, 0.2), V(sx * 0.27, 0.36, 0.42), 0.058, jacket, A);                         // upper arm
+        strut(V(sx * 0.27, 0.36, 0.42), V(sx * 0.31, 0.24, 0.66), 0.048, jacket, A);                       // forearm to the grip
+        add(new THREE.SphereGeometry(0.052, 10, 8), dark, sx * 0.31, 0.225, 0.68, A);                       // glove
+      } }
+    // the wheels turn with the ground covered; the bike leans into the turn it is making
+    { const _lp = new THREE.Vector3(), _np = new THREE.Vector3(), _fw = new THREE.Vector3(); let _has = false, _ly = 0, _lt = 0, _lean = 0;
+      wheels[0].children[0].onBeforeRender = () => { g.getWorldPosition(_np); g.getWorldDirection(_fw); const now = performance.now() / 1000, yaw = Math.atan2(_fw.x, _fw.z);
+        if (_has && now > _lt) { const dt = Math.min(0.1, now - _lt), d = (_np.x - _lp.x) * _fw.x + (_np.z - _lp.z) * _fw.z;
+          if (Math.abs(d) < 2) for (const W of wheels) W.rotation.x += d / WR;
+          let dy = yaw - _ly; if (dy > Math.PI) dy -= Math.PI * 2; if (dy < -Math.PI) dy += Math.PI * 2;
+          const v = Math.abs(d) / dt, want = Math.max(-0.6, Math.min(0.6, -(dy / dt) * v * 0.085));
+          _lean += (want - _lean) * Math.min(1, dt * 6); body.rotation.z = _lean; }
+        _lp.copy(_np); _ly = yaw; _lt = now; _has = true; }; }
+    const wrap = new THREE.Group(); wrap.add(g); g.rotation.y = Math.PI; wrap.userData.motorbike = true; wrap.userData.wheels = wheels;
+    return wrap;
+  }
+  // WHO RIDES A MINE CART RIDES IN IT (2026-12-14): "a miner rides a mine cart through an abandoned gold mine"
+  // walked beside a figure lying on the ground (the cart, made on the spot and cast as a follower). The tub is
+  // built in metres: tapered iron-bound planks on a frame, four flanged wheels, a lamp on its bracket, ore
+  // heaped behind the rider, and the miner in it in a hard hat with a lit cap lamp, hands on the rim
+  function makeMineCart(cp) {
+    const g = new THREE.Group();
+    const M = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
+    const wood = M({ color: 0x6e4e30, roughness: 0.9 }), woodD = M({ color: 0x4e3824, roughness: 0.95 }), iron = M({ color: 0x4c4a48, roughness: 0.5, metalness: 0.8 });
+    const rock = M({ color: 0x5e574e, roughness: 0.95 }), gold = M({ color: 0xf0b030, roughness: 0.3, metalness: 1.0, emissive: 0x7a4a08, emissiveIntensity: 0.6 });
+    const shirt = M({ color: 0x6a7078, roughness: 0.85 }), skin = M({ color: 0xc89a78, roughness: 0.8 }), hat = M({ color: 0xe0902a, roughness: 0.4 }), lampM = M({ color: 0xfff0c8, emissive: 0xffe0a0, emissiveIntensity: 4 }), glove = M({ color: 0x3a3028, roughness: 0.9 });
+    const add = (geo, mat, x, y, z, par) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; (par || g).add(m); return m; };
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const strut = (a, b, r, mat, par) => { const d = new THREE.Vector3().subVectors(b, a), L = d.length(); const m = add(new THREE.CylinderGeometry(r, r, L, 8), mat || iron, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, par);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m; };
+    const WR = 0.17, Y0 = 0.36, H = 0.62;
+    // the frame and the four flanged wheels on their axles
+    add(new THREE.BoxGeometry(0.7, 0.08, 1.3), woodD, 0, Y0 - 0.05, 0);
+    const wheels = [];
+    for (const z of [0.42, -0.42]) { strut(V(-0.5, WR, z), V(0.5, WR, z), 0.03);
+      for (const sx of [-1, 1]) { const W = new THREE.Group(); W.position.set(sx * 0.45, WR, z); g.add(W);
+        const t = add(new THREE.CylinderGeometry(WR, WR, 0.07, 18), iron, 0, 0, 0, W); t.rotation.z = Math.PI / 2;
+        const fl = add(new THREE.CylinderGeometry(WR + 0.035, WR + 0.035, 0.018, 18), iron, -sx * 0.04, 0, 0, W); fl.rotation.z = Math.PI / 2;
+        for (let k = 0; k < 4; k++) { const sp = add(new THREE.BoxGeometry(0.075, WR * 1.7, 0.03), M({ color: 0x38363a, roughness: 0.6, metalness: 0.6 }), sx * 0.005, 0, 0, W); sp.rotation.x = k * Math.PI / 4; }
+        W.userData.r = WR; wheels.push(W); } }
+    // the tub: four tapered sides of planks, iron straps and corner irons, a rolled rim
+    const side = (w0, w1, x, z, ry) => { const sh = new THREE.Shape(); sh.moveTo(-w0 / 2, 0); sh.lineTo(w0 / 2, 0); sh.lineTo(w1 / 2, H); sh.lineTo(-w1 / 2, H); sh.closePath();
+      const m = add(new THREE.ExtrudeGeometry(sh, { depth: 0.045, bevelEnabled: false }), wood, x, Y0, z); m.rotation.y = ry; return m; };
+    const s1 = side(1.06, 1.3, 0.4, 0, -Math.PI / 2); s1.rotateX(-0.19);
+    const s2 = side(1.06, 1.3, -0.355, 0, -Math.PI / 2); s2.rotateX(0.19);
+    const s3 = side(0.76, 1.0, 0, 0.53, 0); s3.rotateX(0.19);
+    const s4 = side(0.76, 1.0, 0, -0.575, 0); s4.rotateX(-0.19);
+    add(new THREE.BoxGeometry(0.76, 0.04, 1.08), woodD, 0, Y0 + 0.02, 0);
+    for (const z of [0.3, -0.3]) for (const sx of [-1, 1]) { const st = add(new THREE.BoxGeometry(0.012, H + 0.02, 0.07), iron, sx * 0.455, Y0 + H / 2, z * 1.1); st.rotation.z = -sx * 0.19; }
+    for (const sx of [-1, 1]) { strut(V(sx * 0.52, Y0 + H + 0.01, -0.67), V(sx * 0.52, Y0 + H + 0.01, 0.67), 0.022); }
+    for (const z of [0.67, -0.67]) strut(V(-0.52, Y0 + H + 0.01, z), V(0.52, Y0 + H + 0.01, z), 0.022);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) strut(V(sx * 0.39, Y0, sz * 0.54), V(sx * 0.52, Y0 + H, sz * 0.67), 0.02);
+    // the coupling hook, and the lamp on its bracket at the nose
+    strut(V(0, Y0 - 0.02, 0.6), V(0, Y0 - 0.02, 0.82), 0.02); add(new THREE.TorusGeometry(0.05, 0.014, 6, 12), iron, 0, Y0 - 0.02, 0.86).rotation.x = Math.PI / 2;
+    strut(V(0.4, Y0 + H, 0.67), V(0.4, Y0 + H + 0.26, 0.74), 0.012); add(new THREE.CylinderGeometry(0.05, 0.06, 0.14, 8), iron, 0.4, Y0 + H + 0.3, 0.75); add(new THREE.SphereGeometry(0.045, 10, 8), lampM, 0.4, Y0 + H + 0.3, 0.775);
+    // ore heaped in the back half, gold showing
+    for (let k = 0; k < 10; k++) { const a = k * 2.4, r = 0.08 + (k % 4) * 0.07, s = 0.1 + (k % 3) * 0.035; const l = add(new THREE.DodecahedronGeometry(s, 0), rock, Math.cos(a) * r, Y0 + H - 0.1 + (0.3 - r) * 0.5, -0.3 + Math.sin(a) * r * 0.8); l.rotation.set(k, k * 2, k * 3); }
+    for (let k = 0; k < 4; k++) { const l = add(new THREE.DodecahedronGeometry(0.045, 0), gold, -0.14 + k * 0.1, Y0 + H + 0.06 + (k % 2) * 0.04, -0.28 + (k % 3) * 0.08); l.rotation.set(k, k, k); }
+    // THE MINER, standing in the front half: only the chest up shows over the rim
+    { const A = new THREE.Group(); A.position.set(0, Y0 + 0.04, 0.2); g.add(A);
+      const torso = add(new THREE.CapsuleGeometry(0.17, 0.42, 4, 12), shirt, 0, 0.78, 0, A); torso.scale.set(1.15, 1, 0.8); torso.rotation.x = 0.1;
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.04, 0.44, 0.02), M({ color: 0x3a3430, roughness: 0.9 }), sx * 0.09, 0.86, 0.14, A).rotation.x = 0.1;   // braces
+      add(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 10), skin, 0, 1.16, 0.03, A);
+      const hd = add(new THREE.SphereGeometry(0.115, 18, 14), skin, 0, 1.28, 0.04, A); hd.scale.set(0.92, 1.08, 1);
+      add(new THREE.SphereGeometry(0.03, 8, 6), skin, 0, 1.26, 0.15, A);                                       // nose
+      add(new THREE.BoxGeometry(0.13, 0.05, 0.03), M({ color: 0x5a4030, roughness: 1 }), 0, 1.2, 0.135, A);    // moustache
+      for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.014, 6, 6), M({ color: 0x1a1612, roughness: 0.4 }), sx * 0.042, 1.3, 0.143, A);
+      const dome = add(new THREE.SphereGeometry(0.135, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), hat, 0, 1.33, 0.03, A); dome.scale.set(1, 0.85, 1.08);
+      add(new THREE.CylinderGeometry(0.165, 0.165, 0.015, 20), hat, 0, 1.335, 0.05, A);
+      add(new THREE.CylinderGeometry(0.035, 0.04, 0.05, 10), iron, 0, 1.4, 0.16, A).rotation.x = Math.PI / 2; add(new THREE.CircleGeometry(0.032, 12), lampM, 0, 1.4, 0.188, A);
+      for (const sx of [-1, 1]) {
+        strut(V(sx * 0.21, 1.0, 0.0), V(sx * 0.36, 0.76, 0.12), 0.055, shirt, A);
+        strut(V(sx * 0.36, 0.76, 0.12), V(sx * 0.46, 0.62, 0.3), 0.045, shirt, A);
+        add(new THREE.SphereGeometry(0.05, 10, 8), glove, sx * 0.47, 0.61, 0.32, A);
+        strut(V(sx * 0.09, 0.5, 0), V(sx * 0.1, 0.02, 0), 0.075, M({ color: 0x4a4238, roughness: 0.9 }), A);
+      } }
+    { const _lp = new THREE.Vector3(), _np = new THREE.Vector3(), _fw = new THREE.Vector3(); let _has = false;
+      wheels[0].children[0].onBeforeRender = () => { g.getWorldPosition(_np);
+        if (_has) { g.getWorldDirection(_fw); const d = (_np.x - _lp.x) * _fw.x + (_np.z - _lp.z) * _fw.z; if (Math.abs(d) < 2) for (const W of wheels) W.rotation.x += d / WR; }
+        _lp.copy(_np); _has = true; }; }
+    const wrap = new THREE.Group(); wrap.add(g); g.rotation.y = Math.PI; wrap.userData.minecart = true; wrap.userData.wheels = wheels;
+    return wrap;
+  }
   function buildCar(cp) {
+    if (cp && cp.type === 'minecart') return makeMineCart(cp);
+    if (cp && cp.type === 'motorbike') return makeMotorbike(cp);
     if (cp && cp.type === 'kart') return makeKart(cp, 0);
     if (cp && cp.type === 'buggy') return makeBuggy(cp);
     if (cp && cp.type === 'soapbox') return makeSoapbox(cp, 0);
@@ -29405,6 +29600,19 @@ async function main() {
         new THREE.CylinderGeometry(0.003, 0.003, 0.60, 4),
         new THREE.MeshBasicMaterial({ color: 0xded8c4 }));
       w.add(bow, str);
+    } else if (/\b(wizards?|mages?|sorcer\w+|witch(?:es)?|warlocks?|druids?|shamans?|necromancers?|enchant\w+)\b/.test(String((SPEC.player && SPEC.player.name) || '').toLowerCase())) {
+      // A WIZARD CARRIES A STAFF (2026-12-14): "a wizard defends a library tower from a dragon" came out
+      // holding a knight's sword. A staff of dark wood taller than the arm is long, bound with two bronze
+      // rings, forked at the head round a crystal that glows
+      const wood = new THREE.MeshStandardMaterial({ color: 0x3a2616, roughness: 0.85 }), ring = new THREE.MeshStandardMaterial({ color: 0x9a7430, metalness: 0.8, roughness: 0.4 });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.022, 1.5, 10), wood); shaft.position.y = 0.2;
+      w.add(shaft);
+      for (const y of [0.62, -0.38]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 10), ring); r.position.y = y; w.add(r); }
+      for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2, pr = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.014, 0.17, 6), wood);
+        pr.position.set(Math.cos(a) * 0.036, 1.02, Math.sin(a) * 0.036); pr.rotation.set(Math.sin(a) * 0.32, 0, -Math.cos(a) * 0.32); w.add(pr); }
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.05, 0), new THREE.MeshStandardMaterial({ color: 0x9a7cff, emissive: 0x7a5cf0, emissiveIntensity: 2.4, roughness: 0.15 }));
+      gem.position.y = 1.08; gem.scale.y = 1.35; w.add(gem);
+      gem.onBeforeRender = () => { const t = performance.now() / 1000; gem.rotation.y = t * 0.9; gem.material.emissiveIntensity = 2.1 + Math.sin(t * 2.3) * 0.5; };
     } else {
       const blade = new THREE.Mesh(
         new THREE.BoxGeometry(0.028, 0.62, 0.009),
@@ -29907,6 +30115,8 @@ async function main() {
     if (/\b(sumo wrestlers?|rikishi|yokozuna)\b/.test(HERO_ROLE)) Object.assign(WEAPONS[0], { name: 'Palm thrust', icon: '✋', desc: 'drive him back with open hands' });   // (2026-10-27) no sword in the ring
     else Object.assign(WEAPONS[0], { name: 'Bite', icon: '🦷', desc: 'lunge at whatever is in front of you' });
   }
+  if (WEAPONS[0].name === 'Blade' && /\b(wizards?|mages?|sorcer\w+|witch(?:es)?|warlocks?|druids?|shamans?|necromancers?|enchant\w+)\b/.test(HERO_ROLE))
+    Object.assign(WEAPONS[0], { name: 'Staff', icon: '\u{1FA84}', desc: 'strike with the staff' });   // (2026-12-14) a wizard's staff, not a sword
   if (/^(sheriff|marshal|deputy|cowboy|cowgirl|gunslinger|outlaw|bandit)$/.test(HERO_ROLE))
     Object.assign(WEAPONS[1], { name: 'Revolver', desc: 'hold F to aim, release to fire' });
   // (2026-10-22) a snowball fight throws snowballs; a ghost frightens with a touch
@@ -33240,7 +33450,10 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       const N = _rpS.count, rngR = mulberry32((SPEC.seed || 3) * 131 + 9);
       const spots = [];
       // fires are put out, not repaired (2026-10-07): the same hold-E, a different face
-      const FIRE = /fire|flame|blaze|inferno|burn/.test(String(_rpS.label || '').toLowerCase());
+      // (2026-12-14) fires are lit as well: "lights three campfires before nightfall" had no such step. A fire laid
+      // in a ring of stones, cold; hold E and it catches, burns and lights the ground round it
+      const CAMP = /\bunlit\b/.test(String(_rpS.label || '').toLowerCase()) && !INTERIOR;
+      const FIRE = !CAMP && /fire|flame|blaze|inferno|burn/.test(String(_rpS.label || '').toLowerCase());
       // deliveries are dropped on a pad (2026-10-07): "a delivery drone drops packages on rooftops" was one "reach rooftop"
       const DELIVER = !FIRE && /package|parcel|deliver|letter|mail|pizza|crate|box|supplies|medicine|food|meal|bread|loa(?:f|ves)|pies?|cakes?|buns|hot ?dogs?|hotdogs?|sandwich\w*|burgers?|tacos?|noodles?|dumplings?|kebabs?|pretzels?|pastr|cookies|groceries|flowers|bouquets?|milk|newspapers?|papers|presents|gifts|cheese|eggs|soup|cocoa|coffee|potions?|scrolls?/.test(String(_rpS.label || '').toLowerCase());
       // (2026-10-07) letters go in letterboxes at the gates; trees are felled, not repaired
@@ -33265,7 +33478,15 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       const THROW = !FIRE && !DELIVER && /\bon the wheels?\b/.test(String(_rpS.label || '').toLowerCase()) && !!(window.__pottery && window.__pottery.wheels.length);
       const FORGE = !FIRE && !DELIVER && /\bat the anvil\b/.test(String(_rpS.label || '').toLowerCase()) && !!window.__forge;   // (2026-10-28) heats hammered on the smithy's anvil
       const FIND = !FIRE && !DELIVER && !CHOP && !HIVE && !THIRST && !BUSK && !DIG && /\b(hikers?|climbers?|skiers?|campers?|people|persons?|children|kids?|survivors?|villagers?|explorers?|walkers?|travell?ers?|tourists?|scouts?|lost)\b/.test(String(_rpS.label || '').toLowerCase());
-      if (POST && VILLAGE) {
+      if (CAMP && window.__campSpots && window.__campSpots.length >= N) {
+        for (let k = 0; k < N; k++) { const [x, z] = window.__campSpots[k]; spots.push([x, hAt(x, z), z, rngR() * 6.28, false, null, true]); }   // the clearings kept for them
+      } else if (CAMP) {
+        // out along the way and off it, well apart, never under the start
+        for (let k = 0; k < N; k++) { let x = 0, z = 0;
+          for (let t = 0; t < 30; t++) { const a = k / N * Math.PI * 2 + rngR() * 1.1, d = 24 + rngR() * Math.min(60, gsize * 0.2); x = Math.cos(a) * d; z = Math.sin(a) * d;
+            if (!spots.some(q => Math.hypot(q[0] - x, q[2] - z) < 22)) break; }
+          spots.push([x, hAt(x, z), z, rngR() * 6.28, false, null, true]); }
+      } else if (POST && VILLAGE) {
         // a letterbox by each cottage's gate, out at the lane side of its front
         const cs = VILLAGE.cot.slice().sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z));
         for (let k = 0; k < N && k < cs.length; k++) { const c = cs[Math.floor(k * cs.length / N)], [x, z] = VILLAGE.loc(c, c.w * 0.32, c.d / 2 + 2.2);
@@ -33391,6 +33612,29 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       const panels = [];
       for (let i = 0; i < N && i < order.length; i++) {
         const [x, y, z, ry, standing, cot, pad, atWall] = order[i];
+        if (CAMP) {
+          const g2 = new THREE.Group(); g2.position.set(x, y, z); g2.rotation.y = ry; scene.add(g2);
+          const MS = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
+          const stM = MS({ color: 0x7c776e, roughness: 0.95 }), logM = MS({ color: 0x4a3524, roughness: 0.9, emissive: 0xff5a10, emissiveIntensity: 0 }), barkM = MS({ color: 0x5a4230, roughness: 0.95 }), ashM = MS({ color: 0x25221f, roughness: 1 });
+          const cm = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.castShadow = true; m.receiveShadow = true; g2.add(m); return m; };
+          const ash = cm(new THREE.CircleGeometry(0.56, 20), ashM, 0, 0.025, 0); ash.rotation.x = -Math.PI / 2; ash.castShadow = false;
+          for (let k = 0; k < 11; k++) { const a = k / 11 * Math.PI * 2 + rngR() * 0.2, st0 = cm(new THREE.DodecahedronGeometry(0.12 + rngR() * 0.06, 0), stM, Math.cos(a) * 0.64, 0.06, Math.sin(a) * 0.64); st0.scale.y = 0.7; st0.rotation.set(rngR() * 3, rngR() * 3, rngR() * 3); }
+          for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.3, lg = cm(new THREE.CylinderGeometry(0.04, 0.055, 0.8, 7), logM, Math.cos(a) * 0.19, 0.33, Math.sin(a) * 0.19); lg.rotation.set(Math.sin(a) * -0.5, 0, Math.cos(a) * 0.5); }
+          for (let k = 0; k < 7; k++) { const tw = cm(new THREE.CylinderGeometry(0.008, 0.012, 0.3, 4), barkM, (rngR() - 0.5) * 0.3, 0.06, (rngR() - 0.5) * 0.3); tw.rotation.set(1.3 + rngR() * 0.4, rngR() * 6, 0); }
+          for (let k = 0; k < 4; k++) { const sp2 = cm(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 8, 1, false, 0, Math.PI), barkM, 1.05 + (k % 2) * 0.16, 0.06 + Math.floor(k / 2) * 0.12, 0.25 + (k % 2) * 0.04); sp2.rotation.set(Math.PI / 2, 0, 0.2 * k); }
+          const seat = cm(new THREE.CylinderGeometry(0.2, 0.22, 1.5, 10), barkM, -0.2, 0.2, -1.35); seat.rotation.z = Math.PI / 2;      // a log to sit on
+          const flames = []; for (let k = 0; k < 7; k++) { const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, color: 0xffb060, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); fl.position.set(0, 0.3, 0); g2.add(fl); flames.push(fl); }
+          const lt = new THREE.PointLight(0xff8a3a, 0, 16, 1.8); lt.position.set(0, 0.8, 0); g2.add(lt);
+          g2.userData.fsTag = { type: 'objective', name: 'a fire laid ready', detail: 'hold E to light it' };
+          const camp = { lit: false, light() { this.lit = true; g2.userData.fsTag = { type: 'prop', name: 'campfire', detail: 'burning' }; },
+            tick(tt, pr) { const lit = this.lit, on = lit ? 1 : Math.max(0, pr) * 0.35;
+              for (let k = 0; k < flames.length; k++) { const u = (tt * (0.8 + k * 0.07) + k / flames.length) % 1, fl = flames[k];
+                fl.position.set(Math.sin(tt * 3 + k * 2.1) * 0.07 * (1 + u), 0.22 + u * (0.5 + on * 0.75), Math.cos(tt * 2.6 + k * 1.7) * 0.07 * (1 + u));
+                { const fs = (0.2 + (1 - u) * 0.75) * (0.25 + on * 0.85); fl.scale.set(fs * 0.75, fs * 1.3, 1); } fl.material.opacity = on > 0.01 ? (1 - u) * Math.min(1, on * 2.4) : 0; }
+              lt.intensity = lit ? 30 + Math.sin(tt * 11) * 5 + Math.sin(tt * 23.7) * 3 : on * 8; logM.emissiveIntensity = lit ? 0.55 + Math.sin(tt * 5) * 0.12 : on * 0.3; } };
+          panels.push({ g: g2, camp, fixed: false, p: 0, x: x + Math.sin(ry) * 1.0, z: z + Math.cos(ry) * 1.0, ry });
+          continue;
+        }
         if (HIVE) {
           const g2 = makeHiveBox(i + 1); g2.position.set(x, y, z); g2.rotation.y = ry; scene.add(g2);
           g2.userData.fsTag = { type: 'objective', name: 'beehive', detail: 'hold E to check it' };
@@ -33692,6 +33936,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         for (const q of panels) if (q.fire) q.fire.tick(dt, tt);
         for (const q of panels) if (q.pad) q.pad.tick(tt, q.fixed);
         for (const q of panels) if (q.chop) q.chop.tick(dt, false);
+        for (const q of panels) if (q.camp) q.camp.tick(tt, q.p);
         for (const s of spray) s.visible = false;
         for (const q of panels) if (!q.fixed && !q.fire && !q.pad && !q.chop && q.spark) {
           q.spark.material.opacity = Math.random() < 0.3 ? 0.95 : 0.12; q.spark.scale.setScalar(0.25 + Math.random() * 0.45);
@@ -33707,7 +33952,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         if (!near) { bar.style.display = 'none'; return; }
         bar.style.display = 'block';
         const held = !!keys.KeyE || (near.find && nd < 1.9);      // the lost are found by reaching them
-        near.p = held ? Math.min(1, near.p + dt / (near.find ? 0.5 : near.air ? 0.35 : near.thr ? 3.2 : near.forge ? 4.2 : near.gear ? 2.2 : near.launch ? 3.0 : near.dig ? 2.6 : near.hive ? 1.8 : near.fire ? 2.4 : near.chop ? 2.2 : near.pad ? 1.0 : 1.6)) : Math.max(0, near.p - dt * 0.6);
+        near.p = held ? Math.min(1, near.p + dt / (near.find ? 0.5 : near.air ? 0.35 : near.thr ? 3.2 : near.forge ? 4.2 : near.gear ? 2.2 : near.launch ? 3.0 : near.dig ? 2.6 : near.camp ? 2.6 : near.hive ? 1.8 : near.fire ? 2.4 : near.chop ? 2.2 : near.pad ? 1.0 : 1.6)) : Math.max(0, near.p - dt * 0.6);
         if (near.chop) { near.chop.tick(dt, held);
           if (held) { modelYaw = Math.atan2(near.x - pp.x, near.z - pp.z); near._sw = (near._sw || 0) - dt;
             if (near._sw <= 0) { near._sw = 0.62; const q = near; try { playAttackAnim(); } catch (e) {}
@@ -33733,6 +33978,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           : near.thr ? (held ? (near.p < 0.3 ? 'Centring the clay\u2026' : 'Opening it up, pulling the walls\u2026') : 'Hold E to throw a ' + String(_rpS.label || 'pot').replace(/s? on the wheels?$/, ''))
           : near.bridge ? (held ? 'Laying planks\u2026' : 'Hold E to mend the bridge')
           : near.chop ? (held ? 'Chopping\u2026' : 'Hold E to chop it down')
+          : near.camp ? (held ? (near.p < 0.45 ? 'Striking a spark into the tinder\u2026' : 'It takes. Feeding it kindling\u2026') : 'Hold E to light the fire')
           : near.hive ? (/\bhoney/.test(String(SPEC.prompt || '').toLowerCase()) ? (held ? 'Lifting out the comb\u2026' : 'Hold E to take the honey') : (held ? 'Checking the hive\u2026' : 'Hold E to check the hive'))
           : near.post ? (held ? 'Posting\u2026' : 'Hold E to post the ' + String(_rpS.label || 'letter').replace(/s$/, ''))
           : near.fire ? (held ? 'Spraying\u2026' : 'Hold E to put it out')
@@ -33750,6 +33996,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           near.fixed = true; fixed++; st._fixed = fixed;
           if (near.chop) { near.chop.fell(pp.x, pp.z); try { world.removeCollider(near.col, false); } catch (e) {}
             if (SAWMILL && SAWMILL.sled) setTimeout(() => { try { SAWMILL.sled.add(); popText('Bucked and loaded on the sled.', '#d8f0c8'); } catch (e) {} }, 3200); }
+          else if (near.camp) near.camp.light();
           else if (near.fire) near.fire.douse();
           else if (near.pad) near.pad.done();
           else if (near.bridge) near.bridge.tick(1);
@@ -33763,14 +34010,14 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           else if (near.thr) { near.thr._live = false; near.thr._p = 1; near.thr.tick(1, false, 0.016); }
           else { near.scr.material.emissive.setHex(0x2aff7a); near.scr.material.emissiveIntensity = 1.3; near.spark.visible = false; }
           const _thing = String(_rpS.label || 'pot').replace(/s? on the wheels?$/, '');
-          popText(near.forge ? (fixed >= st.count ? 'Into the barrel with a hiss of steam: it is a sword.' : 'It has gone grey. Back into the coals for another heat.') : near.launch ? 'Away it goes! The sonde is sending already.' : near.gear ? (fixed >= st.count ? 'The last wheel bites! The hands come up to midnight and the bell swings.' : 'The wheel bites and turns. The clock gathers pace.') : near.air ? (fixed >= st.count ? 'The last of the mail is down! Home to the strip.' : 'Mail down! They wave from the field.') : near.thr ? (fixed >= st.count ? 'A ' + _thing + ' on every wheel, ready to dry!' : 'A ' + _thing + ', true on the wheel!') : near.dig ? (fixed >= st.count ? 'There it lies, clean to the stone!' : 'The sand comes away!') : near.busk ? (fixed >= st.count ? 'Every corner of the town has heard you play!' : 'They clap, and the coins ring in the case!') : near.thirst ? (fixed >= st.count ? 'Every plant is watered!' : 'Watered!') : near.find ? (fixed >= st.count ? 'Everyone is found!' : 'Found!') : near.bridge ? (fixed >= st.count ? 'Every bridge is whole!' : 'The bridge holds!') : near.chop ? (fixed >= st.count ? 'Every tree is down!' : 'Timber!') : near.hive ? (/\bhoney/.test(String(SPEC.prompt || '').toLowerCase()) ? (fixed >= st.count ? 'Every jar is full!' : 'A frame of honey!') : (fixed >= st.count ? 'Every hive checked!' : 'Hive checked!')) : near.post ? (fixed >= st.count ? 'Every letter posted!' : 'Posted!') : near.fire ? (fixed >= st.count ? 'Every fire is out!' : 'Fire out!') : near.pad ? (fixed >= st.count ? 'Every delivery made!' : 'Delivered!') : (fixed >= st.count ? 'All fixed!' : 'Fixed!'), '#7fe08a'); sfx('pickup');
+          popText(near.forge ? (fixed >= st.count ? 'Into the barrel with a hiss of steam: it is a sword.' : 'It has gone grey. Back into the coals for another heat.') : near.launch ? 'Away it goes! The sonde is sending already.' : near.gear ? (fixed >= st.count ? 'The last wheel bites! The hands come up to midnight and the bell swings.' : 'The wheel bites and turns. The clock gathers pace.') : near.air ? (fixed >= st.count ? 'The last of the mail is down! Home to the strip.' : 'Mail down! They wave from the field.') : near.thr ? (fixed >= st.count ? 'A ' + _thing + ' on every wheel, ready to dry!' : 'A ' + _thing + ', true on the wheel!') : near.dig ? (fixed >= st.count ? 'There it lies, clean to the stone!' : 'The sand comes away!') : near.busk ? (fixed >= st.count ? 'Every corner of the town has heard you play!' : 'They clap, and the coins ring in the case!') : near.thirst ? (fixed >= st.count ? 'Every plant is watered!' : 'Watered!') : near.find ? (fixed >= st.count ? 'Everyone is found!' : 'Found!') : near.bridge ? (fixed >= st.count ? 'Every bridge is whole!' : 'The bridge holds!') : near.chop ? (fixed >= st.count ? 'Every tree is down!' : 'Timber!') : near.hive ? (/\bhoney/.test(String(SPEC.prompt || '').toLowerCase()) ? (fixed >= st.count ? 'Every jar is full!' : 'A frame of honey!') : (fixed >= st.count ? 'Every hive checked!' : 'Hive checked!')) : near.camp ? (fixed >= st.count ? 'Every fire is burning!' : 'It catches and burns!') : near.post ? (fixed >= st.count ? 'Every letter posted!' : 'Posted!') : near.fire ? (fixed >= st.count ? 'Every fire is out!' : 'Fire out!') : near.pad ? (fixed >= st.count ? 'Every delivery made!' : 'Delivered!') : (fixed >= st.count ? 'All fixed!' : 'Fixed!'), '#7fe08a'); sfx('pickup');
           try { burst(near.g.position, 0x7fe08a); } catch (e) {}
           renderQuest(); bar.style.display = 'none';
           if (fixed >= st.count) { if (near.launch) setTimeout(() => advanceStep(), 6000); else advanceStep(); }   // a launch is watched up into the sky before the night is won
         }
       };
       const hintR = document.querySelector('#hud .hint');
-      if (hintR && !FIND) hintR.textContent += BRIDGE ? ' \u00b7 hold E to mend' : CHOP ? ' \u00b7 hold E to chop' : HIVE ? ' \u00b7 hold E to check' : THIRST ? ' \u00b7 hold E to water' : DIG ? ' \u00b7 hold E to brush' : CLOCK ? ' \u00b7 hold E to mend' : LAUNCH ? ' \u00b7 hold E to launch' : THROW ? ' \u00b7 hold E to throw' : FORGE ? ' \u00b7 hold E to hammer' : BUSK ? ' \u00b7 hold E to play' : POST ? ' \u00b7 hold E to post' : FIRE ? ' \u00b7 hold E to spray' : DELIVER ? ' \u00b7 hold E to drop' : ' \u00b7 hold E to repair';
+      if (hintR && !FIND) hintR.textContent += BRIDGE ? ' \u00b7 hold E to mend' : CHOP ? ' \u00b7 hold E to chop' : HIVE ? ' \u00b7 hold E to check' : THIRST ? ' \u00b7 hold E to water' : DIG ? ' \u00b7 hold E to brush' : CLOCK ? ' \u00b7 hold E to mend' : LAUNCH ? ' \u00b7 hold E to launch' : THROW ? ' \u00b7 hold E to throw' : FORGE ? ' \u00b7 hold E to hammer' : BUSK ? ' \u00b7 hold E to play' : POST ? ' \u00b7 hold E to post' : CAMP ? ' \u00b7 hold E to light' : FIRE ? ' \u00b7 hold E to spray' : DELIVER ? ' \u00b7 hold E to drop' : ' \u00b7 hold E to repair';
     }
   }
   {

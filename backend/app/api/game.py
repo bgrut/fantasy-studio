@@ -1132,6 +1132,8 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 _rp = (req.prompt or "").lower()
                 _rm = _rre.search(r"\b(?:fix(?:es|ing)?|repair(?:s|ing)?|restore|mend|reactivate|reboot|power up|bring back online|"
                                   r"put(?:s|ting)? out|extinguish(?:es|ing)?|douse[sd]?|dousing|"
+                                  # (2026-12-14) "lights three campfires before nightfall" had no step at all
+                                  r"light(?:s|ing)?|kindl(?:es?|ing)|ignit(?:es?|ing)|"
                                   r"drop(?:s|ping)? off|drop(?:s|ping)?|deliver(?:s|ing)?|"
                                   r"chop(?:s|ping)? down|chop(?:s|ping)?|cut(?:s|ting)? down|fells|felling|"
                                   # (2026-10-24) "searches a snowy slope for three lost hikers": the place
@@ -1176,6 +1178,12 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                             _noun = "it"
                     if _rre.match(r"(check|inspect|tend|collect|harvest|gather|take|rob)", _rm.group(0)) and not _rre.search(r"\b(?:bee)?hives?\b", _noun):
                         _noun = "it"
+                    # (2026-12-14) lighting is this objective only for fires: the runtime lays each one cold in a ring of stones
+                    if _rre.match(r"(light|kindl|ignit)", _rm.group(0)):
+                        if _rre.search(r"\b(camp ?fires?|bonfires?|fires?|beacons?|watch ?fires?|braziers?|pyres?)\b", _noun):
+                            _noun = "unlit " + _noun.split()[0] if _noun.split()[0] not in ("signal",) else "unlit " + _noun
+                        else:
+                            _noun = "it"
                     if _noun not in _STOP and _noun.split()[0] not in ("it", "them", "everything", "things", "power", "order",
                                                                        "peace", "balance", "hope", "faith", "harmony", "life", "magic",
                                                                        "light", "honor", "honour", "justice", "memory", "memories", "his", "her", "their", "my"):
@@ -1381,6 +1389,10 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                             spec.world.sky = "overcast"      # a storm at sea is grey, not black
                     spec.player.height_m = 18.0               # a swimmer is sized by its length: a galleon
                     job["_naval"] = True                       # build_level lays out open sea and a deep lane
+                    # (2026-12-14) the hero IS the ship: the planner's own "longship" prop, a library mesh that
+                    # reads as a white car, floated in the fjord beside the built one
+                    spec.entities = [e for e in spec.entities if not (e.behavior != "hostile" and _nre.search(
+                        r"\b(longships?|drakkars?|ships?|boats?|galleons?|frigates?|vessels?)\b", (e.name or "").lower()))]
                     # palm islands in a sea that runs to the horizon (the flora's island
                     # biome ends the land at a shore), not a jungle round a pond
                     spec.world.flora = "palm island"
@@ -2397,7 +2409,11 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # (level.py carves it, proc/cave.js roofs and lights it).
         if (base_spec is None and getattr(spec.world, "archetype", "plain") not in ("volcano", "archipelago")
                 and spec.world.sky != "space" and "underwater" not in (spec.world.name or "").lower()
-                and (_etomb or _fre.search(r"\b(caves?|caverns?|grottos?|grottoes|underground|subterranean|catacombs?)\b", _ptl))):
+                # (2026-12-14) a mine is underground too: "an abandoned gold mine" kept the planner's cave but none
+                # of what makes it one here (a green floor under the roof)
+                and (_etomb or _fre.search(r"\b(caves?|caverns?|grottos?|grottoes|underground|subterranean|catacombs?|"
+                                           r"(?:gold|silver|coal|copper|iron|diamond|salt|tin|gem|crystal|abandoned|old|deep|dwarven|haunted|flooded|collapsing|lost)\s+mines?|"
+                                           r"mine ?shafts?|mineshafts?|mine ?carts?|minecarts?|goldmines?)\b", _ptl))):
             spec.world.archetype = "cave"
             spec.world.sky = "night"
             spec.world.weather = "none"
@@ -2897,7 +2913,13 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     pattern = guess_pattern(want)
                     job.setdefault("notes", []).append(f"hero named in full: '{want}' (the planner had kept only '{_wl0}')")
             _STANDIN = {"mail carrier": "postman", "letter carrier": "postman", "mailman": "postman", "postal worker": "postman", "postwoman": "postman"}
+            # (2026-12-14) a miner the library lacks is the man in the hard hat it has, not a new figure made
+            # on the spot; the day a miner is in the library, they play themselves
+            for _mk in ("miner", "gold miner", "coal miner", "prospector", "tunneller", "tunneler"):
+                if not library.resolve(_mk):
+                    _STANDIN[_mk] = "engineer"
             if (want or "").lower().strip() in _STANDIN:
+                job.setdefault("notes", []).append(f"'{want}' is played by the library's {_STANDIN[(want or '').lower().strip()]}")
                 want = _STANDIN[(want or "").lower().strip()]
                 cast = want
                 pattern = guess_pattern(want)
@@ -3173,6 +3195,38 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             spec.entities = [e for e in spec.entities if not _fre.search(r"\b(rovers?|bugg(?:y|ies))\b", (e.name or "").lower())]
             job.setdefault("notes", []).append(
                 f"'{spec.player.name}' drives the rover: a crewed moon buggy, the driver in its seat")
+        # WHO RIDES A MOTORBIKE SITS ON IT (2026-12-14): "a courier on a motorbike outruns two police cars
+        # through a rainy cyberpunk city" walked down the avenue with a sword. A person the sentence puts
+        # on a motorbike rides one: the runtime builds the bike and its rider (makeMotorbike)
+        _crew_bike = False
+        if (pattern in ("biped", "vehicle") and player_glb and (spec.player.mode or "walk") in ("walk", "drive")
+                and getattr(spec, "genre", "adventure") != "factory"
+                and _fre.search(r"\b(?:on|astride|rid(?:es?|ing)|driv(?:es?|ing)|rac(?:es?|ing))\s+(?:(?:a|an|the|his|her|their)\s+)?(?:[a-z-]+\s+){0,2}?"
+                                r"(?:motor ?bikes?|motor ?cycles?|dirt ?bikes?|sports? ?bikes?|scooters?|mopeds?|choppers?|superbikes?)\b", (req.prompt or "").lower())):
+            pattern = "vehicle"
+            _race_seated = True
+            _crew_bike = True
+            spec.entities = [e for e in spec.entities if not _fre.search(r"\b(motor ?bikes?|motor ?cycles?|bikes?|scooters?|mopeds?)\b", (e.name or "").lower())]
+            job.setdefault("notes", []).append(
+                f"'{spec.player.name}' rides the motorbike: built in code with its rider on it")
+        # (2026-12-14) police you outrun are after you: one build of "outruns two police cars" planned them as
+        # followers, which trail the hero like pets
+        if _fre.search(r"\b(outrun\w*|outruns|escap\w+|evad\w+|flee\w*|fled|chas\w+|pursu\w+|getaway|on the run)\b", (req.prompt or "").lower()):
+            for _pe in spec.entities:
+                if _fre.search(r"\b(police|cops?|patrol|squad|cruisers?)\b", (_pe.name or "").lower()) and _pe.behavior != "hostile":
+                    _pe.behavior = "hostile"
+        # WHO RIDES A MINE CART RIDES IN IT (2026-12-14): the runtime builds the tub with the miner in it
+        _crew_cart = False
+        if (pattern in ("biped", "vehicle") and player_glb and (spec.player.mode or "walk") in ("walk", "drive")
+                and getattr(spec, "genre", "adventure") != "factory"
+                and _fre.search(r"\b(?:in|aboard|rid(?:es?|ing)|driv(?:es?|ing)|steers?|steering)\s+(?:(?:a|an|the|his|her|their)\s+)?(?:[a-z-]+\s+){0,2}?"
+                                r"(?:mine ?carts?|minecarts?|ore carts?|mine ?cars?|mine trolleys?)\b", (req.prompt or "").lower())):
+            pattern = "vehicle"
+            _race_seated = True
+            _crew_cart = True
+            spec.entities = [e for e in spec.entities if not _fre.search(r"\b(carts?|minecarts?|trolleys?|rails?|tracks?)\b", (e.name or "").lower().replace("_", " "))]
+            job.setdefault("notes", []).append(
+                f"'{spec.player.name}' rides the mine cart: built in code with the miner in it")
         if player_glb and pattern == "vehicle":
             spec.player.mode = "drive"
             # A DRIVE-MODE CAR'S NO-SHIFT TOP SPEED *IS* walk_speed
@@ -3279,6 +3333,15 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     if _crew_rover:
                         _cp.update({"_class": "crewed moon buggy", "type": "buggy", "length": 3.1, "width": 2.1, "bodyH": 0.4, "bodyY": 0.52,
                                     "cabinH": 1.48, "wheelR": 0.41, "wheelBase": 2.3})   # 2.3 m to the top of the dish
+                if _crew_cart:
+                    _cp = {"_class": "mine cart", "type": "minecart", "length": 1.5, "width": 1.05, "bodyH": 0.62, "bodyY": 0.36,
+                           "cabinLen": 0.3, "cabinH": 0.9, "cabinX": 0.0, "wheelR": 0.17, "wheelBase": 0.84, "paint": 0x6e4e30}
+                    spec.player.walk_speed, spec.player.run_speed = 6.5, 11.0
+                if _crew_bike:
+                    _cp = {"_class": "motorbike", "type": "motorbike", "length": 2.1, "width": 0.8, "bodyH": 0.5, "bodyY": 0.45,
+                           "cabinLen": 0.3, "cabinH": 0.95, "cabinX": 0.0, "wheelR": 0.31, "wheelBase": 1.44,
+                           "paint": (_cp or {}).get("paint", 0xc8281e)}
+                    spec.player.walk_speed, spec.player.run_speed = 11.0, 21.0
                 if _cp:
                     _cls = _cp.pop("_class", "sedan")
                     spec.player.car_params = _cp
@@ -4277,6 +4340,10 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 continue
             sing = _singular(ob.label)
             if not sing or sing in _AMBIENT:
+                continue
+            # (2026-12-14) gold is the runtime's own: a nugget is built in code, never made on the spot
+            if _fre.fullmatch(r"(?:gold(?:en)? )?nuggets?|gold ore|gold|lumps? of gold", sing):
+                job.setdefault("notes", []).append(f"'{ob.label}': gold nuggets built in code")
                 continue
             if sing.split()[-1] in _GENERIC_COLLECT:
                 job.setdefault("notes", []).append(

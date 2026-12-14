@@ -142,6 +142,7 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
   // gilded sarcophagus in the burial chamber. No stalactites, no glow-worms.
   const TOMB = /\b(egypt\w*|pharaoh\w*|hieroglyph\w*|mumm(?:y|ies)|nile|sarcophag\w*|valley of the kings|tutankhamun|anubis)\b/.test(words || '');
   facts.tomb = TOMB;
+  const MINE = !TOMB && /\b(mines?|mine ?shafts?|mineshafts?|mine ?carts?|minecarts?|mining|goldmines?|colliery|diggings)\b/.test(words || '');
   let tombFlames = [];
 
   // the roof's height: higher in the chambers, lumpy, pulled down into curtains
@@ -159,7 +160,7 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
   scene.background = new THREE.Color(TOMB ? 0x050302 : 0x020305);
   if (scene.fog && scene.fog.isFog) { scene.fog.color.set(TOMB ? 0x0c0805 : 0x06080d); scene.fog.near = 8; scene.fog.far = 75; }
   if ('environmentIntensity' in scene) scene.environmentIntensity = 0.08;
-  if (lights.hemi) { lights.hemi.intensity *= 0.35; lights.hemi.color.set(TOMB ? 0xffb070 : crystalColours(words)[0]).multiplyScalar(0.5); lights.hemi.groundColor.set(0x0a0a10); }
+  if (lights.hemi) { lights.hemi.intensity *= 0.35; lights.hemi.color.set(TOMB ? 0xffb070 : MINE ? 0xffc890 : crystalColours(words)[0]).multiplyScalar(0.5); lights.hemi.groundColor.set(0x0a0a10); }
   if (lights.sun) lights.sun.intensity *= 0.08;
   if (lights.csm) for (const l of lights.csm.lights || []) l.intensity *= 0.08;
   if (lights.heroFill) { lights.heroFill.intensity = 22; lights.heroFill.distance = 15; lights.heroFill.color.set(0xffd9a8); }   // the hero's lamp
@@ -211,7 +212,7 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
   {
     const spots = [];
-    for (let t = 0; t < (TOMB ? 0 : 6000) && spots.length < 320; t++) {
+    for (let t = 0; t < (TOMB ? 0 : 6000) && spots.length < (MINE ? 110 : 320); t++) {
       const x = (rnd() - 0.5) * gsize, z = (rnd() - 0.5) * gsize;
       if (!isOpen(x, z)) continue;
       spots.push([x, z]);
@@ -247,7 +248,7 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
   };
   {
     const spots = [];
-    for (let t = 0; t < (TOMB ? 0 : 8000) && spots.length < 160; t++) {
+    for (let t = 0; t < (TOMB ? 0 : 8000) && spots.length < (MINE ? 40 : 160); t++) {
       const x = (rnd() - 0.5) * gsize, z = (rnd() - 0.5) * gsize;
       if (Math.abs(x) > half * 0.95 || Math.abs(z) > half * 0.95 || segD(x, z) < 6 || !wallFoot(x, z)) continue;
       spots.push([x, z]);
@@ -265,11 +266,11 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
   }
 
   // ── crystals ──────────────────────────────────────────────────────────────
-  const cols = crystalColours(words).map(h => new THREE.Color(h));
+  const cols = (MINE ? [0xffb428, 0xffc84a] : crystalColours(words)).map(h => new THREE.Color(h));   // a mine's walls show gold, not crystal
   const shardG = new THREE.CylinderGeometry(0.06, 0.5, 1, 6, 1);
   shardG.translate(0, 0.5, 0);                          // grows from its base
   const clusters = [];
-  for (let t = 0; t < (TOMB ? 0 : 12000) && clusters.length < 64; t++) {
+  for (let t = 0; t < (TOMB ? 0 : 12000) && clusters.length < (MINE ? 26 : 64); t++) {
     const x = (rnd() - 0.5) * gsize, z = (rnd() - 0.5) * gsize;
     if (Math.abs(x) > half * 0.95 || Math.abs(z) > half * 0.95 || segD(x, z) < 4.5 || !wallFoot(x, z)) continue;
     if (clusters.some(c => Math.hypot(c.x - x, c.z - z) < 7)) continue;
@@ -281,7 +282,7 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
   }
   const shards = [];
   for (const c of clusters) {
-    const n = 5 + Math.floor(rnd() * 6), big = 0.8 + rnd() * 1.6;
+    const n = 5 + Math.floor(rnd() * 6), big = (0.8 + rnd() * 1.6) * (MINE ? 0.3 : 1);
     for (let k = 0; k < n; k++) {
       const hgt = big * (0.35 + rnd() * 0.75), rad = hgt * (0.16 + rnd() * 0.08);
       const ox = (rnd() - 0.5) * 1.6, oz = (rnd() - 0.5) * 1.6;
@@ -432,7 +433,69 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
     scene.add(L);
     glows.push({ L, base: 0, ph: rnd() * 6.28 });
   }
-  const roofLight = new THREE.PointLight(TOMB ? 0xffc890 : 0x9fb8d8, 16, 20, 1.3);
+  // ── A MINE IS WORKED, NOT GROWN (2026-12-14) ─────────────────────────────
+  // "a miner rides a mine cart through an abandoned gold mine" was a crystal cave on a green floor. A mine
+  // is a drift driven by hand: a narrow-gauge track down the way on its sleepers, timber sets holding the
+  // roof every few strides (two posts and a cap, a lagging board or two), a lamp hung from every other
+  // cap, heaps of broken ore by the track, a buffer stop where the rails end, and gold in the walls
+  if (MINE) {
+    const MS = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
+    const wood = MS({ color: 0x6a4a2c, roughness: 0.92 }), woodD = MS({ color: 0x4a3420, roughness: 0.95 }), iron = MS({ color: 0x5a5650, roughness: 0.45, metalness: 0.8 });
+    const rock = MS({ color: 0x5c554c, map: rmap, roughness: 0.9 }), goldM = MS({ color: 0xf0b030, roughness: 0.3, metalness: 1.0, emissive: 0x7a4a08, emissiveIntensity: 0.5 });
+    const lampM = MS({ color: 0xffe0a0, emissive: 0xffb050, emissiveIntensity: 3.2 });
+    // the way, by distance along it
+    const cum = [0]; for (let k = 1; k < path.length; k++) cum.push(cum[k - 1] + Math.hypot(path[k][0] - path[k - 1][0], path[k][1] - path[k - 1][1]));
+    const LEN = cum[cum.length - 1];
+    const at = (d) => { d = Math.max(0, Math.min(LEN, d)); let k = 1; while (k < cum.length - 1 && cum[k] < d) k++;
+      const L = (cum[k] - cum[k - 1]) || 1, t = (d - cum[k - 1]) / L, ux = (path[k][0] - path[k - 1][0]) / L, uz = (path[k][1] - path[k - 1][1]) / L;
+      return { x: path[k - 1][0] + ux * L * t, z: path[k - 1][1] + uz * L * t, ux, uz }; };
+    // a smoothed heading, so the track bends at a corner instead of breaking
+    const dir = (d) => { const a = at(d - 1.5), b = at(d + 1.5), L = Math.hypot(b.x - a.x, b.z - a.z) || 1; return [(b.x - a.x) / L, (b.z - a.z) / L]; };
+    const L0 = [], inst = (geo, mat, list, name) => { if (!list.length) return; const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((m, k) => im.setMatrixAt(k, m)); im.castShadow = true; im.receiveShadow = true; im.name = name; scene.add(im); };
+    const mat4 = (x, y, z, yaw, sx, sy, sz, rx = 0, rz = 0) => { E.set(rx, yaw, rz, 'YXZ'); return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(E), new THREE.Vector3(sx, sy, sz)); };
+    const unit = new THREE.BoxGeometry(1, 1, 1);
+    const rails = [], sleepers = [], posts = [], caps = [], boards = [], spikesL = [];
+    const END = LEN - 3.5;
+    for (let d = 0.4; d < END; d += 0.72) { const q = at(d), [ux, uz] = dir(d), y = hAt(q.x, q.z);
+      sleepers.push(mat4(q.x, y + 0.045, q.z, Math.atan2(ux, uz) + (rnd() - 0.5) * 0.06, 1.5, 0.09, 0.2)); }
+    for (let d = 0; d < END; d += 1.0) { const q = at(d + 0.5), [ux, uz] = dir(d + 0.5), y = hAt(q.x, q.z), y2 = hAt(q.x + ux, q.z + uz), yaw = Math.atan2(ux, uz);
+      for (const o of [-0.45, 0.45]) rails.push(mat4(q.x - uz * o, y + 0.135, q.z + ux * o, yaw, 0.06, 0.09, 1.04, -Math.atan2(y2 - y, 1) * 0.5)); }
+    let setN = 0;
+    for (let d = 5; d < LEN - 2; d += 5.5) { const q = at(d), [ux, uz] = dir(d), nx = -uz, nz = ux, yawN = Math.atan2(-nz, nx);
+      let W = 1.9; for (let w = 1.4; w <= 2.0; w += 0.2) { if (hAt(q.x + nx * w, q.z + nz * w) > hAt(q.x, q.z) + 0.9 || hAt(q.x - nx * w, q.z - nz * w) > hAt(q.x, q.z) + 0.9) { W = w; break; } }
+      const y0 = hAt(q.x, q.z), H = Math.max(2.4, Math.min(2.9, ceilAt(q.x, q.z) - y0 - 0.15));
+      for (const sd of [-1, 1]) { const px = q.x + nx * W * sd, pz = q.z + nz * W * sd, py = Math.min(hAt(px, pz), y0 + 0.6);
+        posts.push(mat4(px, (py + y0 + H) / 2 - 0.1, pz, yawN + (rnd() - 0.5) * 0.1, 0.3, y0 + H - py + 0.2, 0.3, 0, sd * 0.035));
+        if (rnd() < 0.55) boards.push(mat4(px + nx * sd * 0.16, y0 + 0.9 + rnd() * 1.2, pz + nz * sd * 0.16, Math.atan2(ux, uz), 0.05, 0.22, 2.6 + rnd() * 2)); }
+      caps.push(mat4(q.x, y0 + H + 0.12, q.z, yawN, W * 2 + 0.7, 0.3, 0.32, 0, (rnd() - 0.5) * 0.03));
+      for (const sd of [-1, 1]) boards.push(mat4(q.x + nx * (W - 0.42) * sd, y0 + H - 0.36, q.z + nz * (W - 0.42) * sd, yawN, 1.0, 0.14, 0.16, 0, sd * 0.78));   // a knee brace in each corner
+      if (rnd() < 0.4) boards.push(mat4(q.x + ux * 1.2, y0 + H + 0.26, q.z + uz * 1.2, yawN, W * 2 + 0.2, 0.05, 0.24));
+      if (setN++ % 2 === 0) {   // a lamp on its hook under the cap
+        const lx = q.x + nx * (W - 0.7), lz = q.z + nz * (W - 0.7), ly = y0 + H - 0.42;
+        const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 5), iron); hook.position.set(lx, ly + 0.25, lz); scene.add(hook);
+        const cage = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.2, 8), iron); cage.position.set(lx, ly + 0.02, lz); cage.material.wireframe = false; scene.add(cage);
+        const top = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.07, 8), iron); top.position.set(lx, ly + 0.15, lz); scene.add(top);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 8), lampM); bulb.position.set(lx, ly - 0.04, lz); bulb.scale.y = 1.5; scene.add(bulb);
+        clusters.push({ x: lx, z: lz, y: ly - 2.7, lx: 0, lz: 0, col: new THREE.Color(0xffb060) });
+      }
+    }
+    inst(unit, woodD, sleepers, 'mineSleepers'); inst(unit, iron, rails, 'mineRails'); inst(unit, wood, posts, 'minePosts'); inst(unit, wood, caps, 'mineCaps'); inst(unit, woodD, boards, 'mineBoards');
+    // the buffer stop where the rails end
+    { const q = at(END), [ux, uz] = dir(END - 1), y = hAt(q.x, q.z), yawN = Math.atan2(uz, -ux), g = new THREE.Group(); g.position.set(q.x, y, q.z); g.rotation.y = Math.atan2(ux, uz); scene.add(g);
+      for (const o of [-0.5, 0.5]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.9, 0.18), wood); p.position.set(o, 0.45, 0); g.add(p); const br = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 0.12), woodD); br.position.set(o, 0.4, 0.42); br.rotation.x = -0.8; g.add(br); }
+      const bm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.24, 0.2), wood); bm.position.set(0, 0.72, -0.02); g.add(bm);
+      g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); }
+    // heaps of broken ore by the track, gold showing in them; a barrow's worth every dozen strides
+    const lumpG = new THREE.DodecahedronGeometry(0.5, 0), lumps = [], golds = [];
+    for (let d = 9; d < LEN - 6; d += 9 + rnd() * 6) { const q = at(d), [ux, uz] = dir(d), sd = rnd() < 0.5 ? -1 : 1, cx = q.x - uz * 1.55 * sd, cz = q.z + ux * 1.55 * sd, y = hAt(cx, cz);
+      for (let k = 0; k < 9; k++) { const a = rnd() * 6.28, r = Math.pow(rnd(), 0.7) * 0.7, s = 0.22 + rnd() * 0.3;
+        lumps.push(mat4(cx + Math.cos(a) * r, y + s * 0.3 + (0.7 - r) * 0.35, cz + Math.sin(a) * r, rnd() * 6, s, s * 0.75, s, rnd() * 3, rnd() * 3)); }
+      for (let k = 0; k < 4; k++) { const a = rnd() * 6.28, r = rnd() * 0.5, s = 0.07 + rnd() * 0.07;
+        golds.push(mat4(cx + Math.cos(a) * r, y + 0.25 + (0.6 - r) * 0.4, cz + Math.sin(a) * r, rnd() * 6, s, s, s, rnd() * 3, rnd() * 3)); } }
+    inst(lumpG, rock, lumps, 'mineOre'); inst(lumpG, goldM, golds, 'mineGold');
+    facts.mine = { rails: rails.length, sets: caps.length, lamps: Math.ceil(setN / 2), heaps: Math.round(lumps.length / 9), len: +LEN.toFixed(1) };
+  }
+  const roofLight = new THREE.PointLight(TOMB || MINE ? 0xffc890 : 0x9fb8d8, 16, 20, 1.3);
   scene.add(roofLight);
   facts.lights = glows.length + 1;
   let glowT = 0;
@@ -458,7 +521,7 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
   const worms = [];
   for (let grp = 0; grp < 2; grp++) {
     const pos = [];
-    for (let t = 0; t < (TOMB ? 0 : 20000) && pos.length < 1400 * 3; t++) {
+    for (let t = 0; t < (TOMB || MINE ? 0 : 20000) && pos.length < 1400 * 3; t++) {
       const x = (rnd() - 0.5) * gsize, z = (rnd() - 0.5) * gsize;
       if (!isOpen(x, z) || n1(x * 0.04 + 9, z * 0.04) < 0.45) continue;    // they gather in colonies
       pos.push(x, ceilAt(x, z) - 0.08, z);

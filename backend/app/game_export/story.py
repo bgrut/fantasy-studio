@@ -116,6 +116,8 @@ def _shown_kind(o):
         return "fell"
     if re.search(r"\b(lost|missing|stranded|hikers?|climbers?|skiers?|campers?|survivors?)\b", lab, re.I):
         return "find"
+    if re.search(r"\bunlit\b", lab, re.I):       # (2026-12-14) fires are lit as well: "Put out the unlit campfires"
+        return "light"
     if re.search(r"fire|flame|blaze|burn", lab, re.I):
         return "put out"
     return k
@@ -128,11 +130,15 @@ def _fallback(spec, prompt):
     verbs = {"collect": "Gather", "reach": "Get to", "defeat": "Put down", "race": "Beat",
              "survive": "Hold out against", "eliminate": "Clear out", "score": "Score",
              "deliver": "Carry", "serve": "Serve", "repair": "Mend", "photograph": "Photograph",
-             "check": "Check", "fell": "Fell", "find": "Find", "put out": "Put out", "water": "Water", "play for": "Play for", "uncover": "Uncover", "throw": "Throw"}
+             "check": "Check", "fell": "Fell", "find": "Find", "put out": "Put out", "light": "Light", "water": "Water", "play for": "Play for", "uncover": "Uncover", "throw": "Throw"}
     beats = []
     for o in obs:
         lab = str(getattr(o, "label", "") or "it")
         n = int(getattr(o, "count", 1) or 1)
+        if _shown_kind(o) == "light":
+            lab = re.sub(r"\bunlit\s+", "", lab)
+        if _shown_kind(o) == "survive":
+            n = 1                                         # (2026-12-14) the count is seconds: "Hold out against 600 the dragon's assault"
         if _shown_kind(o) == "uncover":
             n = 1                                         # four mounds, one statue
         # "Put down dragon." wants its article
