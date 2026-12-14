@@ -2465,6 +2465,37 @@ async function main() {
   // cobbles with a flight of steps to its door, stables, a smithy and a storehouse along the walls,
   // a well, a cart, a quintain, and barrels and crates everywhere, one of them holding the key.
   // The plan levels the ward and lays it out from the spawn; the build stands it up
+  // ── A SHIP BOARDED (2026-12-14) ────────────────────────────────────────
+  // "a pirate captain boards an enemy galleon, fights five sailors and steals the treasure map" was a sea
+  // battle between two ships under sail. To board is to fight on a deck: the two ships lie lashed side by
+  // side in open water, their rails open to each other amidships; you start on your own deck, the crew
+  // holds theirs, and what you came for lies on the chart table before their cabin. The decks are ground
+  // (hAt, below) and the sea round them takes a heart.
+  const BOARD = (() => {
+    if (INTERIOR || OSM || !LVL || !LVL.heights || VIEW === 'side' || SPEC.genre === 'factory' || ((SPEC.player || {}).mode || 'walk') !== 'walk') return null;
+    if (LVL.heights.length !== LVL.grid_n * LVL.grid_n) return null;
+    const w = String(SPEC.prompt || '').toLowerCase();
+    if (!/\bboard(?:s|ing|ed)?\s+(?:a|an|the|his|her|their)\s+(?:[a-z-]+\s+){0,2}(?:galleons?|ships?|frigates?|vessels?|brigs?|man-o'?-wars?|warships?|merchantm[ae]n|schooners?|sloops?)\b/.test(w)) return null;
+    const n = LVL.grid_n, S = LVL.size_m, hs = LVL.heights, WY = (SPEC.world && typeof SPEC.world.water_level === 'number') ? SPEC.world.water_level : 0;
+    // open water under and round the ships: no shoal or island within sixty metres
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (j / (n - 1) - 0.5) * S, z = (i / (n - 1) - 0.5) * S, d = Math.hypot(x, z);
+      const k = Math.min(1, Math.max(0, (62 - d) / 14)), deep = WY - 6; if (hs[i * n + j] > deep) hs[i * n + j] += (deep - hs[i * n + j]) * k * k * (3 - 2 * k); }
+    const HL = 17.4, HB = 4.6, CX = 4.62;
+    // half the beam at z: a round stern, a fine bow
+    const hb = (z) => { const u = Math.abs(z) / HL; return u >= 1 ? 0 : HB * Math.sqrt(1 - Math.pow(u, z < 0 ? 7 : 2.6)); };
+    const ships = [{ cx: -CX, own: true }, { cx: CX, own: false }];
+    const on = (x, z, m) => Math.abs(z) < HL - 0.3 && ships.some(s => Math.abs(x - s.cx) <= hb(z) + (m || 0));
+    const B = { WY, deckY: WY + 2.4, HL, HB, CX, hb, ships, on, falls: 0, spawn: [-CX, -3.5], map: [CX, -8.4], gap: [-6.2, 7.2],
+      // the crew in three knots, each keeping to its own stretch of deck, so they are met a few at a time:
+      // one amidships at the gap, the rest forward by the foremast and aft before the cabin
+      spot: (hostile, i, cnt) => hostile ? (i === 0 ? [CX + 0.4, 1.0] : i % 2 ? [CX + (i > 2 ? 1.8 : -1.2), 9.2 + (i > 2 ? 1.6 : 0)] : [CX + (i > 2 ? -1.8 : 1.4), -6.4 - (i > 2 ? 1.2 : 0)]) : [-CX + 1.8, 3.5],
+      homeOf: (hostile, i) => hostile ? (i === 0 ? [CX, 1.0, 3.2] : i % 2 ? [CX, 9.6, 3.3] : [CX, -6.6, 3.3]) : [-CX, 1, 3.2],
+      near: (x, z, m) => Math.hypot(x, z) < 44 + (m || 0) };
+    LVL.goal = [-CX, 2.6]; LVL.path = [[B.spawn[0], B.spawn[1]], [0, 0.5], [B.map[0], B.map[1]], [0, 0.5], LVL.goal]; LVL.collect_points = [[B.map[0], B.map[1]]];   // away with it, back aboard your own ship
+    LVL.landmarks = []; LVL.pois = []; LVL.spokes = []; LVL.enterable = null; LVL.enterables = [];
+    (window.__placeSpots = window.__placeSpots || []).push([0, 0, 46]);
+    return B;
+  })();
   const COURTYARD = (() => {
     if (INTERIOR || OSM || !LVL || !LVL.heights || VIEW === 'side' || SPEC.genre === 'factory') return null;
     if (LVL.heights.length !== LVL.grid_n * LVL.grid_n) return null;
@@ -3365,7 +3396,8 @@ async function main() {
     if (INTERIOR.kind === 'attic') _sp.z = h0[1] + h0[3] / 2 - 5.4;
     if (INTERIOR.kind === 'clocktower') { _sp.x = 1.3; _sp.z = -1.6; }   // (2026-10-27) at the foot of the stair, the well open above   // (2026-10-26) up by the hatch, room for the camera behind, the window ahead
   }
-  if (COURTYARD && COURTYARD.spawn) { _sp.x = COURTYARD.spawn[0]; _sp.z = COURTYARD.spawn[1]; }   // (2026-12-12) on the road before the castle
+  if (COURTYARD && COURTYARD.spawn) { _sp.x = COURTYARD.spawn[0]; _sp.z = COURTYARD.spawn[1]; }
+  if (BOARD) { _sp.x = BOARD.spawn[0]; _sp.z = BOARD.spawn[1]; }   // (2026-12-14) on your own deck, by the rail   // (2026-12-12) on the road before the castle
   // wall segments [x1,z1,x2,z2] that block a guard's line of sight
   const SIGHT = [];
   function canSee(ax, az, bx, bz) {
@@ -3816,6 +3848,8 @@ async function main() {
 
   // the islands are the ground: over one, the ground is its turf (SKYISLES above)
   if (SKYISLES) { const _h0 = hAt; hAt = (x, z) => { const t = SKYISLES.top(x, z); return t === null ? _h0(x, z) : t; }; }
+  // (2026-12-14) the decks of two ships lashed together are the ground (BOARD above)
+  if (BOARD) { const _h0 = hAt; hAt = (x, z) => BOARD.on(x, z, 0.15) ? BOARD.deckY : _h0(x, z); }
   // the log is the ground along its length (MOSSLOG above): it lies level, at the lowest ground under it
   if (MOSSLOG) { const _h0 = hAt; let lo = Infinity;
     for (let u = MOSSLOG.U0; u <= MOSSLOG.U1; u += 0.25) lo = Math.min(lo, _h0(MOSSLOG.ux * u, MOSSLOG.uz * u));
@@ -4225,6 +4259,119 @@ async function main() {
         window.__falls = FALLS.facts();
       } catch (e) { console.warn('[game] waterfall skipped', e); }
     }
+  }
+  // ── THE TWO SHIPS, BUILT (see BOARD above) ─────────────────────────────
+  if (BOARD) {
+    try {
+      if (WATER_Y !== null && isFinite(WATER_Y)) { BOARD.WY = WATER_Y; BOARD.deckY = WATER_Y + 2.4; }
+      const { HL, hb, ships, WY } = BOARD, DY = BOARD.deckY, [G0, G1] = BOARD.gap;
+      const MS = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
+      const woodTex = (base, line, grain, rep) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = mulberry32(base.length * 31 + rep * 7);
+        x.fillStyle = base; x.fillRect(0, 0, 256, 256);
+        for (let k = 0; k < 900; k++) { x.fillStyle = grain[Math.floor(r() * grain.length)]; x.globalAlpha = 0.12 + r() * 0.2; x.fillRect(r() * 256, r() * 256, 1 + r() * 2, 18 + r() * 70); }
+        x.globalAlpha = 1; x.fillStyle = line; for (let k = 0; k < 8; k++) { x.fillRect(k * 32, 0, 2, 256); const o = Math.floor(r() * 256); x.fillRect(k * 32, o, 32, 2); x.fillStyle = '#1a120a'; x.fillRect(k * 32 + 6, o + 5, 2, 2); x.fillRect(k * 32 + 24, o + 5, 2, 2); x.fillStyle = line; }
+        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+      const deckT = woodTex('#9a7a52', '#4a3620', ['#7a5e3c', '#b08e62', '#6a5030'], 0.42), hullT = woodTex('#ffffff', '#8a8a8a', ['#d8d8d8', '#b0b0b0'], 1);
+      hullT.rotation = Math.PI / 2;
+      const deckM = MS({ map: deckT, roughness: 0.86 }), mastM = MS({ color: 0x6e5236, roughness: 0.8 }), spar = MS({ color: 0x4e3a26, roughness: 0.85 }), canvasM = MS({ color: 0xe6dcc4, roughness: 0.95, side: THREE.DoubleSide });
+      const iron = MS({ color: 0x2c2c30, roughness: 0.5, metalness: 0.8 }), brass = MS({ color: 0xb08a3a, roughness: 0.35, metalness: 0.9 }), rope = MS({ color: 0x9a8660, roughness: 1 });
+      const glow = MS({ color: 0xffd890, emissive: 0xffb050, emissiveIntensity: 2.6 }), dark = MS({ color: 0x241a12, roughness: 0.9 });
+      const lineM = new THREE.LineBasicMaterial({ color: 0x3a3024 });
+      const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+      for (const sh of ships) {
+        const G = new THREE.Group(); G.position.set(sh.cx, 0, 0); scene.add(G); const inn = sh.cx < 0 ? 1 : -1;
+        const add = (geo, mat, x, y, z, par) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; (par || G).add(m); return m; };
+        const strut = (a, b, r0, mat, r1) => { const d = new THREE.Vector3().subVectors(b, a), L = d.length(); const m = add(new THREE.CylinderGeometry(r1 === undefined ? r0 : r1, r0, L, 10), mat, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m; };
+        const wood = MS({ color: sh.own ? 0x5a4026 : 0x6a4a2c, map: deckT, roughness: 0.85 }), trim = sh.own ? 0x8a1c18 : 0xc8a030, side = sh.own ? 0x1c1a1a : 0x1e2c4a;
+        // the deck: one sheet of planking to the shape of the hull
+        { const shp = new THREE.Shape(), NZ = 48; for (let k = 0; k <= NZ; k++) { const z = -HL + 2 * HL * k / NZ; k ? shp.lineTo(hb(z), -z) : shp.moveTo(hb(z), -z); }
+          for (let k = NZ; k >= 0; k--) { const z = -HL + 2 * HL * k / NZ; shp.lineTo(-hb(z), -z); }
+          const dk = add(new THREE.ShapeGeometry(shp), deckM, 0, DY + 0.012, 0); dk.rotation.x = -Math.PI / 2; dk.castShadow = false; }
+        // the hull: bulwark, the painted band, the side down to the waterline's swell, the turn of the bilge
+        { const NZ = 72, R = 5, pos = [], col = [], uv = [], idx = [], cT = new THREE.Color(trim), cS = new THREE.Color(side), cB = new THREE.Color(0x3a2a1c), cK = new THREE.Color(0x4a3a2a);
+          const open = (z) => Math.min(1, Math.max(0, Math.min(z - G0, G1 - z) / 0.9));           // 1 where the rail is cut away for boarding
+          for (const s of [-1, 1]) { const base = pos.length / 3;
+            for (let k = 0; k <= NZ; k++) { const z = -HL + 2 * HL * k / NZ, h = hb(z), cut = s === inn ? open(z) : 0, fl = Math.min(1, h / 1.5);
+              const rows = [[h + 0.02, DY + 1.05 * (1 - cut) + 0.02 * cut, cT], [h + 0.06, DY + 0.5 * (1 - cut) + 0.01 * cut, cT], [h + 0.2 * fl, DY - 0.55, cS], [h + 0.62 * fl, WY + 0.3, cB], [(h + 0.4) * 0.72, WY - 1.9, cK]];
+              rows.forEach(([x, y, c], r) => { pos.push(s * x, y, z); col.push(c.r, c.g, c.b); uv.push(z / 2.2, r * 0.45); }); }
+            for (let k = 0; k < NZ; k++) for (let r = 0; r < R - 1; r++) { const a = base + k * R + r, b = a + R; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
+          const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+          add(g, MS({ vertexColors: true, map: hullT, roughness: 0.8, side: THREE.DoubleSide }), 0, 0, 0);
+          // the cap rail along the bulwark, broken where the ships lie open to each other; stanchions under it
+          for (const s of [-1, 1]) { const runs = s === inn ? [[-HL + 0.4, G0 - 0.5], [G1 + 0.5, HL - 0.5]] : [[-HL + 0.4, HL - 0.5]];
+            for (const [z0, z1] of runs) { const pts = []; for (let k = 0; k <= 24; k++) { const z = z0 + (z1 - z0) * k / 24; pts.push(V3(s * (hb(z) + 0.02), DY + 1.07, z)); }
+              add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.075, 6), spar, 0, 0, 0);
+              for (let z = z0 + 0.6; z < z1; z += 1.6) add(new THREE.BoxGeometry(0.1, 1.05, 0.14), wood, s * (hb(z) - 0.06), DY + 0.52, z); } } }
+        // the stern cabin under its quarterdeck rail, a door and two lit windows to the waist, lanterns either side
+        { const cz = -13.9, cw = (hb(cz) - 0.5) * 2, cd = 4.6, ch = 2.5;
+          add(new THREE.BoxGeometry(cw, ch, cd), wood, 0, DY + ch / 2, cz); add(new THREE.BoxGeometry(cw + 0.5, 0.14, cd + 0.5), spar, 0, DY + ch + 0.07, cz);
+          add(new THREE.BoxGeometry(0.95, 1.95, 0.08), dark, 0, DY + 0.98, cz + cd / 2 + 0.03); add(new THREE.SphereGeometry(0.04, 8, 6), brass, 0.32, DY + 1.0, cz + cd / 2 + 0.09);
+          for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(0.9, 0.75, 0.06), glow, sx * (cw / 2 - 1.0), DY + 1.55, cz + cd / 2 + 0.02);
+            for (const o of [-0.15, 0.15]) add(new THREE.BoxGeometry(0.035, 0.75, 0.08), spar, sx * (cw / 2 - 1.0) + o, DY + 1.55, cz + cd / 2 + 0.03); add(new THREE.BoxGeometry(0.9, 0.035, 0.08), spar, sx * (cw / 2 - 1.0), DY + 1.55, cz + cd / 2 + 0.03);
+            add(new THREE.CylinderGeometry(0.07, 0.09, 0.24, 8), iron, sx * (cw / 2 - 0.25), DY + 2.05, cz + cd / 2 + 0.16); add(new THREE.SphereGeometry(0.06, 8, 6), glow, sx * (cw / 2 - 0.25), DY + 2.02, cz + cd / 2 + 0.16);
+            for (let z = cz - cd / 2 + 0.2; z <= cz + cd / 2 + 0.01; z += 1.05) add(new THREE.BoxGeometry(0.08, 0.8, 0.08), spar, sx * (cw / 2 + 0.1), DY + ch + 0.5, z);
+            add(new THREE.BoxGeometry(0.09, 0.09, cd + 0.3), spar, sx * (cw / 2 + 0.1), DY + ch + 0.92, cz); }
+          for (let x = -cw / 2; x <= cw / 2 + 0.01; x += cw / 6) add(new THREE.BoxGeometry(0.08, 0.8, 0.08), spar, x, DY + ch + 0.5, cz + cd / 2 + 0.15);
+          add(new THREE.BoxGeometry(cw + 0.3, 0.09, 0.09), spar, 0, DY + ch + 0.92, cz + cd / 2 + 0.15);
+          world.createCollider(RAPIER.ColliderDesc.cuboid(cw / 2, ch / 2, cd / 2).setTranslation(sh.cx, DY + ch / 2, cz));
+          const L = new THREE.PointLight(0xffb060, 14, 15, 1.7); L.position.set(sh.cx, DY + 2.1, cz + cd / 2 + 1.2); scene.add(L);
+          // the wheel before the cabin
+          add(new THREE.BoxGeometry(0.22, 1.0, 0.3), wood, 1.6 * -inn, DY + 0.5, cz + cd / 2 + 1.1); const wh = add(new THREE.TorusGeometry(0.42, 0.035, 6, 20), spar, 1.6 * -inn, DY + 1.1, cz + cd / 2 + 1.3);
+          for (let k = 0; k < 4; k++) { const sp = add(new THREE.CylinderGeometry(0.018, 0.018, 1.1, 5), spar, 1.6 * -inn, DY + 1.1, cz + cd / 2 + 1.3); sp.rotation.z = k * Math.PI / 4; } }
+        // three masts: yards, furled courses, a topsail set on each, tops, shrouds to the rails
+        [[-6.6, 14.5], [1.6, 19], [10.2, 15.5]].forEach(([mz, H], mi) => {
+          strut(V3(0, DY, mz), V3(0, DY + H, mz), 0.3, mastM, 0.13);
+          world.createCollider(RAPIER.ColliderDesc.cylinder(1.4, 0.34).setTranslation(sh.cx, DY + 1.4, mz));
+          add(new THREE.CylinderGeometry(0.42, 0.42, 0.5, 12), spar, 0, DY + 0.25, mz); add(new THREE.CylinderGeometry(0.75, 0.6, 0.12, 12), spar, 0, DY + H * 0.6, mz);
+          const y1 = DY + H * 0.5, y2 = DY + H * 0.86, l1 = 9.4 - mi % 2 * -1.2, l2 = l1 * 0.68;
+          for (const [y, l] of [[y1, l1], [y2, l2]]) { const yd = add(new THREE.CylinderGeometry(0.09, 0.09, l, 8), spar, 0, y, mz + 0.34); yd.rotation.z = Math.PI / 2; }
+          const fr = add(new THREE.CylinderGeometry(0.2, 0.2, l1 * 0.9, 10), canvasM, 0, y1 - 0.24, mz + 0.36); fr.rotation.z = Math.PI / 2; fr.scale.x = 0.8;
+          for (let k = -3; k <= 3; k++) add(new THREE.TorusGeometry(0.2, 0.018, 5, 10), rope, k * l1 * 0.13, y1 - 0.2, mz + 0.36).rotation.y = Math.PI / 2;
+          { const sw = l2 * 0.94, shh = y2 - y1 - 0.5, g = new THREE.PlaneGeometry(sw, shh, 10, 6), pa = g.attributes.position;      // the topsail, drawing
+            for (let v = 0; v < pa.count; v++) { const u = pa.getX(v) / (sw / 2), t = pa.getY(v) / (shh / 2); pa.setZ(v, (1 - u * u) * (1 - t * t * 0.6) * 0.75); pa.setX(v, pa.getX(v) * (1 + (0.5 - t / 2) * 0.32)); }
+            g.computeVertexNormals(); add(g, canvasM, 0, (y1 + y2) / 2 + 0.05, mz + 0.4); }
+          const lp = []; for (const s of [-1, 1]) for (const dz of [-0.9, 0, 0.9]) lp.push(s * hb(mz + dz), DY + 1.05, mz + dz - 0.6, 0, DY + H * 0.6, mz);
+          lp.push(0, DY + H, mz, 0, DY + (mi < 2 ? 14 : 2.2), mi < 2 ? [1.6, 10.2][mi] : HL + 4.2);
+          const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); G.add(new THREE.LineSegments(lg, lineM));
+          if (mi === 1) { const c = document.createElement('canvas'); c.width = 128; c.height = 80; const x = c.getContext('2d');
+            if (sh.own) { x.fillStyle = '#0c0c0e'; x.fillRect(0, 0, 128, 80); x.fillStyle = '#e8e4d8'; x.beginPath(); x.arc(64, 32, 15, 0, 6.3); x.fill(); x.fillRect(56, 42, 16, 9); x.fillStyle = '#0c0c0e'; x.beginPath(); x.arc(58, 31, 4, 0, 6.3); x.arc(70, 31, 4, 0, 6.3); x.fill();
+              x.strokeStyle = '#e8e4d8'; x.lineWidth = 5; x.beginPath(); x.moveTo(38, 52); x.lineTo(90, 72); x.moveTo(90, 52); x.lineTo(38, 72); x.stroke(); }
+            else { x.fillStyle = '#9a1a1a'; x.fillRect(0, 0, 128, 80); x.fillStyle = '#e8c850'; x.fillRect(0, 33, 128, 14); x.fillRect(42, 0, 14, 80); x.fillStyle = '#1e2c6a'; x.fillRect(0, 36, 128, 8); x.fillRect(45, 0, 8, 80); }
+            const ft = new THREE.CanvasTexture(c); ft.colorSpace = THREE.SRGBColorSpace; const fg = new THREE.PlaneGeometry(2.0, 1.25, 8, 1), fm = add(fg, MS({ map: ft, side: THREE.DoubleSide, roughness: 0.9 }), 1.0, DY + H - 0.7, mz); fm.castShadow = false;
+            const p0 = fg.attributes.position.array.slice(); fm.onBeforeRender = () => { const t = performance.now() / 1000, pa = fg.attributes.position; for (let v = 0; v < pa.count; v++) { const u = (p0[v * 3] + 1.0) / 2.0; pa.setZ(v, Math.sin(u * 6 - t * 5) * 0.16 * u); } pa.needsUpdate = true; }; }
+        });
+        strut(V3(0, DY + 0.9, HL - 2.4), V3(0, DY + 3.0, HL + 4.4), 0.2, mastM, 0.09);                 // the bowsprit
+        // guns at the ports, on their carriages; the hatch, casks, a coil of line
+        const gun = (z, s) => { const x = s * (hb(z) - 0.95); add(new THREE.BoxGeometry(0.95, 0.3, 0.62), wood, x, DY + 0.27, z);
+          for (const dx of [-0.3, 0.3]) for (const dz of [-0.33, 0.33]) add(new THREE.CylinderGeometry(0.13, 0.13, 0.07, 10), dark, x + dx, DY + 0.13, z + dz).rotation.x = Math.PI / 2;
+          const b = add(new THREE.CylinderGeometry(0.11, 0.16, 1.7, 12), iron, x + s * 0.25, DY + 0.55, z); b.rotation.z = -s * Math.PI / 2; add(new THREE.SphereGeometry(0.16, 10, 8), iron, x - s * 0.6, DY + 0.55, z);
+          world.createCollider(RAPIER.ColliderDesc.cuboid(0.75, 0.4, 0.36).setTranslation(sh.cx + x + s * 0.1, DY + 0.4, z)); };
+        for (const z of [-9.2, -4.6, 0, 4.6, 9.2]) gun(z, -inn);
+        gun(-9.2, inn); gun(10.6, inn);
+        { const hz = 5.6; add(new THREE.BoxGeometry(2.3, 0.1, 2.3), spar, 0, DY + 0.05, hz); for (let k = -4; k <= 4; k++) { add(new THREE.BoxGeometry(2.1, 0.03, 0.06), dark, 0, DY + 0.11, hz + k * 0.24); add(new THREE.BoxGeometry(0.06, 0.03, 2.1), dark, k * 0.24, DY + 0.11, hz); } }
+        const rB = mulberry32((SPEC.seed || 1) * 5 + (sh.own ? 3 : 9));
+        for (let k = 0; k < 4; k++) { const x = -inn * (1.2 + rB() * 1.6), z = -2.6 + k * 0.85 + rB() * 0.2, bl = add(new THREE.CylinderGeometry(0.3, 0.3, 0.8, 12), wood, x, DY + 0.4, z); bl.scale.set(1, 1, 1);
+          for (const y of [0.15, 0.65]) add(new THREE.TorusGeometry(0.305, 0.018, 5, 14), iron, x, DY + y, z).rotation.x = Math.PI / 2;
+          world.createCollider(RAPIER.ColliderDesc.cylinder(0.4, 0.32).setTranslation(sh.cx + x, DY + 0.4, z)); }
+        for (let k = 0; k < 3; k++) add(new THREE.TorusGeometry(0.3 - k * 0.03, 0.045, 6, 16), rope, -inn * 2.6, DY + 0.05 + k * 0.08, 12.4).rotation.x = Math.PI / 2;
+        if (!sh.own) {   // the chart table before their cabin: what you came for lies on it
+          const tz = -10.2; add(new THREE.BoxGeometry(1.5, 0.07, 0.85), wood, 0, DY + 0.82, tz); for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.08, 0.8, 0.08), wood, sx * 0.66, DY + 0.4, tz + sz * 0.34);
+          add(new THREE.CylinderGeometry(0.05, 0.07, 0.2, 8), brass, 0.55, DY + 0.96, tz - 0.2); add(new THREE.SphereGeometry(0.045, 8, 6), glow, 0.55, DY + 1.1, tz - 0.2);
+          world.createCollider(RAPIER.ColliderDesc.cuboid(0.75, 0.42, 0.42).setTranslation(sh.cx, DY + 0.42, tz)); }
+      }
+      // two boarding planks over the seam, and the grapnel lines that hold the ships together
+      { const pm = MS({ map: deckT, color: 0xb89a6a, roughness: 0.9 }), lp = [];
+        for (const z of [-2.4, 3.4]) { const p = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.07, 0.75), pm); p.position.set(0, DY + 0.05, z); p.rotation.y = z * 0.03; p.castShadow = true; p.receiveShadow = true; scene.add(p); }
+        for (const z of [-5.2, 0.4, 6.2]) { lp.push(-1.6, DY + 1.0, z - 0.8, 0.9, DY + 0.06, z); const h = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 5, 10, 4.4), iron); h.position.set(0.95, DY + 0.1, z); h.rotation.y = Math.PI / 2; scene.add(h); }
+        const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x9a8660 }))); }
+      // what holds a body up: the decks, the bulwarks (not across the boarding gap), the ends
+      for (let z = -HL + 0.75; z < HL; z += 1.5) { const h = hb(z); if (h < 0.4) continue;
+        for (const sh of ships) { const inn = sh.cx < 0 ? 1 : -1;
+          world.createCollider(RAPIER.ColliderDesc.cuboid(h, 0.3, 0.76).setTranslation(sh.cx, DY - 0.3, z));
+          for (const s of [-1, 1]) { if (s === inn && z > G0 - 0.4 && z < G1 + 0.4) continue; world.createCollider(RAPIER.ColliderDesc.cuboid(0.13, 0.62, 0.78).setTranslation(sh.cx + s * h, DY + 0.62, z)); } } }
+      for (const sh of ships) for (const z of [-HL + 0.5, HL - 0.5]) world.createCollider(RAPIER.ColliderDesc.cuboid(hb(z) + 0.5, 0.62, 0.14).setTranslation(sh.cx, DY + 0.62, z));
+      window.__board = { deckY: +DY.toFixed(2), water: +WY.toFixed(2), spawn: BOARD.spawn, map: BOARD.map, falls: () => BOARD.falls };
+    } catch (e) { console.warn('[game] boarding ships skipped: ' + e.message); }
   }
   // THE CAVE (2026-10-03): the roof, the crystals, the glow-worms, the drips
   let CAVE = null;
@@ -15411,6 +15558,7 @@ async function main() {
         // a temple court: everyone inside its walls, on the open flags; those you fight wait before the hall (2026-12-12)
         if (COURTYARD && COURTYARD.spot && ent.behavior !== 'vehicle' && ent.behavior !== 'guide' && ent.behavior !== 'companion' && ent.behavior !== 'escort') {
           const q = COURTYARD.spot(hostile, i, ent.count || 1); holder.position.set(q[0], hAt(q[0], q[1]), q[1]); if (hostile) startYaw = Math.PI; }
+        if (BOARD && ent.behavior !== 'vehicle') { const q = BOARD.spot(hostile, i, ent.count || 1); holder.position.set(q[0], hAt(q[0], q[1]), q[1]); if (hostile) startYaw = -Math.PI / 2; }   // the crew on their own deck, facing yours
         scene.add(holder);
         // per-instance animation: idle/walk/run clips crossfade with movement
         let anim = null;
@@ -15452,6 +15600,7 @@ async function main() {
                     vessel: _vessel ? { draft: (ent.height_m || 6) * 0.12 } : null });
         // in a temple court they keep to the open flags before the hall: nobody strolls through its walls (2026-12-12)
         if (COURTYARD && COURTYARD.spot && ent.behavior !== 'guide') npcs[npcs.length - 1].home = COURTYARD.homeOf(hostile, i);
+        if (BOARD) npcs[npcs.length - 1].home = BOARD.homeOf(hostile, i);
         // GLOWING CREATURES GLOW (2026-10-25): "a deep sea diver discovering a cave of glowing jellyfish"
         // had grey jellyfish in sunlit water. A jellyfish in the deep or in a sentence that says it
         // glows is bioluminescent: its bell lit from within in its own colour, translucent, pulsing as
@@ -15921,7 +16070,11 @@ async function main() {
         // 22 m the moment play began and the hero was dead before the intro
         // card faded. For the first eight seconds a hostile keeps to its own
         // business unless the player comes within six metres or strikes first.
-        const _grace = window.__hostileGrace && performance.now() < window.__hostileGrace && d > 6 && !n._struck;
+        // (2026-12-14) A CREW HOLDS ITS OWN DECK: on two ships lashed together everyone is within fifteen metres, and all
+        // five came over the rail at once at a boarder who had not yet moved. A knot of the crew stands to its
+        // stretch of deck until you are on their ship and close to it, or you strike one of them
+        const _grace = (window.__hostileGrace && performance.now() < window.__hostileGrace && d > 6 && !n._struck)
+          || (BOARD && n.home && !n._struck && d > 4.5 && (playerPos.x < 0.2 || Math.hypot(playerPos.x - n.home[0], playerPos.z - n.home[1]) > n.home[2] + 4.4));
         if (_grace) {
           if (!n.target || Math.hypot(n.target[0] - n.obj.position.x, n.target[1] - n.obj.position.z) < 0.6) {
             const a0 = Math.atan2(n.obj.position.x - playerPos.x, n.obj.position.z - playerPos.z) + (rngN() - 0.5) * 1.6;
@@ -16497,6 +16650,23 @@ async function main() {
     for (let k = 0; k < 5; k++) { const geo = new THREE.IcosahedronGeometry(0.11 + r() * 0.07, 1), pa = geo.attributes.position;
       for (let v = 0; v < pa.count; v++) { const n = 1 + (Math.sin(pa.getX(v) * 31 + k) * Math.cos(pa.getY(v) * 27) + Math.sin(pa.getZ(v) * 23)) * 0.12; pa.setXYZ(v, pa.getX(v) * n, pa.getY(v) * n * 0.8, pa.getZ(v) * n); }
       geo.computeVertexNormals(); const m = new THREE.Mesh(geo, gm); m.position.set((r() - 0.5) * 0.2, 0.12 + (r() - 0.5) * 0.08, (r() - 0.5) * 0.2); m.rotation.set(r() * 6, r() * 6, r() * 6); m.castShadow = true; grp.add(m); }
+    collectTpl[ci] = grp;
+  }
+  // (2026-12-14) a chart to steal is a chart: parchment with a coast, a dotted course and a red cross, its corners curling
+  for (let ci = 0; ci < steps.length; ci++) {
+    const st = steps[ci];
+    if (st.kind !== 'collect' || collectTpl[ci] || !/\b(treasure maps?|maps?|sea charts?|charts?)\b/.test(String(st.label || '').toLowerCase())) continue;
+    const c = document.createElement('canvas'); c.width = 256; c.height = 180; const x = c.getContext('2d');
+    x.fillStyle = '#d8c090'; x.fillRect(0, 0, 256, 180); x.strokeStyle = '#6a4a22'; x.lineWidth = 3; x.strokeRect(6, 6, 244, 168);
+    x.fillStyle = '#b89858'; x.beginPath(); x.moveTo(30, 120); x.bezierCurveTo(60, 40, 120, 70, 140, 30); x.lineTo(200, 40); x.bezierCurveTo(230, 90, 170, 110, 190, 150); x.lineTo(60, 160); x.closePath(); x.fill(); x.stroke();
+    x.setLineDash([7, 6]); x.strokeStyle = '#3a2a16'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(24, 30); x.quadraticCurveTo(90, 110, 160, 96); x.stroke(); x.setLineDash([]);
+    x.strokeStyle = '#b01c14'; x.lineWidth = 6; x.beginPath(); x.moveTo(150, 84); x.lineTo(174, 108); x.moveTo(174, 84); x.lineTo(150, 108); x.stroke();
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+    const grp = new THREE.Group(), pg = new THREE.PlaneGeometry(0.62, 0.44, 8, 6), pa = pg.attributes.position;
+    for (let v = 0; v < pa.count; v++) { const u = pa.getX(v) / 0.31, t2 = pa.getY(v) / 0.22; pa.setZ(v, Math.pow(Math.abs(u), 3) * 0.07 + Math.pow(Math.abs(t2), 3) * 0.03); }
+    pg.computeVertexNormals();
+    const mm = new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.45 }); mm.userData.noAutoTex = true;
+    const pm = new THREE.Mesh(pg, mm); pm.rotation.x = -Math.PI / 2 + 0.5; pm.position.y = 0.3; pm.castShadow = true; grp.add(pm);
     collectTpl[ci] = grp;
   }
   // ── CREATURES TO CATCH (2026-10-13) ─────────────────────────────────────
@@ -27703,6 +27873,11 @@ async function main() {
         const dx = n.obj.position.x - cx, dz = n.obj.position.z - cz, dd = Math.hypot(dx, dz);
         if (dd < 12) { n.down = 1.4; n.kx = dx / (dd || 1) * 9; n.kz = dz / (dd || 1) * 9; }
       }
+      // (2026-12-14) on a boarded ship you come to on your own deck and the crew is back at its stations: the ones
+      // who had followed a boarder over the rail stood over the place he woke and put him down again, five times running
+      if (BOARD) { body.setTranslation({ x: BOARD.spawn[0], y: spawnHeight(BOARD.spawn[0], BOARD.spawn[1]), z: BOARD.spawn[1] }, true);
+        for (const n of npcs) { if (n.dead || n.dormant || n.behavior !== 'hostile' || !n.home) continue;
+          n._struck = false; n.down = 0; n.kx = 0; n.kz = 0; n.target = null; n.obj.position.set(n.home[0], hAt(n.home[0], n.home[1]), n.home[1]); } }
       try { __KitEnd.hide(); } catch (e) {}
       document.getElementById('lose').style.display = 'none';
       popText('Back on your feet', '#ffe08a');
@@ -31131,7 +31306,7 @@ async function main() {
       if (n.quad) return null;
       const nm = String(n._kind || n.name || '').toLowerCase(), r = n.role;
       if (/\b(ronin|samurai|ninjas?|shogun|ashigaru|shinobi)\b/.test(nm)) return { w: 'katana', shot: 'star', k: r === 'boss' ? 1.12 : 1 };
-      if (/\b(pirates?|corsairs?|buccaneers?)\b/.test(nm)) return { w: 'cutlass', shot: 'knife', k: 1 };
+      if (/\b(pirates?|corsairs?|buccaneers?|sailors?|marines?|deckhands?|crew(?:m[ae]n)?)\b/.test(nm) || (BOARD && n.hostile)) return { w: 'cutlass', shot: 'knife', k: 1 };   // (2026-12-14) a ship's crew repels boarders with cutlasses
       if (/\b(orcs?|goblins?|trolls?|ogres?|barbarians?)\b/.test(nm)) return { w: 'club', shot: 'rock', k: (r === 'boss' || r === 'brute') ? 1.25 : 1 };
       if (_newW) return null;
       if (/\b(vikings?|raiders?|marauders?)\b/.test(nm)) return { w: 'axe', shot: 'knife', k: r === 'boss' ? 1.2 : 1 };
@@ -31222,7 +31397,7 @@ async function main() {
           // part in the story, the boss answers to that part
           b._kind = _bn;   // what they are, kept for the weapon rule once the name is a title
           const _one = (SPEC.objectives || []).find(o => o.kind === 'defeat' && (o.count || 1) === 1 && /^(the )?(rival|champion|usurper|traitor|duke|warlord|chieftain|tyrant|nemesis|challenger|opponent|assassin|pretender|sorcerer|necromancer|warden|baron)$/i.test(String(o.label || '').trim()));
-          b.name = _bm ? 'Alpha ' + _bn : (COURTYARD && COURTYARD.storm) ? 'The captain of the guard' : _one ? 'The ' + String(_one.label).trim().toLowerCase().replace(/^the /, '') : (_hn && _hn === _bn.toLowerCase()) ? 'The rival ' + _bn : 'The ' + _bn;
+          b.name = _bm ? 'Alpha ' + _bn : BOARD ? 'The bosun' : (COURTYARD && COURTYARD.storm) ? 'The captain of the guard' : _one ? 'The ' + String(_one.label).trim().toLowerCase().replace(/^the /, '') : (_hn && _hn === _bn.toLowerCase()) ? 'The rival ' + _bn : 'The ' + _bn;
           CB.boss = b;
           document.getElementById('fsbossname').textContent = b.name;
         }
@@ -35353,6 +35528,17 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         if (typeof popText === 'function') popText('Too hot!', '#ff9a4a');
       } else if (kcc.computedGrounded() && VOLC.edgeDist(lx, lz) > 2.5) {
         _lavaSafe = { x: lx, y: t.y + cm.y, z: lz };
+      }
+    }
+    // OVERBOARD (2026-12-14): off either deck into the sea costs a heart, and you are hauled back aboard your own ship
+    if (BOARD && gameStarted && !won && !lost) {
+      const feetY = t.y + cm.y - (capHalf + capR);
+      if (feetY < BOARD.deckY - 1.5) {
+        BOARD.falls++;
+        body.setNextKinematicTranslation({ x: BOARD.spawn[0], y: BOARD.deckY + capHalf + capR + 0.3, z: BOARD.spawn[1] });
+        vy = 0; walkV = 0;
+        playerHit(1, null, 'Lost overboard.');
+        if (typeof popText === 'function') popText('Overboard! Hauled back aboard your own ship.', '#9fd0e0');
       }
     }
     // INTO THE MOAT (2026-12-12): a knight in plate who walked off the drawbridge stood waist deep on the bed

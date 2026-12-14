@@ -149,6 +149,7 @@ class GameExportRequest(BaseModel):
 # same way the swim guard reads "ocean" — and hold the genre to what they say.
 import re as _fre
 # (2026-12-12) to storm a castle, a gatehouse or a keep: come at from outside (COURTYARD storm in the runtime)
+_BOARD_SHIP_RE = r"\bboard(?:s|ing|ed)?\s+(?:a|an|the|his|her|their)\s+(?:[a-z-]+\s+){0,2}(?:galleons?|ships?|frigates?|vessels?|brigs?|man-o'?-wars?|warships?|merchantm[ae]n|schooners?|sloops?)\b"
 _STORM_CASTLE_RE = r"\bstorm(?:s|ed|ing)?\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,2}(?:castles?|gatehouses?|keeps?|fortress\w*|citadels?|strongholds?)\b"
 _FACTORY_WORDS = _fre.compile(
     r"\b(factor(y|ies)|conveyor\w*|automat\w*|refiner\w*|smelt\w*|foundr(y|ies)|"
@@ -1366,7 +1367,8 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 # (2026-10-23) "a viking longship raids a foggy coast" stood a viking on a sand spit:
                 # a longship is a ship, and a raid by one is sailed
                 _longship = bool(_nre.search(r"\b(longships?|drakkars?|viking (?:ships?|boats?|fleet))\b", _np))
-                if ((_nre.search(r"\b(sails?|sailing|naval|sea battle|ship battle|broadside|cannons?|sinks?|sinking|galleons?|frigates?|warships?|fleet|armada)\b", _np) or _longship)
+                if (not _nre.search(_BOARD_SHIP_RE, _np)     # (2026-12-14) a boarding is fought on a deck, on foot (below)
+                        and (_nre.search(r"\b(sails?|sailing|naval|sea battle|ship battle|broadside|cannons?|sinks?|sinking|galleons?|frigates?|warships?|fleet|armada)\b", _np) or _longship)
                         and (_nre.search(r"\b(ships?|galleons?|frigates?|fleet|warships?|boats?|vessels?|navy|armada)\b", _np) or _longship)
                         and not _nre.search(r"\b(space|star|air|sky)\s?ships?\b", _np)
                         # (2026-10-22) "a paper boat sails down a rain gutter" was given three enemy
@@ -1409,6 +1411,39 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     job.setdefault("notes", []).append(f"sea battle: you sail the ship and fire its guns; {_n} enemy ships")
             except Exception as _ne:
                 job.setdefault("notes", []).append(f"naval rule skipped: {_ne}")
+            # A SHIP BOARDED (2026-12-14): "a pirate captain boards an enemy galleon, fights five sailors and steals
+            # the treasure map" was a sea battle. To board is to fight on a deck: the hero stays on foot, the two
+            # ships lie lashed together (the runtime builds them, BOARD), the crew is the sentence's count, and
+            # what is stolen lies on their chart table
+            try:
+                _bp = (req.prompt or "").lower()
+                if (_fre.search(_BOARD_SHIP_RE, _bp) and base_spec is None and getattr(spec, "genre", "") not in ("factory", "towerdefense")
+                        and "objectives" not in (spec.locked or [])):
+                    from app.game_export.spec import ObjectiveSpec as _BOS, EntitySpec as _BES
+                    _bw = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8}
+                    _bm = _fre.search(r"\b(\d+|two|three|four|five|six|seven|eight)\s+(?:[a-z-]+\s+)?(sailors?|marines?|soldiers?|guards?|pirates?|crew(?:m[ae]n)?|deckhands?|officers?|men|redcoats?)\b", _bp)
+                    _bn = max(2, min(6, (int(_bm.group(1)) if _bm.group(1).isdigit() else _bw[_bm.group(1)]) if _bm else 4))
+                    _bwho = (_bm.group(2) if _bm else "sailors")
+                    _bwho = _bwho if _bwho.endswith(("s", "men")) else _bwho + "s"
+                    _bbody = next((k for k in ("sailor", "fisherman", "bandit", "man") if (BACKEND_ROOT / "assets" / "library" / f"{k}_anim.glb").exists()), "man")
+                    spec.entities = [e for e in spec.entities if e.behavior in ("guide", "companion")
+                                     and not _fre.search(r"\b(ships?|galleons?|boats?|maps?|sailors?|crew)\b", (e.name or "").lower())]
+                    spec.entities.append(_BES(name=_bbody, behavior="hostile", count=_bn, hp=3, role=_bwho.rstrip("s") if not _bwho.endswith("men") else None))
+                    _bs = _fre.search(r"\b(?:steal(?:s|ing)?|tak(?:es?|ing)|seiz(?:es?|ing)|grabs?|captur(?:es?|ing)|recover(?:s|ing)?|find(?:s|ing)?)\s+(?:the|a|an|their|its|his|her)\s+((?:[a-z-]+\s+)?(?:maps?|charts?|chests?|treasure|gold|crown|logbook|orders|flag|key))\b", _bp)
+                    _bobj = [_BOS(kind="defeat", label=_bwho, count=_bn)]
+                    _bobj.append(_BOS(kind="collect", label=(_bs.group(1).strip() if _bs else "treasure map"), count=1))
+                    _bobj.append(_BOS(kind="reach", label="your own deck", count=1))
+                    spec.objectives = _bobj
+                    spec.player.mode = "walk"
+                    spec.world.archetype = "archipelago"
+                    spec.world.flora = "palm island"
+                    if spec.world.weather == "snow":
+                        spec.world.weather = "none"
+                    job["_boarding"] = True
+                    job.setdefault("notes", []).append(
+                        f"a ship boarded: two ships lashed side by side, {_bn} {_bwho} (played by the library's {_bbody}) on their deck, the {_bobj[1].label} on their chart table")
+            except Exception as _be:
+                job.setdefault("notes", []).append(f"boarding rule skipped: {_be}")
             # ZERO G IS FLOATING (2026-10-06): "an astronaut floats through a space
             # station in zero gravity" walked the corridors. Weightless, the hero
             # drifts: flight, slow, kept under the ceiling by the runtime.
@@ -2918,6 +2953,10 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             for _mk in ("miner", "gold miner", "coal miner", "prospector", "tunneller", "tunneler"):
                 if not library.resolve(_mk):
                     _STANDIN[_mk] = "engineer"
+            # (2026-12-14) and a pirate the library lacks is its pirate captain
+            for _mk in ("pirate", "buccaneer", "corsair", "privateer", "swashbuckler"):
+                if not library.resolve(_mk) and library.resolve("pirate captain"):
+                    _STANDIN[_mk] = "pirate captain"
             if (want or "").lower().strip() in _STANDIN:
                 job.setdefault("notes", []).append(f"'{want}' is played by the library's {_STANDIN[(want or '').lower().strip()]}")
                 want = _STANDIN[(want or "").lower().strip()]
@@ -4344,6 +4383,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # (2026-12-14) gold is the runtime's own: a nugget is built in code, never made on the spot
             if _fre.fullmatch(r"(?:gold(?:en)? )?nuggets?|gold ore|gold|lumps? of gold", sing):
                 job.setdefault("notes", []).append(f"'{ob.label}': gold nuggets built in code")
+                continue
+            if _fre.fullmatch(r"(?:treasure |sea |old |secret )?(?:maps?|charts?)", sing):
+                job.setdefault("notes", []).append(f"'{ob.label}': a chart drawn in code")
                 continue
             if sing.split()[-1] in _GENERIC_COLLECT:
                 job.setdefault("notes", []).append(
