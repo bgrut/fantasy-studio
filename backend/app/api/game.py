@@ -2622,7 +2622,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     # (2026-10-07) a crawler is a creature, though it has no legs to rig
                     if _gp_subj(w) == "static" and w not in ("snail", "slug", "worm", "caterpillar", "leech"):
                         continue
-                    if library.resolve(w):
+                    # (2026-12-14) or someone the thesaurus can cast: "an alchemist ... guarded by two skeletons" took the
+                    # skeleton for its subject, the first noun the library knew by name
+                    if library.resolve(w) or library.stand_in(w):
                         cand = w
                         break
                 # A CREATURE THE SENTENCE NAMES IS MADE (2026-10-07): "a little bee
@@ -2896,6 +2898,13 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 # sentence named: counting it made every "man" hero un-recastable)
                 _named_role = next((r for _, r in _ROLES if r == _w and r not in ("man", "woman")), None)
                 _role = _named_role or next((r for pat, r in _ROLES if _re4.search(pat, _pw)), "explorer")
+                # (2026-12-14) the nearest person to the word itself comes before the scenery's guess: an alchemist
+                # in a haunted library was the detective and a doctor in the Andes the postman, with the wizard
+                # and the scientist standing on the shelf
+                if not _named_role:
+                    _tk = library.stand_in(want) or (library.canonical(want) if library.canonical(want) != (want or "").lower().strip() else None)
+                    if _tk and guess_pattern(_tk) == "biped":
+                        _role = _tk
                 if library.resolve(_role) and _role != want:
                     job.setdefault("notes", []).append(
                         f"hero cast: '{want}' is played by the {_role}, dressed for this world "
@@ -2948,15 +2957,14 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     pattern = guess_pattern(want)
                     job.setdefault("notes", []).append(f"hero named in full: '{want}' (the planner had kept only '{_wl0}')")
             _STANDIN = {"mail carrier": "postman", "letter carrier": "postman", "mailman": "postman", "postal worker": "postman", "postwoman": "postman"}
-            # (2026-12-14) a miner the library lacks is the man in the hard hat it has, not a new figure made
-            # on the spot; the day a miner is in the library, they play themselves
-            for _mk in ("miner", "gold miner", "coal miner", "prospector", "tunneller", "tunneler"):
-                if not library.resolve(_mk):
-                    _STANDIN[_mk] = "engineer"
-            # (2026-12-14) and a pirate the library lacks is its pirate captain
-            for _mk in ("pirate", "buccaneer", "corsair", "privateer", "swashbuckler"):
-                if not library.resolve(_mk) and library.resolve("pirate captain"):
-                    _STANDIN[_mk] = "pirate captain"
+            # (2026-12-14) a hero the library lacks, with someone close to them on the shelf, is played by that one
+            # (library.stand_in: a miner by the engineer in the hard hat, a pirate by the pirate captain), not
+            # made on the spot by the fallback engine; the day the real one is in the library, they play themselves
+            _wk = (want or "").lower().strip()
+            if _wk and _wk not in _STANDIN and not (req.player_asset if hasattr(req, "player_asset") else None):
+                _sk = library.stand_in(_wk) or (library.canonical(_wk) if library.canonical(_wk) != _wk else None)
+                if _sk:
+                    _STANDIN[_wk] = _sk
             if (want or "").lower().strip() in _STANDIN:
                 job.setdefault("notes", []).append(f"'{want}' is played by the library's {_STANDIN[(want or '').lower().strip()]}")
                 want = _STANDIN[(want or "").lower().strip()]
@@ -4046,7 +4054,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # nearest kin in the library first (a crocodile by the snake, a
             # hyena by the wolf), with a note; generation is the last resort.
             if not glb and guess_pattern(ekind) != "biped":
-                kin = _creature_kin(ekind, ent.behavior)
+                kin = library.stand_in(ekind) or _creature_kin(ekind, ent.behavior)   # (2026-12-14) the thesaurus first: a wyvern was played by a firefly
                 # AN INVENTED CREATURE IS LEFT OUT, NOT STOOD IN FOR (2026-10-07):
                 # the planner adds ambience the sentence never asked for, and the
                 # kin rule then put five deer in a rainy city alley for its rats,
@@ -4069,7 +4077,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     _named = any(w and w in (req.prompt or "").lower()
                                  for w in ekind.lower().replace("_", " ").split())
                     _queued = False
-                    if _named:
+                    if _named and (library.main_engine_ready() or __import__("os").environ.get("FS_FALLBACK_GEN", "1").strip() != "0"):
                         try:
                             _ensure_asset_limited(ekind, 0.5, verbose=False)
                             _queued = True
@@ -4107,6 +4115,14 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     f"'{ekind}' isn't in your library, so the {ent.behavior} is "
                     f"played by '{sub}': the level keeps its {ent.behavior}s")
                 ekind = sub
+            # (2026-12-14) the nearest thing on the shelf before anything is made on the spot
+            if not glb and not _factory_genre:
+                _sk = library.stand_in(ekind)
+                if _sk:
+                    glb = (ensure_playable(_sk, verbose=False) if guess_pattern(_sk) in ("biped", "quadruped") and ent.behavior != "static" else None) or library.resolve(_sk)
+                    if glb:
+                        job.setdefault("notes", []).append(f"'{ekind}' isn't in your library: played by its '{_sk}'")
+                        ekind = _sk
             # a factory draws its own machines: nothing here is generated for it
             if not glb and not _factory_genre:
                 # THE SAME PIPELINE FOR EVERY NOUN (2026-07-06): entities and
@@ -4281,6 +4297,12 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             _anim_glb = BACKEND_ROOT / "assets" / "library" / f"{k}_anim.glb"
             glb = (str(_anim_glb) if _anim_glb.exists() else None) \
                 or library.resolve(k)
+            if not glb and not _factory_genre:        # (2026-12-14) the nearest thing on the shelf first
+                _sk = library.stand_in(k)
+                if _sk:
+                    glb = library.resolve(_sk)
+                    if glb:
+                        job.setdefault("notes", []).append(f"placed '{k}' isn't in your library: its '{_sk}' stands there")
             if not glb and not _factory_genre:
                 try:
                     from app.game_export.generate import ensure_asset
@@ -4384,6 +4406,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             if _fre.fullmatch(r"(?:gold(?:en)? )?nuggets?|gold ore|gold|lumps? of gold", sing):
                 job.setdefault("notes", []).append(f"'{ob.label}': gold nuggets built in code")
                 continue
+            if _fre.fullmatch(r"(?:[a-z]+ )?(?:coins?|doubloons?|ducats?|sovereigns?|florins?|penn(?:y|ies)|tokens?|potions?|elixirs?|vials?|philtres?|tonics?|flasks?|feathers?|quills?|plumes?)|gold pieces?|pieces? of eight", sing):
+                job.setdefault("notes", []).append(f"'{ob.label}': built in code (a coin, a potion or a feather)")
+                continue
             if _fre.fullmatch(r"(?:treasure |sea |old |secret )?(?:maps?|charts?)", sing):
                 job.setdefault("notes", []).append(f"'{ob.label}': a chart drawn in code")
                 continue
@@ -4393,6 +4418,12 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     f"thing ('fish', 'bones', 'apples') to generate a real mesh for it")
                 continue
             glb = library.resolve(sing)
+            if not glb and not _factory_genre:        # (2026-12-14) the nearest thing on the shelf first
+                _sk = library.stand_in(sing)
+                if _sk:
+                    glb = library.resolve(_sk)
+                    if glb:
+                        job.setdefault("notes", []).append(f"'{ob.label}' to collect: the library's '{_sk}'")
             if not glb and not _factory_genre:
                 try:
                     from app.game_export.generate import ensure_asset
@@ -4440,14 +4471,16 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         import re as _re2
         # hunt(s|ed|ing) — "a wolf HUNTS 3 elk" must match, not just "hunt"
         # (2026-10-07) "a fox hunts for mice": hunting FOR something is a hunt too
-        _hm = _re2.search(r"\bhunt(?:s|ed|ing)?\s+(?:down\s+|for\s+)?(\d+)?\s*(?:the\s+|some\s+)?"
-                          r"([a-z]+)", req.prompt.lower())
+        # (2026-12-14) "an eagle hunts three hares" hunted "3 threes": a count in words is a count
+        _hw = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "a": 1, "an": 1}
+        _hm = _re2.search(r"\bhunt(?:s|ed|ing)?\s+(?:down\s+|for\s+)?(\d+|two|three|four|five|six|seven|eight)?\s*(?:the\s+|some\s+)?"
+                          r"(?:(?:wild|big|small|young|old|fat|swift|mountain|snow|white|red|grey|gray|brown|black)\s+)?([a-z]+)", req.prompt.lower())
         if _hm and _hm.group(2) not in ("for", "down", "a", "an", "food", "treasure", "clues", "answers"):
             from app.game_export.spec import ObjectiveSpec
             prey_raw = prey = _hm.group(2)
             prey = {"mice": "mouse", "geese": "goose", "deer": "deer", "sheep": "sheep", "fish": "fish"}.get(prey, prey)
             prey = (prey[:-3] + "f") if prey.endswith("ves") else                    (prey[:-3] + "y") if prey.endswith("ies") else                    (prey[:-1] if prey.endswith("s") and not prey.endswith("ss") else prey)
-            n_prey = int(_hm.group(1) or 3)
+            n_prey = (int(_hm.group(1)) if (_hm.group(1) or "").isdigit() else _hw.get(_hm.group(1) or "", 3))
             converted = False
             for ob in spec.objectives:
                 if ob.kind == "hunt":

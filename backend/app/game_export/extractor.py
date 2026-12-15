@@ -591,6 +591,33 @@ def _merge(base: dict, over: dict) -> dict:
     return base
 
 
+def _shelf_note() -> str:
+    """THE PLANNER READS THE SHELF (2026-12-14). It named heroes, creatures and props blind, so a sentence
+    about "a big cat" or "the crew" came back as words the library had never heard and a mesh was made on
+    the spot, with a tiger and a fisherman standing ready. It is now shown what stands there and asked to
+    use those names where one fits what the idea asks for, and never to add one the idea does not.
+
+    OFF UNLESS FS_PLANNER_SHELF=1. The first full check with it on failed two gates: the local planner did
+    add what the idea had not asked for (a wizard for the hero of a haunted manor, four wolves in a
+    factory on a dead moon). The casting is done after the planner instead, by library.stand_in and the
+    thesaurus, where it cannot invent anybody; the note stays for a planner that can be trusted with it."""
+    import os
+    if os.environ.get("FS_PLANNER_SHELF", "0").strip() != "1":
+        return ""
+    try:
+        from app.game_export import library as _lib
+        sh = _lib.shelf()
+        rows = [f"{name}: {', '.join(v)}" for name, v in sh.items() if v]
+        if not rows:
+            return ""
+        return ("\n\nMODELS ALREADY MADE (ready to use, good quality). When the idea asks for a character, a creature, a vehicle "
+                "or an object and one of these IS that thing or the nearest thing to it, use that exact name for it. "
+                "Keep the idea's own word when it names something not listed (it will be made). NEVER add a character, "
+                "creature or object just because it is listed: only what the idea itself asks for.\n" + "\n".join(rows))
+    except Exception:
+        return ""
+
+
 def extract_game_spec(text: str, model: str | None = None, verbose: bool = True) -> GameSpec:
     """Text (prompt or PRD) → validated GameSpec. Never raises."""
     base = GameSpec().model_dump()
@@ -598,7 +625,7 @@ def extract_game_spec(text: str, model: str | None = None, verbose: bool = True)
     try:
         client = OllamaClient(**({"model": model} if model else {}))
         if client.is_alive():
-            msgs = [{"role": "system", "content": _SYSTEM},
+            msgs = [{"role": "system", "content": _SYSTEM + _shelf_note()},
                     {"role": "user", "content": text[:12000]}]
             for attempt in (1, 2):
                 resp = client.chat(msgs)

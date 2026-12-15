@@ -292,6 +292,11 @@ def ensure_asset(kind: str, pattern: str | None = None, target_tris: int | None 
     hit = library.resolve(kind)
     if hit:
         return hit
+    # (2026-12-14) FS_FALLBACK_GEN=0: on a machine whose main engine is not ready yet, nothing is made with the
+    # quick fallback engine; the build takes the nearest thing on the shelf or goes without. Off by default.
+    import os as _os
+    if _os.environ.get("FS_FALLBACK_GEN", "1").strip() == "0" and not library.main_engine_ready():
+        raise RuntimeError(f"'{kind}' is not made: the main mesh engine is not ready on this machine and FS_FALLBACK_GEN=0")
     try:
         return _ensure_asset_generate(kind, pattern, target_tris, verbose)
     finally:

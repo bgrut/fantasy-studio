@@ -114,6 +114,14 @@ def resolve(kind: str, any_quality: bool = False) -> str | None:
     if p and not any_quality:
         rec = _manifest().get(Path(p).name.lower())
         if rec and rec.get("verdict") == "poor":
+            # (2026-12-14) a mangled model under the word's own name does not hide a sound one under another:
+            # the poor "mushroom" stood in front of "mushrooms", the poor "log" in front of "logs"
+            from .thesaurus import same as _same
+            for alt in _same(kind):
+                if alt != (kind or "").strip().lower():
+                    q = _resolve(alt)
+                    if q and (_manifest().get(Path(q).name.lower()) or {}).get("verdict") != "poor":
+                        return q
             return None
     return p
 
@@ -139,7 +147,11 @@ def _resolve(kind: str) -> str | None:
     # and a compound with a look of its own is made, not stood in for.
     _words = k.split()
     _head = (_words[-1],) if len(_words) > 1 and _words[-1] in lib and k not in _OWN_LOOK else ()
-    for key in (k, _SYNONYMS.get(k, ""), *_head):
+    # (2026-12-14) and by any other name the thesaurus knows it under: a hare is the rabbit, a tome the spell book
+    from .thesaurus import same as _same
+    from .thesaurus import _forms
+    _sing = tuple(f for f in _forms(k) if f != k and f in lib)        # 'wolves' is the wolf, 'berries' the berry
+    for key in (k, _SYNONYMS.get(k, ""), *_sing, *_same(k), *_head):
         entry = lib.get(key)
         if not entry:
             continue
@@ -162,6 +174,100 @@ def _resolve(kind: str) -> str | None:
             return str(out)
         except Exception:
             return str(raw)          # bridge down etc. — raw beats nothing
+    return None
+
+
+_SHELF: dict | None = None
+
+
+def shelf() -> dict:
+    """WHAT STANDS ON THE SHELF (2026-12-14): the library's sound models by kind, for the planner to read
+    before it names anyone. People and animals are the ones already rigged to walk; a model measured poor,
+    a one-off made for a single game ("clue 2", "the three relic") or a file that is gone is left out."""
+    global _SHELF
+    if _SHELF is not None:
+        return _SHELF
+    import re as _re
+    from .generate import guess_pattern
+    out = {"people": [], "animals": [], "vehicles": [], "flyers": [], "swimmers": [], "things": []}
+    slot = {"biped": "people", "quadruped": "animals", "vehicle": "vehicles", "flying": "flyers", "aquatic": "swimmers", "static": "things"}
+    odd = _re.compile(r"\d|^(the|a|an) |'|_|^(then|len|peace|trick|resonance|path|water|wave|sand|food|honey|driver|passenger|runner|picker|scavenger|"
+                      r"people|opponent|rival|guide|customer|guest|keeper|chaser|striker|panel|sample|cure|lense|plant|city \w+|hidden \w+)$")
+    lib_dir = BACKEND_ROOT / "assets" / "library"
+    _lib0 = _load()
+    for k in sorted(_lib0):
+        if not isinstance(_lib0[k], str):
+            continue                      # a raw entry is tidied on first use, not by being read out
+        if odd.search(k) or k.startswith(("blocky ", "toon ", "anime ", "clay ")) or len(k) > 22:
+            continue
+        pat = guess_pattern(k)
+        if pat in ("biped", "quadruped") and not (lib_dir / f"{k.replace(' ', '_')}_anim.glb").exists():
+            continue
+        try:
+            if not resolve(k):
+                continue
+        except Exception:
+            continue
+        out[slot.get(pat, "things")].append(k)
+    _SHELF = out
+    return out
+
+
+def canonical(kind: str) -> str:
+    """The library's own name for a word (2026-12-14): 'hares' and 'hare' are 'rabbit', a 'sorcerer' the
+    'wizard'. Whoever rigs, sizes or caches by name must do it under this one: the first build with the
+    thesaurus spent a quarter of an hour rigging a second rabbit called hare."""
+    k = (kind or "").strip().lower()
+    lib = _load()
+    if not k or k in lib or k in _PROC_MODULES:
+        return k
+    from .thesaurus import _forms, same as _same
+    for f in _forms(k):
+        if f in lib:
+            return f
+    if _SYNONYMS.get(k) in lib:
+        return _SYNONYMS[k]
+    for c in _same(k):
+        if c in lib and resolve(c):
+            return c
+    return k
+
+
+def main_engine_ready() -> bool:
+    """Can the detailed mesh engine (TRELLIS.2) make a new model on this machine? It needs Meta's DINOv3
+    encoder, a gated download: until that is in the Hugging Face cache every new mesh comes from the quick
+    fallback engine. FS_MAIN_ENGINE=1/0 overrides the look."""
+    import os
+    v = os.environ.get("FS_MAIN_ENGINE", "").strip()
+    if v in ("0", "1"):
+        return v == "1"
+    try:
+        hub = Path(os.environ.get("HF_HOME") or (Path.home() / ".cache" / "huggingface")) / "hub"
+        return any(d.name.lower().startswith("models--facebook--dinov3") for d in hub.iterdir())
+    except Exception:
+        return False
+
+
+def stand_in(kind: str) -> str | None:
+    """THE NEAREST THING ON THE SHELF (2026-12-14). A word the library lacks, with a model close to it standing
+    there (thesaurus.KIN: a miner by the engineer in the hard hat, a lion by the tiger, a lantern by the lamp),
+    is played by that model instead of being made on the spot by the fallback engine. Returns the kind to
+    cast, or None: when the word is in the library already, when nothing close is, or when the main engine
+    is ready to make the real thing (FS_STANDINS=1 keeps stand-ins on regardless, =0 turns them off)."""
+    import os
+    k = (kind or "").strip().lower()
+    if not k or resolve(k):
+        return None
+    sw = os.environ.get("FS_STANDINS", "").strip()
+    if sw == "0" or (sw != "1" and main_engine_ready()):
+        return None
+    from .thesaurus import kin as _kin
+    cands = _kin(k)
+    if not cands and " " in k:
+        cands = _kin(k.split()[-1])          # "an old sailor", "a desert bandit chief": the head noun's kin
+    for c in cands:
+        if c != k and resolve(c):
+            return c
     return None
 
 

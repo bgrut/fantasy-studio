@@ -14197,7 +14197,7 @@ async function main() {
   const VFX = (() => {
     const EL = {
       water:    { a: 0x2fb9ff, b: 0x9fe8ff, orbit: 1, rise: -0.2, size: 0.34, spin: 1.6 },
-      fire:     { a: 0xff7a1a, b: 0xffd75e, orbit: 0, rise: 1.4,  size: 0.30, spin: 0.8 },
+      fire:     { a: 0xff7a1a, b: 0xffd75e, orbit: 0, rise: 1.4,  size: 0.15, spin: 0.8 },   // (2026-12-14: at 0.30 eighty of them were a solid orange column that hid a sorcerer on a volcano)
       frost:    { a: 0x9fd8ff, b: 0xffffff, orbit: 1, rise: -0.5, size: 0.22, spin: 0.7 },
       electric: { a: 0xb388ff, b: 0xf3ecff, orbit: 1, rise: 0.0,  size: 0.20, spin: 3.2 },
       shadow:   { a: 0x5e3d8f, b: 0x9f7fe8, orbit: 0, rise: 0.5,  size: 0.17, spin: 0.5 },   // (2026-11-04: at 0.42 eighty of them were a solid purple column round a ghost)
@@ -16644,7 +16644,8 @@ async function main() {
   // image-to-3D engine. A nugget is built here: a fist of beaten gold, lumpy, bright, no two alike in the hand
   for (let ci = 0; ci < steps.length; ci++) {
     const st = steps[ci];
-    if (st.kind !== 'collect' || collectTpl[ci] || !/\b(gold(?:en)? nuggets?|nuggets?|gold ore|lumps? of gold|gold)\b/.test(String(st.label || '').toLowerCase())) continue;
+    if (st.kind !== 'collect' || collectTpl[ci] || !/\b(gold(?:en)? nuggets?|nuggets?|gold ore|lumps? of gold|gold)\b/.test(String(st.label || '').toLowerCase())
+        || /\b(coins?|doubloons?|ducats?|pieces|sovereigns?|florins?|feathers?|keys?|potions?|crowns?|rings?|chests?|masks?|idols?|eggs?|apples?)\b/.test(String(st.label || '').toLowerCase())) continue;   // (2026-12-14) "gold coins" came out as nuggets: gold as a colour is not a lump
     const r = mulberry32((SPEC.seed || 1) * 7 + 77), grp = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color: 0xf2b52c, roughness: 0.32, metalness: 1.0, emissive: 0x8a5208, emissiveIntensity: 0.9, flatShading: true });
     gm.userData.noAutoTex = true;
     for (let k = 0; k < 5; k++) { const geo = new THREE.IcosahedronGeometry(0.11 + r() * 0.07, 1), pa = geo.attributes.position;
@@ -16668,6 +16669,42 @@ async function main() {
     const mm = new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.45 }); mm.userData.noAutoTex = true;
     const pm = new THREE.Mesh(pg, mm); pm.rotation.x = -Math.PI / 2 + 0.5; pm.position.y = 0.3; pm.castShadow = true; grp.add(pm);
     collectTpl[ci] = grp;
+  }
+  // (2026-12-14) THREE MORE THINGS BUILT, NOT MADE ON THE SPOT: what a sentence most often has you gather and the
+  // library has no model of. A coin is a struck disc of gold with a rim and a device on each face; a potion a
+  // corked flask of glass with a glowing draught in it, its colour from the sentence; a feather a quill with its vane
+  for (let ci = 0; ci < steps.length; ci++) {
+    const st = steps[ci]; if (st.kind !== 'collect' || collectTpl[ci]) continue;
+    const lb = String(st.label || '').toLowerCase(), grp = new THREE.Group(), MS = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
+    if (/\b(coins?|doubloons?|ducats?|gold pieces|pieces of eight|sovereigns?|florins?|pennies|penny|tokens?)\b/.test(lb)) {
+      const silver = /\bsilver\b/.test(lb), c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+      x.fillStyle = silver ? '#c8ccd2' : '#e8b030'; x.fillRect(0, 0, 128, 128); x.strokeStyle = silver ? '#8a9098' : '#a87010'; x.lineWidth = 7; x.beginPath(); x.arc(64, 64, 54, 0, 6.3); x.stroke();
+      x.lineWidth = 3; for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283; x.beginPath(); x.moveTo(64 + Math.cos(a) * 58, 64 + Math.sin(a) * 58); x.lineTo(64 + Math.cos(a) * 63, 64 + Math.sin(a) * 63); x.stroke(); }
+      x.fillStyle = silver ? '#8a9098' : '#a87010'; x.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283 - 1.57, r = k % 2 ? 14 : 34; x.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } x.closePath(); x.fill();
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const edge = MS({ color: silver ? 0xc0c4ca : 0xe0a828, roughness: 0.3, metalness: 1 }), face = MS({ map: t, roughness: 0.3, metalness: 1, emissive: silver ? 0x30343a : 0x6a4208, emissiveIntensity: 0.8 });
+      const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 28), [edge, face, face]); coin.rotation.x = Math.PI / 2; coin.position.y = 0.26; coin.castShadow = true; grp.add(coin);
+      collectTpl[ci] = grp;
+    } else if (/\b(potions?|elixirs?|vials?|philtres?|tonics?|flasks?|draughts?|antidotes?)\b/.test(lb)) {
+      const col = /\b(red|health|healing|blood)\b/.test(lb) ? 0xe0342a : /\b(blue|mana|frost|ice)\b/.test(lb) ? 0x3a7af0 : /\b(purple|violet|magic|arcane)\b/.test(lb) ? 0x9a4ae8 : /\b(gold|golden|sun)\b/.test(lb) ? 0xf0b830 : 0x3ad070;
+      const glass = MS({ color: 0xdff0f4, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.32 }), juice = MS({ color: col, emissive: col, emissiveIntensity: 1.3, roughness: 0.2 });
+      const body2 = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 14), glass); body2.position.y = 0.2; body2.scale.y = 0.92; grp.add(body2);
+      const jz = new THREE.Mesh(new THREE.SphereGeometry(0.128, 16, 10, 0, 6.3, Math.PI * 0.42, Math.PI * 0.58), juice); jz.position.y = 0.2; grp.add(jz);
+      const top = new THREE.Mesh(new THREE.CircleGeometry(0.124, 16), juice); top.rotation.x = -Math.PI / 2; top.position.y = 0.232; grp.add(top);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.055, 0.14, 12), glass); neck.position.y = 0.39; grp.add(neck);
+      const lip = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.012, 6, 14), glass); lip.rotation.x = Math.PI / 2; lip.position.y = 0.46; grp.add(lip);
+      const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.034, 0.08, 10), MS({ color: 0x9a7448, roughness: 0.95 })); cork.position.y = 0.485; cork.castShadow = true; grp.add(cork);
+      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.008, 5, 14), MS({ color: 0x6a5030, roughness: 1 })); tie.rotation.x = Math.PI / 2; tie.position.y = 0.34; grp.add(tie);
+      collectTpl[ci] = grp;
+    } else if (/\b(feathers?|quills?|plumes?)\b/.test(lb)) {
+      const col = /\b(golden|gold|phoenix)\b/.test(lb) ? 0xf0b030 : /\b(black|raven|crow)\b/.test(lb) ? 0x1c1c22 : /\b(blue|jay|peacock)\b/.test(lb) ? 0x2a6ad0 : /\b(red|scarlet|parrot)\b/.test(lb) ? 0xd03a2a : 0xf0ece0;
+      const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(0.09, 0.1, 0.1, 0.34, 0.012, 0.56); sh.bezierCurveTo(-0.075, 0.36, -0.07, 0.12, 0, 0);
+      const g = new THREE.ShapeGeometry(sh, 10), pa = g.attributes.position; for (let v = 0; v < pa.count; v++) pa.setZ(v, Math.sin(pa.getY(v) * 4.2) * 0.035 + Math.abs(pa.getX(v)) * 0.25);
+      g.computeVertexNormals(); const vane = new THREE.Mesh(g, MS({ color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.8, side: THREE.DoubleSide })); vane.castShadow = true;
+      const quill = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.009, 0.7, 5), MS({ color: 0xe8e0c8, roughness: 0.6 })); quill.position.y = 0.26;
+      const F = new THREE.Group(); F.add(vane, quill); F.rotation.set(0.35, 0, -0.5); F.position.set(0.1, 0.12, 0); grp.add(F);
+      collectTpl[ci] = grp;
+    }
   }
   // ── CREATURES TO CATCH (2026-10-13) ─────────────────────────────────────
   // "catching wild elemental creatures that race alongside the cars" handed

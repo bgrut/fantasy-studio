@@ -1366,6 +1366,11 @@ def _retire(p: Path, why: str) -> None:
 
 
 def ensure_playable(kind: str, verbose: bool = True) -> str | None:
+    try:
+        from . import library as _lb
+        kind = _lb.canonical(kind) or kind      # (2026-12-14) under the library's own name: a hare is rigged as the rabbit it is
+    except Exception:
+        pass
     """Return a PLAYER-grade (rigged+animated) GLB for `kind`, baking it on
     first use from the static library asset. Bipeds get the CMU mocap set,
     quadrupeds the trot gait; vehicles aren't playable yet (returns None)."""
