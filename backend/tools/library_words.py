@@ -39,7 +39,7 @@ torch candle lamp sword shield bow arrow axe hammer pickaxe shovel rope ladder b
 star heart orb rune relic idol mask statue painting battery fuel tool part wrench gear medicine herb seed nut acorn honey
 """
 
-PROC = re.compile(r"^(coins?|potions?|feathers?|maps?|nuggets?|gold|train|motorbike|campfire)$")
+PROC = re.compile(r"^(coins?|potions?|feathers?|hearts?|stars?|pearls?|arrows?|bows?|batter(?:y|ies)|ropes?|maps?|nuggets?|gold|train|motorbike|campfire)$")
 
 
 def main() -> int:

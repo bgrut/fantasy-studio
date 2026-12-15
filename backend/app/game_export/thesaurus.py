@@ -207,3 +207,47 @@ def kin(word: str) -> tuple[str, ...]:
         if f in KIN:
             return KIN[f]
     return ()
+
+
+# ── (2026-12-14, night) the CC0 props from tools/cc0_library.py, by their other names ──────────
+SAME.update({
+    "spade": ("shovel",), "pick": ("pickaxe",), "pickax": ("pickaxe",), "mattock": ("pickaxe",), "hand axe": ("hatchet", "axe"),
+    "woodcutter's axe": ("axe",), "battle axe": ("axe",), "battleaxe": ("axe",),
+    "spanner": ("wrench", "repair tool"), "saw": ("handsaw",), "hammer": ("sledgehammer", "repair tool"), "mallet": ("sledgehammer",),
+    "power drill": ("drill",), "tool box": ("toolbox",), "tool kit": ("toolbox",), "toolkit": ("toolbox",),
+    "fuel can": ("jerrycan",), "petrol can": ("jerrycan",), "gas can": ("jerrycan",), "jerry can": ("jerrycan",),
+    "fuel": ("jerrycan",), "petrol": ("jerrycan",), "gasoline": ("jerrycan",), "diesel": ("jerrycan",), "canister": ("jerrycan",),
+    "gas cylinder": ("propane tank",), "gas bottle": ("propane tank",), "gas tank": ("propane tank",),
+    "luggage": ("suitcase",), "trunk": ("suitcase",), "tire": ("tyre",), "wheel": ("tyre",),
+    "torch": ("flashlight", "lamp"), "field glasses": ("binoculars",), "watch": ("pocket watch",), "stopwatch": ("pocket watch",),
+    "transmitter": ("radio",), "wireless": ("radio",), "walkie-talkie": ("radio",), "stereo": ("boombox",), "ghetto blaster": ("boombox",),
+    "loudhailer": ("megaphone",), "bullhorn": ("megaphone",), "magnifier": ("magnifying glass",),
+    "first aid kit": ("medkit",), "first-aid kit": ("medkit",), "medical kit": ("medkit",), "med kit": ("medkit",), "medicine": ("medkit",),
+    "bandages": ("medkit",), "flask": ("thermos",), "wellies": ("boots",), "wellingtons": ("boots",), "galoshes": ("boots",),
+    "life ring": ("lifebuoy",), "lifebelt": ("lifebuoy",), "life preserver": ("lifebuoy",),
+    "warhammer": ("war hammer",), "samurai sword": ("katana",), "handgun": ("pistol",), "gun": ("pistol", "rifle"),
+    "hand grenade": ("grenade",), "pastry": ("croissant",), "bananas": ("banana",), "wine bottle": ("bottle",), "wine": ("bottle",),
+    "chalice": ("goblet",), "teapot": ("tea set",), "tea pot": ("tea set",), "teacup": ("tea set",), "urn": ("vase",), "pitcher": ("jug",),
+    "cooking pot": ("pot",), "soccer ball": ("football",), "ball": ("football",), "american football": ("rugby ball",),
+    "chessboard": ("chess set",), "chess board": ("chess set",), "controller": ("gamepad",), "joystick": ("gamepad",),
+    "gnome": ("garden gnome",), "toy duck": ("rubber duck",), "seat": ("chair",), "couch": ("sofa",), "settee": ("sofa",),
+    "cupboard": ("cabinet",), "dresser": ("cabinet",), "wardrobe": ("cabinet",), "bed": ("four-poster bed",),
+    "tv": ("television",), "telly": ("television",), "computer": ("laptop",), "box": ("crate", "barrel"), "wooden crate": ("crate",),
+    "hydrant": ("fire hydrant",), "bin": ("trash can",), "dustbin": ("trash can",), "garbage can": ("trash can",), "rubbish bin": ("trash can",),
+    "lamp post": ("street lamp",), "lamppost": ("street lamp",), "streetlight": ("street lamp",), "streetlamp": ("street lamp",),
+    "barrier": ("road barrier",), "roadblock": ("road barrier",), "bust": ("marble bust",), "potato": ("sweet potato", "turnip"),
+    "cake": ("chocolate cake", "cupcake"),
+})
+KIN.update({
+    "bag": ("sack",), "backpack": ("sack", "suitcase"), "rucksack": ("sack",), "briefcase": ("suitcase",),
+    "bread": ("croissant",), "loaf": ("croissant",), "bun": ("croissant",), "tomahawk": ("hatchet",), "cleaver": ("hatchet",),
+    "club": ("mace",), "flail": ("mace",), "morning star": ("mace",), "knife": ("dagger",), "blade": ("dagger", "sword"),
+    "revolver": ("pistol",), "musket": ("rifle",), "shotgun": ("rifle",), "blunderbuss": ("rifle",), "bomb": ("grenade",),
+    "dynamite": ("grenade",), "spyglass": ("binoculars",), "telescope": ("binoculars",), "guitar": ("ukulele",), "lute": ("ukulele",),
+    "banjo": ("ukulele",), "violin": ("ukulele",), "cup": ("goblet",), "mug": ("goblet",), "ladle": ("spoon",),
+    "armchair": ("chair",), "throne": ("chair",), "desk": ("table",), "workbench": ("table",), "counter": ("table",),
+    "wine glass": ("goblet",), "lime": ("lemon",), "orange": ("lemon", "apple"), "mango": ("pear",), "peach": ("pear", "apple"),
+    "garlic": ("onion",), "sword and shield": ("shield",), "buckler": ("shield",), "phone": ("radio",), "telephone": ("radio",),
+    "walkie talkie": ("radio",), "clipboard": ("laptop",), "bollard": ("road barrier",), "statue": ("gothic statue",),
+    "monument": ("gothic statue", "horse statue"), "water bottle": ("thermos",), "canteen": ("thermos",),
+})

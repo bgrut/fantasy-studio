@@ -356,11 +356,30 @@ def _true_height(kind: str) -> float | None:
     return None
 
 
+_MEASURED: dict | None = None
+
+
+def _measured() -> dict:
+    """kind -> {w, h, d, tris, source} for models that arrived at true scale."""
+    global _MEASURED
+    if _MEASURED is None:
+        try:
+            _MEASURED = json.loads((BACKEND_ROOT / "assets" / "library_sizes.json").read_text(encoding="utf-8"))
+        except Exception:
+            _MEASURED = {}
+    return _MEASURED
+
+
 def default_height(kind: str) -> float:
     k = (kind or "").lower()
     for _pre in ("toon ", "anime ", "clay "):     # a drawn gardener is as tall as a gardener
         if k.startswith(_pre):
             k = k[len(_pre):]
+    # (2026-12-14) a model that came with its true size (tools/cc0_library.py) is placed at it:
+    # a bucket is 0.55 m, not the 1.0 m of a thing nobody measured
+    ms = _measured().get(k) or _measured().get(canonical(k))
+    if ms and ms.get("h", 0) > 0.02:
+        return float(ms["h"])
     th = _true_height(k)
     if th is not None:
         return th

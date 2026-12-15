@@ -16645,7 +16645,7 @@ async function main() {
   for (let ci = 0; ci < steps.length; ci++) {
     const st = steps[ci];
     if (st.kind !== 'collect' || collectTpl[ci] || !/\b(gold(?:en)? nuggets?|nuggets?|gold ore|lumps? of gold|gold)\b/.test(String(st.label || '').toLowerCase())
-        || /\b(coins?|doubloons?|ducats?|pieces|sovereigns?|florins?|feathers?|keys?|potions?|crowns?|rings?|chests?|masks?|idols?|eggs?|apples?)\b/.test(String(st.label || '').toLowerCase())) continue;   // (2026-12-14) "gold coins" came out as nuggets: gold as a colour is not a lump
+        || /\b(coins?|doubloons?|ducats?|pieces|sovereigns?|florins?|feathers?|keys?|potions?|hearts?|stars?|arrows?|bows?|crowns?|rings?|chests?|masks?|idols?|eggs?|apples?)\b/.test(String(st.label || '').toLowerCase())) continue;   // (2026-12-14) "gold coins" came out as nuggets: gold as a colour is not a lump
     const r = mulberry32((SPEC.seed || 1) * 7 + 77), grp = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color: 0xf2b52c, roughness: 0.32, metalness: 1.0, emissive: 0x8a5208, emissiveIntensity: 0.9, flatShading: true });
     gm.userData.noAutoTex = true;
     for (let k = 0; k < 5; k++) { const geo = new THREE.IcosahedronGeometry(0.11 + r() * 0.07, 1), pa = geo.attributes.position;
@@ -16703,6 +16703,58 @@ async function main() {
       g.computeVertexNormals(); const vane = new THREE.Mesh(g, MS({ color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.8, side: THREE.DoubleSide })); vane.castShadow = true;
       const quill = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.009, 0.7, 5), MS({ color: 0xe8e0c8, roughness: 0.6 })); quill.position.y = 0.26;
       const F = new THREE.Group(); F.add(vane, quill); F.rotation.set(0.35, 0, -0.5); F.position.set(0.1, 0.12, 0); grp.add(F);
+      collectTpl[ci] = grp;
+    // (2026-12-14, night) SEVEN MORE, the plain shapes a sentence asks for that no scan gives: a heart and a star are
+    // bevelled solids, a pearl sits in its open shell, an arrow has its head and fletching, a bow its string, a
+    // battery its cap and stripe, a rope is a coil. Each skips anything the library has a model for
+    } else if (/\b(hearts?)\b/.test(lb)) {
+      const sh = new THREE.Shape(); sh.moveTo(0, -0.2); sh.bezierCurveTo(-0.34, 0.02, -0.26, 0.3, -0.11, 0.3); sh.bezierCurveTo(-0.03, 0.3, 0, 0.24, 0, 0.19); sh.bezierCurveTo(0, 0.24, 0.03, 0.3, 0.11, 0.3); sh.bezierCurveTo(0.26, 0.3, 0.34, 0.02, 0, -0.2);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.045, bevelSegments: 5, curveSegments: 18 }); g.translate(0, 0, -0.035);
+      const col = /\b(gold|golden)\b/.test(lb) ? 0xf0b030 : /\b(crystal|ice|blue)\b/.test(lb) ? 0x5ab0f0 : 0xe0283a;
+      const h = new THREE.Mesh(g, MS({ color: col, emissive: col, emissiveIntensity: 0.55, roughness: 0.22, metalness: 0.1 })); h.position.y = 0.34; h.castShadow = true; grp.add(h);
+      collectTpl[ci] = grp;
+    } else if (/\b(stars?)\b/.test(lb) && !/starfish/.test(lb)) {
+      const sh = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + Math.PI / 2, r = k % 2 ? 0.115 : 0.27; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } sh.closePath();
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.03, bevelSegments: 3 }); g.translate(0, 0, -0.025);
+      const col = /\b(silver|fallen|falling|shooting)\b/.test(lb) ? 0xd8e4f4 : 0xf6c02a;
+      const st2 = new THREE.Mesh(g, MS({ color: col, emissive: col, emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.7 })); st2.position.y = 0.36; st2.castShadow = true; grp.add(st2);
+      collectTpl[ci] = grp;
+    } else if (/\b(pearls?)\b/.test(lb)) {
+      const nacre = MS({ color: 0xf4ece4, roughness: 0.12, metalness: 0.35, emissive: 0xb8a8c0, emissiveIntensity: 0.45 });
+      const shellM = MS({ color: 0xcdb8a2, roughness: 0.75, side: THREE.DoubleSide }), inner = MS({ color: 0xf0dcd8, roughness: 0.25, metalness: 0.3, side: THREE.DoubleSide });
+      const half = (flip) => { const g = new THREE.SphereGeometry(0.21, 22, 10, 0, 6.3, 0, Math.PI / 2), pa = g.attributes.position; for (let v = 0; v < pa.count; v++) { const a = Math.atan2(pa.getZ(v), pa.getX(v)); pa.setY(v, pa.getY(v) * (0.42 + 0.06 * Math.cos(a * 11))); } g.computeVertexNormals(); const o = new THREE.Mesh(g, shellM), i2 = new THREE.Mesh(g, inner); i2.scale.setScalar(0.96); const G2 = new THREE.Group(); G2.add(o, i2); if (flip) G2.rotation.x = Math.PI; return G2; };
+      const lo = half(true); lo.position.y = 0.1; const up = half(false); up.position.set(0, 0.1, -0.2); up.rotation.x = -1.05; const hinge = new THREE.Group(); hinge.add(up); grp.add(lo, hinge);
+      const pe = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), nacre); pe.position.y = 0.11; pe.castShadow = true; grp.add(pe);
+      collectTpl[ci] = grp;
+    } else if (/\b(arrows?|bolts?|quarrels?)\b/.test(lb) && !/arrowhead/.test(lb)) {
+      const A = new THREE.Group(), wood = MS({ color: 0xb08a54, roughness: 0.8 }), steel = MS({ color: 0xb8c0c8, roughness: 0.3, metalness: 1 }), fl = MS({ color: /\b(black|dark)\b/.test(lb) ? 0x24242a : 0xd8402a, roughness: 0.9, side: THREE.DoubleSide });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.74, 8), wood); A.add(shaft);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.11, 4), steel); head.position.y = 0.42; head.scale.z = 0.35; A.add(head);
+      for (let k = 0; k < 3; k++) { const fs = new THREE.Shape(); fs.moveTo(0.011, 0); fs.lineTo(0.06, -0.03); fs.lineTo(0.06, -0.13); fs.lineTo(0.011, -0.16); const f = new THREE.Mesh(new THREE.ShapeGeometry(fs), fl); f.position.y = -0.19; f.rotation.y = k * 2.094; A.add(f); }
+      const nock = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.03, 8), MS({ color: 0x2a2a2a, roughness: 0.6 })); nock.position.y = -0.37; A.add(nock);
+      A.rotation.z = -0.6; A.position.y = 0.36; A.traverse((o) => { if (o.isMesh) o.castShadow = true; }); grp.add(A);
+      collectTpl[ci] = grp;
+    } else if (/\b(bows?|longbows?)\b/.test(lb)) {
+      const wood = MS({ color: 0x7a5230, roughness: 0.7 }), pts = []; for (let k = 0; k <= 16; k++) { const t = k / 16 * 2 - 1; pts.push(new THREE.Vector3(0.2 * (1 - t * t) - 0.05 * Math.pow(Math.abs(t), 6), t * 0.44, 0)); }
+      const limb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.017, 8), wood); limb.castShadow = true;
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.14, 10), MS({ color: 0x3a2618, roughness: 0.95 })); grip.position.x = 0.2;
+      const str = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.88, 4), MS({ color: 0xe8e0c8, roughness: 0.8 })); str.position.x = -0.05;
+      const B = new THREE.Group(); B.add(limb, grip, str); B.position.y = 0.48; B.rotation.z = 0.25; grp.add(B);
+      collectTpl[ci] = grp;
+    } else if (/\b(batter(?:y|ies)|power cells?|fuel cells?|energy cells?)\b/.test(lb)) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+      x.fillStyle = '#1a1c20'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#e8a020'; x.fillRect(0, 0, 256, 44); x.fillStyle = '#f4f4f0'; x.font = 'bold 34px sans-serif'; x.fillText('+', 20, 34); x.fillText('+', 148, 34);
+      x.fillStyle = '#38d060'; for (let k = 0; k < 4; k++) { x.fillRect(18 + k * 26, 78, 18, 30); x.fillRect(146 + k * 26, 78, 18, 30); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.36, 24), [MS({ map: t, roughness: 0.35, metalness: 0.5, emissive: 0x38d060, emissiveMap: t, emissiveIntensity: 0.35 }), MS({ color: 0xc0c4c8, roughness: 0.3, metalness: 1 }), MS({ color: 0xc0c4c8, roughness: 0.3, metalness: 1 })]); cell.position.y = 0.2; cell.castShadow = true;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.04, 14), MS({ color: 0xd8dce0, roughness: 0.25, metalness: 1 })); cap.position.y = 0.4;
+      grp.add(cell, cap); collectTpl[ci] = grp;
+    } else if (/\b(ropes?|coils? of rope|lassos?|lariats?)\b/.test(lb)) {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#b89460'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#7a5c30'; x.lineWidth = 5; for (let k = -2; k < 6; k++) { x.beginPath(); x.moveTo(k * 16, 0); x.lineTo(k * 16 + 32, 64); x.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(26, 1);
+      const pts = []; for (let k = 0; k <= 150; k++) { const a = k / 150 * Math.PI * 2 * 5, r = 0.2 + 0.014 * Math.sin(k * 0.9); pts.push(new THREE.Vector3(Math.cos(a) * r, 0.035 + k / 150 * 0.17, Math.sin(a) * r)); }
+      pts.push(new THREE.Vector3(0.27, 0.12, 0.08), new THREE.Vector3(0.36, 0.03, 0.16));
+      const coil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 320, 0.026, 7), MS({ map: t, roughness: 0.95 })); coil.castShadow = true; grp.add(coil);
       collectTpl[ci] = grp;
     }
   }
@@ -17254,7 +17306,11 @@ async function main() {
       const _bloom = /\b(nectar|pollen|honey ?dew)\b/.test(String(step.label || '').toLowerCase());
       if (_bloom) s = makeBloom(i);
       // litter lies where it was dropped; a chest sits on the ground (2026-10-07)
-      const _litter = /\b(trash|litter|rubbish|garbage|junk|bottles?|cans?|waste)\b/.test(String(step.label || '').toLowerCase());
+      // (2026-12-14) a bottle or a can is litter where the sentence is a clean-up or the library has no model of it:
+      // "fuel cans" and "six bottles" by a cannon came out as the litter bottle while a jerrycan and wine bottles sat unused
+      const _lbl0 = String(step.label || '').toLowerCase();
+      const _litter = /\b(trash|litter|rubbish|garbage|junk|waste)\b/.test(_lbl0)
+        || (/\b(bottles?|cans?)\b/.test(_lbl0) && (!tpl || /\b(clean\w*|litter\w*|trash|rubbish|garbage|tidy\w*|recycl\w*|pick(?:s|ing)? up)\b/.test(String(SPEC.prompt || '').toLowerCase())));
       const _chest = !_litter && /\b(chests?|treasure|coffers?|strongbox(es)?|loot)\b/.test(String(step.label || '').toLowerCase());
       const _coin = !_chest && !_litter && /\b(coins?|doubloons?|gold pieces?|tokens?|medallions?)\b/.test(String(step.label || '').toLowerCase());
       if (_litter) s = makeLitter(i);

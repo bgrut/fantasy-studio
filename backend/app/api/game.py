@@ -4358,7 +4358,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             if not ws:
                 return ""
             w = ws[-1]
-            ws[-1] = w[:-3] + "y" if w.endswith("ies") else w if w.endswith("ss") else w[:-1] if w.endswith("s") and len(w) > 3 else w
+            ws[-1] = w[:-3] + "y" if w.endswith("ies") else w if w.endswith("ss") else w[:-2] if w.endswith(("ches", "shes")) else w[:-1] if w.endswith("s") and len(w) > 3 else w
             return " ".join(ws)
         for ob in spec.objectives:
             if ob.kind != "collect":
@@ -4406,8 +4406,8 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             if _fre.fullmatch(r"(?:gold(?:en)? )?nuggets?|gold ore|gold|lumps? of gold", sing):
                 job.setdefault("notes", []).append(f"'{ob.label}': gold nuggets built in code")
                 continue
-            if _fre.fullmatch(r"(?:[a-z]+ )?(?:coins?|doubloons?|ducats?|sovereigns?|florins?|penn(?:y|ies)|tokens?|potions?|elixirs?|vials?|philtres?|tonics?|flasks?|feathers?|quills?|plumes?)|gold pieces?|pieces? of eight", sing):
-                job.setdefault("notes", []).append(f"'{ob.label}': built in code (a coin, a potion or a feather)")
+            if _fre.fullmatch(r"(?:[a-z]+ )?(?:coins?|doubloons?|ducats?|sovereigns?|florins?|penn(?:y|ies)|tokens?|potions?|elixirs?|vials?|philtres?|tonics?|flasks?|feathers?|quills?|plumes?|hearts?|stars?|pearls?|arrows?|bows?|longbows?|batter(?:y|ies)|ropes?|lassos?)|gold pieces?|pieces? of eight|power cells?|fuel cells?|energy cells?", sing):
+                job.setdefault("notes", []).append(f"'{ob.label}': built in code by the runtime")
                 continue
             if _fre.fullmatch(r"(?:treasure |sea |old |secret )?(?:maps?|charts?)", sing):
                 job.setdefault("notes", []).append(f"'{ob.label}': a chart drawn in code")

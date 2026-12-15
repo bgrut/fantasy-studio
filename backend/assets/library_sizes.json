@@ -1,0 +1,688 @@
+{
+ "avocado": {
+  "w": 0.095,
+  "h": 0.143,
+  "d": 0.095,
+  "tris": 7743,
+  "source": "https://polyhaven.com/a/food_avocado_01"
+ },
+ "axe": {
+  "w": 0.047,
+  "h": 0.63,
+  "d": 0.214,
+  "tris": 3348,
+  "source": "https://polyhaven.com/a/wooden_axe"
+ },
+ "banana": {
+  "w": 0.6,
+  "h": 0.179,
+  "d": 0.244,
+  "tris": 46868,
+  "source": "https://polyhaven.com/a/bananas"
+ },
+ "baseball bat": {
+  "w": 0.064,
+  "h": 0.064,
+  "d": 0.913,
+  "tris": 2672,
+  "source": "https://polyhaven.com/a/baseball_bat"
+ },
+ "basket": {
+  "w": 0.383,
+  "h": 0.117,
+  "d": 0.295,
+  "tris": 22276,
+  "source": "https://polyhaven.com/a/wicker_basket_01"
+ },
+ "bench": {
+  "w": 1.165,
+  "h": 0.889,
+  "d": 0.497,
+  "tris": 630,
+  "source": "https://polyhaven.com/a/painted_wooden_bench"
+ },
+ "binoculars": {
+  "w": 0.194,
+  "h": 0.068,
+  "d": 0.199,
+  "tris": 19362,
+  "source": "https://polyhaven.com/a/vintage_binocular"
+ },
+ "boombox": {
+  "w": 0.724,
+  "h": 0.47,
+  "d": 0.186,
+  "tris": 10168,
+  "source": "https://polyhaven.com/a/boombox"
+ },
+ "boots": {
+  "w": 0.891,
+  "h": 0.373,
+  "d": 0.266,
+  "tris": 56128,
+  "source": "https://polyhaven.com/a/rubber_boots"
+ },
+ "bottle": {
+  "w": 0.676,
+  "h": 0.331,
+  "d": 0.081,
+  "tris": 28848,
+  "source": "https://polyhaven.com/a/wine_bottles_01"
+ },
+ "broom": {
+  "w": 0.49,
+  "h": 1.454,
+  "d": 0.113,
+  "tris": 14258,
+  "source": "https://polyhaven.com/a/wooden_broom"
+ },
+ "bucket": {
+  "w": 0.367,
+  "h": 0.55,
+  "d": 0.342,
+  "tris": 5116,
+  "source": "https://polyhaven.com/a/wooden_bucket_01"
+ },
+ "buoy": {
+  "w": 1.067,
+  "h": 2.656,
+  "d": 0.952,
+  "tris": 12240,
+  "source": "https://polyhaven.com/a/ocean_buoy"
+ },
+ "cabinet": {
+  "w": 2.022,
+  "h": 2.235,
+  "d": 0.67,
+  "tris": 61096,
+  "source": "https://polyhaven.com/a/vintage_cabinet_01"
+ },
+ "camera": {
+  "w": 0.214,
+  "h": 0.078,
+  "d": 0.263,
+  "tris": 26987,
+  "source": "https://polyhaven.com/a/Camera_01"
+ },
+ "cannon": {
+  "w": 1.233,
+  "h": 0.776,
+  "d": 2.299,
+  "tris": 41444,
+  "source": "https://polyhaven.com/a/cannon_01"
+ },
+ "chair": {
+  "w": 0.688,
+  "h": 2.274,
+  "d": 0.658,
+  "tris": 19992,
+  "source": "https://polyhaven.com/a/WoodenChair_01"
+ },
+ "chess set": {
+  "w": 0.553,
+  "h": 0.112,
+  "d": 0.553,
+  "tris": 76920,
+  "source": "https://polyhaven.com/a/chess_set"
+ },
+ "chocolate cake": {
+  "w": 0.244,
+  "h": 0.079,
+  "d": 0.24,
+  "tris": 27054,
+  "source": "https://polyhaven.com/a/strawberry_chocolate_cake"
+ },
+ "clock": {
+  "w": 0.342,
+  "h": 0.16,
+  "d": 0.126,
+  "tris": 25721,
+  "source": "https://polyhaven.com/a/mantel_clock_01"
+ },
+ "compass": {
+  "w": 0.081,
+  "h": 0.021,
+  "d": 0.104,
+  "tris": 11645,
+  "source": "https://polyhaven.com/a/seadogs_compass"
+ },
+ "crate": {
+  "w": 0.504,
+  "h": 0.6,
+  "d": 0.53,
+  "tris": 44987,
+  "source": "https://polyhaven.com/a/wooden_crate_01"
+ },
+ "croissant": {
+  "w": 0.2,
+  "h": 0.062,
+  "d": 0.076,
+  "tris": 1990,
+  "source": "https://polyhaven.com/a/croissant"
+ },
+ "crowbar": {
+  "w": 0.04,
+  "h": 0.555,
+  "d": 0.128,
+  "tris": 2300,
+  "source": "https://polyhaven.com/a/crowbar_01"
+ },
+ "dagger": {
+  "w": 0.12,
+  "h": 0.349,
+  "d": 0.025,
+  "tris": 6290,
+  "source": "https://polyhaven.com/a/ornate_medieval_dagger"
+ },
+ "dartboard": {
+  "w": 0.451,
+  "h": 0.451,
+  "d": 0.04,
+  "tris": 6800,
+  "source": "https://polyhaven.com/a/dartboard"
+ },
+ "drill": {
+  "w": 0.183,
+  "h": 0.185,
+  "d": 0.052,
+  "tris": 2926,
+  "source": "https://polyhaven.com/a/Drill_01"
+ },
+ "fire hydrant": {
+  "w": 0.875,
+  "h": 0.799,
+  "d": 0.318,
+  "tris": 86316,
+  "source": "https://polyhaven.com/a/fire_hydrant"
+ },
+ "fire pit": {
+  "w": 1.448,
+  "h": 0.388,
+  "d": 1.433,
+  "tris": 3887,
+  "source": "https://polyhaven.com/a/stone_fire_pit"
+ },
+ "flashlight": {
+  "w": 0.096,
+  "h": 0.144,
+  "d": 0.305,
+  "tris": 10562,
+  "source": "https://polyhaven.com/a/vintage_flashlight"
+ },
+ "football": {
+  "w": 0.509,
+  "h": 0.222,
+  "d": 0.222,
+  "tris": 4296,
+  "source": "https://polyhaven.com/a/football"
+ },
+ "four-poster bed": {
+  "w": 1.494,
+  "h": 1.534,
+  "d": 2.04,
+  "tris": 18745,
+  "source": "https://polyhaven.com/a/GothicBed_01"
+ },
+ "gamepad": {
+  "w": 0.404,
+  "h": 0.019,
+  "d": 0.435,
+  "tris": 9546,
+  "source": "https://polyhaven.com/a/gamepad"
+ },
+ "garden gnome": {
+  "w": 0.258,
+  "h": 0.599,
+  "d": 0.21,
+  "tris": 28858,
+  "source": "https://polyhaven.com/a/garden_gnome"
+ },
+ "gas mask": {
+  "w": 0.211,
+  "h": 1.126,
+  "d": 0.309,
+  "tris": 18900,
+  "source": "https://polyhaven.com/a/old_gas_mask"
+ },
+ "generator": {
+  "w": 0.818,
+  "h": 0.577,
+  "d": 0.564,
+  "tris": 26419,
+  "source": "https://polyhaven.com/a/portable_generator"
+ },
+ "gloves": {
+  "w": 0.227,
+  "h": 0.076,
+  "d": 0.299,
+  "tris": 6822,
+  "source": "https://polyhaven.com/a/garden_gloves_01"
+ },
+ "goblet": {
+  "w": 0.453,
+  "h": 0.273,
+  "d": 0.298,
+  "tris": 9600,
+  "source": "https://polyhaven.com/a/brass_goblets"
+ },
+ "grandfather clock": {
+  "w": 0.626,
+  "h": 2.191,
+  "d": 0.427,
+  "tris": 8582,
+  "source": "https://polyhaven.com/a/vintage_grandfather_clock_01"
+ },
+ "grenade": {
+  "w": 0.081,
+  "h": 0.379,
+  "d": 0.081,
+  "tris": 4612,
+  "source": "https://polyhaven.com/a/stick_grenade"
+ },
+ "handsaw": {
+  "w": 0.041,
+  "h": 0.167,
+  "d": 0.633,
+  "tris": 2548,
+  "source": "https://polyhaven.com/a/handsaw_wood"
+ },
+ "hatchet": {
+  "w": 0.026,
+  "h": 0.289,
+  "d": 0.104,
+  "tris": 5250,
+  "source": "https://polyhaven.com/a/hatchet"
+ },
+ "jerrycan": {
+  "w": 0.35,
+  "h": 0.455,
+  "d": 0.172,
+  "tris": 20022,
+  "source": "https://polyhaven.com/a/metal_jerrycan"
+ },
+ "jug": {
+  "w": 0.275,
+  "h": 0.211,
+  "d": 0.168,
+  "tris": 5770,
+  "source": "https://polyhaven.com/a/jug_01"
+ },
+ "katana": {
+  "w": 0.093,
+  "h": 1.003,
+  "d": 0.093,
+  "tris": 6670,
+  "source": "https://polyhaven.com/a/antique_katana_01"
+ },
+ "kettle": {
+  "w": 0.321,
+  "h": 0.305,
+  "d": 0.249,
+  "tris": 14838,
+  "source": "https://polyhaven.com/a/vintage_electric_kettle"
+ },
+ "ladder": {
+  "w": 0.959,
+  "h": 1.335,
+  "d": 0.5,
+  "tris": 8492,
+  "source": "https://polyhaven.com/a/wooden_ladder"
+ },
+ "lantern": {
+  "w": 0.16,
+  "h": 0.328,
+  "d": 0.161,
+  "tris": 37738,
+  "source": "https://polyhaven.com/a/Lantern_01"
+ },
+ "laptop": {
+  "w": 0.652,
+  "h": 0.543,
+  "d": 0.486,
+  "tris": 14450,
+  "source": "https://polyhaven.com/a/classic_laptop"
+ },
+ "lemon": {
+  "w": 0.069,
+  "h": 0.095,
+  "d": 0.068,
+  "tris": 4012,
+  "source": "https://polyhaven.com/a/lemon"
+ },
+ "lifebuoy": {
+  "w": 0.783,
+  "h": 0.841,
+  "d": 0.155,
+  "tris": 10728,
+  "source": "https://polyhaven.com/a/lifebuoy"
+ },
+ "mace": {
+  "w": 0.095,
+  "h": 0.63,
+  "d": 0.102,
+  "tris": 14762,
+  "source": "https://polyhaven.com/a/ornate_medieval_mace"
+ },
+ "machete": {
+  "w": 0.044,
+  "h": 0.755,
+  "d": 0.061,
+  "tris": 3032,
+  "source": "https://polyhaven.com/a/machete"
+ },
+ "magnifying glass": {
+  "w": 0.132,
+  "h": 0.272,
+  "d": 0.027,
+  "tris": 7240,
+  "source": "https://polyhaven.com/a/magnifying_glass_01"
+ },
+ "marble bust": {
+  "w": 0.272,
+  "h": 0.515,
+  "d": 0.3,
+  "tris": 17456,
+  "source": "https://polyhaven.com/a/marble_bust_01"
+ },
+ "medkit": {
+  "w": 0.525,
+  "h": 0.098,
+  "d": 0.35,
+  "tris": 3718,
+  "source": "https://polyhaven.com/a/medical_box"
+ },
+ "megaphone": {
+  "w": 0.371,
+  "h": 0.3,
+  "d": 0.228,
+  "tris": 15814,
+  "source": "https://polyhaven.com/a/Megaphone_01"
+ },
+ "microscope": {
+  "w": 0.107,
+  "h": 0.4,
+  "d": 0.182,
+  "tris": 20631,
+  "source": "https://polyhaven.com/a/vintage_microscope"
+ },
+ "onion": {
+  "w": 0.072,
+  "h": 0.086,
+  "d": 0.069,
+  "tris": 5444,
+  "source": "https://polyhaven.com/a/yellow_onion"
+ },
+ "pear": {
+  "w": 0.104,
+  "h": 0.086,
+  "d": 0.133,
+  "tris": 12572,
+  "source": "https://polyhaven.com/a/food_pears_asian_01"
+ },
+ "pickaxe": {
+  "w": 0.55,
+  "h": 1.116,
+  "d": 0.069,
+  "tris": 6196,
+  "source": "https://polyhaven.com/a/picke_dirty_01"
+ },
+ "pistol": {
+  "w": 0.302,
+  "h": 0.281,
+  "d": 0.032,
+  "tris": 27548,
+  "source": "https://polyhaven.com/a/service_pistol"
+ },
+ "pliers": {
+  "w": 0.055,
+  "h": 0.18,
+  "d": 0.018,
+  "tris": 4540,
+  "source": "https://polyhaven.com/a/pliers"
+ },
+ "pocket watch": {
+  "w": 0.061,
+  "h": 0.08,
+  "d": 0.014,
+  "tris": 16098,
+  "source": "https://polyhaven.com/a/vintage_pocket_watch"
+ },
+ "pomegranate": {
+  "w": 0.114,
+  "h": 0.115,
+  "d": 0.115,
+  "tris": 8142,
+  "source": "https://polyhaven.com/a/food_pomegranate_01"
+ },
+ "pot": {
+  "w": 0.302,
+  "h": 0.291,
+  "d": 0.302,
+  "tris": 3760,
+  "source": "https://polyhaven.com/a/brass_pot_01"
+ },
+ "propane tank": {
+  "w": 0.337,
+  "h": 0.554,
+  "d": 0.337,
+  "tris": 5238,
+  "source": "https://polyhaven.com/a/propane_tank"
+ },
+ "radio": {
+  "w": 0.577,
+  "h": 0.434,
+  "d": 0.384,
+  "tris": 42350,
+  "source": "https://polyhaven.com/a/vintage_radio_transceiver"
+ },
+ "rat": {
+  "w": 0.032,
+  "h": 0.034,
+  "d": 0.148,
+  "tris": 57216,
+  "source": "https://polyhaven.com/a/street_rat"
+ },
+ "rifle": {
+  "w": 1.231,
+  "h": 0.223,
+  "d": 0.067,
+  "tris": 19985,
+  "source": "https://polyhaven.com/a/bolt_action_rifle_7_62"
+ },
+ "road barrier": {
+  "w": 1.545,
+  "h": 0.831,
+  "d": 0.639,
+  "tris": 60928,
+  "source": "https://polyhaven.com/a/concrete_road_barrier"
+ },
+ "rubber duck": {
+  "w": 0.214,
+  "h": 0.286,
+  "d": 0.3,
+  "tris": 4288,
+  "source": "https://polyhaven.com/a/rubber_duck_toy"
+ },
+ "rugby ball": {
+  "w": 0.453,
+  "h": 0.256,
+  "d": 0.256,
+  "tris": 4480,
+  "source": "https://polyhaven.com/a/american_football"
+ },
+ "sack": {
+  "w": 0.462,
+  "h": 0.18,
+  "d": 0.7,
+  "tris": 844,
+  "source": "https://polyhaven.com/a/cement_bag"
+ },
+ "screwdriver": {
+  "w": 0.03,
+  "h": 0.261,
+  "d": 0.03,
+  "tris": 2300,
+  "source": "https://polyhaven.com/a/flathead_screwdriver"
+ },
+ "shield": {
+  "w": 0.543,
+  "h": 1.394,
+  "d": 0.135,
+  "tris": 10306,
+  "source": "https://polyhaven.com/a/kite_shield"
+ },
+ "shovel": {
+  "w": 0.168,
+  "h": 1.101,
+  "d": 0.046,
+  "tris": 11436,
+  "source": "https://polyhaven.com/a/rusted_spade_01"
+ },
+ "sledgehammer": {
+  "w": 0.208,
+  "h": 1.006,
+  "d": 0.09,
+  "tris": 2596,
+  "source": "https://polyhaven.com/a/sledgehammer_01"
+ },
+ "sofa": {
+  "w": 1.571,
+  "h": 0.797,
+  "d": 0.658,
+  "tris": 4101,
+  "source": "https://polyhaven.com/a/Sofa_01"
+ },
+ "spinning wheel": {
+  "w": 0.489,
+  "h": 0.966,
+  "d": 1.025,
+  "tris": 52023,
+  "source": "https://polyhaven.com/a/spinning_wheel_01"
+ },
+ "spoon": {
+  "w": 0.087,
+  "h": 0.025,
+  "d": 0.278,
+  "tris": 6576,
+  "source": "https://polyhaven.com/a/wooden_spoon"
+ },
+ "stool": {
+  "w": 0.425,
+  "h": 0.437,
+  "d": 0.442,
+  "tris": 10946,
+  "source": "https://polyhaven.com/a/wooden_stool_01"
+ },
+ "suitcase": {
+  "w": 1.608,
+  "h": 1.09,
+  "d": 0.239,
+  "tris": 16474,
+  "source": "https://polyhaven.com/a/vintage_suitcase"
+ },
+ "sweet potato": {
+  "w": 0.058,
+  "h": 0.1,
+  "d": 0.061,
+  "tris": 2042,
+  "source": "https://polyhaven.com/a/sweet_potato"
+ },
+ "table": {
+  "w": 1.8,
+  "h": 0.549,
+  "d": 0.657,
+  "tris": 952,
+  "source": "https://polyhaven.com/a/WoodenTable_01"
+ },
+ "tea set": {
+  "w": 0.918,
+  "h": 0.165,
+  "d": 0.484,
+  "tris": 40296,
+  "source": "https://polyhaven.com/a/tea_set_01"
+ },
+ "television": {
+  "w": 0.6,
+  "h": 0.457,
+  "d": 0.471,
+  "tris": 1918,
+  "source": "https://polyhaven.com/a/Television_01"
+ },
+ "thermos": {
+  "w": 0.141,
+  "h": 0.32,
+  "d": 0.109,
+  "tris": 5514,
+  "source": "https://polyhaven.com/a/plastic_thermos"
+ },
+ "toolbox": {
+  "w": 0.4,
+  "h": 0.24,
+  "d": 0.324,
+  "tris": 14228,
+  "source": "https://polyhaven.com/a/metal_toolbox"
+ },
+ "trash can": {
+  "w": 1.961,
+  "h": 0.906,
+  "d": 0.556,
+  "tris": 13960,
+  "source": "https://polyhaven.com/a/metal_trash_can"
+ },
+ "trowel": {
+  "w": 0.099,
+  "h": 0.103,
+  "d": 0.347,
+  "tris": 5242,
+  "source": "https://polyhaven.com/a/trowel_01"
+ },
+ "tyre": {
+  "w": 0.6,
+  "h": 0.6,
+  "d": 0.165,
+  "tris": 2880,
+  "source": "https://polyhaven.com/a/old_tyre"
+ },
+ "ukulele": {
+  "w": 0.178,
+  "h": 0.527,
+  "d": 0.051,
+  "tris": 8912,
+  "source": "https://polyhaven.com/a/Ukulele_01"
+ },
+ "vase": {
+  "w": 0.204,
+  "h": 0.4,
+  "d": 0.204,
+  "tris": 10296,
+  "source": "https://polyhaven.com/a/ceramic_vase_01"
+ },
+ "war hammer": {
+  "w": 0.144,
+  "h": 0.711,
+  "d": 0.035,
+  "tris": 5192,
+  "source": "https://polyhaven.com/a/ornate_war_hammer"
+ },
+ "watering can": {
+  "w": 0.191,
+  "h": 0.197,
+  "d": 0.452,
+  "tris": 11837,
+  "source": "https://polyhaven.com/a/watering_can_metal_01"
+ },
+ "wheelchair": {
+  "w": 0.824,
+  "h": 1.104,
+  "d": 1.091,
+  "tris": 40252,
+  "source": "https://polyhaven.com/a/wheelchair_01"
+ },
+ "wrench": {
+  "w": 0.068,
+  "h": 0.254,
+  "d": 0.031,
+  "tris": 5390,
+  "source": "https://polyhaven.com/a/adjustable_wrench"
+ }
+}
