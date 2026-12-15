@@ -3634,6 +3634,14 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             spec.player.name, spec.player.mode, spec.player.buoyant, spec.player.height_m = "paper boat", "drive", False, 0.22
             spec.player.walk_speed, spec.player.run_speed = 1.4, 2.4
             spec.camera.distance_m, spec.camera.height_m = 1.5, 0.55   # down at the kerb, the street towering over it
+        # (2026-12-15) a vehicle built in code is filmed from far enough back to see all of it and the ground ahead:
+        # the car's distance put the camera on a tank's engine deck
+        _pvc = (spec.player.car_params or {}) if isinstance(spec.player.car_params, dict) else {}
+        if _pvc.get("proc"):
+            _cd = {"bicycle": (5.0, 2.2), "bus": (17.0, 6.5), "tank": (15.0, 6.0), "helicopter": (19.0, 6.0),
+                   "rocket": (24.0, 6.0), "ufo": (14.0, 5.0), "submarine": (15.0, 5.0)}.get(_pvc.get("type"))
+            if _cd:
+                spec.camera.distance_m, spec.camera.height_m = _cd
         # THE SENTENCE'S HOUR AND AIR (2026-10-07): "a fox hunts in a misty
         # autumn forest at dawn" was built under a plain midday sky with no
         # mist. A time of day the sentence names sets the sky; misty, foggy
@@ -4509,6 +4517,15 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                         f"({type(ge).__name__}). Glowing orbs used")
             if glb:
                 ob.asset = glb
+                # (2026-12-15) A LEMON IS NOT THE SIZE OF A BUCKET: every pickup was scaled to 0.55 m across. A model
+                # that came with its true size is placed near it: never under 0.24 m (it still has to be found in
+                # grass) and never over 1.0 m
+                try:
+                    _ms = library._measured().get(sing) or library._measured().get(library.canonical(sing))
+                    if _ms:
+                        ob.size_m = round(min(1.0, max(0.24, max(_ms.get("w", 0), _ms.get("h", 0), _ms.get("d", 0)) * 1.15)), 2)
+                except Exception:
+                    pass
 
         # RACE SANITY: a race needs rivals — and rivals are the PLAYER'S OWN
         # KIND, whatever that is (foxes race foxes, whales race whales). A

@@ -363,7 +363,7 @@ function tank(o) {
   const probe = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01), dark); probe.position.set(0, 1, 0); probe.frustumCulled = false; g.add(probe);
   const run = 2 * 5.0 + 2 * Math.PI * 0.36;   // one lap of track, near enough
   onMove(g, probe, (d) => { for (const W of wheels) { if (W.userData.lay) { W.userData.ph = (W.userData.ph - d / run * NS + NS * 1000) % NS; W.userData.lay(W.userData.ph); } else W.rotation.x += d / W.userData.r; } });
-  g.userData.turret = T; g.userData.wheels = wheels; return g;
+  g.userData.turret = T; g.userData.gun = gun; g.userData.muzzleZ = 5.2; g.userData.wheels = wheels; return g;
 }
 
 // ── HELICOPTER ─────────────────────────────────────────────────────────────────────────────────────────

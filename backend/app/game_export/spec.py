@@ -196,6 +196,9 @@ class ObjectiveSpec(BaseModel):
     label: str = "stars"
     count: int = Field(5, ge=1, le=600)   # survive: SECONDS to hold out (waves escalate)
     asset: Optional[str] = None   # collect steps: generated mesh spawned instead of the orb
+    # (2026-12-15) collect steps: how big the pickup is across, when its model was measured (library_sizes.json):
+    # a lemon is not the size of a bucket. None keeps the runtime's 0.55 m
+    size_m: Optional[float] = None
 
 
 class EventSpec(BaseModel):

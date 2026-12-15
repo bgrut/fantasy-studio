@@ -14702,7 +14702,7 @@ async function main() {
     const controls = _serveCard ? 'WASD / arrows move · E make a drink at a station · E hand it over · Shift run'
       : mode === 'drive'
       ? (String(SPEC.player.ride || '') === 'rowboat' ? 'W pull · S back water · A/D turn her · Shift pull hard'
-        : String(SPEC.player.ride || '') === 'paperboat' ? 'The rain carries you · W a push · S hold back · A/D steer past what floats' : 'W throttle · S brake/reverse · A/D steer · Shift boost')
+        : String(SPEC.player.ride || '') === 'paperboat' ? 'The rain carries you · W a push · S hold back · A/D steer past what floats' : (SPEC.player.car_params && SPEC.player.car_params.type === 'tank' ? 'W throttle · S reverse · A/D steer · F fire the gun (the turret lays itself)' : 'W throttle · S brake/reverse · A/D steer · Shift boost'))
       : mode === 'fly'
         ? 'WASD glide · Space rise · C dive · Shift boost'
         : mode === 'swim'
@@ -16654,7 +16654,7 @@ async function main() {
     if (st.kind !== 'collect' || !st.asset) continue;
     try {
       const g = await loadGLB(st.asset);
-      prepModel(g, 0.55, true);
+      prepModel(g, st.size_m || 0.55, true);                 // (2026-12-15) at its own measured size when the library knows it
       // CROPS ARE NOT COINS (2026-10-07): a grown pumpkin came up a white
       // glowing lump. Its model is orange, but exported fully metallic, and
       // the pickup glow was white with no texture to tint it. A crop in a
@@ -30959,7 +30959,84 @@ async function main() {
       }
     }
   }
+  // TANKS FIGHT WITH THEIR GUNS (2026-12-15). "A tank crosses a desert battlefield to destroy three enemy tanks"
+  // had a tank that could only bump into the others, and enemies that could only bump back. A tank the hero
+  // drives lays its turret on the nearest enemy by itself and F fires the gun: a flash at the muzzle, the
+  // barrel run back on its recoil, the hull rocked, a shell that flies its arc and bursts where it lands. An
+  // enemy tank stands off, lays its own gun on you and fires when it bears; you can see the shell coming and
+  // drive out from under it. A tank that is killed stays where it died, turret askew, burning.
+  { const _tk = (o) => { let t = null; if (o) o.traverse(c => { if (!t && c.userData && c.userData.procVehicle === 'tank' && c.userData.turret) t = c; }); return t; };
+    const heroTank = (SPEC.player.car_params && SPEC.player.car_params.type === 'tank') ? _tk(playerObj) : null;
+    const foes = npcs.filter(n => (n.behavior === 'hostile' || n.behavior === 'guard') && _tk(n.obj)).map((n, i) => ({ n, t: _tk(n.obj), cd: 3 + i * 1.7, base: n.speed, wreck: false }));
+    if (heroTank || foes.length) {
+      const V3 = THREE.Vector3, G = 9.8, SPD = 62;
+      const fxM = (c, op) => { const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }); m.userData.noAutoTex = true; return m; };
+      const shellG = new THREE.CapsuleGeometry(0.07, 0.5, 3, 8); shellG.rotateX(Math.PI / 2);
+      const pool = []; for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(shellG, new THREE.MeshBasicMaterial({ color: 0xffd890, toneMapped: false })); m.material.userData.noAutoTex = true;
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.09, 3.2, 6, 1, true), fxM(0xffb060, 0.5)); tr.geometry.rotateX(Math.PI / 2); tr.geometry.translate(0, 0, -1.8); m.add(tr); m.visible = false; m.frustumCulled = false; scene.add(m); pool.push({ m, v: new V3(), live: false, mine: false, from: null, life: 0 }); }
+      const flashes = []; for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), fxM(0xffe2a0, 0)); f.visible = false; f.frustumCulled = false; scene.add(f); flashes.push({ f, t: 9 }); }
+      const bursts = []; for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), fxM(0xffa040, 0)); const d = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: 0x6a5a48, transparent: true, opacity: 0, depthWrite: false })); d.material.userData.noAutoTex = true;
+        b.visible = d.visible = false; b.frustumCulled = d.frustumCulled = false; scene.add(b, d); bursts.push({ b, d, t: 9 }); }
+      const smokeG = new THREE.SphereGeometry(1, 16, 12), smokes = [];
+      const _a = new V3(), _b = new V3(), _d = new V3(), _q = new THREE.Quaternion();
+      const yawOf = (o) => { o.getWorldDirection(_d); return Math.atan2(_d.x, _d.z); };
+      const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+      // turn the turret toward a point at its traverse rate; returns how far off it still is
+      const lay = (t, x, z, dt, rate) => { const T = t.userData.turret; t.getWorldPosition(_a); const want = wrap(Math.atan2(x - _a.x, z - _a.z) - yawOf(t)), err = wrap(want - T.rotation.y);
+        T.rotation.y = wrap(T.rotation.y + Math.max(-rate * dt, Math.min(rate * dt, err))); return Math.abs(err); };
+      const muzzle = (t, out) => { const gun = t.userData.gun; gun.updateWorldMatrix(true, false); return out.set(0, 0, t.userData.muzzleZ || 5.2).applyMatrix4(gun.matrixWorld); };
+      const fire = (t, tx, ty, tz, mine, from) => { const s = pool.find(s => !s.live) || pool[0]; muzzle(t, _a); _b.set(tx, ty, tz).sub(_a); const dist = Math.max(4, _b.length()), T = dist / SPD;
+        s.v.copy(_b).multiplyScalar(1 / T); s.v.y += 0.5 * G * T; s.m.position.copy(_a); s.m.visible = true; s.live = true; s.mine = mine; s.from = from || null; s.life = T + 1.5;
+        const fl = flashes.find(f => f.t > 0.2) || flashes[0]; fl.f.position.copy(_a); fl.f.visible = true; fl.t = 0;
+        t.userData.gun.userData.rec = 1; t.userData.rock = 1; sfx('attack'); if (mine) shakeT = Math.max(shakeT, 0.25); };
+      const burst = (x, y, z, mine, from) => { const bu = bursts.find(b => b.t > 0.9) || bursts[0]; bu.b.position.set(x, y + 0.6, z); bu.d.position.set(x, y + 0.4, z); bu.b.visible = bu.d.visible = true; bu.t = 0; sfx('hit');
+        const pp = playerObj.position, dp = Math.hypot(pp.x - x, pp.z - z); if (dp < 40) shakeT = Math.max(shakeT, 0.45 * (1 - dp / 40));
+        if (mine) { for (const f of foes) { if (f.n.dead || f.n.dormant) continue; const o = f.n.obj.position, d = Math.hypot(o.x - x, o.z - z); if (d < 4.2) { dmgEnemy(f.n, d < 2.6 ? 2 : 1); window.__tankHits = (window.__tankHits || 0) + 1; } }
+          for (const n of npcs) { if (n.dead || n.dormant || !(n.behavior === 'hostile' || n.behavior === 'guard') || foes.some(f => f.n === n)) continue; const o = n.obj.position; if (Math.hypot(o.x - x, o.z - z) < 4.5) dmgEnemy(n, 3); } }
+        else if (dp < 3.0 && !won && !lost) playerHit(1, from, 'hit by a tank shell'); };
+      const wreckIt = (f) => { f.wreck = true; const t = f.t; try { scene.attach(t); } catch (e) {} const T = t.userData.turret; T.rotation.z = 0.1; T.rotation.x = -0.06; T.position.y += 0.12; t.userData.gun.rotation.x = 0.16;
+        t.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.color && !o.material.transparent) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.1); if (o.material.emissive) o.material.emissive.setScalar(0); o.material.roughness = 1; } });
+        t.getWorldPosition(_a); const fl = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 8), fxM(0xff7a20, 0.85)); fl.position.set(_a.x, _a.y + 3.0, _a.z); fl.renderOrder = 5; fl.frustumCulled = false; scene.add(fl);
+        for (let k = 0; k < 8; k++) { const sm = new THREE.Mesh(smokeG, new THREE.MeshBasicMaterial({ color: 0x14120f, transparent: true, opacity: 0.4, depthWrite: false })); sm.material.userData.noAutoTex = true; sm.frustumCulled = false; scene.add(sm); smokes.push({ sm, x: _a.x, y: _a.y + 2.6, z: _a.z, ph: k / 8, fl: k ? null : fl }); }
+        burst(_a.x, _a.y + 1.0, _a.z, false, null); };
+      let cd = 0;
+      window.__tankFire = heroTank ? () => { if (cd > 0 || won || lost) return false; cd = 1.5;
+        // at whatever the gun is laid on; with nothing in range, at the ground sixty metres down the barrel
+        const pp = playerObj.position; let best = null, bd = 95; for (const n of npcs) { if (n.dead || n.dormant || !(n.behavior === 'hostile' || n.behavior === 'guard')) continue; const d = Math.hypot(n.obj.position.x - pp.x, n.obj.position.z - pp.z); if (d < bd) { bd = d; best = n; } }
+        const yw = yawOf(heroTank) + heroTank.userData.turret.rotation.y;
+        if (best) { const o = best.obj.position, off = Math.abs(wrap(Math.atan2(o.x - pp.x, o.z - pp.z) - yw));
+          if (off < 0.12) fire(heroTank, o.x, o.y + 1.2, o.z, true, null); else { const r = bd; fire(heroTank, pp.x + Math.sin(yw) * r, hAt(pp.x + Math.sin(yw) * r, pp.z + Math.cos(yw) * r), pp.z + Math.cos(yw) * r, true, null); } }
+        else { const r = 60; fire(heroTank, pp.x + Math.sin(yw) * r, hAt(pp.x + Math.sin(yw) * r, pp.z + Math.cos(yw) * r), pp.z + Math.cos(yw) * r, true, null); }
+        window.__tankShots = (window.__tankShots || 0) + 1; return true; } : null;
+      window.__tank = { hero: heroTank, foes, pool, smokes };
+      window.__tankTick = (dt) => { cd = Math.max(0, cd - dt); const pp = playerObj.position;
+        // the hero's turret follows the nearest enemy; with none near it comes back to the bow
+        if (heroTank) { let best = null, bd = 95; for (const n of npcs) { if (n.dead || n.dormant || !(n.behavior === 'hostile' || n.behavior === 'guard')) continue; const d = Math.hypot(n.obj.position.x - pp.x, n.obj.position.z - pp.z); if (d < bd) { bd = d; best = n; } }
+          if (best) lay(heroTank, best.obj.position.x, best.obj.position.z, dt, 1.5); else { const T = heroTank.userData.turret; T.rotation.y += Math.max(-dt, Math.min(dt, -T.rotation.y)); } }
+        for (const f of foes) { const n = f.n; if (n.dead) { if (!f.wreck) wreckIt(f); continue; } if (n.dormant || won || lost) continue;
+          const o = n.obj.position, d = Math.hypot(o.x - pp.x, o.z - pp.z);
+          if (f.base === undefined || f.base === null) f.base = n.speed;
+          n.speed = d < 24 ? 0.001 : d < 34 ? f.base * 0.4 : f.base;                         // it stands off and shoots; it does not ram
+          if (d < 85) { const err = lay(f.t, pp.x, pp.z, dt, 0.7); f.cd -= dt;
+            if (f.cd <= 0 && err < 0.06 && d > 6) { f.cd = 4.2 + Math.random() * 2.2; const sp = 4 + d * 0.12, a = Math.random() * 6.28;   // not every round is on the mark
+              fire(f.t, pp.x + Math.cos(a) * sp * Math.random(), pp.y + 0.8, pp.z + Math.sin(a) * sp * Math.random(), false, n); } } }
+        for (const t of [heroTank, ...foes.map(f => f.wreck ? null : f.t)]) { if (!t) continue; const gun = t.userData.gun;
+          if (gun.userData.rec > 0) { gun.userData.rec = Math.max(0, gun.userData.rec - dt * 2.2); gun.position.z = 2.1 - 0.55 * Math.sin(Math.min(1, gun.userData.rec) * Math.PI) * gun.userData.rec; }
+          if (t.userData.rock > 0) { t.userData.rock = Math.max(0, t.userData.rock - dt * 2.5); t.userData.turret.rotation.x = -0.035 * Math.sin(t.userData.rock * Math.PI) * t.userData.rock; } }
+        for (const s of pool) { if (!s.live) continue; s.life -= dt; s.v.y -= G * dt; _a.copy(s.m.position); s.m.position.addScaledVector(s.v, dt); _b.copy(s.m.position).add(s.v); s.m.lookAt(_b);
+          const p = s.m.position, gy = hAt(p.x, p.z); let hit = p.y <= gy + 0.15 || s.life <= 0;
+          if (!hit && s.mine) for (const f of foes) { if (f.n.dead || f.n.dormant) continue; const o = f.n.obj.position; if (Math.hypot(o.x - p.x, o.z - p.z) < 2.6 && p.y < o.y + 3.0) { hit = true; break; } }
+          if (!hit && !s.mine && Math.hypot(pp.x - p.x, pp.z - p.z) < 2.4 && p.y < pp.y + 3.0) hit = true;
+          if (hit) { s.live = false; s.m.visible = false; burst(p.x, Math.max(gy, p.y - 0.5), p.z, s.mine, s.from); } }
+        for (const fl of flashes) { if (fl.t > 0.2) { fl.f.visible = false; continue; } fl.t += dt; const k = fl.t / 0.2; fl.f.scale.setScalar(0.5 + k * 1.8); fl.f.material.opacity = (1 - k) * 0.95; }
+        for (const bu of bursts) { if (bu.t > 0.9) { bu.b.visible = bu.d.visible = false; continue; } bu.t += dt; const k = bu.t / 0.9, kb = Math.min(1, bu.t / 0.35);
+          bu.b.scale.setScalar(0.6 + kb * 3.6); bu.b.material.opacity = (1 - kb) * 0.95; bu.d.scale.set(1.5 + k * 4.5, 1.0 + k * 5.5, 1.5 + k * 4.5); bu.d.material.opacity = (1 - k) * 0.55; }
+        const now = performance.now() / 1000;
+        for (const w of smokes) { const k = (now * 0.22 + w.ph) % 1; w.sm.position.set(w.x + Math.sin(k * 5 + w.ph * 9) * 0.5 + k * 1.6, w.y + k * 9, w.z + Math.cos(k * 4 + w.ph * 7) * 0.5); w.sm.scale.set(0.6 + k * 2.2, 0.8 + k * 2.6, 0.6 + k * 2.2); w.sm.material.opacity = 0.6 * (1 - k) * Math.min(1, k * 8);
+          if (w.fl) { w.fl.scale.set(1 + 0.25 * Math.sin(now * 17), 1.2 + 0.4 * Math.sin(now * 23 + 1), 1 + 0.25 * Math.cos(now * 19)); } } };
+    } }
   function doAttack() {
+    if (window.__tankFire) { window.__tankFire(); return; }                 // a tank's F is its gun
     if (window.__carried) { letGo(true); return; }     // a thing in hand is thrown, not swung
     if (window.__canThrow && window.__canThrow()) return;   // (2026-10-27) at the can alley's counter, F throws a ball
     if (ATTACK === 'none' || atkCd > 0 || won || lost) return;
@@ -33564,7 +33641,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
   if (DRIVE) {                                   // driving instructions in the HUD
     const hint = document.querySelector('#hud .hint');
     if (hint) {
-      hint.textContent = RAIL ? 'W open the regulator · S brake · the line does the steering' : LOGRIDE ? 'W pole on · S check the log · A/D work across the river · Shift drive hard' : RIDE === 'rowboat' ? 'W pull · S back water · A/D turn her · Shift pull hard' : RIDE === 'paperboat' ? 'The rain carries you · W a push · S hold back · A/D steer past what floats' : 'W throttle · S brake/reverse · A/D steer · Shift boost'
+      hint.textContent = RAIL ? 'W open the regulator · S brake · the line does the steering' : LOGRIDE ? 'W pole on · S check the log · A/D work across the river · Shift drive hard' : RIDE === 'rowboat' ? 'W pull · S back water · A/D turn her · Shift pull hard' : RIDE === 'paperboat' ? 'The rain carries you · W a push · S hold back · A/D steer past what floats' : (SPEC.player.car_params && SPEC.player.car_params.type === 'tank') ? 'W throttle · S reverse · A/D steer · F fire the gun (the turret lays itself)' : 'W throttle · S brake/reverse · A/D steer · Shift boost'
         + ((SPEC.objectives || []).some(o => o.kind === 'race')
            ? ': follow the orange gates to the checkered finish' : '');
     }
@@ -36198,6 +36275,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (window.__goalBeam && playerObj) { const b = window.__goalBeam, d = Math.hypot(b.position.x - playerObj.position.x, b.position.z - playerObj.position.z);
         b.material.opacity = 0.12 * Math.min(1, Math.max(0, (d - 18) / 30)); b.visible = b.material.opacity > 0.005; }
       if (window.__heliTick) window.__heliTick(dt);
+      if (window.__tankTick) window.__tankTick(dt);
       for (const n of npcs) if (n.spectral && !n.dead) {          // a ghost hovers and flickers
         const tt = performance.now() / 1000;
         n.obj.position.y += 0.45 + Math.sin(tt * 2.1 + n.phase) * 0.12;
