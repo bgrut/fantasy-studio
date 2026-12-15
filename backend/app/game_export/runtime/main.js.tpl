@@ -1343,7 +1343,7 @@ async function main() {
                                          FLORA && FLORA.outer ? Math.max(1000, FLORA.R * 1.25) : 1000);
   } else {
     const oa = innerWidth / innerHeight;
-    const os = VIEW === 'side' ? SIDE_OS : 16;      // world units of half-height on screen
+    const os = VIEW === 'side' ? SIDE_OS : (SPEC.world.sky === 'space' ? 16 : SPEC.style === 'pixel' ? 7 : 10.5);      // world units of half-height on screen
     // SIDE_NEAR: a platformer's camera stands at z=42 and draws nothing in
     // front of z=3 (the ground there is a cut face, see the islands)
     const SIDE_NEAR = VIEW === 'side' && SPEC.world && SPEC.world.platforms ? 42 - 3.2 : 0.1;
@@ -15220,8 +15220,8 @@ async function main() {
         const _pvVar = _pvK ? (/\bschool\b/i.test(ent.name + ' ' + SPEC.prompt) ? 'school' : /double[- ]deck|\blondon\b/i.test(ent.name + ' ' + SPEC.prompt) ? 'double' : /\b(police|cops?)\b/i.test(ent.name) ? 'police'
           : (_pvK === 'tank' && /\b(desert|dunes?|sahara|sand\w*)\b/i.test(String(SPEC.prompt || ''))) ? 'desert'
           : /\b(army|military|war|soldiers?|gunships?|attack|enemy|battle\w*|navy|naval)\b/i.test(ent.name + ' ' + SPEC.prompt) ? (_pvK === 'submarine' ? 'navy' : 'military') : undefined) : undefined;
-        const _pvPaint = _pvK && { bicycle: [0x1f6fb5, 0xc8281e, 0x2a8a4a, 0xe8a020, 0x6a3a9a], bus: [undefined, 0xc4161c, 0x2a8a4a, 0xe86a1a], rocket: [0xcf2a1c, 0x1f5fa8, 0xe8a020], submarine: [undefined, 0xe8641a, 0xd8d8d0] }[_pvK];
-        const inst = _procV ? __buildVehicle(_pvK, { variant: _pvVar, paint: _pvPaint ? _pvPaint[(npcs.length + 1) % _pvPaint.length] : undefined, seed: (SPEC.seed || 1) + npcs.length * 7,
+        const _pvPaint = _pvK && { bicycle: [0x1f6fb5, 0xc8281e, 0x2a8a4a, 0xe8a020, 0x6a3a9a], bus: [undefined, 0xc4161c, 0x2a8a4a, 0xe86a1a], rocket: [0xcf2a1c, 0x1f5fa8, 0xe8a020], tractor: [undefined, 0x2a7a3a, 0x1f5fa8], submarine: [undefined, 0xe8641a, 0xd8d8d0] }[_pvK];
+        const inst = _procV ? __buildVehicle(_pvK, { variant: _pvVar, armed: (_pvK === 'helicopter' || _pvK === 'submarine') ? (ent.behavior === 'hostile' || ent.behavior === 'guard' ? true : undefined) : undefined, paint: _pvPaint ? _pvPaint[(npcs.length + 1) % _pvPaint.length] : undefined, seed: (SPEC.seed || 1) + npcs.length * 7,
                                                    shirt: [0x2a8a4a, 0xe8c020, 0x2060c0, 0xf0f0ec, 0x8a2a9a][npcs.length % 5],
                                                    running: ent.behavior !== 'static', flying: ent.behavior !== 'static' && /^(helicopter|ufo|rocket)$/.test(_pvK), upright: ent.behavior === 'static' })
                    : _kartNpc ? (SPEC.player.car_params.type === 'soapbox' ? makeSoapbox(null, npcs.length + 1) : makeKart(null, npcs.length + 1))
@@ -28592,7 +28592,8 @@ async function main() {
     // (2026-12-15) a bicycle, bus, tank, helicopter, rocket, saucer or submarine is built by proc/vehicles.js,
     // nose along +Z; the hero's forward is the model's -Z, so it takes the half turn the motorbike takes
     if (cp && cp.proc) { const _fl = (SPEC.player.mode || 'walk') === 'fly';
-      const v = __buildVehicle(cp.type, { paint: cp.paint, variant: cp.variant, running: true, flying: _fl, seed: SPEC.seed || 1 });
+      const _arm = (cp.type === 'helicopter' || cp.type === 'submarine') ? (cp.armed !== undefined && cp.armed !== null ? !!cp.armed : undefined) : undefined;
+      const v = __buildVehicle(cp.type, { paint: cp.paint, variant: cp.variant, armed: _arm, running: true, flying: _fl, seed: SPEC.seed || 1 });
       const wrap = new THREE.Group(); wrap.add(v); v.rotation.y = Math.PI; wrap.userData.procVehicle = cp.type; wrap.userData.fx = v.userData.fx || []; return wrap; }
     if (cp && cp.type === 'minecart') return makeMineCart(cp);
     if (cp && cp.type === 'motorbike') return makeMotorbike(cp);
@@ -30977,7 +30978,7 @@ async function main() {
       const flashes = []; for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), fxM(0xffe2a0, 0)); f.visible = false; f.frustumCulled = false; scene.add(f); flashes.push({ f, t: 9 }); }
       const bursts = []; for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), fxM(0xffa040, 0)); const d = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: 0x6a5a48, transparent: true, opacity: 0, depthWrite: false })); d.material.userData.noAutoTex = true;
         b.visible = d.visible = false; b.frustumCulled = d.frustumCulled = false; scene.add(b, d); bursts.push({ b, d, t: 9 }); }
-      const smokeG = new THREE.SphereGeometry(1, 16, 12), smokes = [];
+      const smokes = [], smokeT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();   // (2026-12-15) smoke with a soft edge, not a ball
       const _a = new V3(), _b = new V3(), _d = new V3(), _q = new THREE.Quaternion();
       const yawOf = (o) => { o.getWorldDirection(_d); return Math.atan2(_d.x, _d.z); };
       const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
@@ -30997,7 +30998,7 @@ async function main() {
       const wreckIt = (f) => { f.wreck = true; const t = f.t; try { scene.attach(t); } catch (e) {} const T = t.userData.turret; T.rotation.z = 0.1; T.rotation.x = -0.06; T.position.y += 0.12; t.userData.gun.rotation.x = 0.16;
         t.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.color && !o.material.transparent) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.1); if (o.material.emissive) o.material.emissive.setScalar(0); o.material.roughness = 1; } });
         t.getWorldPosition(_a); const fl = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 8), fxM(0xff7a20, 0.85)); fl.position.set(_a.x, _a.y + 3.0, _a.z); fl.renderOrder = 5; fl.frustumCulled = false; scene.add(fl);
-        for (let k = 0; k < 8; k++) { const sm = new THREE.Mesh(smokeG, new THREE.MeshBasicMaterial({ color: 0x14120f, transparent: true, opacity: 0.4, depthWrite: false })); sm.material.userData.noAutoTex = true; sm.frustumCulled = false; scene.add(sm); smokes.push({ sm, x: _a.x, y: _a.y + 2.6, z: _a.z, ph: k / 8, fl: k ? null : fl }); }
+        for (let k = 0; k < 14; k++) { const sm = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeT, color: k % 3 ? 0x1c1916 : 0x3a332c, transparent: true, opacity: 0.4, depthWrite: false })); sm.frustumCulled = false; scene.add(sm); smokes.push({ sm, x: _a.x, y: _a.y + 2.6, z: _a.z, ph: k / 14, fl: k ? null : fl }); }
         burst(_a.x, _a.y + 1.0, _a.z, false, null); };
       let cd = 0;
       window.__tankFire = heroTank ? () => { if (cd > 0 || won || lost) return false; cd = 1.5;
@@ -31032,11 +31033,121 @@ async function main() {
         for (const bu of bursts) { if (bu.t > 0.9) { bu.b.visible = bu.d.visible = false; continue; } bu.t += dt; const k = bu.t / 0.9, kb = Math.min(1, bu.t / 0.35);
           bu.b.scale.setScalar(0.6 + kb * 3.6); bu.b.material.opacity = (1 - kb) * 0.95; bu.d.scale.set(1.5 + k * 4.5, 1.0 + k * 5.5, 1.5 + k * 4.5); bu.d.material.opacity = (1 - k) * 0.55; }
         const now = performance.now() / 1000;
-        for (const w of smokes) { const k = (now * 0.22 + w.ph) % 1; w.sm.position.set(w.x + Math.sin(k * 5 + w.ph * 9) * 0.5 + k * 1.6, w.y + k * 9, w.z + Math.cos(k * 4 + w.ph * 7) * 0.5); w.sm.scale.set(0.6 + k * 2.2, 0.8 + k * 2.6, 0.6 + k * 2.2); w.sm.material.opacity = 0.6 * (1 - k) * Math.min(1, k * 8);
+        for (const w of smokes) { const k = (now * 0.22 + w.ph) % 1; w.sm.position.set(w.x + Math.sin(k * 5 + w.ph * 9) * 0.5 + k * 1.6, w.y + k * 9, w.z + Math.cos(k * 4 + w.ph * 7) * 0.5); w.sm.scale.set((0.6 + k * 2.4) * 2.5, (0.8 + k * 2.8) * 2.5, 1); w.sm.material.opacity = 0.7 * (1 - k) * Math.min(1, k * 8);
           if (w.fl) { w.fl.scale.set(1 + 0.25 * Math.sin(now * 17), 1.2 + 0.4 * Math.sin(now * 23 + 1), 1 + 0.25 * Math.cos(now * 19)); } } };
     } }
+  // GUNSHIPS AND SUBMARINES SHOOT (2026-12-15). A helicopter or a submarine the hero flies had no weapon, so
+  // "a gunship destroys three tanks" and "a submarine hunts three submarines" could not be won. F now fires a
+  // rocket from the pods on the stub wings, or a torpedo from the tubes under the bow, left and right in turn.
+  // Either one steers a little toward what is ahead of the nose; a rocket trails smoke and bursts in fire, a
+  // torpedo trails bubbles and bursts in a white cloud of them. An enemy helicopter stands off and fires its own
+  // rockets, an enemy submarine its own torpedoes, slow enough to turn away from. A helicopter shot down spins
+  // into the ground and burns there; a submarine holed sinks to the bed, rolling, streaming air.
+  { const _pvIn = (o, k) => { let t = null; if (o) o.traverse(c => { if (!t && c.userData && c.userData.procVehicle === k && (c.userData.pods || c.userData.tubes)) t = c; }); return t; };
+    const _hk = SPEC.player.car_params && SPEC.player.car_params.proc ? SPEC.player.car_params.type : null;
+    const heroV = (_hk === 'helicopter' || _hk === 'submarine') ? _pvIn(playerObj, _hk) : null;
+    const isFoe = (n) => n.behavior === 'hostile' || n.behavior === 'guard';
+    const foes = npcs.filter(n => isFoe(n) && (_pvIn(n.obj, 'helicopter') || _pvIn(n.obj, 'submarine'))).map((n, i) => { const v = _pvIn(n.obj, 'helicopter') || _pvIn(n.obj, 'submarine');
+      return { n, v, sub: !!v.userData.tubes, cd: 2.2 + i * 1.6, base: n.speed, down: 0, side: 0 }; });
+    if (heroV || foes.length) {
+      const V3 = THREE.Vector3, _a = new V3(), _b = new V3(), _c = new V3();
+      const mk = (geo, c, op, add) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, transparent: op < 1, opacity: op, depthWrite: op >= 1, toneMapped: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); m.material.userData.noAutoTex = true; m.visible = false; m.frustumCulled = false; m.castShadow = false; scene.add(m); return m; };
+      // rockets and torpedoes: a body along +Z with what drives it behind
+      const rkG = new THREE.CylinderGeometry(0.06, 0.06, 1.1, 10); rkG.rotateX(Math.PI / 2); const rkN = new THREE.ConeGeometry(0.06, 0.22, 10); rkN.rotateX(Math.PI / 2); rkN.translate(0, 0, 0.66);
+      const flG = new THREE.ConeGeometry(0.11, 1.3, 8, 1, true); flG.rotateX(-Math.PI / 2); flG.translate(0, 0, -1.2);
+      const tpG = new THREE.CapsuleGeometry(0.15, 1.7, 4, 12); tpG.rotateX(Math.PI / 2); const tpN = new THREE.SphereGeometry(0.155, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2); tpN.rotateX(Math.PI / 2); tpN.translate(0, 0, 0.85);
+      const tpF = new THREE.BoxGeometry(0.5, 0.02, 0.22); tpF.translate(0, 0, -0.85);
+      const pool = []; for (let i = 0; i < 12; i++) { const air = i < 7; const g = new THREE.Group(); g.visible = false; scene.add(g);
+        const body = new THREE.Mesh(air ? rkG : tpG, new THREE.MeshStandardMaterial({ color: air ? 0x4a5046 : 0xb9bec2, roughness: 0.45, metalness: 0.5 })); body.material.userData.noAutoTex = true; body.frustumCulled = false; g.add(body);
+        const nose = new THREE.Mesh(air ? rkN : tpN, new THREE.MeshStandardMaterial({ color: air ? 0xd8d2c0 : 0xc8501e, roughness: 0.5 })); nose.material.userData.noAutoTex = true; nose.frustumCulled = false; g.add(nose);
+        if (air) { const f = new THREE.Mesh(flG, new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending })); f.material.userData.noAutoTex = true; f.frustumCulled = false; g.add(f); }
+        else for (const r of [0, Math.PI / 2]) { const f = new THREE.Mesh(tpF, body.material); f.rotation.z = r; f.frustumCulled = false; g.add(f); }
+        pool.push({ g, air, d: new V3(0, 0, 1), spd: 0, tgt: null, turn: 0, live: false, mine: false, from: null, life: 0, puffT: 0 }); }
+      // one pool of round puffs serves the smoke of a rocket, the bubbles of a torpedo and the wreck's column
+      const puffs = []; let puffI = 0;
+      // soft-edged smoke and round bubbles with a bright rim: two small textures drawn here
+      const _tex = (bub) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        if (bub) { gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(0.62, 'rgba(255,255,255,0.18)'); gr.addColorStop(0.84, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.95, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+        else { gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+        x.fillStyle = gr; x.fillRect(0, 0, 64, 64); if (bub) { x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.arc(22, 21, 4, 0, 6.3); x.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+      const smokeT = _tex(false), bubT = _tex(true);
+      for (let i = 0; i < 260; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeT, color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, fog: true })); sp.visible = false; sp.frustumCulled = false; scene.add(sp); puffs.push({ m: sp, t: 9, life: 1, r0: 0.1, r1: 0.5, up: 0, op: 0.4 }); }
+      const puff = (x, y, z, c, r0, r1, life, up, op) => { const q = puffs[puffI = (puffI + 1) % puffs.length]; q.m.position.set(x, y, z); q.m.material.color.setHex(c); { const bub = c === 0xeaf9ff || c === 0xe8f8ff, mp = bub ? bubT : smokeT; if (q.m.material.map !== mp) { q.m.material.map = mp; q.m.material.needsUpdate = true; } q.k = bub ? 2.0 : 2.6; } q.m.visible = true; q.t = 0; q.life = life; q.r0 = r0; q.r1 = r1; q.up = up; q.op = op; };
+      const balls = []; for (let i = 0; i < 5; i++) balls.push({ f: mk(new THREE.SphereGeometry(1, 16, 12), 0xffa040, 0, true), t: 9, wet: false });
+      const flashes = []; for (let i = 0; i < 3; i++) flashes.push({ f: mk(new THREE.SphereGeometry(1, 10, 8), 0xffe2a0, 0, true), t: 9 });
+      const _deep = !!(FLORA && FLORA.biome && FLORA.biome.underwater) || (SWIM && !BUOYANT);   // the whole world is under water: there is no surface to break
+      const under = (y) => _deep || (WATER_Y !== null && WATER_Y !== undefined && y < WATER_Y);
+      const centre = (n, out) => { out.copy(n.obj.position); out.y += n.fly ? 1.6 : 1.3; return out; };
+      const launch = (v, key, tx, ty, tz, mine, from, tgt, spd, turn) => { const air = !v.userData.tubes; const s = pool.find(s => !s.live && s.air === air) || pool.find(s => s.air === air);
+        const ms = v.userData[key], side = (v.userData._side = ((v.userData._side || 0) + 1) % ms.length); v.updateWorldMatrix(true, false); _a.copy(ms[side]).applyMatrix4(v.matrixWorld);
+        s.g.position.copy(_a); s.d.set(tx, ty, tz).sub(_a).normalize(); s.spd = spd; s.turn = turn; s.tgt = tgt || null; s.live = true; s.mine = mine; s.from = from || null; s.life = air ? 3.2 : 9; s.puffT = 0; s.g.visible = true;
+        _b.copy(_a).add(s.d); s.g.lookAt(_b);
+        const fl = flashes.find(f => f.t > 0.18) || flashes[0]; fl.f.position.copy(_a); fl.f.material.color.setHex(air ? 0xffe2a0 : 0xd8f4ff); fl.f.visible = true; fl.t = 0; fl.k = air ? 1 : 0.7;
+        if (!air) for (let k = 0; k < 6; k++) puff(_a.x + (Math.random() - 0.5) * 0.5, _a.y + (Math.random() - 0.5) * 0.4, _a.z + (Math.random() - 0.5) * 0.5, 0xe8f8ff, 0.08, 0.3, 1.4, 1.6, 0.5);
+        sfx('attack'); if (mine) shakeT = Math.max(shakeT, air ? 0.12 : 0.08); };
+      const burst = (x, y, z, s) => { const wet = under(y) || !!(s && s.air === false); const bu = balls.find(b => b.t > 0.8) || balls[0]; bu.f.position.set(x, y, z); bu.f.material.color.setHex(wet ? 0xcfefff : 0xffa040); bu.f.visible = true; bu.t = 0; bu.wet = wet; sfx('hit');
+        const pp = playerObj.position, dp = Math.hypot(pp.x - x, pp.y + 1.2 - y, pp.z - z); if (dp < 45) shakeT = Math.max(shakeT, 0.4 * (1 - dp / 45));
+        for (let k = 0; k < (wet ? 14 : 7); k++) { const a = Math.random() * 6.28, r = Math.random() * 1.6; if (wet) puff(x + Math.cos(a) * r, y + (Math.random() - 0.3) * 1.5, z + Math.sin(a) * r, 0xeaf9ff, 0.12, 0.5 + Math.random() * 0.5, 1.6 + Math.random(), 2.4, 0.55);
+          else puff(x + Math.cos(a) * r, y + 0.4 + Math.random() * 1.2, z + Math.sin(a) * r, k % 2 ? 0x2a2622 : 0x5a5048, 0.6, 2.2 + Math.random() * 1.2, 1.5 + Math.random(), 1.6, 0.5); }
+        if (s && s.mine && !s.fx) { for (const n of npcs) { if (n.dead || n.dormant || !isFoe(n)) continue; const d = centre(n, _c).distanceTo(_b.set(x, y, z)); if (d < 5.5) { dmgEnemy(n, d < 3.0 ? (s.air ? 3 : 4) : 1); window.__ordHits = (window.__ordHits || 0) + 1; } } }
+        else if (s && !s.fx && dp < 3.4 && !won && !lost) playerHit(1, s.from, s.air ? 'hit by a rocket' : 'hit by a torpedo'); };
+      const yawOf = () => { let y = 0; try { y = modelYaw; } catch (e) {} return y; };
+      let cd = 0;
+      const pick = () => { const pp = playerObj.position, yw = yawOf(), sub = !!heroV.userData.tubes, R = sub ? 85 : 125, cone = sub ? 0.9 : 0.62; let best = null, bs = 1e9;
+        for (const n of npcs) { if (n.dead || n.dormant || !isFoe(n)) continue; const o = n.obj.position, d = Math.hypot(o.x - pp.x, o.z - pp.z); if (d > R || d < 3) continue;
+          let off = Math.atan2(o.x - pp.x, o.z - pp.z) - yw; while (off > Math.PI) off -= Math.PI * 2; while (off < -Math.PI) off += Math.PI * 2; off = Math.abs(off); if (off > cone) continue; const sc = d * (1 + off * 2); if (sc < bs) { bs = sc; best = n; } }
+        return best; };
+      window.__ordFire = heroV ? () => { if (cd > 0 || won || lost) return false; const sub = !!heroV.userData.tubes; cd = sub ? 1.1 : 0.55;
+        const pp = playerObj.position, yw = yawOf(), tg = pick(), r = sub ? 40 : 70, ax = pp.x + Math.sin(yw) * r, az = pp.z + Math.cos(yw) * r;
+        if (tg) { centre(tg, _c); launch(heroV, sub ? 'tubes' : 'pods', _c.x, _c.y, _c.z, true, null, tg, sub ? 21 : 78, sub ? 1.5 : 1.1); }
+        else launch(heroV, sub ? 'tubes' : 'pods', ax, sub ? pp.y + 0.6 : Math.min(pp.y + 0.6, hAt(ax, az) + 0.5), az, true, null, null, sub ? 21 : 78, 0);
+        window.__ordShots = (window.__ordShots || 0) + 1; return true; } : null;
+      window.__ord = { hero: heroV, foes, pool, puffs, pick };
+      const blacken = (v, k) => v.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.color && !o.material.transparent) { o.material = o.material.clone(); o.material.color.multiplyScalar(k); if (o.material.emissive) o.material.emissive.setScalar(0); o.material.roughness = 1; } });
+      window.__ordTick = (dt) => { cd = Math.max(0, cd - dt); const pp = playerObj.position, now = performance.now() / 1000;
+        for (const f of foes) { const n = f.n, v = f.v;
+          if (n.dead) {   // shot down, or holed: it goes down where it was hit
+            if (!f.down) { f.down = 1; try { scene.attach(v); } catch (e) {} v.userData.running = false; f.vy = 0; f.spin = (Math.random() < 0.5 ? -1 : 1) * (f.sub ? 0.25 : 2.6); f.t = 0; if (!f.sub) blacken(v, 0.35); burst(v.position.x, v.position.y + 1.5, v.position.z, f.sub ? { air: false, fx: true } : null); }
+            if (f.down === 1) { f.t += dt; const gy = hAt(v.position.x, v.position.z);
+              if (f.sub) { v.position.y -= dt * 1.5; v.rotation.z = Math.min(0.6, v.rotation.z + dt * 0.12); v.rotation.x = Math.max(-0.28, v.rotation.x - dt * 0.06); v.rotation.y += f.spin * dt * 0.3;
+                f.pT = (f.pT || 0) - dt; if (f.pT <= 0) { f.pT = 0.07; puff(v.position.x + (Math.random() - 0.5) * 2.5, v.position.y + 2.2, v.position.z + (Math.random() - 0.5) * 2.5, 0xeaf9ff, 0.06, 0.22 + Math.random() * 0.3, 2.6, 2.6, 0.55); }
+                if (v.position.y <= gy - 0.5) { v.position.y = gy - 0.5; f.down = 2; f.t = 0; } }
+              else { f.vy -= 9.8 * dt * 0.8; v.position.y += f.vy * dt; v.rotation.y += f.spin * dt; v.rotation.z = Math.min(0.5, v.rotation.z + dt * 0.3); v.rotation.x = Math.min(0.35, v.rotation.x + dt * 0.25);
+                f.pT = (f.pT || 0) - dt; if (f.pT <= 0) { f.pT = 0.05; puff(v.position.x, v.position.y + 2.5, v.position.z, 0x1a1714, 0.5, 1.8, 1.6, 1.0, 0.55); }
+                if (v.position.y <= gy - 0.3) { v.position.y = gy - 0.3; f.down = 2; f.t = 0; blacken(v, 0.3); burst(v.position.x, gy + 1.2, v.position.z, null); if (v.userData.rotor) v.userData.rotor.rotation.z = 0.25; } } }
+            else if (f.down === 2) { f.pT = (f.pT || 0) - dt; if (f.pT <= 0) { f.pT = f.sub ? 0.35 : 0.22; if (f.sub) puff(v.position.x + (Math.random() - 0.5) * 1.5, v.position.y + 2.5, v.position.z + (Math.random() - 0.5) * 1.5, 0xeaf9ff, 0.05, 0.2 + Math.random() * 0.2, 4.5, 2.4, 0.5);
+                else puff(v.position.x + (Math.random() - 0.5), v.position.y + 2.2, v.position.z + (Math.random() - 0.5), 0x14120f, 0.6, 2.6 + Math.random(), 4.2, 2.4, 0.5); } }
+            continue; }
+          if (n.dormant || won || lost) continue;
+          const o = n.obj.position, d = Math.hypot(o.x - pp.x, o.z - pp.z), keep = f.sub ? 30 : 42;
+          if (f.base === undefined || f.base === null) f.base = n.speed;
+          n.speed = d < keep ? 0.001 : d < keep + 12 ? f.base * 0.45 : f.base;                                      // it holds its distance and shoots
+          if (d < keep + 2) { const want = Math.atan2(pp.x - o.x, pp.z - o.z); let e = want - n.yaw; while (e > Math.PI) e -= Math.PI * 2; while (e < -Math.PI) e += Math.PI * 2; n.yaw += Math.max(-dt * 1.2, Math.min(dt * 1.2, e)); n.obj.rotation.y = n.yaw; }
+          if (d < (f.sub ? 70 : 100)) { f.cd -= dt;
+            if (f.cd <= 0 && d > 8) { let e = Math.atan2(pp.x - o.x, pp.z - o.z) - n.yaw; while (e > Math.PI) e -= Math.PI * 2; while (e < -Math.PI) e += Math.PI * 2;
+              if (Math.abs(e) < 0.5) { f.cd = (f.sub ? 5.5 : 3.6) + Math.random() * 2.4; const sp = f.sub ? 1.5 : 3 + d * 0.07, a = Math.random() * 6.28, rr = sp * Math.random();
+                launch(v, f.sub ? 'tubes' : 'pods', pp.x + Math.cos(a) * rr, pp.y + 1.2 + (Math.random() - 0.5) * sp * 0.5, pp.z + Math.sin(a) * rr, false, n, null, f.sub ? 9.5 : 46, 0); if (f.sub) { const s = pool.filter(s => s.live && !s.mine && !s.air).pop(); if (s) { s.tgt = 'player'; s.turn = 0.38; } } } } } }
+        for (const s of pool) { if (!s.live) continue; s.life -= dt; const p = s.g.position;
+          if (s.tgt) { let ok = true; if (s.tgt === 'player') _c.set(pp.x, pp.y + 1.2, pp.z); else if (s.tgt.dead || s.tgt.dormant) ok = false; else centre(s.tgt, _c);
+            if (ok) { _b.copy(_c).sub(p).normalize(); const ang = Math.acos(Math.max(-1, Math.min(1, _b.dot(s.d)))); if (ang > 1e-3) s.d.lerp(_b, Math.min(1, s.turn * dt / ang)).normalize(); } else s.tgt = null; }
+          p.addScaledVector(s.d, s.spd * dt); _b.copy(p).add(s.d); s.g.lookAt(_b);
+          if (!s.air && !_deep && WATER_Y !== null && WATER_Y !== undefined && p.y > WATER_Y - 0.4) { p.y = WATER_Y - 0.4; if (s.d.y > 0) { s.d.y = 0; s.d.normalize(); } }   // a torpedo runs under the surface, not through it
+          if (s.air) { const st = s.spd * dt, nP = Math.max(1, Math.round(st / 0.7)); for (let k = 0; k < nP; k++) { const b = 1.2 + st * k / nP; puff(p.x - s.d.x * b, p.y - s.d.y * b, p.z - s.d.z * b, 0xcfcbc2, 0.3, 0.95, 0.75, 0.4, 0.3); } }
+          s.puffT -= dt; if (s.puffT <= 0) { s.puffT = 0.07; if (s.air) { /* its smoke is laid by distance above */ } else puff(p.x - s.d.x * 1.1 + (Math.random() - 0.5) * 0.2, p.y - s.d.y * 1.1, p.z - s.d.z * 1.1 + (Math.random() - 0.5) * 0.2, 0xeaf9ff, 0.05, 0.16 + Math.random() * 0.12, 1.8, 1.3, 0.55); }
+          const gy = hAt(p.x, p.z); if (!s.air && p.y < gy + 0.7) { p.y = gy + 0.7; if (s.d.y < 0) { s.d.y = 0; s.d.normalize(); } }   // a torpedo runs over the bed, it does not dig into it
+          let hit = (s.air && p.y <= gy + (s.life > 2.9 ? -0.6 : 0.2)) || s.life <= 0;   // just off the rail it clears the ground a low hover is over
+          if (!hit && s.mine) for (const n of npcs) { if (n.dead || n.dormant || !isFoe(n)) continue; if (centre(n, _c).distanceTo(p) < 2.6) { hit = true; break; } }
+          if (!hit && !s.mine && Math.hypot(pp.x - p.x, pp.y + 1.2 - p.y, pp.z - p.z) < 2.4) hit = true;
+          if (hit) { s.live = false; s.g.visible = false; burst(p.x, Math.max(gy + 0.3, p.y), p.z, s); } }
+        for (const q of puffs) { if (q.t > q.life) { if (q.m.visible) q.m.visible = false; continue; } q.t += dt; const k = q.t / q.life; q.m.position.y += q.up * dt; { const sc = (q.r0 + (q.r1 - q.r0) * Math.sqrt(k)) * (q.k || 2); q.m.scale.set(sc, sc, 1); } q.m.material.opacity = q.op * (1 - k) * Math.min(1, k * 10); }
+        for (const fl of flashes) { if (fl.t > 0.18) { fl.f.visible = false; continue; } fl.t += dt; const k = fl.t / 0.18; fl.f.scale.setScalar((0.3 + k * 1.1) * (fl.k || 1)); fl.f.material.opacity = (1 - k) * 0.9; }
+        for (const bu of balls) { if (bu.t > 0.8) { bu.f.visible = false; continue; } bu.t += dt; const kb = Math.min(1, bu.t / (bu.wet ? 0.6 : 0.32)); bu.f.scale.setScalar(0.6 + kb * (bu.wet ? 5.2 : 4.0)); bu.f.material.opacity = (1 - kb) * (bu.wet ? 0.6 : 0.95); } };
+      if (heroV) { const hint = document.querySelector('#hud .hint'); const add = heroV.userData.tubes ? ' · F fire a torpedo (it steers for what is ahead)' : ' · F fire a rocket (it steers for what is ahead)';
+        window.__ordHint = add; if (hint) hint.textContent = hint.textContent.replace(/ · F to (shoot|attack)/, '') + add; }
+    } }
   function doAttack() {
-    if (window.__tankFire) { window.__tankFire(); return; }                 // a tank's F is its gun
+    if (window.__tankFire) { window.__tankFire(); return; }
+    if (window.__ordFire) { window.__ordFire(); return; }                   // a gunship's F is its rockets, a submarine's its torpedoes                 // a tank's F is its gun
     if (window.__carried) { letGo(true); return; }     // a thing in hand is thrown, not swung
     if (window.__canThrow && window.__canThrow()) return;   // (2026-10-27) at the can alley's counter, F throws a ball
     if (ATTACK === 'none' || atkCd > 0 || won || lost) return;
@@ -33400,8 +33511,8 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     // the lights halved turned a night moor into a black field of grain. The
     // crush stays; the floor rises so a shape is still a shape.
     horror:  { bands: 0, sat: 0.32, exposure: 0.88, grain: 0.07, edge: 0, gamma: 1.32 },
-    pixel:   { bands: 7, sat: 1.12, exposure: 1.05, grain: 0, edge: 0, gamma: 1.0 },
-    lowpoly: { bands: 7, sat: 1.15, exposure: 1.02, grain: 0, edge: 0, gamma: 1.0 },
+    pixel:   { bands: 7, sat: 1.12, exposure: _styleNight ? 2.2 : 1.05, grain: 0, edge: 0, gamma: 1.0 },   // (2026-12-15) a night falls inside the first band or two unless it is lifted before it is stepped
+    lowpoly: { bands: 7, sat: 1.15, exposure: _styleNight ? 1.5 : 1.02, grain: 0, edge: 0, gamma: 1.0 },
     // THE ILLUSTRATION LOOKS. Their palette and atmosphere are set up top in
     // LOOK; this is only the grade that finishes them. Deliberately gentle —
     // the picture is meant to come from the colour script and the fog, not
@@ -33418,7 +33529,9 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     // cute: bright, sweet, no crush anywhere. gamma under 1 lifts the midtones
     // so nothing reads heavy, which is most of what makes a look "cute".
     kawaii:      { bands: 0, sat: 1.24, exposure: 1.10, grain: 0, edge: 0, gamma: 0.86 },
-    comic:       { bands: 4, sat: 1.55, exposure: 1.04, grain: 0, edge: 3.0, gamma: 0.94 },
+    // (2026-12-15) under water the ink found every fleck of sand and ripple of light and drew a page of static:
+    // down there the line is thin and the colour has more steps
+    comic:       (SPEC.player.mode === 'swim' && !SPEC.player.buoyant) ? { bands: 6, sat: 1.4, exposure: 1.1, grain: 0, edge: 0.7, gamma: 0.94 } : { bands: 4, sat: 1.55, exposure: 1.04, grain: 0, edge: 3.0, gamma: 0.94 },
     papercraft:  { bands: 6, sat: 0.94, exposure: 1.02, grain: 0.02, edge: 1.2, gamma: 1.0 },
     synthwave:   { bands: 0, sat: 1.62, exposure: 1.16, grain: 0.04, edge: 0, gamma: 0.92 },
   }[STYLE];
@@ -33503,7 +33616,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
             // The brightness is banded; the colour keeps its own hue, coarsened
             // a little, so a block is one flat colour of the thing it shows.
             float l0 = max(dot(c.rgb, vec3(.299, .587, .114)), 1e-4);
-            float lq = floor(sqrt(l0) * bands + 0.5) / bands; lq *= lq;   // steps even to the eye: shadows keep their levels
+            float lq = max(floor(sqrt(l0) * bands + 0.5), 0.72) / bands; lq *= lq;   // steps even to the eye: shadows keep their levels, and the darkest step is a dark colour, not a hole (2026-12-15)
             vec3 hue = c.rgb / l0;
             hue = mix(vec3(1.0), floor(hue * 6.0 + 0.5) / 6.0, smoothstep(0.02, 0.12, l0));
             c.rgb = clamp(hue * lq, 0.0, 1.0);
@@ -33569,6 +33682,17 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         }
       }
     });
+    // (2026-12-15) "a low poly fox ... before sunset": with no texture to carry it, a face turned from a low sun
+    // was lit by the sky alone and fell under the first band of the look, so the far hill, half the fox and
+    // every blade in shade were black. A low-poly world in low light gets the fill its flat colours need.
+    if (['sunset', 'dawn', 'sunrise', 'dusk', 'night', 'overcast'].includes(SPEC.world.sky)) {
+      const k = ['night', 'dusk'].includes(SPEC.world.sky) ? 1.7 : 2.1;
+      scene.traverse(o => { if (o.isHemisphereLight || o.isAmbientLight) o.intensity *= k; });
+      // the far hills are dark rock made to stand against a bright sky; with no haze texture on them they read as a
+      // black wall, so in this look they take the colour of distance
+      scene.traverse(o => { if (o.isMesh && o.geometry && o.material && o.material.isMeshLambertMaterial && o.material.vertexColors) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        if (o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y) > 100) { o.material.color.setRGB(2.3, 2.5, 3.0); o.material.needsUpdate = true; } } });
+    }
     try {
       gmat.map = null; gmat.bumpMap = null; gmat.normalMap = null;
       gmat.color.setRGB(...SPEC.world.ground_color).offsetHSL(0, 0.10, 0.04);
@@ -33767,12 +33891,14 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     if (hint) hint.textContent = PLANE ? 'A D bank and turn · W throttle · S ease off · Space climb · C dive · drag to look'
       : BALLOON ? 'WASD steer · Space burner (climb) · C vent (sink) · drag to look'
       : 'WASD glide · Space rise · C dive · Shift boost · drag to look';
+    if (hint && window.__ordHint) hint.textContent += window.__ordHint;
   }
   if (SWIM) {                                    // swim instructions in the HUD
     const hint = document.querySelector('#hud .hint');
     if (hint) hint.textContent = SPEC.player.buoyant
       ? 'WASD sail · Shift for speed · drag to look'
       : 'WASD swim · Space surface · C dive · Shift burst · drag to look';
+    if (hint && window.__ordHint) hint.textContent += window.__ordHint;
   }
   if (VIEW === 'side') {                         // side-scroller controls
     const hint = document.querySelector('#hud .hint');
@@ -36276,6 +36402,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         b.material.opacity = 0.12 * Math.min(1, Math.max(0, (d - 18) / 30)); b.visible = b.material.opacity > 0.005; }
       if (window.__heliTick) window.__heliTick(dt);
       if (window.__tankTick) window.__tankTick(dt);
+      if (window.__ordTick) window.__ordTick(dt);
       for (const n of npcs) if (n.spectral && !n.dead) {          // a ghost hovers and flickers
         const tt = performance.now() / 1000;
         n.obj.position.y += 0.45 + Math.sin(tt * 2.1 + n.phase) * 0.12;
@@ -36950,8 +37077,11 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     const fY = (inspectOn && inspF) ? hAt(fX, fZ) + 1.4 : nt.y;
     if (VIEW === 'topdown') {
       // 2D-Zelda camera: straight down, orthographic, wheel zooms the map
-      camera.position.lerp(new THREE.Vector3(fX, fY + 46, fZ + 0.01), 1 - Math.exp(-8 * dt));
-      camera.lookAt(fX, fY, fZ);
+      // (2026-12-15) straight down from 46 m a knight was three blocks of colour and a castle was its roofs.
+      // The 2D adventure camera looks down at three quarters: you see who you are, a wall has a face, a tree
+      // has a trunk. Space keeps the map view: there is no up to lean toward.
+      if (SPEC.world.sky === 'space') { camera.position.lerp(new THREE.Vector3(fX, fY + 46, fZ + 0.01), 1 - Math.exp(-8 * dt)); camera.lookAt(fX, fY, fZ); }
+      else { camera.position.lerp(new THREE.Vector3(fX, fY + 40, fZ + 30), 1 - Math.exp(-8 * dt)); camera.lookAt(fX, fY + 0.9, fZ); }
       camera.zoom = THREE.MathUtils.damp(camera.zoom || 1, 1.15 / camZoom, 6, dt);
       camera.updateProjectionMatrix();
     } else if (VIEW === 'side') {
@@ -37309,7 +37439,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       camera.aspect = innerWidth / innerHeight;
     } else {
       const oa = innerWidth / innerHeight;
-      const os = VIEW === 'side' ? SIDE_OS : 16;
+      const os = VIEW === 'side' ? SIDE_OS : (SPEC.world.sky === 'space' ? 16 : SPEC.style === 'pixel' ? 7 : 10.5);   // the same frame the camera was made with
       camera.left = -os * oa; camera.right = os * oa;
       camera.top = os; camera.bottom = -os;
     }

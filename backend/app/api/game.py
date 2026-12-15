@@ -3288,14 +3288,14 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             if (not _pv_kind and pattern in ("biped", "vehicle") and getattr(spec, "genre", "adventure") != "factory"
                     and not (_crew_rover or _crew_bike or _crew_cart) and library.default_height(spec.player.name or "man") >= 1.0):
                 _pvw = (r"(bicycles?|bikes?|bmx|pushbikes?|bus|buses|minibus(?:es)?|double[- ]deckers?|tanks?|panzers?|helicopters?|gunships?"
-                        r"|rockets?|rocket ?ships?|ufos?|flying saucers?|submarines?|submersibles?|u-?boats?|mini-?subs?)")
+                        r"|rockets?|rocket ?ships?|ufos?|flying saucers?|submarines?|submersibles?|u-?boats?|mini-?subs?|tractors?)")
                 _pvm = _fre.search(r"\b(?:rid(?:es?|ing)|driv(?:es?|ing)|pilot(?:s|ing)?|fl(?:y|ies|ying)|steer(?:s|ing)?|command(?:s|ing)?|cycl(?:es?|ing)|pedal(?:s|ing|ling)?|launch(?:es|ing)?|on|in|aboard|inside)"
                                    r"\s+(?:a|an|the|his|her|their|its)\s+(?:[a-z-]+\s+){0,2}?" + _pvw + r"\b", _pvp)
                 if _pvm:
                     _k2 = library.proc_vehicle(_pvm.group(1))
                     _prep = _pvm.group(0).split()[0]
                     # "on" a bicycle only; nobody is the bus for being in or on it
-                    if _k2 and not (_prep == "on" and _k2 != "bicycle") and not (_prep in ("in", "inside", "aboard", "on") and _k2 == "bus"):
+                    if _k2 and not (_prep == "on" and _k2 not in ("bicycle", "tractor")) and not (_prep in ("in", "inside", "aboard", "on") and _k2 == "bus"):
                         _pv_kind, _pv_person = _k2, True
                 if not _pv_kind:
                     for _trade, _k3 in ((r"\b(cyclists?|bike (?:messenger|courier)s?|paper ?(?:boy|girl)s?)\b", "bicycle"), (r"\bbus drivers?\b", "bus"),
@@ -3463,10 +3463,30 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 elif _pv_kind == "tank":
                     _pvvar = "desert" if _fre.search(r"\b(desert|dunes?|sahara|sand\w*)\b", _pvp) else None
                 spec.player.car_params = {"type": _pv_kind, "proc": True, "paint": _pvpaint, "variant": _pvvar}
+                # (2026-12-15) a helicopter or a submarine with something to fight carries rockets or torpedoes;
+                # one sent to rescue or explore keeps its searchlight, its arms and its basket
+                if _pv_kind in ("helicopter", "submarine"):
+                    _pvfoes = [e for e in spec.entities if e.behavior in ("hostile", "guard")]
+                    _pvfight = bool(_pvfoes) or bool(_fre.search(r"\b(destroy\w*|shoots?|hunts?|sinks?|attacks?|fights?|torpedo\w*|battles?|bombs?|defeats?|blows? up)\b", _pvp))
+                    spec.player.car_params["armed"] = True if (_pvfight or _pvvar in ("military", "navy")) else False
+                    if _pvfight:
+                        spec.player.attack = "ranged"
+                    # "a submarine hunts three enemy submarines" names what to sink and no other aim: sinking them is the game
+                    if _pvfoes and not spec.objectives and _fre.search(r"\b(hunts?|sinks?|destroys?|shoots? down|attacks?|torpedo\w*|fights?)\b", _pvp):
+                        _pvn0 = (_pvfoes[0].name or "enemy").strip()
+                        from app.game_export.spec import ObjectiveSpec as _PVOS
+                        spec.objectives = [_PVOS(kind="defeat", label=_pvn0 if _pvn0.endswith("s") else _pvn0 + "s",
+                                                         count=max(1, sum(int(getattr(e, "count", 1) or 1) for e in _pvfoes)))]
+                        job.setdefault("notes", []).append(f"no aim was named but what to sink: the game is to defeat the {_pvn0}s")
                 spec.player.asset = "proc:" + _pv_kind
                 spec.player.ride = None
                 spec.player.yaw_offset_deg = 0.0
                 spec.player.mode = {"vehicle": "drive", "flying": "fly", "aquatic": "swim"}[_pvpat]
+                # (2026-12-15) a craft that flies or dives is played from behind it: a look whose camera is side-on
+                # (comic, noir, papercraft) keeps its colours and gives up its camera
+                if _pvpat in ("flying", "aquatic") and not req.view and (spec.view or "3d") != "3d":
+                    job.setdefault("notes", []).append(f"the {_pv_kind} is flown from behind: {spec.style} keeps its look, the camera is 3D")
+                    spec.view = "3d"
                 spec.player.height_m = _pvh if _pvpat == "vehicle" else _pvl
                 spec.player.walk_speed, spec.player.run_speed = _pvw1, _pvw2
                 job.setdefault("notes", []).append(
@@ -3639,7 +3659,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         _pvc = (spec.player.car_params or {}) if isinstance(spec.player.car_params, dict) else {}
         if _pvc.get("proc"):
             _cd = {"bicycle": (5.0, 2.2), "bus": (17.0, 6.5), "tank": (15.0, 6.0), "helicopter": (19.0, 6.0),
-                   "rocket": (24.0, 6.0), "ufo": (14.0, 5.0), "submarine": (15.0, 5.0)}.get(_pvc.get("type"))
+                   "rocket": (24.0, 6.0), "ufo": (14.0, 5.0), "submarine": (15.0, 5.0), "tractor": (8.5, 3.6)}.get(_pvc.get("type"))
             if _cd:
                 spec.camera.distance_m, spec.camera.height_m = _cd
         # THE SENTENCE'S HOUR AND AIR (2026-10-07): "a fox hunts in a misty
@@ -3715,6 +3735,11 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 if _wx and spec.world.weather != _wx and spec.world.sky not in ("space", "mars"):
                     job.setdefault("notes", []).append(f"weather {spec.world.weather} -> {_wx} (the sentence says so)")
                     spec.world.weather = _wx
+                # (2026-12-15) "an astronaut ... takes off before the sandstorm" rained on a red planet: the planner
+                # read storm as rain. Nothing falls from a sky with no water in it
+                if spec.world.sky in ("space", "mars") and spec.world.weather in ("rain", "snow"):
+                    job.setdefault("notes", []).append(f"weather {spec.world.weather} -> none (no rain falls under a {spec.world.sky} sky)")
+                    spec.world.weather = "none"
                 # (2026-10-23) "a viking longship raids a foggy coast at dawn" came out in a downpour:
                 # fog is still air. A sentence that names fog or mist and no weather gets none
                 elif (not _wx and spec.world.weather in ("rain", "snow")
@@ -4657,6 +4682,16 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 ob.count = min(ob.count, _have)
             if ob.kind == "hunt":
                 total_prey = sum(e.count for e in spec.entities if e.behavior == "flee")
+                # (2026-12-15) "a submarine hunts three enemy submarines": what is hunted shoots back, so it
+                # was cast hostile and there is no prey; the hunt is a fight, and sinking them wins it
+                if total_prey <= 0 and total_hostiles > 0:
+                    ob.kind = "defeat"
+                    ob.count = min(max(1, ob.count or total_hostiles), total_hostiles)
+                    _hn = next((e.name for e in spec.entities if e.behavior == "hostile"), None) or ob.label
+                    ob.label = _hn if _hn.endswith("s") else _hn + "s"
+                    job.setdefault("notes", []).append(f"the hunted fight back: the hunt is won by defeating the {ob.label}")
+                    sane.append(ob)
+                    continue
                 if total_prey <= 0:
                     job.setdefault("notes", []).append(
                         f"'hunt {ob.label}' dropped: no prey could be cast")

@@ -17,6 +17,7 @@ export const VEHICLE_SIZE = {
   rocket: { h: 13.2, len: 13.2, w: 4.2 },
   ufo: { h: 2.6, len: 7.2, w: 7.2 },
   submarine: { h: 3.9, len: 8.6, w: 3.6 },
+  tractor: { h: 2.8, len: 4.2, w: 2.2 },
 };
 export const VEHICLE_KINDS = Object.keys(VEHICLE_SIZE);
 
@@ -31,6 +32,7 @@ export function vehicleKind(name) {
   if (/\b(rockets?|rocket ?ships?)$/.test(n)) return 'rocket';
   if (/\b(ufos?|flying saucers?)$/.test(n)) return 'ufo';
   if (/\b(submarines?|submersibles?|u-?boats?|bathyscaphes?|mini-?subs?)$/.test(n)) return 'submarine';
+  if (/\btractors?$/.test(n)) return 'tractor';
   return null;
 }
 
@@ -433,7 +435,22 @@ function helicopter(o) {
     add(new THREE.BoxGeometry(0.22, 0.03, 0.9), steel, sx * 1.12, 0.45, 0.05); }
   // a winch over the right door, a searchlight under the nose, aerials, lamps
   strut(V(0.85, Y + 0.95, 0.3), V(1.3, Y + 1.0, 0.3), 0.04, steel); add(new THREE.CylinderGeometry(0.1, 0.1, 0.22, 12), dark, 1.3, Y + 0.95, 0.3).rotation.x = Math.PI / 2; strut(V(1.3, Y + 0.85, 0.3), V(1.3, Y + 0.55, 0.3), 0.006, steel, null, 4); add(new THREE.TorusGeometry(0.04, 0.01, 5, 10, Math.PI * 1.5), steel, 1.3, Y + 0.5, 0.3);
-  add(new THREE.SphereGeometry(0.16, 14, 10), dark, 0, Y - 0.95, 1.5); add(new THREE.CircleGeometry(0.12, 14), GLOW(0xfff6e0, 4), 0, Y - 1.0, 1.64).rotation.x = 0.4;
+  const armed = o.armed !== undefined ? !!o.armed : mil;
+  if (!armed) { add(new THREE.SphereGeometry(0.16, 14, 10), dark, 0, Y - 0.95, 1.5); add(new THREE.CircleGeometry(0.12, 14), GLOW(0xfff6e0, 4), 0, Y - 1.0, 1.64).rotation.x = 0.4; }
+  else {
+    // stub wings with a seven-tube rocket pod under each, and a three-barrel gun in a turret under the chin
+    const gm = M({ color: 0x24272b, roughness: 0.45, metalness: 0.7 }), podM = PAINT(mil ? 0x3c4630 : 0x8a8f94, { roughness: 0.6, clearcoat: 0 });
+    for (const sx of [-1, 1]) { const wg = add(new THREE.BoxGeometry(1.25, 0.09, 0.8), paint, sx * 1.5, Y - 0.3, -0.25); wg.rotation.z = -sx * 0.1; wg.rotation.y = -sx * 0.1;
+      add(new THREE.BoxGeometry(0.1, 0.26, 0.5), dark, sx * 1.82, Y - 0.5, -0.2);
+      const pod = add(new THREE.CylinderGeometry(0.25, 0.25, 1.35, 20), podM, sx * 1.82, Y - 0.86, -0.1); pod.rotation.x = Math.PI / 2;
+      const tail = add(new THREE.ConeGeometry(0.25, 0.4, 20), podM, sx * 1.82, Y - 0.86, -0.975); tail.rotation.x = -Math.PI / 2;
+      add(new THREE.TorusGeometry(0.25, 0.018, 6, 24), steel, sx * 1.82, Y - 0.86, 0.575); add(new THREE.TorusGeometry(0.252, 0.012, 5, 24), dark, sx * 1.82, Y - 0.86, -0.3);
+      add(new THREE.CircleGeometry(0.235, 20), gm, sx * 1.82, Y - 0.86, 0.578);
+      for (let k = 0; k < 7; k++) { const a = k / 6 * Math.PI * 2, r = k === 6 ? 0 : 0.15; add(new THREE.CircleGeometry(0.052, 10), M({ color: 0x08090a, roughness: 1 }), sx * 1.82 + Math.cos(a) * r, Y - 0.86 + Math.sin(a) * r, 0.582); } }
+    add(new THREE.CylinderGeometry(0.2, 0.15, 0.2, 16), gm, 0, Y - 1.04, 1.45); add(new THREE.SphereGeometry(0.17, 14, 10), gm, 0, Y - 1.16, 1.45);
+    for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2; strut(V(Math.cos(a) * 0.035, Y - 1.18 + Math.sin(a) * 0.035, 1.5), V(Math.cos(a) * 0.035, Y - 1.2 + Math.sin(a) * 0.035, 2.5), 0.02, gm, null, 6); }
+    add(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 10), steel, 0, Y - 1.196, 2.3).rotation.x = Math.PI / 2; add(new THREE.CylinderGeometry(0.065, 0.065, 0.1, 10), dark, 0, Y - 1.2, 2.5).rotation.x = Math.PI / 2;
+    g.userData.pods = [V(-1.82, Y - 0.86, 0.75), V(1.82, Y - 0.86, 0.75)]; g.userData.gunTip = V(0, Y - 1.2, 2.6); }
   for (const [x, y, z, h] of [[0, Y - 0.98, -0.5, -0.4], [0.3, Y + 1.38, -1.6, 0.5]]) strut(V(x, y, z), V(x, y + h, z - 0.1), 0.01, dark, null, 4);
   add(new THREE.SphereGeometry(0.045, 8, 6), GLOW(0xff2010, 3), -1.17, Y + 0.52, -5.85); add(new THREE.SphereGeometry(0.045, 8, 6), GLOW(0x20ff50, 3), 1.17, Y + 0.52, -5.85); add(new THREE.SphereGeometry(0.04, 8, 6), GLOW(0xffffff, 3), 0, Y + 2.28, -7.4);
   const beacon = add(new THREE.SphereGeometry(0.07, 10, 8), GLOW(0xff2010, 5), 0, Y - 1.02, -1.4); beacon.userData.live = true;
@@ -596,10 +613,25 @@ function submarine(o) {
   // lights on a bar over the bow, the arms, the sample basket, a sonar head, lifting eyes
   strut(V(-1.0, Y + 1.12, 2.3), V(1.0, Y + 1.12, 2.3), 0.035, dark); for (const sx of [-1, 1]) strut(V(sx * 0.7, Y + 0.95, 1.9), V(sx * 0.7, Y + 1.12, 2.3), 0.03, dark);
   for (const x of [-0.9, -0.3, 0.3, 0.9]) { const lh = add(new THREE.CylinderGeometry(0.13, 0.1, 0.2, 14), dark, x, Y + 1.12, 2.42); lh.rotation.x = Math.PI / 2 + 0.25; add(new THREE.CircleGeometry(0.115, 14), lampM, x, Y + 1.093, 2.522).rotation.x = 0.25; }
+  const armed = o.armed !== undefined ? !!o.armed : navy;
+  if (!armed) {
   for (const sx of [-1, 1]) { const A = [V(sx * 0.75, Y - 0.85, 2.3), V(sx * 0.85, Y - 0.7, 3.1), V(sx * 0.6, Y - 1.05, 3.75)]; strut(A[0], A[1], 0.05, orange); strut(A[1], A[2], 0.04, steel); for (const p of A) add(new THREE.SphereGeometry(0.07, 10, 8), dark, p.x, p.y, p.z);
     for (const k of [-1, 1]) strut(A[2], V(A[2].x + k * 0.09, A[2].y - 0.1, A[2].z + 0.25), 0.015, steel, null, 5); }
   { const by = Y - 1.35, bz = 2.9; for (const [a, b] of [[V(-0.45, by, bz - 0.3), V(0.45, by, bz - 0.3)], [V(0.45, by, bz - 0.3), V(0.45, by, bz + 0.3)], [V(0.45, by, bz + 0.3), V(-0.45, by, bz + 0.3)], [V(-0.45, by, bz + 0.3), V(-0.45, by, bz - 0.3)]]) { strut(a, b, 0.014, steel, null, 5); strut(V(a.x, by - 0.22, a.z), V(b.x, by - 0.22, b.z), 0.014, steel, null, 5); strut(a, V(a.x, by - 0.22, a.z), 0.014, steel, null, 5); }
     for (let k = 0; k < 4; k++) add(new THREE.DodecahedronGeometry(0.08, 0), M({ color: [0x6a5a4a, 0x8a4a3a, 0x4a5a5a][k % 3], roughness: 0.9 }), -0.25 + k * 0.17, by - 0.14, bz - 0.05 + (k % 2) * 0.12); strut(V(0, Y - 1.1, 2.3), V(0, by, bz - 0.3), 0.025, steel); }
+  } else {
+    // two torpedo tubes slung under the bow on straps, their outer doors open; a fish shows in each mouth
+    const gm = M({ color: 0x22262a, roughness: 0.5, metalness: 0.6 }), fishM = PAINT(0xd8d8d0);
+    for (const sx of [-1, 1]) { const tx = sx * 0.62, ty = Y - 1.3;
+      const tb = add(new THREE.CylinderGeometry(0.23, 0.23, 2.9, 22, 1, true), PAINT(paint.color.getHex(), { side: THREE.DoubleSide, roughness: 0.6, clearcoat: 0.1 }), tx, ty, 1.05); tb.rotation.x = Math.PI / 2;
+      add(new THREE.TorusGeometry(0.23, 0.035, 8, 24), steel, tx, ty, 2.5); for (const z of [0.0, 1.0, 2.0]) add(new THREE.TorusGeometry(0.245, 0.02, 5, 22), gm, tx, ty, z);
+      add(new THREE.SphereGeometry(0.23, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), paint, tx, ty, -0.4).rotation.x = -Math.PI / 2;
+      add(new THREE.CircleGeometry(0.225, 20), M({ color: 0x050607, roughness: 1 }), tx, ty, 2.2);
+      const fz = add(new THREE.SphereGeometry(0.17, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), fishM, tx, ty, 2.24); fz.rotation.x = Math.PI / 2; fz.scale.y = 1.3;
+      for (const z of [0.3, 1.7]) strut(V(sx * 0.5, Y - 0.98, z), V(tx, ty + 0.2, z), 0.05, steel);
+      const door = add(new THREE.CylinderGeometry(0.235, 0.235, 0.04, 20), gm, tx + sx * 0.3, ty - 0.02, 2.52); door.rotation.z = Math.PI / 2; door.rotation.y = 0.2 * sx; }
+    g.userData.tubes = [V(-0.62, Y - 1.3, 2.7), V(0.62, Y - 1.3, 2.7)];
+  }
   add(new THREE.SphereGeometry(0.16, 14, 10), dark, 0, Y - 1.3, 1.2);
   for (const z of [-1.2, 1.5]) add(new THREE.TorusGeometry(0.09, 0.022, 6, 12), steel, 0, Y + 1.36, z < 0 ? z : z + 0.4);
   bake(g);
@@ -609,7 +641,75 @@ function submarine(o) {
   return g;
 }
 
-const BUILD = { bicycle, bus, tank, helicopter, rocket, ufo, submarine };
+// ── TRACTOR ────────────────────────────────────────────────────────────────────────────────────────────
+// A farm tractor: a long bonnet in the sentence's paint over a cast engine, a slatted grille between two
+// lamps, an exhaust stack with its rain flap, small ribbed front wheels on a pivoting axle and tall rear
+// wheels with chevron lugs under round mudguards, a sprung seat with the farmer on it in a straw hat,
+// a steering wheel on its column, a roll bar with a beacon, front weights, a drawbar and lift arms behind.
+function tractor(o) {
+  const g = new THREE.Group(), { add, strut, live } = kit(g);
+  const paint = PAINT(o.paint || 0xc22a1e, { clearcoat: 0.6 }), rim = PAINT(0xe8c020, { clearcoat: 0.4 }), dark = M({ color: 0x1c1d1f, roughness: 0.7, metalness: 0.3 });
+  const iron = M({ color: 0x3a3c40, roughness: 0.55, metalness: 0.6 }), steel = M({ color: 0xb0b4b8, roughness: 0.3, metalness: 0.6 }), rubber = M({ color: 0x121213, roughness: 0.95 });
+  const RR = 0.82, FR = 0.44, RZ = -0.85, FZ = 1.55, RX = 0.86, FX = 0.66;
+  // the engine and gearbox: one cast spine from the front axle to the rear, sump, block, bell housing
+  add(new THREE.BoxGeometry(0.46, 0.5, 2.3), iron, 0, 0.95, 0.5); add(new THREE.BoxGeometry(0.56, 0.3, 0.9), iron, 0, 0.72, 0.9); add(new THREE.BoxGeometry(0.62, 0.62, 0.95), iron, 0, 0.92, -0.75);
+  for (const sx of [-1, 1]) { add(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 10), steel, sx * 0.3, 1.0, 0.95).rotation.x = Math.PI / 2; add(new THREE.BoxGeometry(0.06, 0.24, 0.3), dark, sx * 0.27, 0.95, 0.35); for (let k = 0; k < 4; k++) add(new THREE.CylinderGeometry(0.018, 0.018, 0.05, 6), steel, sx * 0.24, 1.14, 0.55 + k * 0.2).rotation.z = Math.PI / 2; }
+  // the bonnet: a rounded shell over it, louvres down each side, a filler cap, the badge
+  const hood = add(new THREE.ExtrudeGeometry(roundRect(0.78, 0.6, 0.16), { depth: 1.75, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 2, curveSegments: 10 }), paint, 0, 1.2, 0.2);
+  for (const sx of [-1, 1]) { for (let k = 0; k < 7; k++) add(new THREE.BoxGeometry(0.012, 0.2, 0.035), dark, sx * 0.425, 1.48, 0.55 + k * 0.14).rotation.z = sx * 0.0; add(new THREE.BoxGeometry(0.012, 0.05, 1.5), rim, sx * 0.425, 1.3, 1.05); }
+  add(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 12), steel, 0, 1.845, 1.6);
+  // the nose: a grille of slats in a frame, a lamp either side on a stalk
+  add(new THREE.BoxGeometry(0.7, 0.56, 0.05), dark, 0, 1.5, 2.0); for (let k = 0; k < 8; k++) add(new THREE.BoxGeometry(0.62, 0.022, 0.03), steel, 0, 1.28 + k * 0.064, 2.03);
+  add(new THREE.BoxGeometry(0.035, 0.56, 0.04), paint, 0, 1.5, 2.035);
+  for (const sx of [-1, 1]) { strut(V(sx * 0.4, 1.55, 1.85), V(sx * 0.58, 1.6, 1.85), 0.02, dark); const lh = add(new THREE.CylinderGeometry(0.1, 0.07, 0.14, 16), paint, sx * 0.6, 1.6, 1.9); lh.rotation.x = Math.PI / 2; add(new THREE.CircleGeometry(0.088, 16), GLOW(0xfff2cc, 3.5), sx * 0.6, 1.6, 1.972); }
+  // the exhaust stack with a muffler and a rain flap, the air cleaner beside it
+  strut(V(0.22, 1.8, 1.05), V(0.22, 2.05, 1.05), 0.035, steel); strut(V(0.22, 2.05, 1.05), V(0.22, 2.45, 1.05), 0.07, dark); strut(V(0.22, 2.45, 1.05), V(0.22, 2.78, 1.05), 0.032, steel); add(new THREE.CylinderGeometry(0.045, 0.045, 0.012, 10), dark, 0.22, 2.8, 1.02).rotation.x = 0.5;
+  strut(V(-0.22, 1.8, 0.75), V(-0.22, 2.1, 0.75), 0.06, dark); add(new THREE.SphereGeometry(0.075, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), steel, -0.22, 2.1, 0.75);
+  // front axle on its pivot, with weights hung ahead of it
+  add(new THREE.BoxGeometry(1.2, 0.1, 0.12), iron, 0, FR + 0.02, FZ); add(new THREE.BoxGeometry(0.2, 0.3, 0.2), iron, 0, FR + 0.2, FZ);
+  for (let k = 0; k < 5; k++) add(new THREE.BoxGeometry(0.07, 0.34, 0.26), dark, -0.18 + k * 0.09, 0.98, 2.14); add(new THREE.BoxGeometry(0.56, 0.06, 0.2), iron, 0, 1.12, 2.08);
+  const wheels = [];
+  const wheel = (x, z, R, W, lugs, sx) => { const Wg = live(x, R, z); const tyre = add(new THREE.TorusGeometry(R - W * 0.28, W * 0.3, 12, 36), rubber, 0, 0, 0, Wg); tyre.rotation.y = Math.PI / 2; tyre.scale.z = W / (W * 0.6);
+    add(new THREE.CylinderGeometry(R * 0.62, R * 0.62, W * 0.6, 28), rim, 0, 0, 0, Wg).rotation.z = Math.PI / 2; add(new THREE.CylinderGeometry(R * 0.5, R * 0.56, W * 0.3, 28), PAINT(0xc8a818, { clearcoat: 0.3 }), sx * W * 0.2, 0, 0, Wg).rotation.z = Math.PI / 2;
+    add(new THREE.CylinderGeometry(R * 0.16, R * 0.16, W * 0.8, 14), iron, 0, 0, 0, Wg).rotation.z = Math.PI / 2; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(new THREE.CylinderGeometry(0.022, 0.022, 0.03, 6), steel, sx * W * 0.36, Math.cos(a) * R * 0.3, Math.sin(a) * R * 0.3, Wg).rotation.z = Math.PI / 2; }
+    // the lugs: chevron bars on a rear tyre, ribs round a front one
+    if (lugs) for (let k = 0; k < lugs; k++) { const a = k / lugs * Math.PI * 2; for (const h of [-1, 1]) { const lg = new THREE.Group(); lg.rotation.x = a + (h > 0 ? Math.PI / lugs : 0); Wg.add(lg); const b = add(new THREE.BoxGeometry(W * 0.52, 0.07, 0.075), rubber, h * W * 0.24, R - 0.03, 0, lg); b.rotation.y = h * 0.5; } }
+    else for (const dx of [-0.07, 0, 0.07]) add(new THREE.TorusGeometry(R, 0.018, 5, 36), rubber, dx, 0, 0, Wg).rotation.y = Math.PI / 2;
+    Wg.userData.r = R; wheels.push(Wg); return Wg; };
+  for (const sx of [-1, 1]) { wheel(sx * RX, RZ, RR, 0.44, 18, sx); wheel(sx * FX, FZ, FR, 0.24, 0, sx);
+    strut(V(sx * 0.3, RR, RZ), V(sx * (RX - 0.2), RR, RZ), 0.09, iron);
+    // a mudguard round the top of each rear wheel, a lamp on it
+    const mgG = new THREE.CylinderGeometry(RR + 0.09, RR + 0.09, 0.5, 28, 1, true, Math.PI / 2 - 0.85, 1.95); mgG.rotateZ(Math.PI / 2); add(mgG, PAINT(paint.color.getHex(), { side: THREE.DoubleSide, clearcoat: 0.6 }), sx * RX, RR, RZ);
+    add(new THREE.BoxGeometry(0.05, 0.5, 1.0), paint, sx * (RX - 0.27), RR + 0.62, RZ - 0.05);
+    add(new THREE.BoxGeometry(0.1, 0.07, 0.04), GLOW(0xff2a18, 2.5), sx * RX, RR + 0.55, RZ - 0.92); }
+  // the platform, the seat on its spring, the wheel on its column, levers, pedals
+  add(new THREE.BoxGeometry(1.1, 0.05, 0.9), dark, 0, 1.05, -0.15); add(new THREE.BoxGeometry(0.5, 0.5, 0.06), paint, 0, 1.5, 0.2);
+  strut(V(0, 1.2, -0.8), V(0, 1.42, -0.72), 0.03, steel); const seat = add(new THREE.BoxGeometry(0.5, 0.08, 0.46), dark, 0, 1.46, -0.7); const sb = add(new THREE.BoxGeometry(0.5, 0.34, 0.07), dark, 0, 1.66, -0.93); sb.rotation.x = -0.15;
+  strut(V(0, 1.45, 0.2), V(0, 1.95, -0.12), 0.025, dark); const sw = add(new THREE.TorusGeometry(0.19, 0.02, 8, 24), dark, 0, 1.96, -0.13); sw.rotation.x = -Math.PI / 2 + 0.55; for (const a of [0, 2.1, 4.2]) { const sp = add(new THREE.BoxGeometry(0.36, 0.012, 0.022), steel, 0, 1.96, -0.13); sp.rotation.x = 0.55; sp.rotateY(a); }
+  for (const [x, c] of [[0.38, 0xd22a1e], [0.46, 0x1c1d1f]]) { strut(V(x, 1.08, -0.3), V(x + 0.03, 1.55, -0.25), 0.014, steel, null, 6); add(new THREE.SphereGeometry(0.035, 8, 6), M({ color: c, roughness: 0.5 }), x + 0.03, 1.57, -0.25); }
+  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.12, 0.02, 0.16), steel, sx * 0.35, 1.14, 0.12).rotation.x = -0.5;
+  // the farmer: check shirt, dungarees, boots on the pedals, hands on the wheel, a straw hat
+  if (o.rider !== false) { const shirt = M({ color: o.shirt || 0xb8402e, roughness: 0.9 }), denim = M({ color: 0x35517a, roughness: 0.9 }), skin = M({ color: 0xc99a7a, roughness: 0.75 }), straw = M({ color: 0xd9bd6a, roughness: 0.9 }), boot = M({ color: 0x3a2a1c, roughness: 0.85 });
+    const body = add(new THREE.CapsuleGeometry(0.19, 0.34, 4, 12), shirt, 0, 1.87, -0.72); body.rotation.x = 0.08; add(new THREE.BoxGeometry(0.3, 0.3, 0.2), denim, 0, 1.78, -0.68); add(new THREE.CapsuleGeometry(0.2, 0.08, 4, 10), denim, 0, 1.58, -0.7);
+    for (const sx of [-1, 1]) { strut(V(sx * 0.11, 1.56, -0.65), V(sx * 0.17, 1.52, -0.22), 0.085, denim); strut(V(sx * 0.17, 1.52, -0.22), V(sx * 0.3, 1.2, 0.08), 0.07, denim); add(new THREE.BoxGeometry(0.11, 0.09, 0.26), boot, sx * 0.31, 1.17, 0.13);
+      strut(V(sx * 0.22, 2.05, -0.7), V(sx * 0.27, 1.86, -0.42), 0.055, shirt); strut(V(sx * 0.27, 1.86, -0.42), V(sx * 0.17, 1.97, -0.17), 0.045, shirt); add(new THREE.SphereGeometry(0.05, 8, 6), skin, sx * 0.17, 1.98, -0.15);
+      strut(V(sx * 0.09, 2.08, -0.62), V(sx * 0.11, 1.75, -0.6), 0.02, denim, null, 6); }
+    add(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), skin, 0, 2.17, -0.71); add(new THREE.SphereGeometry(0.135, 16, 12), skin, 0, 2.31, -0.7); add(new THREE.SphereGeometry(0.02, 6, 5), M({ color: 0xb07a5a, roughness: 0.8 }), 0, 2.29, -0.565);
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.016, 6, 5), dark, sx * 0.05, 2.33, -0.578);
+    add(new THREE.CylinderGeometry(0.3, 0.32, 0.02, 24), straw, 0, 2.4, -0.7); add(new THREE.CylinderGeometry(0.13, 0.15, 0.13, 18), straw, 0, 2.47, -0.7); add(new THREE.CylinderGeometry(0.152, 0.152, 0.03, 18), M({ color: 0x7a2a1e, roughness: 0.8 }), 0, 2.425, -0.7); }
+  // a roll bar behind the seat with an amber beacon, the drawbar, lift arms and top link
+  for (const sx of [-1, 1]) strut(V(sx * 0.5, 1.2, -1.2), V(sx * 0.5, 2.62, -1.25), 0.035, dark); strut(V(-0.5, 2.62, -1.25), V(0.5, 2.62, -1.25), 0.035, dark);
+  add(new THREE.CylinderGeometry(0.05, 0.06, 0.04, 10), dark, 0.3, 2.67, -1.25); const beacon = add(new THREE.CylinderGeometry(0.045, 0.045, 0.09, 10), GLOW(0xffa010, 3), 0.3, 2.73, -1.25); beacon.userData.live = true;
+  add(new THREE.BoxGeometry(0.14, 0.05, 0.75), iron, 0, 0.5, -1.5); add(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 8), steel, 0, 0.56, -1.8);
+  for (const sx of [-1, 1]) { strut(V(sx * 0.28, 0.75, -1.15), V(sx * 0.42, 0.55, -1.95), 0.03, iron); strut(V(sx * 0.3, 1.25, -1.25), V(sx * 0.4, 0.62, -1.7), 0.018, steel, null, 6); add(new THREE.SphereGeometry(0.05, 8, 6), steel, sx * 0.42, 0.55, -1.95); }
+  strut(V(0, 1.2, -1.22), V(0, 1.0, -1.85), 0.025, steel);
+  bake(g);
+  let t = 0;
+  onMove(g, beacon, (d, dt) => { for (const Wg of wheels) Wg.rotation.x += d / Wg.userData.r; t += dt; beacon.scale.setScalar((t * 1.2) % 1 < 0.5 ? 1 : 0.55); });
+  g.userData.wheels = wheels; return g;
+}
+
+const BUILD = { bicycle, bus, tank, helicopter, rocket, ufo, submarine, tractor };
 export function buildVehicle(kind, opts) {
   const f = BUILD[kind]; if (!f) return null;
   const v = f(opts || {}); v.userData.procVehicle = kind; v.userData.size = VEHICLE_SIZE[kind]; return v;

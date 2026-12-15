@@ -89,6 +89,7 @@ PROC_VEHICLE_SIZE = {   # kind: (height, length, pattern, cruise, boost)
     "rocket": (13.2, 13.2, "flying", 18.0, 34.0),
     "ufo": (2.6, 7.2, "flying", 14.0, 28.0),
     "submarine": (5.04, 8.46, "aquatic", 6.0, 11.0),
+    "tractor": (2.8, 4.2, "vehicle", 5.5, 9.0),
 }
 _PROC_VEHICLE_RX = (
     ("helicopter", r"\b(helicopters?|gunships?|air ambulances?)$"),
@@ -98,6 +99,7 @@ _PROC_VEHICLE_RX = (
     ("rocket", r"\b(rockets?|rocket ?ships?)$"),
     ("ufo", r"\b(ufos?|flying saucers?)$"),
     ("submarine", r"\b(submarines?|submersibles?|u-?boats?|bathyscaphes?|mini-?subs?)$"),
+    ("tractor", r"\btractors?$"),
 )
 _PROC_VEHICLE_NOT = (r"\b(motor ?bikes?|motor ?cycles?|dirt ?bikes?|sports? ?bikes?|exercise bikes?|quad bikes?"
                      r"|(?:fish|water|fuel|gas|oil|propane|oxygen|air|septic|storage|think|scuba|diving|shark|turtle) tanks?"
