@@ -48,6 +48,9 @@ import { snowTextures as __snowTextures, duneSandTextures as __duneSandTextures 
 import { createWaterfall as __createWaterfall } from './proc/waterfall.js';
 import { makeCape as __makeCape, makeBanner as __makeBanner } from './proc/cloth.js';
 import { createCave as __createCave } from './proc/cave.js';
+import { buildVehicle as __buildVehicle, vehicleKind as __vehicleKind } from './proc/vehicles.js';
+// the built vehicle a goal's label names ("ufo crash site", "the rocket"), or null
+const __goalVehicleKind = (label) => __vehicleKind(String(label || '').toLowerCase().replace(/\b(the|a|an|crash(?:ed)?|crash ?site|landing ?site|site|wreck(?:age|ed)?|sunken|downed|abandoned|parked|stranded|launch ?pad)\b/g, ' ').replace(/\s+/g, ' ').trim());
 import { plantClutter as __plantClutter } from './proc/clutter.js';
 import { makeRagdoll as __makeRagdoll, makeFlinch as __makeFlinch, makeCarryPose as __makeCarryPose } from './proc/ragdoll.js';
 import { createGait as __createGait, makePlanter as __makePlanter } from './proc/gait.js';
@@ -5248,6 +5251,18 @@ async function main() {
       // helicopter" ended at a purple beacon on bare ground
       const _heliGoal = _reachOb && /helicopter|chopper|\bheli\b/.test(String(_reachOb.label || '').toLowerCase());
       if (_heliGoal) buildHeli(goalPos);
+      // (2026-12-15) and a goal that names a vehicle built in code has it standing there: "find a crashed ufo"
+      // ended at a lamp post. A crashed or sunken one lies over on its side, dug in
+      let _pvGoal = null;
+      if (!_heliGoal && _reachOb) { const _gl = String(_reachOb.label || '').toLowerCase(), _gk = __goalVehicleKind(_gl);
+        if (_gk && !(SPEC.player.car_params && SPEC.player.car_params.type === _gk)) { try {
+          const gv = __buildVehicle(_gk, { upright: true, running: false, rider: false, seed: SPEC.seed || 1 }), sz = gv.userData.size, down = /crash|wreck|sunken|downed/.test(_gl + ' ' + String(SPEC.prompt || '').toLowerCase());
+          const off = Math.max(sz.w, 3) * 0.5 + 2.5; gv.position.set(goalPos.x + off, goalPos.y, goalPos.z + 1.5); gv.rotation.y = 0.6;
+          if (down && _gk !== 'rocket') { gv.rotation.z = 0.24; gv.position.y -= Math.min(0.5, sz.h * 0.12); }
+          gv.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+          gv.userData.fsTag = { type: 'goal', name: _gl, detail: 'get to it' }; scene.add(gv);
+          world.createCollider(RAPIER.ColliderDesc.cuboid(Math.min(sz.w, sz.len) * 0.36, Math.min(sz.h, 4) / 2, Math.min(sz.w, sz.len) * 0.36).setTranslation(gv.position.x, goalPos.y + Math.min(sz.h, 4) / 2, gv.position.z));
+          _pvGoal = _gk; window.__pvGoalBuilt = _gk; } catch (e) { console.warn('[game] goal vehicle not built: ' + e.message); } } }
       // NOT EVERY GAME HAS A PURPLE PILLAR (2026-10-07, the owner: "that purple
       // beacon does not have to be in every game"). A goal that is a thing you
       // can see (a door, a hive, a mausoleum, a helicopter, a site's own
@@ -5255,7 +5270,7 @@ async function main() {
       // goal gets a slim shaft in the world's accent colour that shows from
       // a distance and fades away as you come up to it; the ground ring stays.
       const _acc = window.__accent;
-      const _thing = _heliGoal || _venueGoal || GARDEN || WEST || GRAVE || VILLAGE || ROWS || MONK
+      const _thing = _heliGoal || _pvGoal || _venueGoal || GARDEN || WEST || GRAVE || VILLAGE || ROWS || MONK
         || (typeof CENOTE !== 'undefined' && CENOTE)   // (2026-10-25) a sinkhole's pool is its own goal: no lamp post stood in the water
         || (WRECK && WRECK.isGoal)                     // the galleon on the bottom is what you came to see
         || (RAIL && RAIL.walk && RAIL.train)            // (2026-10-25) the engine at the head of the train is the goal
@@ -5810,7 +5825,11 @@ async function main() {
         for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'])
           if (m && m[k] && m[k].anisotropy < a) { m[k].anisotropy = a; m[k].needsUpdate = true; } });
   };
-  const loadGLB = url => new Promise((res, rej) =>
+  // (2026-12-15) a proc: name that means a vehicle built in code is built, parked and still, wherever a model is asked for
+  // (scenery, a pickup, a prop): there is no file to fetch
+  const loadGLB = url => (typeof url === 'string' && url.startsWith('proc:') && __vehicleKind(url.slice(5)))
+    ? Promise.resolve({ scene: __buildVehicle(__vehicleKind(url.slice(5)), { rider: false, upright: true, running: false, seed: SPEC.seed || 1 }), animations: [] })
+    : new Promise((res, rej) =>
     loader.load(url, g => { try { _kitSRGB(url, g.scene); vertexPBR(g.scene); _glbAniso(g.scene); } catch (e) { /* the model still loads */ } res(g); },
                 undefined, () => rej(new Error('failed to load ' + url))));
 
@@ -15158,7 +15177,16 @@ async function main() {
     if (_alone && ent.behavior !== 'hostile') continue;
     if (ORBIT && /\b(space ?stations?|iss|stations?)\b/i.test(ent.name || '')) continue;   // (2026-10-26) the station in orbit is built; a generated one hung beside it
     try {
-      const gltf = await loadGLB(ent.asset);
+      // (2026-12-15) a helicopter, a tank, a bus, a bicycle, a rocket, a saucer or a submarine in the cast is built
+      // in code (proc/vehicles.js): the asset is a proc: name, not a file
+      // and whoever races a cyclist is a cyclist: the rivals of a hero on a bicycle ride bicycles of their own
+      const _pvK = String(ent.asset || '').startsWith('proc:') ? __vehicleKind(ent.name) || __vehicleKind(String(ent.asset).slice(5))
+        : (ent.behavior === 'vehicle' && SPEC.player && SPEC.player.car_params && SPEC.player.car_params.proc && SPEC.player.car_params.type === 'bicycle') ? 'bicycle' : null;
+      // nothing the size of a tank is parked in a corridor: indoors only a bicycle comes in
+      if (_pvK && _pvK !== 'bicycle' && typeof INTERIOR !== 'undefined' && INTERIOR) { console.warn('[game] left outside:', ent.name); continue; }
+      // the one the goal names stands at the goal already: not a second beside it
+      if (_pvK && ent.behavior === 'static' && window.__pvGoalBuilt === _pvK) continue;
+      const gltf = _pvK ? { scene: new THREE.Group(), animations: [] } : await loadGLB(ent.asset);
       // (2026-10-25) A CARD IS NOT A PLANT: "a monarch butterfly migrating across a field of milkweed" scattered
       // black slabs with a flower photo on them through the meadow, a generated "milkweed" that came out as a
       // flat picture. A model a thirtieth as thick as it is wide is a failed generation, not a thing to place
@@ -15188,7 +15216,15 @@ async function main() {
         const _carNpc = _copNpc || (ent.behavior === 'vehicle' && !_kartNpc && !(SPEC.player && SPEC.player.ride) && SPEC.player && SPEC.player.car_params
           && /^(?:(?:rival|race|racing|sports|street|muscle|police)\s+)?(?:car|racer|rival|racecar)s?$/i.test(String(ent.name || '').trim()));
         const _carK = npcs.length;
-        const inst = _kartNpc ? (SPEC.player.car_params.type === 'soapbox' ? makeSoapbox(null, npcs.length + 1) : makeKart(null, npcs.length + 1))
+        const _procV = !!_pvK;
+        const _pvVar = _pvK ? (/\bschool\b/i.test(ent.name + ' ' + SPEC.prompt) ? 'school' : /double[- ]deck|\blondon\b/i.test(ent.name + ' ' + SPEC.prompt) ? 'double' : /\b(police|cops?)\b/i.test(ent.name) ? 'police'
+          : (_pvK === 'tank' && /\b(desert|dunes?|sahara|sand\w*)\b/i.test(String(SPEC.prompt || ''))) ? 'desert'
+          : /\b(army|military|war|soldiers?|gunships?|attack|enemy|battle\w*|navy|naval)\b/i.test(ent.name + ' ' + SPEC.prompt) ? (_pvK === 'submarine' ? 'navy' : 'military') : undefined) : undefined;
+        const _pvPaint = _pvK && { bicycle: [0x1f6fb5, 0xc8281e, 0x2a8a4a, 0xe8a020, 0x6a3a9a], bus: [undefined, 0xc4161c, 0x2a8a4a, 0xe86a1a], rocket: [0xcf2a1c, 0x1f5fa8, 0xe8a020], submarine: [undefined, 0xe8641a, 0xd8d8d0] }[_pvK];
+        const inst = _procV ? __buildVehicle(_pvK, { variant: _pvVar, paint: _pvPaint ? _pvPaint[(npcs.length + 1) % _pvPaint.length] : undefined, seed: (SPEC.seed || 1) + npcs.length * 7,
+                                                   shirt: [0x2a8a4a, 0xe8c020, 0x2060c0, 0xf0f0ec, 0x8a2a9a][npcs.length % 5],
+                                                   running: ent.behavior !== 'static', flying: ent.behavior !== 'static' && /^(helicopter|ufo|rocket)$/.test(_pvK), upright: ent.behavior === 'static' })
+                   : _kartNpc ? (SPEC.player.car_params.type === 'soapbox' ? makeSoapbox(null, npcs.length + 1) : makeKart(null, npcs.length + 1))
                    : _copNpc ? (() => { const car = buildCar({ type: 'sedan', paint: 0x14161a }); { const _hb = car.getObjectByName('headBeams'); if (_hb && _hb.parent) _hb.parent.remove(_hb); } const bx = new THREE.Box3().setFromObject(car), top = bx.max.y, cx = (bx.min.x + bx.max.x) / 2, cz = (bx.min.z + bx.max.z) / 2;
                        const long = (bx.max.x - bx.min.x) > (bx.max.z - bx.min.z), bar = new THREE.Group(); bar.position.set(cx, top - 0.3, cz);   // on the roof, under the tip of the aerial if (!long) bar.rotation.y = Math.PI / 2; car.add(bar);
                        const mk = (c, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.42), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 3 })); m.material.userData.noAutoTex = true; m.position.z = z; bar.add(m); return m; };
@@ -15207,7 +15243,7 @@ async function main() {
         const mats = [];
         inst.traverse(o => {
           if (o.isMesh) {
-            o.castShadow = true; o.frustumCulled = false;
+            o.castShadow = !(_procV && o.material && !Array.isArray(o.material) && o.material.transparent); o.frustumCulled = false;
             // own materials so tint/flash is per-instance; ALL NPCs get the
             // night self-lift (their own texture as a faint emissive) — the
             // old flat red hostile glow rendered wolves as pink ghosts at
@@ -15229,10 +15265,10 @@ async function main() {
               // "some characters' faces are blurry"
               if (m.map) { if (_flatStyle) cartoonizeTexture(m); else if (!(o.geometry && o.geometry.attributes._mr)) despeckleTexture(m); else { m.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); m.map.needsUpdate = true; } }
               if (m.emissive !== undefined) {
-                if (dark && m.map && !_copNpc) m.emissiveMap = m.map;
-                if (hostile && _copNpc) { m.userData.hostE = m.emissive.clone(); }   // its own paint and its own lamps
+                if (dark && m.map && !_copNpc && !_procV) m.emissiveMap = m.map;
+                if (hostile && (_copNpc || _procV)) { m.userData.hostE = m.emissive.clone(); }   // its own paint and its own lamps
                 else if (hostile) { m.emissive.setRGB(dark ? 0.25 : 0.06, dark ? 0.232 : 0.02, dark ? 0.232 : 0.02); m.userData.hostE = m.emissive.clone(); }   // (2026-12-12) the same lift as anyone under a dim sky, a shade warmer: at 0.30/0.16 guards in polished armour were pink
-                else if (dark && !_copNpc) m.emissive.setScalar(0.24);
+                else if (dark && !_copNpc && !_procV) m.emissive.setScalar(0.24);
                 m.needsUpdate = true;
               }
               if (hostile) mats.push(m);
@@ -15241,15 +15277,15 @@ async function main() {
         });
         const box = new THREE.Box3().setFromObject(inst);
         const h = Math.max(box.max.y - box.min.y, 1e-3);
-        if (!_kartNpc && !_carNpc) inst.scale.multiplyScalar((_shipNpc ? Math.max(ent.height_m || 0, 13) : (ent.height_m || 1.0)) / h);   // a galleon stands 13 m to the masthead; a kart is built in metres
+        if (!_kartNpc && !_carNpc && !_procV) inst.scale.multiplyScalar((_shipNpc ? Math.max(ent.height_m || 0, 13) : (ent.height_m || 1.0)) / h);   // a galleon stands 13 m to the masthead; a kart is built in metres
         const _rideR = ent.behavior === 'vehicle' && SPEC.player && SPEC.player.ride;   // rivals ride boards like the hero
         const _vessel = /(^|\s)(ship|boat|galleon|frigate|schooner|sloop|warship|brig|yacht|canoe|raft|sailboat)s?$/i.test(String(ent.name || '').trim());
         alignLongAxis(inst, (ent.behavior === 'vehicle' && !_rideR) || _vessel);   // rivals drive nose-first too, ships sail bow-first
-        if (!_kartNpc && !_carNpc) polishVehiclePaint(inst, ent.behavior === 'vehicle' && !_rideR);
+        if (!_kartNpc && !_carNpc && !_procV) polishVehiclePaint(inst, ent.behavior === 'vehicle' && !_rideR);
         // DENSITY ARC (2026-07-29): kill the clone army — each rival vehicle
         // gets its own paint hue (racing-field palette), cloned materials so
         // the player's car is untouched. (A kart is painted at build: its own colours.)
-        if (ent.behavior === 'vehicle' && !_kartNpc && !_carNpc) {
+        if (ent.behavior === 'vehicle' && !_kartNpc && !_carNpc && !_procV) {
           // r6 FIX: TRELLIS cars carry paint in the TEXTURE (material.color
           // stays white) so the old HSL shift never fired — rivals stayed a
           // clone army. Hue-rotate the diffuse texture itself via a one-time
@@ -15295,7 +15331,8 @@ async function main() {
         const b2 = new THREE.Box3().setFromObject(inst);
         const holder = new THREE.Group();
         inst.position.y = -b2.min.y;
-        if (_copNpc) { inst.position.y = 0; inst.rotation.y = -Math.PI / 2; }   // built in metres on its wheels, nose along +X: turned to drive nose first
+        if (_copNpc) { inst.position.y = 0; inst.rotation.y = -Math.PI / 2; }
+        if (_procV) inst.position.y = 0;                                         // built standing on its own wheels, skids or legs, nose along +Z   // built in metres on its wheels, nose along +X: turned to drive nose first
         holder.add(inst);
         // THE CAST FACED BACKWARDS (2026-10-07). The hero was found walking
         // backwards in August: these bodies are built with their front on
@@ -15310,7 +15347,7 @@ async function main() {
         // swapped front to back, its facing is right), so only people and
         // unrigged bodies take the turn; a fox, a dog or a mouse keeps its own
         let _quadRig = false; inst.traverse(o => { if (o.isBone && /^thigh_/i.test(o.name)) _quadRig = true; });
-        if (!((ent.behavior === 'vehicle' && !_rideR) || _vessel || _shipNpc || _kartNpc || _quadRig)) inst.rotation.y += Math.PI;
+        if (!((ent.behavior === 'vehicle' && !_rideR) || _vessel || _shipNpc || _kartNpc || _quadRig || _procV)) inst.rotation.y += Math.PI;
         if (_rideR) { const _bdR = makeBoard(String(SPEC.player.ride), npcs.length + 1); _bdR.rotation.y = Math.PI; holder.add(_bdR); inst.position.y += 0.07;   // a rival on a board too
           if (!/ski|sled/.test(String(SPEC.player.ride))) inst.rotation.y += Math.PI / 2; }
         let startYaw = rngN() * Math.PI * 2;
@@ -15586,7 +15623,7 @@ async function main() {
         // walked along the ground like a dog. A flyer cruises at the height
         // its kind keeps, bobs on the air, banks into its turns and noses
         // up into a climb; it has no legs to count as four of.
-        const _fk = flyKind(ent.name || '');
+        const _fk = (_procV && ent.behavior === 'static') ? null : flyKind(ent.name || '');   // a parked helicopter or a landed saucer stays on the ground
         const quad = !_fk && (_bones > 0 ? _bones <= 14 : Math.max(_bx.x, _bx.z) > _bx.y * 1.15);
         npcs.push({ obj: holder, down: 0, kx: 0, kz: 0, quad, gait: clipSpeeds(inst, anim, quad),
                     body: inst, planter: quad ? __makePlanter(inst, ['shin_FL', 'shin_FR', 'shin_BL', 'shin_BR']) : null,
@@ -15630,6 +15667,8 @@ async function main() {
       [/dragon|wyvern|griffin|gryphon|phoenix/i, { alt: [9, 18], bob: 0.6, bank: 3.0 }],
       [/eagle|hawk|falcon|vulture|condor|raven|crow|gull|seagull|albatross/i, { alt: [7, 16], bob: 0.3, bank: 3.2 }],
       [/bird|owl|bat\b|bats|parrot|pigeon|sparrow|dove|swallow|songbird/i, { alt: [3, 8], bob: 0.25, bank: 2.6 }],
+      [/helicopter|gunship|air ambulance/i, { alt: [9, 16], bob: 0.25, bank: 1.2 }],   // (2026-12-15) built in code, and it flies
+      [/\bufos?\b|flying saucer/i, { alt: [6, 12], bob: 0.5, bank: 0.6 }],
       [/drone|ufo|saucer|wraith|ghost(?!.*ship)/i, { alt: [2, 5], bob: 0.2, bank: 1.6 }],
     ];
     for (const [rx, k] of _FLY) if (rx.test(name)) return k;
@@ -28550,6 +28589,11 @@ async function main() {
     return wrap;
   }
   function buildCar(cp) {
+    // (2026-12-15) a bicycle, bus, tank, helicopter, rocket, saucer or submarine is built by proc/vehicles.js,
+    // nose along +Z; the hero's forward is the model's -Z, so it takes the half turn the motorbike takes
+    if (cp && cp.proc) { const _fl = (SPEC.player.mode || 'walk') === 'fly';
+      const v = __buildVehicle(cp.type, { paint: cp.paint, variant: cp.variant, running: true, flying: _fl, seed: SPEC.seed || 1 });
+      const wrap = new THREE.Group(); wrap.add(v); v.rotation.y = Math.PI; wrap.userData.procVehicle = cp.type; wrap.userData.fx = v.userData.fx || []; return wrap; }
     if (cp && cp.type === 'minecart') return makeMineCart(cp);
     if (cp && cp.type === 'motorbike') return makeMotorbike(cp);
     if (cp && cp.type === 'kart') return makeKart(cp, 0);
@@ -28934,7 +28978,7 @@ async function main() {
   // the articulation contract the img2threejs lane exists to provide.
   let procRoot = null;
   const LOCO_HERO = P.asset === 'proc:locomotive';   // (2026-10-22) a train hero is built in code (buildLoco), not imported
-  if (P.asset && P.asset.startsWith('proc:') && !LOCO_HERO) {
+  if (P.asset && P.asset.startsWith('proc:') && !LOCO_HERO && !(P.car_params && P.car_params.proc)) {
     const mod = await import('./proc/' + P.asset.slice(5) + '.js');
     procRoot = (mod.createRoadster || mod.default)();
     // proc modules author +Z-forward. The knight taught us facing bugs are
@@ -28971,8 +29015,17 @@ async function main() {
   // the soapbox's own driver is the game's child (seatSoapDriver), loaded beside the cart
   if (P.car_params && P.car_params.type === 'soapbox' && P.asset && /\.glb$/i.test(String(P.asset)))
     loadGLB(P.asset).then(g => { try { seatSoapDriver(pg.scene, g.scene); } catch (e) { /* the doll stays */ } }).catch(() => {});
+  // a vehicle built in metres is not rescaled: its own size is the size, measured without its flame or beam
+  let _pvFx = null;
+  if (pg.scene.userData && pg.scene.userData.procVehicle) {
+    _pvFx = (pg.scene.userData.fx || []).map(f => [f, f.parent]); for (const [f, par] of _pvFx) par.remove(f);
+    const _pb = new THREE.Box3().setFromObject(pg.scene), _ps = _pb.getSize(new THREE.Vector3());
+    P.height_m = ['fly', 'swim'].includes(P.mode || 'walk') ? Math.max(_ps.x, _ps.y, _ps.z) : _ps.y;
+  }
   const { holder, root: pRoot, radius } =
     prepModel(pg, P.height_m, ['fly', 'swim'].includes(P.mode || 'walk'));
+  if (_pvFx) for (const [f, par] of _pvFx) { par.add(f); f.traverse(o => { if (o.material) { o.material.side = THREE.DoubleSide; o.castShadow = false; } }); }
+  if (_pvFx) pRoot.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.transparent) o.castShadow = false; });   // glass, a rotor's blur and a beam throw no shadow
   // ORIENTATION (2026-07-06 rewrite — heuristics OUT, baked truth IN):
   // generated assets now leave the bake with render-VERIFIED orientation
   // (silhouette-matched against their reference), so the runtime stops

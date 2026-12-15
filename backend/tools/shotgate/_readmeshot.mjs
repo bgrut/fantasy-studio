@@ -12,12 +12,12 @@ await p.evaluate(() => { const big = [...document.querySelectorAll('canvas')].fi
   for (const el of document.body.querySelectorAll('*')) { if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
     if (big.includes(el) || big.some(c => el.contains(c))) continue; el.style.setProperty('visibility', 'hidden', 'important'); } });
 const v = process.env.VIEW || 'start';
-if (v !== 'start') await p.evaluate(async (v) => { const [x, y, z] = window.__game.pos(), g = window.__game.goal && window.__game.goal(), h = (a, c) => window.__hAt ? window.__hAt(a, c) : 0;
+if (v !== 'start') await p.evaluate(async (v, D) => { const [x, y, z] = window.__game.pos(), g = window.__game.goal && window.__game.goal(), h = (a, c) => window.__hAt ? window.__hAt(a, c) : 0;
   let dx = 0, dz = 1; if (g) { const d = Math.hypot(g[0] - x, (g[2] ?? g[1]) - z) || 1; dx = (g[0] - x) / d; dz = ((g[2] ?? g[1]) - z) / d; }
   if (v[0] === '{') { window.__camPin = JSON.parse(v); return; }
-  if (v === 'hero') { try { window.__game.face(x + dx * 10, z + dz * 10); } catch (e) {} window.__camPin = { pos: [x + dx * 3.4 + dz * 1.2, y + 1.5, z + dz * 3.4 - dx * 1.2], look: [x, y + 1.1, z] }; }
+  if (v === 'hero') { try { window.__game.face(x + dx * 10, z + dz * 10); } catch (e) {} const K = D || 1; window.__camPin = { pos: [x + (dx * 3.4 + dz * 1.2) * K, y + 1.5 * (K > 1 ? K * 0.6 : 1), z + (dz * 3.4 - dx * 1.2) * K], look: [x, y + (K > 1 ? 0.4 * K : 1.1), z] }; }
   else if (v === 'over') window.__camPin = { pos: [x - dx * 16, y + 11, z - dz * 16], look: [x + dx * 14, y, z + dz * 14] };
   else if (g) { const gx = g[0], gz = g[2] ?? g[1], gy = h(gx, gz), c = v === 'goal' ? [gx - dx * 20 + dz * 5, gz - dz * 20 - dx * 5] : [gx + dx * 9 - dz * 7, gz + dz * 9 + dx * 7];
-    window.__camPin = v === 'goal' ? { pos: [c[0], Math.max(gy + 4.5, h(c[0], c[1]) + 2.2), c[1]], look: [gx, gy + 2.5, gz] } : { pos: [c[0], Math.max(gy + 7, h(c[0], c[1]) + 2.2), c[1]], look: [x, y, z] }; } }, v);
+    window.__camPin = v === 'goal' ? { pos: [c[0], Math.max(gy + 4.5, h(c[0], c[1]) + 2.2), c[1]], look: [gx, gy + 2.5, gz] } : { pos: [c[0], Math.max(gy + 7, h(c[0], c[1]) + 2.2), c[1]], look: [x, y, z] }; } }, v, +(process.env.D || 1));   // D: the hero view from D times as far, for a hero the size of a bus
 await w(2600);
 await p.screenshot({ path: process.env.OUT, type: 'jpeg', quality: 90 }); console.log('ok', process.env.OUT); await b.close();

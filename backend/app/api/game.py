@@ -3004,7 +3004,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             _pre = library.resolve(want)
             player_glb = _pre if (_pre or "").startswith("proc:") \
                 else ensure_playable(want, verbose=False)
-        if (player_glb or "").startswith("proc:"):
+        if (player_glb or "").startswith("proc:") and not library.proc_vehicle(want or ""):
             # sculpted module: authored in metres with named drive pivots.
             # The roadster is 1.135m tall; the camera band derives from this.
             spec.player.asset = player_glb
@@ -3274,6 +3274,45 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             spec.entities = [e for e in spec.entities if not _fre.search(r"\b(carts?|minecarts?|trolleys?|rails?|tracks?)\b", (e.name or "").lower().replace("_", " "))]
             job.setdefault("notes", []).append(
                 f"'{spec.player.name}' rides the mine cart: built in code with the miner in it")
+        # VEHICLES BUILT IN CODE (2026-12-15): a bicycle, a bus, a tank, a helicopter, a rocket, a flying saucer
+        # and a submarine are built by the runtime (proc/vehicles.js). The hero is one when the hero IS one
+        # ("a helicopter rescues...", "a yellow submarine explores..."), when their trade says so (a cyclist,
+        # a bus driver, a helicopter pilot), or when the sentence puts them on or in one ("a girl rides her
+        # bicycle", "a soldier drives a tank", "an alien in a flying saucer")
+        _pv_kind = None
+        try:
+            _pvp = (req.prompt or "").lower()
+            _pvn = (spec.player.name or "").lower().replace("_", " ").strip()
+            _pv_kind = library.proc_vehicle(_pvn)
+            _pv_person = False
+            if (not _pv_kind and pattern in ("biped", "vehicle") and getattr(spec, "genre", "adventure") != "factory"
+                    and not (_crew_rover or _crew_bike or _crew_cart) and library.default_height(spec.player.name or "man") >= 1.0):
+                _pvw = (r"(bicycles?|bikes?|bmx|pushbikes?|bus|buses|minibus(?:es)?|double[- ]deckers?|tanks?|panzers?|helicopters?|gunships?"
+                        r"|rockets?|rocket ?ships?|ufos?|flying saucers?|submarines?|submersibles?|u-?boats?|mini-?subs?)")
+                _pvm = _fre.search(r"\b(?:rid(?:es?|ing)|driv(?:es?|ing)|pilot(?:s|ing)?|fl(?:y|ies|ying)|steer(?:s|ing)?|command(?:s|ing)?|cycl(?:es?|ing)|pedal(?:s|ing|ling)?|launch(?:es|ing)?|on|in|aboard|inside)"
+                                   r"\s+(?:a|an|the|his|her|their|its)\s+(?:[a-z-]+\s+){0,2}?" + _pvw + r"\b", _pvp)
+                if _pvm:
+                    _k2 = library.proc_vehicle(_pvm.group(1))
+                    _prep = _pvm.group(0).split()[0]
+                    # "on" a bicycle only; nobody is the bus for being in or on it
+                    if _k2 and not (_prep == "on" and _k2 != "bicycle") and not (_prep in ("in", "inside", "aboard", "on") and _k2 == "bus"):
+                        _pv_kind, _pv_person = _k2, True
+                if not _pv_kind:
+                    for _trade, _k3 in ((r"\b(cyclists?|bike (?:messenger|courier)s?|paper ?(?:boy|girl)s?)\b", "bicycle"), (r"\bbus drivers?\b", "bus"),
+                                        (r"\btank (?:commander|driver|crew)s?\b", "tank"), (r"\bhelicopter pilots?\b", "helicopter"), (r"\bsubmariners?\b", "submarine")):
+                        if _fre.search(_trade, _pvn) or _fre.search(_trade, _pvp):
+                            _pv_kind, _pv_person = _k3, True
+                            break
+            if _pv_kind:
+                pattern = library.PROC_VEHICLE_SIZE[_pv_kind][2]
+                player_glb = "proc:" + _pv_kind
+                _race_seated = False
+                if _pv_person:
+                    # their own machine is not also parked beside them
+                    spec.entities = [e for e in spec.entities if not (library.proc_vehicle(e.name or "") == _pv_kind and e.behavior != "hostile")]
+        except Exception as _pve:
+            _pv_kind = None
+            job.setdefault("notes", []).append(f"built-vehicle rule skipped: {_pve}")
         if player_glb and pattern == "vehicle":
             spec.player.mode = "drive"
             # A DRIVE-MODE CAR'S NO-SHIFT TOP SPEED *IS* walk_speed
@@ -3297,14 +3336,14 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 # parametric car he would drive his own body laid on its
                 # side, so the seat promotion overrides the procedural opt-in
                 _cp = _infer_car_params(req.prompt, spec.player.name or "") \
-                    if (req.procedural or _race_seated) else None
+                    if ((req.procedural or _race_seated) and not _pv_kind) else None
                 # A NAMED CAR IS THE LIBRARY'S MODEL WHEN IT IS GOOD (2026-09-23).
                 # The parametric car has a ceiling; a generated corvette does
                 # not, when it is a real corvette. assetmeta.py measured every
                 # model; a named car kind whose model is 'good' is driven as
                 # that model, nose the way the measurement found it.
                 import re as _re6
-                _named_car = next((k for k in ("corvette", "ferrari", "taxi", "truck", "sedan", "coupe", "van", "pickup", "car")
+                _named_car = None if _pv_kind else next((k for k in ("corvette", "ferrari", "taxi", "truck", "sedan", "coupe", "van", "pickup", "car")
                                    if _re6.search(r"\b" + k + r"s?\b", (req.prompt or "").lower())), None)
                 if _named_car and library.verdict(_named_car) == "good":
                     _mglb = library.resolve(_named_car)
@@ -3332,7 +3371,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 # its side. If there is a race and the subject's NAME carries
                 # no car word, he gets the sedan's full geometry — the height
                 # line below reads bodyY/bodyH, so a partial dict would throw.
-                if not _cp and (
+                if not _cp and not _pv_kind and (
                         _race_seated
                         or (any(o.kind == "race" for o in spec.objectives)
                             and _infer_car_params(spec.player.name or "", "")
@@ -3404,6 +3443,36 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                         f"round wheels, real glass (no mesh generation)")
             except Exception:
                 pass
+        if _pv_kind:
+            try:
+                _pvh, _pvl, _pvpat, _pvw1, _pvw2 = library.PROC_VEHICLE_SIZE[_pv_kind]
+                _pvp = (req.prompt or "").lower()
+                _pvpaint = None
+                if _pv_kind != "tank":
+                    for _cn, _hx in _CAR_PAINT.items():
+                        if _fre.search(rf"\b{_cn}\b", _pvp):
+                            _pvpaint = _hx
+                            break
+                _pvvar = None
+                if _pv_kind == "bus":
+                    _pvvar = "school" if _fre.search(r"\bschool\b", _pvp) else "double" if _fre.search(r"double[- ]deck|\blondon\b", _pvp) else None
+                elif _pv_kind == "helicopter":
+                    _pvvar = "police" if _fre.search(r"\b(police|cops?)\b", _pvp) else "military" if _fre.search(r"\b(army|military|war|soldiers?|gunships?|attack|battle\w*|commandos?|marines?)\b", _pvp) else None
+                elif _pv_kind == "submarine":
+                    _pvvar = "navy" if _fre.search(r"\b(navy|naval|war\w*|military|u-?boats?|torpedo\w*|attack|enemy|destroyers?|fleet)\b", _pvp) else None
+                elif _pv_kind == "tank":
+                    _pvvar = "desert" if _fre.search(r"\b(desert|dunes?|sahara|sand\w*)\b", _pvp) else None
+                spec.player.car_params = {"type": _pv_kind, "proc": True, "paint": _pvpaint, "variant": _pvvar}
+                spec.player.asset = "proc:" + _pv_kind
+                spec.player.ride = None
+                spec.player.yaw_offset_deg = 0.0
+                spec.player.mode = {"vehicle": "drive", "flying": "fly", "aquatic": "swim"}[_pvpat]
+                spec.player.height_m = _pvh if _pvpat == "vehicle" else _pvl
+                spec.player.walk_speed, spec.player.run_speed = _pvw1, _pvw2
+                job.setdefault("notes", []).append(
+                    f"the {_pv_kind} is built in code by the runtime" + (f" ({_pvvar})" if _pvvar else "") + ": in metres, its moving parts on their own pivots (no mesh generation)")
+            except Exception as _pve2:
+                job.setdefault("notes", []).append(f"built-vehicle hero skipped: {_pve2}")
         # KIT CHARACTERS NAME THEIR CLIPS THEIR OWN WAY (2026-09-04). The
         # Kenney blocky cast ships 27 authored animations per character, but
         # calls the run "sprint" and the swing "attack-melee-right". The

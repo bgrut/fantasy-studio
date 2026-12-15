@@ -1378,6 +1378,8 @@ def ensure_playable(kind: str, verbose: bool = True) -> str | None:
     from .generate import guess_pattern
     anim = BACKEND_ROOT / "assets" / "library" / f"{kind.lower().replace(' ', '_')}_anim.glb"
     static = library.resolve(kind)
+    if static and str(static).startswith("proc:"):
+        return None                     # built in code by the runtime: nothing to rig
     # Serve the cached rig ONLY if it is at least as new as the static mesh it was
     # rigged from. A re-baked static (an orientation or texture fix) MUST
     # invalidate the derived _anim.glb — otherwise the stale rig ships silently.

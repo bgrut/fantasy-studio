@@ -78,6 +78,44 @@ _PROC_MODULES = {
 }
 
 
+# VEHICLES BUILT IN CODE (2026-12-15): runtime/proc/vehicles.js builds these in metres, nose first, with the
+# parts that turn on their own pivots. A name that means one resolves to proc:<kind>, never to a file and
+# never to the image-to-3D engine. (The same words are read in the runtime by vehicleKind().)
+PROC_VEHICLE_SIZE = {   # kind: (height, length, pattern, cruise, boost)
+    "bicycle": (1.84, 1.77, "vehicle", 6.5, 11.0),
+    "bus": (3.38, 10.84, "vehicle", 9.0, 15.0),
+    "tank": (3.0, 9.4, "vehicle", 7.0, 12.0),
+    "helicopter": (4.03, 13.06, "flying", 14.0, 26.0),
+    "rocket": (13.2, 13.2, "flying", 18.0, 34.0),
+    "ufo": (2.6, 7.2, "flying", 14.0, 28.0),
+    "submarine": (5.04, 8.46, "aquatic", 6.0, 11.0),
+}
+_PROC_VEHICLE_RX = (
+    ("helicopter", r"\b(helicopters?|gunships?|air ambulances?)$"),
+    ("bicycle", r"\b(bicycles?|bikes?|bmx|pushbikes?)$"),
+    ("bus", r"\b(bus|buses|minibus|minibuses|double[- ]deckers?)$"),
+    ("tank", r"\b(tanks?|panzers?)$"),
+    ("rocket", r"\b(rockets?|rocket ?ships?)$"),
+    ("ufo", r"\b(ufos?|flying saucers?)$"),
+    ("submarine", r"\b(submarines?|submersibles?|u-?boats?|bathyscaphes?|mini-?subs?)$"),
+)
+_PROC_VEHICLE_NOT = (r"\b(motor ?bikes?|motor ?cycles?|dirt ?bikes?|sports? ?bikes?|exercise bikes?|quad bikes?"
+                     r"|(?:fish|water|fuel|gas|oil|propane|oxygen|air|septic|storage|think|scuba|diving|shark|turtle) tanks?"
+                     r"|(?:bottle|toy|model|firework|pocket|water) rockets?)$")
+
+
+def proc_vehicle(kind: str) -> str | None:
+    """'helicopter', 'bus', ... when the name means a vehicle the runtime builds in code, else None."""
+    import re
+    k = (kind or "").strip().lower().replace("_", " ")
+    if not k or re.search(_PROC_VEHICLE_NOT, k):
+        return None
+    for name, rx in _PROC_VEHICLE_RX:
+        if re.search(rx, k):
+            return name
+    return None
+
+
 _MANIFEST: dict | None = None
 
 
@@ -138,6 +176,9 @@ def _resolve(kind: str) -> str | None:
     k = (kind or "").strip().lower()
     if k in _PROC_MODULES:
         return _PROC_MODULES[k]
+    _pv = proc_vehicle(k)
+    if _pv:
+        return "proc:" + _pv
     lib = _load()
     # THE HEAD NOUN, NOT ANY WORD (2026-10-07): a kind the library lacks fell
     # back to whichever of its words it had, first word first, so "ghost
@@ -375,6 +416,9 @@ def default_height(kind: str) -> float:
     for _pre in ("toon ", "anime ", "clay "):     # a drawn gardener is as tall as a gardener
         if k.startswith(_pre):
             k = k[len(_pre):]
+    _pv = proc_vehicle(k)
+    if _pv:
+        return PROC_VEHICLE_SIZE[_pv][0]
     # (2026-12-14) a model that came with its true size (tools/cc0_library.py) is placed at it:
     # a bucket is 0.55 m, not the 1.0 m of a thing nobody measured
     ms = _measured().get(k) or _measured().get(canonical(k))

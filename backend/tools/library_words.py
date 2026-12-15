@@ -49,6 +49,8 @@ def main() -> int:
     for w in words:
         if w in lib and library.resolve(w):
             rows["own"].append(w)
+        elif str(library.resolve(w) or "").startswith("proc:"):
+            rows["code"].append(w)              # a train, a roadster, a helicopter: built by the runtime
         elif library.resolve(w):
             rows["same"].append(f"{w}>{Path(library.resolve(w)).stem}" if not str(library.resolve(w)).startswith("proc:") else f"{w}>code")
         elif PROC.match(w):

@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- A turntable for the vehicles built in code (runtime/proc/vehicles.js), served from the repo root:
+     /backend/tools/shotgate/vehview.html?kind=tank&az=40&el=18&variant=desert&run=1&move=1
+     window.__veh = { kind, calls, tris, box } once drawn. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#9fb4c8;overflow:hidden}canvas{display:block}</style></head>
+<body>
+<script type="importmap">{ "imports": { "three": "../../app/game_export/runtime/vendor/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { buildVehicle, VEHICLE_SIZE } from '../../app/game_export/runtime/proc/vehicles.js';
+const q = new URLSearchParams(location.search), kind = q.get('kind') || 'bicycle';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(1);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ? Number(q.get('bg')) : 0x9fb4c8);
+// a sky to reflect: a gradient cube from a canvas
+{ const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); const gr = x.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#5f8fd0'); gr.addColorStop(0.48, '#dfeaf4'); gr.addColorStop(0.52, '#8a8f88'); gr.addColorStop(1, '#4a4c48'); x.fillStyle = gr; x.fillRect(0, 0, 512, 256);
+  const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromEquirectangular(t).texture; }
+const sun = new THREE.DirectionalLight(0xfff2e0, 3.2); sun.position.set(8, 14, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+for (const k of ['left', 'bottom']) sun.shadow.camera[k] = -12; for (const k of ['right', 'top']) sun.shadow.camera[k] = 12; sun.shadow.camera.far = 60; scene.add(sun, new THREE.HemisphereLight(0xcfe0ff, 0x5a5448, 0.7));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x8a8d86, roughness: 0.95 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const grid = new THREE.GridHelper(40, 40, 0x5a5d58, 0x7a7d78); grid.position.y = 0.002; scene.add(grid);
+const opts = { running: q.get('run') === '1', flying: q.get('fly') === '1', variant: q.get('variant') || undefined, rider: q.get('rider') !== '0' };
+if (q.get('paint')) opts.paint = Number(q.get('paint'));
+const v = buildVehicle(kind, opts); scene.add(v);
+if (q.get('lift')) v.position.y = Number(q.get('lift'));
+const box = new THREE.Box3().setFromObject(v), sz = box.getSize(new THREE.Vector3()), c0 = box.getCenter(new THREE.Vector3());
+const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.05, 400);
+const az = (Number(q.get('az') || 35)) * Math.PI / 180, el = (Number(q.get('el') || 16)) * Math.PI / 180, dist = Number(q.get('d') || 0) || Math.max(sz.x, sz.y, sz.z) * 1.9 + 1.5;
+const tgt = q.get('ty') ? new THREE.Vector3(Number(q.get('tx') || 0), Number(q.get('ty')), Number(q.get('tz') || 0)) : c0.clone();
+cam.position.set(tgt.x + Math.sin(az) * Math.cos(el) * dist, tgt.y + Math.sin(el) * dist, tgt.z + Math.cos(az) * Math.cos(el) * dist); cam.lookAt(tgt);
+// a red post marks +Z, the way it should be going
+const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.06), new THREE.MeshBasicMaterial({ color: 0xff2020 })); post.position.set(0, 0.25, box.max.z + 1.2); if (q.get('post') !== '0') scene.add(post);
+const move = q.get('move') === '1'; let t0 = performance.now(), z = 0;
+function frame() { const now = performance.now(), dt = (now - t0) / 1000; t0 = now; if (move) { z += dt * Number(q.get('v') || 4); v.position.z = Math.sin(z * 0.2) * 0.001 + (z % 0.0001); v.position.z = z * 0 + ((z * 1) % 2) - 1; }
+  r.render(scene, cam); requestAnimationFrame(frame); }
+frame();
+setTimeout(() => { r.info.autoReset = true; r.render(scene, cam); let tris = 0; v.traverse(o => { if (o.isMesh) { const g = o.geometry, n = g.index ? g.index.count : g.attributes.position.count; tris += n / 3 * (o.isInstancedMesh ? o.count : 1); } });
+  window.__veh = { kind, calls: r.info.render.calls, tris: Math.round(tris), box: [sz.x, sz.y, sz.z].map(n => +n.toFixed(2)), min: [box.min.x, box.min.y, box.min.z].map(n => +n.toFixed(2)), want: VEHICLE_SIZE[kind] }; document.title = 'veh ' + JSON.stringify(window.__veh); }, 600);
+</script></body></html>
