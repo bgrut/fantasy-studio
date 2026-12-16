@@ -259,7 +259,8 @@ _DESTINATION = _fre.compile(
     # (2026-10-22) "a hedgehog rolls through a candy factory" was a production-line sim:
     # moving through, across or round a factory is being in a place, and the place may
     # carry its own word (candy, toy, chocolate)
-    r"\b(to|reach|toward|towards|find|into|past|at|near|by|from|explore|explores|exploring|visit|enter|inside|through|across|around|round|in|within|throughout)\s+"
+    # (2026-12-16) "a village with a windmill": something a place has is scenery too
+    r"\b(to|reach|toward|towards|find|into|past|at|near|by|from|explore|explores|exploring|visit|enter|inside|through|across|around|round|in|within|throughout|with|beside|behind|under|below|beneath)\s+"
     r"(?:the |an? |old |abandoned |ruined |haunted |\w+'s )*(?:[a-z-]+ ){0,2}?"
     r"(bakery|brewery|distillery|sawmill|cannery|shipyard|windmill|watermill|factory|foundry|refinery)\b", _fre.I)
 
@@ -2207,7 +2208,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             "comic": "side",       # panels read across
             "papercraft": "side",  # Tengami's folding pages
             "dunescape": "side",   # Alto's Odyssey
-            "pixel": "topdown",    # the 2D Zelda lineage
+            # pixel no longer binds to overhead (2026-12-16): from above a castle, a town and a bamboo forest were
+            # each fourteen metres of bare ground with the thing the sentence named out of frame. "top-down",
+            # "overhead" and "2d" in the sentence still ask for it.
             # storybook no longer binds to overhead (2026-09-16): a "forest walk"
             # asked for storybook and got a top-down field of inked leaves
         }
@@ -2230,6 +2233,10 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 "(pick a style in the studio to override)")
             spec.style = "default"
         _sv = _STYLE_VIEW.get(spec.style or "default")
+        if (spec.style or "") == "pixel":
+            import re as _pxre
+            if _pxre.search(r"\b(top[- ]?down|overhead (?:view|camera)|bird'?s[- ]eye|2d|zelda[- ]?like|from above)\b", (req.prompt or "").lower()):
+                _sv = "topdown"
         if _sv and not req.view:
             spec.view = _sv
             job.setdefault("notes", []).append(

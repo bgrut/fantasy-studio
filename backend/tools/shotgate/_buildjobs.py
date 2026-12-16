@@ -3,7 +3,7 @@ usage: python buildjobs.py moon adv manor g_towerdef ...   (any subset, in order
        python buildjobs.py "p:a prompt of your own"        (a prompt given inline)
 (rebuilt 2026-10-25 from the session transcripts after the file vanished; a copy
  lives at backend/tools/shotgate/_buildjobs.py)"""
-import json, sys, time, urllib.request
+import json, os, sys, time, urllib.request
 
 PROMPTS = {
     "moon": "a rusted mining outpost on a dead red moon",
@@ -31,7 +31,7 @@ def get(path):
 out = {}
 for key in sys.argv[1:]:
     t0 = time.time()
-    r = post("/api/game/export", {"prompt": key[2:] if key.startswith("p:") else PROMPTS[key]})
+    r = post("/api/game/export", dict({"prompt": key[2:] if key.startswith("p:") else PROMPTS[key]}, **({"view": os.environ["VIEW"]} if os.environ.get("VIEW") else {})))   # VIEW=3d|topdown|side asks for a camera
     jid = r.get("job_id") or r.get("id")
     j = {}
     while True:

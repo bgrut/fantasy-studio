@@ -263,7 +263,7 @@ _STYLE_SIGNATURE = {
     "cartoon": _SIG_TOWN, "anime": _SIG_TOWN,
     "claymation": _SIG_CASTLE, "papercraft": _SIG_CASTLE, "lowpoly": _SIG_CASTLE,
     "dunescape": _SIG_CAMP, "illustrated": _SIG_CAMP,
-    "synthwave": _SIG_SPACE, "pixel": _SIG_SPACE,
+    "synthwave": _SIG_SPACE, "pixel": _SIG_TOWN,
 }
 
 

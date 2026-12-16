@@ -196,7 +196,7 @@ def export_web_game(spec: GameSpec, out_dir: str | Path, verbose: bool = True) -
         "cartoon": "town", "anime": "town",
         "claymation": "castle", "papercraft": "castle", "lowpoly": "castle",
         "dunescape": "camp", "illustrated": "camp",
-        "synthwave": "space", "pixel": "space",
+        "synthwave": "space", "pixel": "town",
     }
     _kit = _STYLE_STRUCT.get(getattr(spec, "style", "default") or "default")
     if _kit:

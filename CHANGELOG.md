@@ -12,6 +12,18 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Changed: pixel art is rebuilt (2026-12-16)
+
+Pixel art was the weakest look. Six sentences built as they were showed why: every one was a speckled field seen from straight above, and the castle, the town and the bamboo forest their sentences named were not in the picture.
+
+- **One pixelation, not two.** The style pass has averaged the picture into blocks since October, and an older line still shrank the framebuffer under it, so the two multiplied: 160 blocks across a 1600 px window, a hero twelve blocks tall, and a town that drew into the corner of its own canvas. The picture is now 180 rows of blocks whatever the window.
+- **A block is decided with its neighbours.** Grass and stone vary a little from block to block, and stepped into bands that was salt and pepper over every field. A block that is much like its four neighbours takes their mean; one that differs keeps itself, and the darker side of a strong edge is drawn darker. Tones between two steps alternate in an ordered dither. Nine steps of light, not seven; a bright sky is folded under white so it keeps its colour.
+- **A pixel night is blue.** Night and dusk get more fill, a cool tint, and a darkest step that is a dark blue, not grey. Sunset, dawn and overcast get fill too.
+- **The camera stands in the world.** Pixel art no longer forces the overhead view, which showed fourteen metres of ground. "Top-down", "overhead view", "bird's-eye", "2D" or "from above" in the sentence still ask for it, and that view is now tilted to three-quarters.
+- **Pixel worlds grow their forests** (they were switched off for this look), and are dressed with the town kit, not the space kit.
+- **"A village with a windmill" is a village.** It built a factory, because a windmill can be one; something a place has (`with`, `beside`, `behind`, `under`) is scenery.
+- **Checked.** Ten pixel sentences built and looked at, before and after: a castle at night, a farm, a dungeon, a beach, a bamboo forest at sunset, a snowy town at night, an autumn orchard, a desert pyramid, a neon city, and one asked for top-down. Before and after are on `backend/pixel_art_2026-12-16.jpg`. Left as seen: the desert is pale; the farm has no windmill in it; the top-down hero is still small; nobody has played these in motion, where a moving camera can make blocks shimmer. The full check on fresh builds: 100 of 100, studio build and standalone demo.
+
 ### Added: gunships and submarines shoot; a tractor built in code; four looks mended (2026-12-15, night)
 "A gunship destroys three tanks" and "a submarine hunts three enemy submarines" had nothing to shoot with. Brandon said to arm them, and to keep trying the sentences people might write, in other looks as well.
 - **Rockets.** A helicopter with something to fight carries a seven-tube rocket pod under each stub wing and a three-barrel gun under the chin (one sent to rescue keeps its searchlight). F fires a rocket, left pod and right in turn, about two a second. It steers a little toward whatever hostile is nearest the line of the nose (within 125 m), trails smoke, and bursts in fire: three points on what it hits, one on what is near. With nothing ahead it flies straight and comes down seventy metres on.

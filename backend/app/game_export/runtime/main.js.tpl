@@ -534,7 +534,8 @@ async function main() {
     // (2026-10-25) a city's fish market stands in its neighbourhood, not in a forest (FISHMARKET's streets)
     if (/\b(fish ?markets?|tsukiji|toyosu|fish auctions?|seafood markets?)\b/.test(String(SPEC.prompt || '').toLowerCase())
         && /\b(tokyo|osaka|yokohama|kobe|fukuoka|sapporo|nagoya|japan\w*|seoul|busan|taipei|hong kong|shanghai|city)\b/.test(String(SPEC.prompt || '').toLowerCase())) { window.__marketCity = true; return null; }
-    if (['pixel', 'lowpoly', 'papercraft', 'synthwave'].includes(SPEC.style)) return null;
+    // (2026-12-16) pixel art grows its forest when the camera stands in it: a bamboo forest in pixel art had no bamboo
+    if (['lowpoly', 'papercraft', 'synthwave'].includes(SPEC.style) || (SPEC.style === 'pixel' && (SPEC.view || '3d') !== '3d')) return null;
     if (/\b(candy ?land|candyland|sugar ?land|gumdrops?|lollipops?|cupcakes?|gingerbread|cotton candy)\b/.test(String(SPEC.prompt || '').toLowerCase())) return null;   // a candy land grows sweets (CANDY)
     const q = {
       ultra:       { R: 1400, n: 420000, near: 46, inner: 6000, cap: 700 },
@@ -630,7 +631,9 @@ async function main() {
     }
     // pixel style earns its name: a QUARTER-res framebuffer stretched with
     // nearest-neighbor IS the aesthetic — banding alone never was
-    if (_st === 'pixel') QCFG.dpr = Math.max(0.32, QCFG.dpr * 0.38);
+    // (2026-12-16) not any more: the style pass has averaged the picture into blocks since 2026-10-07, and this
+    // line still shrank the framebuffer under it, so the two multiplied. A 1600 px window showed 160 blocks
+    // across, a hero was a twelve-block smudge, and a town drew into the corner of its own canvas.
   }
   renderer.setPixelRatio(QCFG.dpr);
   renderer.setSize(innerWidth, innerHeight, false);   // false: don't set inline px style — CSS fills
@@ -25992,7 +25995,7 @@ async function main() {
         cartoon: 'town', anime: 'town',
         claymation: 'castle', papercraft: 'castle', lowpoly: 'castle',
         dunescape: 'camp', illustrated: 'camp',
-        synthwave: 'space', pixel: 'space' }[SPEC.style || 'default']] || null;
+        synthwave: 'space', pixel: 'town' }[SPEC.style || 'default']] || null;
     const buildStruct = (K, x, z, rot) => {
       addProp(K.hero, x, z, rot, K.s);
       for (let k = 0; k < 5; k++) {                 // a ring of markers
@@ -33511,7 +33514,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     // the lights halved turned a night moor into a black field of grain. The
     // crush stays; the floor rises so a shape is still a shape.
     horror:  { bands: 0, sat: 0.32, exposure: 0.88, grain: 0.07, edge: 0, gamma: 1.32 },
-    pixel:   { bands: 7, sat: 1.12, exposure: _styleNight ? 2.2 : 1.05, grain: 0, edge: 0, gamma: 1.0 },   // (2026-12-15) a night falls inside the first band or two unless it is lifted before it is stepped
+    pixel:   { bands: 9, sat: 1.3, exposure: _styleNight ? 1.7 : ['sunset', 'dawn', 'sunrise', 'overcast'].includes(SPEC.world.sky) ? 1.5 : 1.1, grain: 0, edge: 0, gamma: _styleNight ? 0.75 : 0.96 },   // (2026-12-15) a night falls inside the first band or two unless it is lifted before it is stepped
     lowpoly: { bands: 7, sat: 1.15, exposure: _styleNight ? 1.5 : 1.02, grain: 0, edge: 0, gamma: 1.0 },
     // THE ILLUSTRATION LOOKS. Their palette and atmosphere are set up top in
     // LOOK; this is only the grade that finishes them. Deliberately gentle —
@@ -33549,7 +33552,8 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
                   inkTh: { value: STYLE_CFG.inkTh || 0 },
                   inkW: { value: STYLE_CFG.inkW || 1.0 },
                   time: { value: 0 },
-                  block: { value: STYLE === 'pixel' ? 5.0 : 0.0 },
+                  pxTint: { value: _styleNight ? new THREE.Vector3(0.72, 0.86, 1.3) : new THREE.Vector3(1.04, 1.04, 1.04) },
+                  block: { value: STYLE === 'pixel' ? Math.max(3, Math.round(innerHeight / 180)) : 0.0 },   // 180 rows of blocks, whatever the window
                   res: { value: new THREE.Vector2(innerWidth, innerHeight) } },
       vertexShader: `varying vec2 vUv;
         void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -33557,20 +33561,40 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         uniform float bands; uniform float sat; uniform float exposure;
         uniform float grain; uniform float edge; uniform float time;
         uniform float gamma; uniform vec2 res; varying vec2 vUv;
-        uniform float celBands; uniform float inkTh; uniform float inkW; uniform float block;
+        uniform float celBands; uniform float inkTh; uniform float inkW; uniform float block; uniform vec3 pxTint;
         float lum(vec2 uv){ return dot(texture2D(tDiffuse, uv).rgb, vec3(.299,.587,.114)); }
+        vec3 bavg(vec2 u, vec2 bs){ vec2 o = bs * 0.25; return (texture2D(tDiffuse, u + o).rgb + texture2D(tDiffuse, u - o).rgb + texture2D(tDiffuse, u + vec2(o.x, -o.y)).rgb + texture2D(tDiffuse, u + vec2(-o.x, o.y)).rgb) * 0.25; }
         void main(){
           vec4 c = texture2D(tDiffuse, vUv);
           // PIXEL ART IS AVERAGED, NOT SAMPLED (2026-10-07): the scene drawn at
           // a fifth of the resolution took one point of a stone photo per
           // block, and the dungeon read as salt and pepper. Drawn at full
           // resolution, each block is the mean of the sixteen points in it.
+          float dith = 0.0;
           if (block > 0.5) {
-            vec2 bs = block / res, uvB = (floor(vUv / bs) + 0.5) * bs;
+            vec2 bs = block / res, bi = floor(vUv / bs), uvB = (bi + 0.5) * bs;
             vec4 acc = vec4(0.0);
             for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++)
               acc += texture2D(tDiffuse, uvB + (vec2(float(i), float(j)) - 1.5) / 4.0 * bs);
             c = acc / 16.0;
+            // A BLOCK IS A DECISION, NOT A SAMPLE (2026-12-16). Grass, stone and sand vary a little from block to
+            // block; stepped into bands, "a little" on either side of a step is salt and pepper over every field.
+            // A pixel artist fills a field with one colour and saves the detail for edges. Each block looks at
+            // its four neighbours: where they are much alike it takes their mean, where they differ it keeps
+            // itself, and the darker side of a strong edge is drawn darker, the outline a sprite has.
+            vec3 nR = bavg(uvB + vec2(bs.x, 0.), bs), nL = bavg(uvB - vec2(bs.x, 0.), bs), nU = bavg(uvB + vec2(0., bs.y), bs), nD = bavg(uvB - vec2(0., bs.y), bs);
+            vec3 nb = (nR + nL + nU + nD) * 0.25;
+            const vec3 W = vec3(.299, .587, .114);
+            float lc = dot(c.rgb, W), ln = dot(nb, W), lmx = max(max(dot(nR, W), dot(nL, W)), max(dot(nU, W), dot(nD, W)));
+            float dd = abs(lc - ln) / max(max(lc, ln), 0.015);
+            c.rgb = mix(mix(c.rgb, nb, 0.85), c.rgb, smoothstep(0.2, 0.5, dd));
+            c.rgb *= 1.0 - 0.22 * smoothstep(0.45, 0.75, (lmx - lc) / max(lmx, 0.02));
+            // an ordered dither: where a tone falls between two steps the blocks alternate in a pattern, not at random
+            // highlights are folded under white so a bright sky keeps its blue, and a night is cool, not grey
+            c.rgb /= 1.0 + 0.3 * dot(c.rgb, W);
+            c.rgb *= pxTint;
+            vec2 q = mod(bi, 4.0);
+            dith = (mod(q.x * 2.0 + q.y * 3.0 + mod(q.x, 2.0) * mod(q.y, 2.0) * 2.0, 4.0) / 4.0 + mod(q.x + q.y, 2.0) * 0.125 - 0.4375) * 0.26;
           }
           c.rgb *= exposure;
           if (gamma != 1.0) {                     // midtone crush (horror dark)
@@ -33616,9 +33640,9 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
             // The brightness is banded; the colour keeps its own hue, coarsened
             // a little, so a block is one flat colour of the thing it shows.
             float l0 = max(dot(c.rgb, vec3(.299, .587, .114)), 1e-4);
-            float lq = max(floor(sqrt(l0) * bands + 0.5), 0.72) / bands; lq *= lq;   // steps even to the eye: shadows keep their levels, and the darkest step is a dark colour, not a hole (2026-12-15)
+            float lq = max(floor(sqrt(l0) * bands + 0.5 + dith), 0.72) / bands; lq *= lq;   // steps even to the eye: shadows keep their levels, and the darkest step is a dark colour, not a hole (2026-12-15)
             vec3 hue = c.rgb / l0;
-            hue = mix(vec3(1.0), floor(hue * 6.0 + 0.5) / 6.0, smoothstep(0.02, 0.12, l0));
+            hue = mix(block > 0.5 ? pxTint / dot(pxTint, vec3(.299, .587, .114)) : vec3(1.0), floor(hue * 6.0 + 0.5) / 6.0, smoothstep(0.02, 0.12, l0));   // the darkest step of a pixel night is a dark blue
             c.rgb = clamp(hue * lq, 0.0, 1.0);
           }
           float l = dot(c.rgb, vec3(.299,.587,.114));
@@ -33667,6 +33691,12 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     }
   }
   if (STYLE === 'anime') bloom.strength = 0.45;   // dreamy glow
+  if (STYLE === 'pixel' && ['sunset', 'dawn', 'sunrise', 'dusk', 'night', 'overcast'].includes(SPEC.world.sky)) {
+    // (2026-12-16) a pixel night is blue, not black: sixteen-bit nights were drawn in full colour with the
+    // palette turned cool. The sky's fill is raised so a wall in shade keeps its colour through the bands.
+    const k = ['night', 'dusk'].includes(SPEC.world.sky) ? 1.9 : 1.8;
+    scene.traverse(o => { if (o.isHemisphereLight || o.isAmbientLight) o.intensity *= k; });
+  }
   if (STYLE === 'lowpoly') {
     // TRUE LOW-POLY IS UNTEXTURED (2026-09-05). This set flatShading and
     // stopped, so the terrain got faceted normals with a photographic texture
@@ -37081,7 +37111,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       // The 2D adventure camera looks down at three quarters: you see who you are, a wall has a face, a tree
       // has a trunk. Space keeps the map view: there is no up to lean toward.
       if (SPEC.world.sky === 'space') { camera.position.lerp(new THREE.Vector3(fX, fY + 46, fZ + 0.01), 1 - Math.exp(-8 * dt)); camera.lookAt(fX, fY, fZ); }
-      else { camera.position.lerp(new THREE.Vector3(fX, fY + 40, fZ + 30), 1 - Math.exp(-8 * dt)); camera.lookAt(fX, fY + 0.9, fZ); }
+      else { camera.position.lerp(new THREE.Vector3(fX, fY + 40, fZ + (SPEC.style === 'pixel' ? 46 : 30)), 1 - Math.exp(-8 * dt)); camera.lookAt(fX, fY + 0.9, fZ); }   // pixel art is seen from the three-quarter view its sprites were drawn for
       camera.zoom = THREE.MathUtils.damp(camera.zoom || 1, 1.15 / camZoom, 6, dt);
       camera.updateProjectionMatrix();
     } else if (VIEW === 'side') {
