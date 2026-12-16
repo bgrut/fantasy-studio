@@ -22,7 +22,8 @@ param(
     [string]$Repo = 'bgrut/fantasy-studio',
     [switch]$SkipOllama,
     [string]$Model = 'gemma3:12b',
-    [string]$EngineZip = ''          # a local engine zip (offline / testing) instead of the release's
+    [string]$EngineZip = '',         # a local engine zip (offline / testing) instead of the release's
+    [string]$AssetsFrom = ''         # a folder holding a model library pack (its manifest and zips) instead of the release's
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -116,9 +117,12 @@ try {
     }
 
     # 4. the 3D library and the skies
-    Step 55 'Downloading the 3D model library (about 1.5 GB, first time only)'
+    Step 55 'Downloading the 3D model library (about 2.6 GB, first time only)'
     Push-Location $app
-    try { $fa = Native { & $py (Join-Path $backend 'tools\fetch_assets.py') } } finally { Pop-Location }
+    try {
+        if ($AssetsFrom) { $fa = Native { & $py (Join-Path $backend 'tools\fetch_assets.py') --from $AssetsFrom } }
+        else { $fa = Native { & $py (Join-Path $backend 'tools\fetch_assets.py') } }
+    } finally { Pop-Location }
     if ($fa -ne 0) { Write-Output '@@ 70 (the model library will finish downloading on the next start)' }
     Step 72 'Downloading sky lighting (about 25 MB)'
     $null = Native { & $py (Join-Path $backend 'scripts\fetch_hdris.py') }

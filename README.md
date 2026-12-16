@@ -223,7 +223,7 @@ Every game is a self-contained web build (three.js and Rapier vendored, no CDN, 
 
 1. **[Download the installer](https://github.com/bgrut/fantasy-studio/releases/latest)** (`FantasyStudio-Setup-<version>.exe`, about 2 MB) and run it.
 2. Open **Fantasy Studio** from the Start menu and pick **Game mode** (no graphics card needed) or **Full studio** (adds image and 3D generation on an NVIDIA card).
-3. The first start sets everything up with a progress bar: its own Python, the engine, the 3D model library and Ollama with its local model (about 10 GB in Game mode). After that it opens straight into the studio.
+3. The first start sets everything up with a progress bar: its own Python, the engine, the 3D model library and Ollama with its local model (about 13 GB to download in Game mode). After that it opens straight into the studio.
 
 Then type a sentence. Some to try:
 

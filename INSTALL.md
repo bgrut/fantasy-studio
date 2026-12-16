@@ -31,7 +31,7 @@ What you need depends on what you want to do. Building and playing games needs f
 - **CPU**: 6-core, 2.5 GHz+ (Intel i5-10400 / Ryzen 5 3600 class)
 - **RAM**: 16 GB
 - **GPU**: none required. Integrated graphics play the games; a graphics card makes worlds smoother.
-- **Disk**: about 15 GB free (engine 1 GB, 3D library 1.5 GB, Ollama and its model about 10 GB)
+- **Disk**: about 20 GB free (engine 1 GB, 3D library 3.2 GB, Ollama and its model about 10 GB, room for the downloads)
 - **Network**: for the first-run downloads only; after that it works offline
 
 ### New characters and Video mode
