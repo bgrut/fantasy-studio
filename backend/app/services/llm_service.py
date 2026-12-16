@@ -221,6 +221,13 @@ def query_llm(
         },
     }
 
+    try:                                     # the build's seed, when a build is making this call
+        from app.orchestrator.llm import build_seed as _bs
+        if _bs() is not None:
+            payload["options"]["seed"] = _bs()
+    except Exception:
+        pass
+
     started = time.time()
     _stats.total_calls += 1
     try:

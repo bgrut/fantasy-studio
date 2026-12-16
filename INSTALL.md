@@ -24,30 +24,29 @@ This guide gets Fantasy Studio running on **Windows 10/11** end-to-end. macOS an
 
 ## System requirements
 
-### Minimum
+What you need depends on what you want to do. Building and playing games needs far less than generating brand-new characters or rendering video.
+
+### Game mode (build and play games from a sentence)
 - **OS**: Windows 10 (build 19041+) or Windows 11
 - **CPU**: 6-core, 2.5 GHz+ (Intel i5-10400 / Ryzen 5 3600 class)
 - **RAM**: 16 GB
-- **GPU**: NVIDIA RTX 2060 / AMD RX 5700 / Apple M1 (8 GB VRAM)
-- **Disk**: 30 GB free (Blender 3 GB + Ollama models 7 GB + assets cache up to 20 GB)
-- **Network**: 10 Mbps for first-run model + asset downloads
+- **GPU**: none required. Integrated graphics play the games; a graphics card makes worlds smoother.
+- **Disk**: about 15 GB free (engine 1 GB, 3D library 1.5 GB, Ollama and its model about 10 GB)
+- **Network**: for the first-run downloads only; after that it works offline
 
-### Recommended (smooth, fast iteration)
-- **CPU**: 8-core+ (Intel i7-12700 / Ryzen 7 5800X class)
-- **RAM**: 32 GB
-- **GPU**: NVIDIA RTX 3060+ (12 GB VRAM) or RTX 4070 (sweet spot)
-- **Disk**: 100 GB free, NVMe SSD
-- **Network**: 50 Mbps+ for Objaverse fallback fetches
-
-Cycles renders are GPU-bound; Eevee runs on integrated graphics but the Quick Preview tier becomes painful below RTX 2060.
+### New characters and Video mode
+- **GPU**: NVIDIA with 8 GB+ VRAM (RTX 3060 12 GB or better recommended). Needed only the first time a character the library has never had is generated, and for Blender video renders.
+- **RAM**: 32 GB recommended
+- **Disk**: 30 GB+ free (Blender 3 GB, generation models and caches up to 20 GB), NVMe SSD recommended
+- **Blender 5.1+**: only for Video mode
 
 ---
 
 ## Prerequisites
 
-Install all four before cloning. Verification commands run in PowerShell.
+These are for running from source. Ollama, Python, Node and Git are needed for Game mode; Blender is needed only for Video mode, and the Sketchfab key is optional. Verification commands run in PowerShell.
 
-### 1. Blender 5.1 or later
+### 1. Blender 5.1 or later (Video mode only)
 
 - Download: <https://www.blender.org/download/>
 - Verify:

@@ -15,7 +15,23 @@ Env vars:
 
 import json
 import os
+import threading
 from typing import Any, Dict, List, Optional
+
+# THE PLANNER DRAWS FROM THE BUILD'S SEED (2026-12-16). The world was laid out from the build's seed, but
+# the planner that reads the sentence drew its words from the clock: the same sentence with the same seed
+# built the same level under a different cast, sky or mission about half the time (the sentence benchmark:
+# 14 of 30 the same world twice). A build sets its seed here and every planner call it makes carries it,
+# so the same sentence and seed on the same model give the same plan.
+_BUILD = threading.local()
+
+
+def set_build_seed(seed: Optional[int]) -> None:
+    _BUILD.seed = int(seed) if seed is not None else None
+
+
+def build_seed() -> Optional[int]:
+    return getattr(_BUILD, "seed", None)
 
 try:
     import urllib.request
@@ -126,6 +142,8 @@ class OllamaClient:
             "temperature": temperature,
             "stream": False,
         }
+        if build_seed() is not None:
+            body["seed"] = build_seed()
         if tools:
             body["tools"] = tools
         if max_tokens is not None:
@@ -162,6 +180,8 @@ class OllamaClient:
     def _chat_native(self, messages, tools, model, temperature, max_tokens):
         options: Dict[str, Any] = {"temperature": temperature,
                                    "num_ctx": NUM_CTX}
+        if build_seed() is not None:
+            options["seed"] = build_seed()
         if max_tokens is not None:
             options["num_predict"] = max_tokens
         body: Dict[str, Any] = {

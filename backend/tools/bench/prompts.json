@@ -1,0 +1,38 @@
+[
+  {"id": "collect_fox", "cat": "collect", "prompt": "a fox collects five acorns in an autumn forest", "expect": {"hero": "fox", "objective": ["collect", 5], "genre": "adventure"}},
+  {"id": "collect_diver", "cat": "collect", "prompt": "a diver gathers six pearls from a coral reef", "expect": {"hero": "diver", "objective": ["collect", 6], "mode": "swim"}},
+  {"id": "collect_astronaut", "cat": "collect", "prompt": "an astronaut collects four rock samples on the moon", "expect": {"hero": "astronaut", "objective": ["collect", 4], "sky": "space"}},
+
+  {"id": "fight_knight", "cat": "combat", "prompt": "a knight defeats three skeletons in a graveyard at night", "expect": {"hero": "knight", "cast": ["skeleton"], "hostile": 3, "objective": ["defeat", 3], "sky": "night"}},
+  {"id": "fight_samurai", "cat": "combat", "prompt": "a samurai fights five bandits in a bamboo forest", "expect": {"hero": "samurai", "cast": ["bandit"], "hostile": 5, "objective": ["defeat", 5]}},
+  {"id": "fight_archer", "cat": "combat", "prompt": "an archer hunts two wolves in a snowy pine forest", "expect": {"hero": "archer", "cast": ["wol(f|ves)"], "weather": "snow"}},
+
+  {"id": "veh_tank", "cat": "vehicles", "prompt": "a tank destroys three enemy tanks in the desert", "expect": {"hero": "tank", "cast": ["tank"], "hostile": 3, "objective": ["defeat", 3]}},
+  {"id": "veh_heli", "cat": "vehicles", "prompt": "a rescue helicopter flies over snowy mountains to find three lost climbers", "expect": {"hero": "helicopter", "mode": "fly"}},
+  {"id": "veh_sub", "cat": "vehicles", "prompt": "a navy submarine hunts three enemy submarines in the deep ocean", "expect": {"hero": "submarine", "cast": ["submarine"], "hostile": 3, "mode": "swim"}},
+  {"id": "veh_race", "cat": "vehicles", "prompt": "a tokyo drift racing game through neon streets at night", "expect": {"mode": "drive", "sky": "night"}},
+  {"id": "veh_tractor", "cat": "vehicles", "prompt": "a farmer on a tractor harvests six pumpkins before the storm arrives", "expect": {"hero": "tractor|farmer", "objective": ["collect", 6]}},
+
+  {"id": "genre_td", "cat": "genres", "prompt": "a tower defense game where goblins march down a road and I build archer towers to stop them", "expect": {"cast": ["goblin"]}},
+  {"id": "genre_platformer", "cat": "genres", "prompt": "a 2D platformer where a fox jumps between floating islands collecting gems", "expect": {"hero": "fox", "view": "side"}},
+  {"id": "genre_mystery", "cat": "genres", "prompt": "a detective mystery in a foggy victorian manor, find three clues and name the killer", "expect": {"hero": "detective"}},
+  {"id": "genre_city", "cat": "genres", "prompt": "a city builder where I lay roads, zone houses and grow the population to 500", "expect": {"genre": "factory"}},
+  {"id": "genre_factory", "cat": "genres", "prompt": "a bakery on a floating island where grain is milled into flour and baked into loaves", "expect": {"genre": "factory"}},
+
+  {"id": "style_pixel", "cat": "styles", "prompt": "a pixel art knight storms a castle at night and defeats three skeletons", "expect": {"style": "pixel", "hero": "knight", "hostile": 3, "sky": "night"}},
+  {"id": "style_lowpoly", "cat": "styles", "prompt": "a low poly fox crosses a valley to a lighthouse before sunset", "expect": {"style": "lowpoly", "hero": "fox", "sky": "sunset"}},
+  {"id": "style_noir", "cat": "styles", "prompt": "a noir detective walks rainy streets to find a missing letter", "expect": {"style": "noir", "hero": "detective", "weather": "rain"}},
+  {"id": "style_watercolor", "cat": "styles", "prompt": "a watercolor shepherd leads four sheep across a meadow to the barn", "expect": {"style": "watercolor", "hero": "shepherd", "cast": ["sheep"]}},
+  {"id": "style_claymation", "cat": "styles", "prompt": "a claymation baker delivers three cakes around a village", "expect": {"style": "claymation", "hero": "baker"}},
+
+  {"id": "place_mars", "cat": "places", "prompt": "an astronaut drives a rover across Mars to a crashed probe", "expect": {"hero": "rover|astronaut", "sky": "mars|space"}},
+  {"id": "place_storm_sea", "cat": "places", "prompt": "a pirate ship sails through a storm to a treasure island", "expect": {"hero": "ship|pirate", "weather": "storm|rain"}},
+  {"id": "place_haunted", "cat": "places", "prompt": "a haunted manor on a windswept moor, find the three relics before the bell tolls", "expect": {"objective": ["collect", 3]}},
+  {"id": "place_dungeon", "cat": "places", "prompt": "a dungeon crawler, a knight fights skeletons to find the golden key", "expect": {"hero": "knight", "cast": ["skeleton"]}},
+
+  {"id": "complex_heist", "cat": "complex", "prompt": "a thief sneaks past four guards in a museum at night, steals the diamond and escapes to the rooftop", "expect": {"hero": "thief", "cast": ["guard"], "sky": "night"}},
+  {"id": "complex_dragon", "cat": "complex", "prompt": "a wizard rides a horse across a burning village, rescues three villagers and defeats the dragon at the castle", "expect": {"hero": "wizard", "cast": ["dragon", "villager"]}},
+  {"id": "complex_farm", "cat": "complex", "prompt": "a farmer feeds five chickens, collects eight eggs and drives a tractor to the market before sunset", "expect": {"hero": "farmer|tractor", "cast": ["chicken"], "sky": "sunset"}},
+  {"id": "complex_space", "cat": "complex", "prompt": "a robot repairs three antennas on a space station while dodging two patrol drones", "expect": {"hero": "robot", "cast": ["drone"]}},
+  {"id": "complex_zoo", "cat": "complex", "prompt": "a zookeeper finds an escaped penguin, a monkey and a tiger in a snowy city park and brings them home", "expect": {"hero": "zookeeper|keeper", "cast": ["penguin", "monkey", "tiger"], "weather": "snow"}}
+]

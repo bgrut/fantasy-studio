@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Measured and fixed: the sentence benchmark; the same sentence and seed build the same game (2026-12-16, evening)
+
+- **A benchmark that measures, not looks.** `backend/tools/bench/bench.py` builds thirty fixed sentences (collecting, combat, vehicles, genres, art styles, places, long compound sentences) twice each with the same seed and drives each in a browser: did it build and in how long, is everything the sentence names in the spec (checked by rule against expectations written beside each sentence), are the two builds the same, does the page run, does W move the hero, does a hero lifted six metres come back down, does the mission end in a win when its targets are met. First run: 30 of 30 built, median 27 seconds, 80 of 87 named things present, 29 of 30 ran clean. The table is `backend/tools/bench/results/bench.md`.
+- **The same sentence and seed did not build the same game.** The level was laid out from the seed, but the planner that reads the sentence drew from the clock: across the thirty, only 14 came out as the same world twice (one byte-for-byte). A diver's reef had a different cast the second time. A build now draws its seed before the planner speaks, and every planner call it makes carries that seed. Eight sentences rebuilt after the change, six of which had differed: 8 of 8 byte-for-byte the same, story text included.
+- **"Export game" and publishing failed after a restart** with "asset missing". A game restored from disk carried the page's own copy of its spec, whose models are named as the page finds them; it is restored from the full spec written beside it for that purpose.
+- **Seven games are playable from a link**, published to the share hub and each loaded from its public address to confirm it plays (17 to 45 MB, playable in 11 to 32 seconds on this connection): tanks, helicopters, submarines, the clay tractor, the pixel farm, the pixel castle, the orchard. `backend/tools/publish_showcase.py` does it; `backend/tools/shotgate/_netweight.mjs` measures what a browser downloads.
+- **The install guide agrees with the README.** It listed an 8 GB graphics card as the minimum and Blender as a prerequisite; Game mode needs neither, and the guide now says which needs what.
+- **What the benchmark still shows.** Named things missed: "defeats three skeletons" built four; a thief was cast as a burglar and a zookeeper as a mountaineer (near names, different models); a wizard who rides a horse was cast as the horse; villagers, chickens and museum guards named in long sentences were left out. Missions the script cannot play (herd, deliver, repair, hold out, name the killer) are listed as not played, not as failures. Frame rates are from headless Chrome on the development machine and are low next to a real window.
+
 ### Changed: pixel art is rebuilt (2026-12-16)
 
 Pixel art was the weakest look. Six sentences built as they were showed why: every one was a speckled field seen from straight above, and the castle, the town and the bamboo forest their sentences named were not in the picture.

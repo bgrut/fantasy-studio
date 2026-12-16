@@ -56,12 +56,21 @@ def _rescan_jobs_from_disk() -> None:
             at = spec_path.stat().st_mtime if spec_path.exists() else d.stat().st_mtime
         except Exception:
             at = 0.0
+        # (2026-12-16) the spec a game is rebuilt from is spec_full.json, written beside dist for this purpose. A
+        # restored job carried dist/spec.json instead, whose models are named as the page finds them
+        # ("./assets/rock.glb"), so after any restart "Export game" and publishing failed with "asset missing".
+        _full = spec
+        try:
+            if (d / "spec_full.json").exists():
+                _full = _json.loads((d / "spec_full.json").read_text(encoding="utf-8")) or spec
+        except Exception:
+            _full = spec
         job = {
             "id": jid, "prompt": spec.get("prompt") or "", "status": "complete", "stage": "done",
             "title": spec.get("title") or "", "genre": spec.get("genre") or "adventure",
             "player": (spec.get("player") or {}).get("name") if isinstance(spec.get("player"), dict) else None,
             "seed": spec.get("seed"), "created_at": at, "updated_at": at,
-            "play_url": f"/games/job_{jid}/dist/", "spec_resolved": spec, "restored": True,
+            "play_url": f"/games/job_{jid}/dist/", "spec_resolved": _full, "restored": True,
             "notes": ["restored from disk after a restart"],
         }
         if (dist / "_shot.png").exists():
@@ -976,6 +985,14 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             job["edited_from"] = req.base_job_id
         else:
             stage("designing")
+            # (2026-12-16) the seed is drawn before the planner speaks, and the planner speaks from it
+            import random as _seed_random
+            _build_seed = req.seed if req.seed is not None else _seed_random.randint(1, 999_999)
+            try:
+                from app.orchestrator.llm import set_build_seed as _set_build_seed
+                _set_build_seed(_build_seed)
+            except Exception:
+                pass
             # DESIGN-DOC-ALWAYS: think like a designer, then build. The doc
             # rides ABOVE the user's prompt so their words stay the contract.
             # a factory has no hero and no enemies, and the doc's sections
@@ -2309,7 +2326,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # was built on seed 7, the same trees, rocks and camps every time.)
         if base_spec is None:
             import random as _random
-            spec.seed = req.seed if req.seed is not None else _random.randint(1, 999_999)
+            spec.seed = req.seed if req.seed is not None else (locals().get("_build_seed") or _random.randint(1, 999_999))
         job["seed"] = spec.seed
 
         # A CLIMBER IS DRESSED FOR WHERE HE CLIMBS (2026-10-14): the extractor
