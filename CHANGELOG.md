@@ -17,6 +17,7 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 - **1.4.0 is released**, and was installed from the published release into an empty folder to see what a stranger gets: two minutes on the development machine's connection, every download's checksum checked, all 591 models in place. Not run: the setup window itself and the Ollama step.
 - **The seven games on the share hub carry the new grace**, published over themselves so their links did not change (`publish_showcase.py "job=Title@id"`; the publish call takes the id of a game already on the hub). The README opens with them: "Play one now, in your browser".
 - The full check on the release's code: 100 of 100.
+- **The benchmark on the release's code** (`docs/BENCHMARK.md`): 30 of 30 built, median 27 seconds; the same sentence and seed the same game byte for byte, 30 of 30 (it was 1 of 30 that morning); 80 of 87 named things present; 21 of 23 missions finished by the script. The probe now walks a side-on game with D, counts a landing on a roof as a landing, and lists a mission it cannot play as not played.
 
 ## [1.4.0] - 2026-12-16
 
