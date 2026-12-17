@@ -103,7 +103,7 @@ KIN: dict[str, tuple[str, ...]] = {
     "butcher": ("chef",), "pastry chef": ("baker", "chef"), "confectioner": ("baker",),
     "peasant": ("farmer",), "farmhand": ("farmer",), "rancher": ("cowboy", "farmer"), "cowgirl": ("cowboy",), "wrangler": ("cowboy",),
     "gunslinger": ("cowboy", "outlaw"), "trapper": ("hunter",), "poacher": ("hunter",), "tracker": ("ranger", "hunter"),
-    "forester": ("ranger", "lumberjack"), "gamekeeper": ("ranger",), "warden": ("ranger",), "park ranger": ("ranger",), "scout": ("ranger", "hiker"),
+    "forester": ("ranger", "lumberjack"), "gamekeeper": ("ranger",), "zookeeper": ("ranger", "keeper"), "zoo keeper": ("ranger", "keeper"), "animal keeper": ("ranger",), "warden": ("ranger",), "park ranger": ("ranger",), "scout": ("ranger", "hiker"),
     "tourist": ("photographer", "hiker"), "reporter": ("photographer",), "journalist": ("photographer",), "cameraman": ("photographer",),
     "spy": ("detective",), "secret agent": ("detective",), "agent": ("detective",), "inspector": ("detective",), "investigator": ("detective", "paranormal investigator"),
     "policeman": ("sheriff",), "police officer": ("sheriff",), "cop": ("sheriff",), "constable": ("sheriff",), "deputy": ("sheriff",),

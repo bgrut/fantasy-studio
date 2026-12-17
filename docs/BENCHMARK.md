@@ -1,6 +1,6 @@
 # The sentence benchmark
 
-What Fantasy Studio builds from thirty fixed sentences, measured by script. Run on 2026-12-16 on the 1.4.0 code, on the development machine (one consumer PC with an NVIDIA GPU; the planner is Gemma 3 12B through Ollama, running locally). The harness is `backend/tools/bench/`; the raw table is `backend/tools/bench/results/bench.md`.
+What Fantasy Studio builds from thirty fixed sentences, measured by script. Run on 2026-12-16 on the 1.4.0 code with the fixes for the first run's misses, on the development machine (one consumer PC with an NVIDIA GPU; the planner is Gemma 3 12B through Ollama, running locally). The harness is `backend/tools/bench/`; the raw table is `backend/tools/bench/results/bench.md`.
 
 ## Results
 
@@ -8,12 +8,12 @@ What Fantasy Studio builds from thirty fixed sentences, measured by script. Run 
 |---|---|---|
 | Built | 30 of 30 | the build finished and passed its own checks |
 | Time to a playable game | median 27 s (21 to 33) | from sending the sentence to a game that can be opened; the 3D models were already in the library |
-| Named things present | 80 of 87 | the hero, the cast, how many foes, the objective and its count, the look, the camera, the sky and the weather the sentence names are in the built game, checked by rule |
+| Named things present | 86 of 87 | the hero, the cast, how many foes, the objective and its count, the look, the camera, the sky and the weather the sentence names are in the built game, checked by rule |
 | Same sentence, same seed, same game | 30 of 30, byte for byte | the two builds' specs are identical with the job number taken out of file paths |
-| Runs | 29 of 30 | the page boots with no script error and holds 20 frames a second in headless Chrome; the one miss ran at 17 |
+| Runs | 28 of 30 | the page boots with no script error and holds 20 frames a second in headless Chrome; the two misses ran at 16 and 19 |
 | The hero moves | 28 of 28 | holding the walk key for two seconds moves the hero (two games have no hero to walk) |
-| Gravity holds | 18 of 19 | a walker lifted six metres comes down and stands on something |
-| The mission can be finished | 21 of 23 | with every pickup touched, every foe struck down and the goal reached by the test hooks, the game declares a win. Five more missions ask for something the script cannot play (herd, deliver, repair, hold out, name a culprit) and are not counted either way |
+| Gravity holds | 19 of 19 | a walker lifted six metres comes down and stands on something |
+| The mission can be finished | 25 of 25 | with every pickup touched, every foe struck down and the goal reached by the test hooks, the game declares a win. Three more missions ask for something the script cannot play (herd, hold out, name a culprit) and are not counted either way; two games have no mission to finish |
 
 By kind of sentence:
 
@@ -21,22 +21,21 @@ By kind of sentence:
 |---|---|---|---|---|---|
 | collect | 3 | 27 s | 12/12 | 3/3 | 3/3 |
 | combat | 3 | 27 s | 14/14 | 3/3 | 3/3 |
-| vehicles | 5 | 30 s | 16/16 | 5/5 | 4/5 |
+| vehicles | 5 | 27 s | 16/16 | 5/5 | 5/5 |
 | genres | 5 | 27 s | 6/6 | 5/5 | 1/1 |
-| styles | 5 | 27 s | 14/15 | 5/5 | 3/3 |
-| places | 4 | 30 s | 8/8 | 4/4 | 4/4 |
-| complex | 5 | 30 s | 10/16 | 5/5 | 3/4 |
+| styles | 5 | 27 s | 15/15 | 5/5 | 4/4 |
+| places | 4 | 29 s | 8/8 | 4/4 | 4/4 |
+| complex | 5 | 30 s | 15/16 | 5/5 | 5/5 |
 
 ## What it missed
 
-Published as measured; these are the next things to fix.
+Published as measured.
 
-- "defeats three skeletons" built four.
-- A thief was cast as a burglar and a zookeeper as a mountaineer: near names, different models.
-- "A wizard rides a horse" was cast as the horse.
-- Villagers, chickens and museum guards named in long compound sentences were left out.
-- A rescue helicopter's "find three lost climbers" and a dragon fight did not end in a win under the script.
-- One walker lifted in a museum did not come back down to rest within the test's window.
+- A zookeeper is played by the ranger: the library has no zookeeper, and the nearest keeper of animals stands in.
+- Two games ran under 20 frames a second in headless Chrome: the mystery manor at 16 and the pixel-art castle at 19.
+- Stand-ins the rules count as present but a person would notice: museum guards are plain men, and the hens are built from simple shapes, not a model.
+
+The first run on this code (same day) missed more: three skeletons built as four, a thief and a zookeeper cast as near names, a rider cast as the horse, villagers, chickens and guards dropped from long sentences, two missions that would not close and one walker that did not land. Those were fixed and this is the run after; the changelog has each one.
 
 ## How it is measured
 

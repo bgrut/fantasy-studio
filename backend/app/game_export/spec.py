@@ -39,6 +39,10 @@ class PlayerSpec(BaseModel):
     # 2026-10-06: a rider on a board: drive physics, the hero upright on a
     # snowboard / skis / skateboard / surfboard / sled the runtime draws
     ride: Optional[str] = None
+    # 2026-12-17: who sits the mount. "A wizard rides a horse" is played as the horse (the mount rule) with the
+    # wizard in the saddle: the rider's name and rigged model, seated by the runtime
+    rider: Optional[str] = None
+    rider_asset: Optional[str] = None
     anims: dict = Field(default_factory=lambda: {
         "idle": "idle", "walk": "walk", "run": "run"})  # state -> glTF clip name
 

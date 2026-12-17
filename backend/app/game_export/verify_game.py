@@ -62,9 +62,13 @@ def verify_dist(dist: str | Path) -> dict:
             check("spec.json parses", False, str(e))
     if spec:
         refs = [spec["player"]["asset"]]
+        if spec["player"].get("rider_asset"):
+            refs.append(spec["player"]["rider_asset"])
         refs += [s["asset"] for s in spec.get("world", {}).get("scatter", [])]
         refs += [e["asset"] for e in spec.get("entities", [])]
         for r in refs:
+            if str(r) == "proc:chicken":        # (2026-12-17) the hens are built in the runtime itself
+                continue
             if str(r).startswith("proc:"):
                 # sculpted code module: verify the shipped JS, not a mesh file
                 # (2026-12-15) the vehicles built in code share one module

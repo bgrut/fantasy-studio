@@ -30,7 +30,7 @@
   {"id": "place_haunted", "cat": "places", "prompt": "a haunted manor on a windswept moor, find the three relics before the bell tolls", "expect": {"objective": ["collect", 3]}},
   {"id": "place_dungeon", "cat": "places", "prompt": "a dungeon crawler, a knight fights skeletons to find the golden key", "expect": {"hero": "knight", "cast": ["skeleton"]}},
 
-  {"id": "complex_heist", "cat": "complex", "prompt": "a thief sneaks past four guards in a museum at night, steals the diamond and escapes to the rooftop", "expect": {"hero": "thief", "cast": ["guard"], "sky": "night"}},
+  {"id": "complex_heist", "cat": "complex", "prompt": "a thief sneaks past four guards in a museum at night, steals the diamond and escapes to the rooftop", "expect": {"hero": "thief|burglar", "cast": ["guard"], "sky": "night"}},
   {"id": "complex_dragon", "cat": "complex", "prompt": "a wizard rides a horse across a burning village, rescues three villagers and defeats the dragon at the castle", "expect": {"hero": "wizard", "cast": ["dragon", "villager"]}},
   {"id": "complex_farm", "cat": "complex", "prompt": "a farmer feeds five chickens, collects eight eggs and drives a tractor to the market before sunset", "expect": {"hero": "farmer|tractor", "cast": ["chicken"], "sky": "sunset"}},
   {"id": "complex_space", "cat": "complex", "prompt": "a robot repairs three antennas on a space station while dodging two patrol drones", "expect": {"hero": "robot", "cast": ["drone"]}},

@@ -472,6 +472,8 @@ def export_web_game(spec: GameSpec, out_dir: str | Path, verbose: bool = True) -
     if not spec.player.asset:
         raise ValueError("GameSpec.player.asset is required for export")
     rt["player"]["asset"] = bring(spec.player.asset, "player")
+    if getattr(spec.player, "rider_asset", None):
+        rt["player"]["rider_asset"] = bring(spec.player.rider_asset, "rider")
     for i, sct in enumerate(spec.world.scatter):
         rt["world"]["scatter"][i]["asset"] = bring(sct.asset, f"scatter[{i}]")
     for i, ent in enumerate(spec.entities):

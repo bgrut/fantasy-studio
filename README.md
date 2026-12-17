@@ -68,7 +68,7 @@ The same studio still renders **cinematic video** in Blender (see [Video mode](#
 
 ## Measured, not claimed
 
-Thirty fixed sentences, each built twice and driven in a browser by script: **30 of 30 built, in a median of 27 seconds; the same sentence and seed gave the same game byte for byte, 30 of 30; 80 of 87 things the sentences named were in the game; 21 of 23 missions could be finished.** What it missed is listed next to what it got right: [the sentence benchmark](docs/BENCHMARK.md).
+Thirty fixed sentences, each built twice and driven in a browser by script: **30 of 30 built, in a median of 27 seconds; the same sentence and seed gave the same game byte for byte, 30 of 30; 86 of 87 things the sentences named were in the game; 25 of 25 missions the script can play could be finished.** What it missed is listed next to what it got right: [the sentence benchmark](docs/BENCHMARK.md).
 
 ## Play one now, in your browser
 

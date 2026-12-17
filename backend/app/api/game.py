@@ -1365,13 +1365,26 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     _mount = {"ponie": "pony", "wolve": "wolf", "pegasi": "pegasus", "phoenixe": "phoenix", "dire wolf": "wolf", "direwolf": "wolf"}.get(_mount, _mount)
                     _flyer = _mre2.match(r"(dragon|wyvern|griffin|gryphon|pegasus|phoenix|eagle)", _mount)
                     if (spec.player.name or "").lower() != _mount:
+                        # (2026-12-17) whoever the sentence put in the saddle is in the saddle: "a wizard rides a horse"
+                        # was a horse alone, with three wizards walking about the village
+                        try:
+                            from app.game_export.bake import ensure_playable as _rep
+                            from app.game_export.generate import guess_pattern as _rgp
+                            _rn = (spec.player.name or "").lower().strip()
+                            if not _flyer and _rn and _rn not in ("player", "hero", "rider", "man", "person") and _mount not in _rn:
+                                _rg = _rep(_rn, verbose=False)
+                                if _rg and _rgp(_rn) == "biped":
+                                    spec.player.rider, spec.player.rider_asset = _rn, str(_rg)
+                        except Exception:
+                            pass
                         spec.player.name = _mount
                         spec.player.asset = ""
                         spec.player.mode = "fly" if _flyer else "walk"
                         if _flyer:
                             spec.player.walk_speed, spec.player.run_speed = max(spec.player.walk_speed, 9.0), max(spec.player.run_speed, 18.0)
                         spec.entities = [e for e in spec.entities if _mount not in (e.name or "").lower() or e.behavior == "hostile"]
-                        job.setdefault("notes", []).append(f"a rider is carried: you ride the {_mount}" + (" through the air" if _flyer else ""))
+                        job.setdefault("notes", []).append(f"a rider is carried: you ride the {_mount}" + (" through the air" if _flyer else "")
+                                                             + (f", the {spec.player.rider} in the saddle" if spec.player.rider else ""))
             except Exception as _mte:
                 job.setdefault("notes", []).append(f"mount rule skipped: {_mte}")
             # A SEA BATTLE IS FOUGHT IN SHIPS (2026-10-06): "a pirate captain sails
@@ -2540,9 +2553,16 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             if _fre.search(_STORM_CASTLE_RE, _scp) and base_spec is None and getattr(spec, "genre", "") not in ("factory", "towerdefense"):
                 from app.game_export.spec import EntitySpec as _SCE, ObjectiveSpec as _SCO
                 _wn2 = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
-                _gm = _fre.search(r"\b(\d+|two|three|four|five|six)\s+(?:[a-z-]+\s+)?(guards?|soldiers?|knights?|sentr(?:y|ies)|men-at-arms|defenders?)\b", _scp)
-                _gn = max(2, min(6, (int(_gm.group(1)) if _gm and _gm.group(1).isdigit() else _wn2.get(_gm.group(1), 4)) if _gm else 4))
+                # (2026-12-17) the count is the sentence's, whoever holds the castle: "storms a castle at night and
+                # defeats three skeletons" fought four, called guards, because only guards and soldiers were counted
                 _hos = [e for e in spec.entities if e.behavior == "hostile"]
+                _fw = (_hos[0].name or "").lower().strip().replace("_", " ") if _hos else ""
+                _fw = _fw[:-1] if _fw.endswith("s") and not _fw.endswith("ss") else _fw
+                _fown = bool(_fw) and _fw not in ("guard", "soldier", "knight", "man", "person", "enemy", "sentry", "defender") \
+                    and bool(_fre.search(r"\b" + _fre.escape(_fw), _scp))
+                _gm = _fre.search(r"\b(\d+|two|three|four|five|six)\s+(?:[a-z-]+\s+)?(guards?|soldiers?|knights?|sentr(?:y|ies)|men-at-arms|defenders?"
+                                  + (("|" + _fre.escape(_fw) + r"\w*") if _fown else "") + r")\b", _scp)
+                _gn = max(1 if (_gm and _fown) else 2, min(6, (int(_gm.group(1)) if _gm and _gm.group(1).isdigit() else _wn2.get(_gm.group(1), 4)) if _gm else 4))
                 if _hos:
                     _hos[0].count = _gn
                     spec.entities = [e for e in spec.entities if e.behavior != "hostile" or e is _hos[0]]
@@ -2559,8 +2579,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     spec.entities = [e for e in spec.entities if not _fre.search(r"\b(king|queen|princess|prince|prisoners?|captives?|hostages?)\b", (e.name or "").lower()) or e.behavior == "hostile"]
                     spec.entities.append(_SCE(name=_body, behavior="static", count=1, role=f"the {_who}"))
                     _lab = f"the {_who} in the gaol"
-                spec.objectives = [_SCO(kind="defeat", label="guards", count=_gn), _SCO(kind="reach", label=_lab, count=1)]
-                job.setdefault("notes", []).append(f"a castle stormed: over the drawbridge, {_gn} guards at the gate and in the ward, " + (f"{_lab} to free" if _held else "the keep to take"))
+                _fl = (_fw + ("s" if not _fw.endswith("s") else "")) if _fown else "guards"
+                spec.objectives = [_SCO(kind="defeat", label=_fl, count=_gn), _SCO(kind="reach", label=_lab, count=1)]
+                job.setdefault("notes", []).append(f"a castle stormed: over the drawbridge, {_gn} {_fl} at the gate and in the ward, " + (f"{_lab} to free" if _held else "the keep to take"))
         except Exception as _sce:
             job.setdefault("notes", []).append(f"storm rule skipped: {_sce}")
         # A SUMO WRESTLER IS A SUMO WRESTLER (2026-10-27): "a sumo wrestler pushes rivals out of the ring at
@@ -4136,7 +4157,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                                      (r"\b(medieval|knights?|castles?|kingdom|crusade\w*|dragons?|princess)\b", ("shepherd", "blacksmith", "wizard"))):
                     if _fre.search(_epat, _era_s):
                         _hero_n = (spec.player.name or "").lower().strip()
-                        _pool = [f for f in _efig if f != _hero_n and (BACKEND_ROOT / "assets" / "library" / f"{f}_anim.glb").exists()]
+                        _pool = [f for f in _efig if f != _hero_n and f != (spec.player.rider or "") and (BACKEND_ROOT / "assets" / "library" / f"{f}_anim.glb").exists()]
                         if _pool:
                             _ef = _pool[(spec.seed or 0) % len(_pool)]
                             ekind = _ef; ent.name = _ef
@@ -4172,6 +4193,17 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                         job.setdefault("notes", []).append(f"the {ent.name} is being drawn in the game's look in the background; the next build casts it")
                     except Exception:
                         pass
+            # A HEN IS A HEN (2026-12-17): "a farmer feeds five chickens" kept five fireflies, the nearest thing
+            # that flies. The library has no bird of the yard, so the runtime draws the flock itself (FLOCK):
+            # hens that scratch, peck and run from whoever walks at them
+            if (_fre.fullmatch(r"(chickens?|hens?|roosters?|cockerels?|chicks?|poultry)", ekind.lower().strip())
+                    and ent.behavior not in ("hostile", "guard", "vehicle")
+                    and not (ensure_playable(ekind, verbose=False) or library.resolve(ekind))):
+                ent.name = "chicken"; ent.asset = "proc:chicken"; ent.behavior = "wander"; ent.height_m = 0.42
+                ent.count = max(1, min(12, int(ent.count or 1)))
+                kept.append(ent)
+                job.setdefault("notes", []).append(f"the chickens are drawn by the runtime: {ent.count} hens that scratch, peck and scatter")
+                continue
             # prefer the ANIMATED variant (real gait — no gliding); static fallback
             glb = ensure_playable(ekind, verbose=False) or library.resolve(ekind)
             # A CREATURE TAKES ITS KIN (2026-09-21). A crocodile the library

@@ -3251,6 +3251,7 @@ async function main() {
   // nest boxes and laid about the straw.
   const COOP = (() => {
     if (INTERIOR || OSM || VIEW === 'side' || SPEC.genre === 'factory' || !LVL) return null;
+    if (((SPEC.player || {}).mode || 'walk') !== 'walk') return null;   // (2026-12-17) nothing driven gets through a hen run's gate: a tractor's eggs lay behind the wire
     const w = [SPEC.prompt, SPEC.world && SPEC.world.name].filter(Boolean).join(' ').toLowerCase();
     if (!/\b(hen ?houses?|hen ?coops?|chicken ?coops?|chicken ?houses?|coops?|hens?|chickens?|poultry|eggs?)\b/.test(w)) return null;
     if (!/\b(farms?|farmyard|barn\w*|hen ?houses?|coops?|hens?|chickens?|poultry|homestead|countryside|village)\b/.test(w)) return null;
@@ -15191,6 +15192,7 @@ async function main() {
       // (2026-12-15) a helicopter, a tank, a bus, a bicycle, a rocket, a saucer or a submarine in the cast is built
       // in code (proc/vehicles.js): the asset is a proc: name, not a file
       // and whoever races a cyclist is a cyclist: the rivals of a hero on a bicycle ride bicycles of their own
+      if (ent.asset === 'proc:chicken') continue;   // (2026-12-17) the hens are the runtime's own (FLOCK)
       const _pvK = String(ent.asset || '').startsWith('proc:') ? __vehicleKind(ent.name) || __vehicleKind(String(ent.asset).slice(5))
         : (ent.behavior === 'vehicle' && SPEC.player && SPEC.player.car_params && SPEC.player.car_params.proc && SPEC.player.car_params.type === 'bicycle') ? 'bicycle' : null;
       // nothing the size of a tank is parked in a corridor: indoors only a bicycle comes in
@@ -17758,6 +17760,84 @@ async function main() {
     { const v = new THREE.Vector3(0, 0, -1.3).applyAxisAngle(new THREE.Vector3(0, 1, 0), C.yaw);
       world.createCollider(RAPIER.ColliderDesc.cuboid(1.1, 1.0, 0.7).setTranslation(C.x + v.x, G.position.y + 1.0, C.z + v.z).setRotation({ x: 0, y: Math.sin(C.yaw / 2), z: 0, w: Math.cos(C.yaw / 2) })); }
     window.__coop = { at: [C.x, C.z], yaw: C.yaw };
+  }
+  // ── THE FLOCK (2026-12-17) ──────────────────────────────────────────────
+  // "a farmer feeds five chickens" kept five fireflies: the library has no bird of the yard. The hens are built
+  // here, each of a dozen parts in metres (a hen stands 0.4 m), in the colours of a farmyard flock. They walk a
+  // few steps, scratch, dip to peck, and run with their wings out from whoever comes at them: a walker inside
+  // 2.5 m, anything driven inside 6 m. They keep to the run where a coop stands, else to a patch beside the start.
+  {
+    const fe = (SPEC.entities || []).find(e => e.asset === 'proc:chicken');
+    if (fe && !INTERIOR && SPEC.genre !== 'factory') {
+      const MAT = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; }, rF = mulberry32((SPEC.seed || 1) + 4141);
+      const N = Math.max(1, Math.min(12, fe.count | 0 || 1));
+      const p0 = LVL && LVL.path && LVL.path.length > 1 ? LVL.path[0] : [0, 0], p1 = LVL && LVL.path && LVL.path.length > 1 ? LVL.path[1] : [0, 10];
+      let dx = p1[0] - p0[0], dz = p1[1] - p0[1]; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+      const home = COOP ? { x: COOP.x, z: COOP.z, r: 1.8 } : { x: p0[0] + dx * 7 - dz * 5.5, z: p0[1] + dz * 7 + dx * 5.5, r: 4.5 };
+      const legM = MAT({ color: 0xd9962a, roughness: 0.7 }), redM = MAT({ color: 0xc02a22, roughness: 0.6 }), eyeM = MAT({ color: 0x0c0a08, roughness: 0.3 });
+      const COATS = [[0xf2efe6, 0xdedacd], [0x9a4a22, 0x5e2a14], [0x2c2a2c, 0x4a4648], [0xd9b46a, 0xa8823e], [0xb8b4ac, 0x6e6a66], [0x6a3418, 0x2e1a10]];
+      const hens = [];
+      const mk = (geo, m, x, y, z, par) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; };
+      for (let i = 0; i < N; i++) {
+        const coat = COATS[Math.floor(rF() * COATS.length)], cock = N > 3 && i === 0;
+        const bodyM = MAT({ color: coat[0], roughness: 0.85 }), wingM = MAT({ color: coat[1], roughness: 0.9 });
+        const g = new THREE.Group(), s = (cock ? 1.18 : 0.92 + rF() * 0.16);
+        const b = mk(new THREE.SphereGeometry(0.13, 14, 10), bodyM, 0, 0.215, 0, g); b.scale.set(0.9, 0.88, 1.3); b.rotation.x = -0.18;
+        const br = mk(new THREE.SphereGeometry(0.1, 12, 8), bodyM, 0, 0.21, 0.1, g); br.scale.set(0.9, 1.0, 0.9);
+        // the tail: a fan of three feathers set up at the back (a cockerel's is tall and dark)
+        for (const k of [-1, 0, 1]) { const tf = mk(new THREE.ConeGeometry(0.035, cock ? 0.26 : 0.16, 6), cock ? MAT({ color: 0x1c2a24, roughness: 0.5 }) : wingM, k * 0.03, 0.31 + (cock ? 0.05 : 0), -0.17, g);
+          tf.rotation.set(-0.75, 0, k * 0.28); tf.scale.z = 0.4; }
+        const wings = [-1, 1].map(sd => { const w = mk(new THREE.SphereGeometry(0.1, 10, 8), wingM, sd * 0.105, 0.225, -0.01, g); w.scale.set(0.28, 0.62, 1.05); return w; });
+        // the neck and head on one pivot at the shoulders, so the whole of it dips to the ground
+        const neck = new THREE.Group(); neck.position.set(0, 0.27, 0.12); g.add(neck);
+        const nk = mk(new THREE.CylinderGeometry(0.04, 0.058, 0.12, 8), bodyM, 0, 0.05, 0.02, neck); nk.rotation.x = 0.25;
+        mk(new THREE.SphereGeometry(0.052, 12, 10), bodyM, 0, 0.125, 0.045, neck);
+        const bk = mk(new THREE.ConeGeometry(0.02, 0.055, 6), legM, 0, 0.118, 0.105, neck); bk.rotation.x = Math.PI / 2;
+        for (let k = 0; k < 3; k++) mk(new THREE.SphereGeometry((cock ? 0.026 : 0.017) - k * 0.003, 6, 5), redM, 0, 0.178 + (cock ? 0.008 : 0) - k * 0.004, 0.065 - k * 0.028, neck).scale.x = 0.45;
+        mk(new THREE.SphereGeometry(cock ? 0.02 : 0.014, 6, 5), redM, 0, 0.085, 0.085, neck).scale.set(0.6, 1.3, 0.7);
+        for (const sd of [-1, 1]) mk(new THREE.SphereGeometry(0.008, 6, 5), eyeM, sd * 0.043, 0.135, 0.068, neck);
+        const legs = [-1, 1].map(sd => { const lg = new THREE.Group(); lg.position.set(sd * 0.045, 0.12, 0); g.add(lg);
+          mk(new THREE.CylinderGeometry(0.009, 0.009, 0.12, 5), legM, 0, -0.06, 0, lg);
+          for (const a of [-0.5, 0, 0.5]) { const toe = mk(new THREE.BoxGeometry(0.008, 0.006, 0.05), legM, Math.sin(a) * 0.02, -0.117, 0.02 * Math.cos(a), lg); toe.rotation.y = a; }
+          return lg; });
+        g.scale.setScalar(s);
+        const a0 = rF() * 6.28, r0 = Math.sqrt(rF()) * home.r;
+        const h = { g, neck, wings, legs, x: home.x + Math.cos(a0) * r0, z: home.z + Math.sin(a0) * r0, yaw: rF() * 6.28, st: 'idle', t: rF() * 2, tx: 0, tz: 0, ph: rF() * 6.28, sp: 0 };
+        g.position.set(h.x, hAt(h.x, h.z), h.z); g.rotation.y = h.yaw; scene.add(g); hens.push(h);
+      }
+      const driven = (SPEC.player && SPEC.player.mode || 'walk') !== 'walk';
+      window.__flock = { n: N, home: [home.x, home.z], pos: () => hens.map(h => [h.x, h.z]), states: () => hens.map(h => h.st) };
+      window.__flockTick = (dt) => {
+        let px = 1e9, pz = 1e9; try { px = playerObj.position.x; pz = playerObj.position.z; } catch (e) {}
+        for (const h of hens) {
+          const dP = Math.hypot(h.x - px, h.z - pz), scare = driven ? 6 : 2.5;
+          if (dP < scare && h.st !== 'flee') { h.st = 'flee'; h.t = 1.2 + rF() * 0.8; const a = Math.atan2(h.x - px, h.z - pz) + (rF() - 0.5) * 0.9; h.tx = h.x + Math.sin(a) * 6; h.tz = h.z + Math.cos(a) * 6; }
+          h.t -= dt; h.ph += dt * (h.st === 'flee' ? 26 : 11);
+          if (h.st === 'idle' && h.t <= 0) {
+            if (rF() < 0.5) { h.st = 'peck'; h.t = 1.4 + rF() * 1.6; }
+            else { h.st = 'walk'; h.t = 1.5 + rF() * 2.5; const a = rF() * 6.28, r = Math.sqrt(rF()) * home.r; h.tx = home.x + Math.cos(a) * r; h.tz = home.z + Math.sin(a) * r; }
+          } else if (h.st !== 'idle' && h.t <= 0) { h.st = 'idle'; h.t = 0.4 + rF() * 1.4; }
+          const moving = h.st === 'walk' || h.st === 'flee';
+          if (moving) {
+            const ex = h.tx - h.x, ez = h.tz - h.z, el = Math.hypot(ex, ez);
+            if (el < 0.15) { h.st = 'idle'; h.t = 0.3 + rF(); }
+            else { const want = Math.atan2(ex, ez); let dy = want - h.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.yaw += dy * Math.min(1, dt * (h.st === 'flee' ? 12 : 5));
+              const v = h.st === 'flee' ? 3.1 : 0.42; h.sp += (v - h.sp) * Math.min(1, dt * 8);
+              const nx = h.x + Math.sin(h.yaw) * h.sp * dt, nz = h.z + Math.cos(h.yaw) * h.sp * dt;
+              if (!COOP || COOP.inside(nx, nz, -0.35) || !COOP.inside(h.x, h.z, -0.35)) { h.x = nx; h.z = nz; } else { h.st = 'idle'; h.t = 0.5; } }
+          } else h.sp *= Math.max(0, 1 - dt * 10);
+          const sw = moving ? Math.sin(h.ph) : 0;
+          h.legs[0].rotation.x = sw * 0.7; h.legs[1].rotation.x = -sw * 0.7;
+          // the head: thrust forward and back with each step; down to the ground and up again when it pecks
+          const peck = h.st === 'peck' ? Math.max(0, Math.sin(h.ph * 0.55)) ** 3 : 0;
+          h.neck.rotation.x = peck * 1.45 + (h.st === 'walk' ? Math.sin(h.ph * 2) * 0.12 : 0) + (h.st === 'flee' ? 0.35 : 0);
+          h.g.rotation.x = peck * 0.32;
+          const flap = h.st === 'flee' ? 0.5 + Math.abs(Math.sin(h.ph * 0.9)) * 0.9 : 0;
+          h.wings[0].rotation.z = flap; h.wings[1].rotation.z = -flap; h.wings[0].position.y = h.wings[1].position.y = 0.225 + flap * 0.03;
+          h.g.position.set(h.x, hAt(h.x, h.z) + (h.st === 'flee' ? Math.abs(Math.sin(h.ph * 0.5)) * 0.05 : 0), h.z); h.g.rotation.y = h.yaw;
+        }
+      };
+    }
   }
   // ── THE WRECK, BUILT (see WRECK above) ──────────────────────────────────
   if (WRECK) {
@@ -27635,7 +27715,13 @@ async function main() {
     try { const _pp = body.translation(); window.__cbt.checkpoint = [_pp.x, _pp.z]; } catch (e) {}
     for (const g of npcs) { if (g.behavior === 'guide') g._said = false; }
     if (st.kind === 'collect') { st._got = 0; spawnCollectibles(st); }
-    if (st.kind === 'defeat' || st.kind === 'eliminate' || st.kind === 'hunt') { st._k0 = kills; }
+    // (2026-12-17) a foe struck down before its step came up is struck down: "defeats the dragon at the castle" could not
+    // be finished once the dragon fell on the way there, the step waiting for a kill with nothing left alive to make it.
+    // Kills already made count for as many as the living can no longer supply
+    if (st.kind === 'defeat' || st.kind === 'eliminate' || st.kind === 'hunt') { st._k0 = kills;
+      const _alive = npcs.filter(n => (n.behavior === 'hostile' || n.behavior === 'guard') && !n.dead && !n.gone).length;
+      const _owed = Math.max(0, Math.min(kills, (st.count || 1) - _alive)); st._k0 = kills - _owed;
+      if (_owed >= (st.count || 1) && !window.__defWaves) setTimeout(() => { if (steps[stepIdx] === st) advanceStep(); }, 600); }
     if (st.kind === 'score') { st._goals = 0; }
     if (st.kind === 'serve') { st._served = 0; }
     if (st.kind === 'ride') { st._rides = 0; }
@@ -29065,6 +29151,68 @@ async function main() {
     if (RIDE !== 'skis' && RIDE !== 'iceskates' && RIDE !== 'sled' && RIDE !== 'rowboat') pRoot.rotation.y += Math.PI / 2;   // a rower faces the bow
     if (RIDE === 'rowboat') { const _h = document.querySelector('#hud .hint'); if (_h) _h.textContent = 'W pull · S back water · A / D turn her · drag to look'; }   // a boarder stands side-on
   }
+  // THE RIDER IN THE SADDLE (2026-12-17): "a wizard rides a horse" was a horse alone. The one the sentence put
+  // on the mount sits it: their own rigged figure, legs down the flanks, hands forward to the reins, placed by
+  // the mount's own bones (between the shoulders and the croup, on the line from tail to neck)
+  if (P.rider_asset && (P.mode || 'walk') === 'walk') loadGLB(P.rider_asset).then(g => { try {
+    // the mount is read from its own shape, not its bones' names (a made rig can name its hind legs the front):
+    // the long axis of the body, the end that carries the head (the higher end), and the height of the back
+    // where the saddle goes, a little behind the withers
+    holder.updateMatrixWorld(true);
+    const wp = b => b.getWorldPosition(new THREE.Vector3());
+    const pts = [], v = new THREE.Vector3();
+    pRoot.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; const pa = o.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 6000));
+      for (let i = 0; i < pa.count; i += st) { v.fromBufferAttribute(pa, i); if (o.isSkinnedMesh && o.applyBoneTransform) o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); pts.push(v.x, v.y, v.z); } });
+    if (pts.length < 300) return;
+    const mb = { min: new THREE.Vector3(1e9, 1e9, 1e9), max: new THREE.Vector3(-1e9, -1e9, -1e9) };
+    for (let i = 0; i < pts.length; i += 3) { v.set(pts[i], pts[i + 1], pts[i + 2]); mb.min.min(v); mb.max.max(v); }
+    const alongZ = (mb.max.z - mb.min.z) >= (mb.max.x - mb.min.x), ax = alongZ ? 2 : 0, cx = alongZ ? 0 : 2;
+    const c0 = (mb.min.getComponent(ax) + mb.max.getComponent(ax)) / 2, L = mb.max.getComponent(ax) - mb.min.getComponent(ax), cc = (mb.min.getComponent(cx) + mb.max.getComponent(cx)) / 2;
+    let hiP = -1e9, hiN = -1e9;
+    for (let i = 0; i < pts.length; i += 3) { const a = pts[i + ax] - c0; if (a > L * 0.25) hiP = Math.max(hiP, pts[i + 1]); else if (a < -L * 0.25) hiN = Math.max(hiN, pts[i + 1]); }
+    const sgn = hiP >= hiN ? 1 : -1;
+    const fwd = new THREE.Vector3(); fwd.setComponent(ax, sgn);
+    const up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3().crossVectors(up, fwd).normalize();   // the rider's left
+    const sa = c0 + sgn * L * 0.03;
+    let backY = -1e9, wMin = 1e9, wMax = -1e9;
+    for (let i = 0; i < pts.length; i += 3) { if (Math.abs(pts[i + ax] - sa) < L * 0.05) { backY = Math.max(backY, pts[i + 1]); wMin = Math.min(wMin, pts[i + cx]); wMax = Math.max(wMax, pts[i + cx]); } }
+    if (!(backY > -1e8)) return;
+    const seat = new THREE.Vector3(); seat.setComponent(ax, sa); seat.setComponent(cx, cc); seat.y = backY;
+    const girth = Math.max(0.18, (wMax - wMin) * 0.5);
+    const d = skClone(g.scene), root = new THREE.Group(); root.add(d); scene.add(root);
+    hardenAlpha(d);
+    const B = {}; d.traverse(o => { if (o.isBone) B[o.name] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    if (!B.hips || !B.upleg_L || !B.upleg_R || !B.lowleg_L) { scene.remove(root); return; }
+    root.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(d), H = bb.max.y - bb.min.y; if (!(H > 0.05)) { scene.remove(root); return; }
+    const RH = Math.max(1.5, Math.min(1.9, (P.height_m || 1.6) * 1.05));
+    d.scale.multiplyScalar(RH / H); root.updateMatrixWorld(true);
+    // turn the rider to face the way the mount faces
+    const lr = wp(B.upleg_L).sub(wp(B.upleg_R)); lr.y = 0; lr.normalize();
+    const rf = new THREE.Vector3().crossVectors(lr, up).normalize();
+    root.rotation.y = Math.atan2(fwd.x, fwd.z) - Math.atan2(rf.x, rf.z); root.updateMatrixWorld(true);
+    const dir = (s, u, f) => new THREE.Vector3().addScaledVector(side, s).addScaledVector(up, u).addScaledVector(fwd, f).normalize();
+    const aim = (bn, cn, v) => { const b = B[bn], c = B[cn]; if (!b || !c || !b.parent) return; root.updateMatrixWorld(true);
+      const cur = wp(c).sub(wp(b)).normalize(), qd = new THREE.Quaternion().setFromUnitVectors(cur, v);
+      const wq = b.getWorldQuaternion(new THREE.Quaternion()), pq = b.parent.getWorldQuaternion(new THREE.Quaternion());
+      b.quaternion.copy(pq.invert().multiply(qd.multiply(wq))); };
+    const spread = Math.min(0.75, girth / (RH * 0.26));
+    if (B.spine) aim('hips', 'spine', dir(0, 1, 0.04));                 // sat up straight
+    for (const s of ['L', 'R']) { const sx = s === 'L' ? 1 : -1;
+      aim('upleg_' + s, 'lowleg_' + s, dir(sx * spread, -0.62, 0.5));
+      aim('lowleg_' + s, 'foot_' + s, dir(-sx * 0.08, -1, -0.22));
+      aim('uparm_' + s, 'lowarm_' + s, dir(sx * 0.16, -0.8, 0.5));
+      aim('lowarm_' + s, 'hand_' + s, dir(-sx * 0.3, -0.12, 1)); }
+    root.updateMatrixWorld(true);
+    // the hips on the saddle point; then the whole figure handed to the mount, so it goes where the mount goes
+    const hp = wp(B.hips); root.position.add(seat.clone().sub(hp)); root.position.y -= RH * 0.012; root.updateMatrixWorld(true);
+    pRoot.attach(root);
+    const y0 = root.position.y, ws = new THREE.Vector3(); pRoot.getWorldScale(ws);
+    window.__rider = { name: P.rider, root, seat: seat.toArray(), height: RH, fwd: fwd.toArray(), girth, box: [mb.min.toArray(), mb.max.toArray()], hips: () => wp(B.hips).toArray(), head: () => B.head ? wp(B.head).toArray() : null };
+    let _rp = null;
+    window.__riderTick = (t, dt) => { const pp = playerObj.position, speed = _rp && dt > 0 ? Math.hypot(pp.x - _rp[0], pp.z - _rp[1]) / dt : 0; _rp = [pp.x, pp.z];
+      root.position.y = y0 + Math.sin(t * (speed > 4 ? 13 : 8)) * Math.min(0.035, speed * 0.012) / (ws.y || 1); };
+  } catch (e) { console.warn('[game] rider not seated:', e.message); } }).catch(() => {});
   // a balloon pilot flies in the basket (2026-10-22): the flyer is centred on its body,
   // so the basket floor sits half the pilot's height below the holder
   const BALLOON = (P.mode || 'walk') === 'fly' && String(P.ride || '').toLowerCase() === 'balloon';
@@ -34510,7 +34658,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           if (q.pad && q.roofY !== undefined && Math.abs(pp.y - q.roofY) > 8) continue;     // fly down to the roof
           if (q.air && pp.y - hAt(q.x, q.z) > 90) continue;                                // low enough to see the field
           if (q.gear && Math.abs(pp.y - q.gy) > 1.6) continue;                              // on its own landing, not under it
-          const d = Math.hypot(q.x - pp.x, q.z - pp.z) - (q.air ? 15 : q.pad && !q.post && !q.find && !q.hive ? 1.4 : 0); if (d < nd) { nd = d; near = q; } }
+          const d = Math.hypot(q.x - pp.x, q.z - pp.z) - (q.air ? 15 : (q.find && SPEC.player.mode === 'fly') ? 7 : q.pad && !q.post && !q.find && !q.hive ? 1.4 : 0); if (d < nd) { nd = d; near = q; } }
         if (!near) { bar.style.display = 'none'; return; }
         bar.style.display = 'block';
         const held = !!keys.KeyE || (near.find && nd < 1.9);      // the lost are found by reaching them
@@ -36435,6 +36583,8 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (window.__tornadoTick) window.__tornadoTick(Math.min(0.05, dt));
       if (window.__monkTick) window.__monkTick(performance.now() / 1000, Math.min(0.05, dt));
       if (window.__lifeTick) window.__lifeTick(dt);
+      if (window.__flockTick) window.__flockTick(Math.min(0.05, dt));
+      if (window.__riderTick) window.__riderTick(performance.now() / 1000, Math.min(0.05, dt));
       // the goal's light is for finding it: gone by the time you are close
       if (window.__goalBeam && playerObj) { const b = window.__goalBeam, d = Math.hypot(b.position.x - playerObj.position.x, b.position.z - playerObj.position.z);
         b.material.opacity = 0.12 * Math.min(1, Math.max(0, (d - 18) / 30)); b.visible = b.material.opacity > 0.005; }

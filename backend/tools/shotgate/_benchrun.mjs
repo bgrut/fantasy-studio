@@ -37,12 +37,25 @@ try {
       // it fell, and it is standing on something (the ground, or a roof or deck that was over its head)
       R.falls = up[1] - g0[1] > 2 && dn[1] < up[1] - 1.5 && Math.abs(dn2[1] - dn[1]) < 0.05;
       R.on_ground = Math.abs(dn[1] - g0[1]) < 0.6;
+      // indoors, six metres up is above the ceiling and the body comes to rest on the floor over it: that says nothing
+      // about falling. Under a roof the test is two metres, inside the room
+      if (!R.falls && Math.abs(dn2[1] - dn[1]) < 0.05 && dn[1] - g0[1] > 2) {
+        await p.evaluate(g => window.__game.tpy(g[0], g[1] + 2, g[2]), g0); await w(120);
+        const up2 = await p.evaluate(() => window.__game.bpos()); await w(2500);
+        const dn3 = await p.evaluate(() => window.__game.bpos()); await w(500); const dn4 = await p.evaluate(() => window.__game.bpos());
+        R.lift_m = +(up2[1] - g0[1]).toFixed(2); R.rest_m = +(dn3[1] - g0[1]).toFixed(2); R.under_roof = true;
+        R.falls = up2[1] - g0[1] > 1 && dn3[1] < up2[1] - 1 && Math.abs(dn4[1] - dn3[1]) < 0.05;
+        R.on_ground = Math.abs(dn3[1] - g0[1]) < 0.6;
+      }
     }
     // the mission: touch every pickup, strike every foe down, stand on the goal; is it won
     const closes = await p.evaluate(async () => { const G = window.__game, s = ms => new Promise(r => setTimeout(r, ms));
       const q0 = G.quest(); if (!q0 || !q0.total) return null;
-      for (let round = 0; round < 40 && !G.quest().won; round++) {
+      for (let round = 0; round < 60 && !G.quest().won; round++) {
         const left = G.objectives().left;
+        // a thing to mend, light, or find: stand at it and hold E until it is done
+        const spots = (!left.length && window.__repairSpots) ? window.__repairSpots() : [];
+        if (spots.length) { const t = spots[0]; G.tp(t[0], t[1]); await s(300); G.keys.KeyE = true; await s(5200); G.keys.KeyE = false; await s(200); continue; }
         if (left.length) { const t = left[0]; G.tp(t[0], t[2]); await s(450); try { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', key: 'e' })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', key: 'e' })); } catch (e) {} await s(250); continue; }
         const foes = G.npcs().map((n, i) => [n, i]).filter(([n]) => (n.behavior === 'hostile' || n.behavior === 'guard') && !n.dead);
         if (foes.length) { for (let k = 0; k < 8; k++) G.hurt(foes[0][1], 99); await s(350); continue; }

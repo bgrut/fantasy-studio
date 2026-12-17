@@ -12,6 +12,21 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### What the benchmark missed, mended (2026-12-17)
+
+The benchmark's own list of misses, taken one at a time. Each was rebuilt with the seed of the run that caught it.
+
+- **The sentence's count is the count.** "A pixel art knight storms a castle at night and defeats three skeletons" fought four, called guards: the castle rule only counted guards, soldiers and knights. It counts whoever holds the castle, and names them: three skeletons.
+- **Whoever rides is in the saddle.** "A wizard rides a horse" was a horse alone, with three wizards walking about the village. The hero is still the mount (you ride it), and the rider the sentence names sits it: their own figure, legs down the flanks, hands forward to the reins. The seat is read from the mount's shape (the long axis, the end that carries the head, the height of the back behind the withers), not from its bones' names: the horse's rig names its hind legs the front, and the first try sat the wizard facing the tail. `player.rider`, `player.rider_asset`. The people of the village are no longer the rider's doubles. ![the wizard on the horse](.github/assets/games/v30/wizard-on-horse.jpg)
+- **Hens.** "A farmer feeds five chickens" kept five fireflies, the nearest thing in the library that flies. The library has no bird of the yard, so the runtime builds the flock (`proc:chicken`): hens of a dozen parts each, 0.4 m tall, in farmyard colours, a cockerel among more than three. They walk, scratch, dip to peck, and run with their wings out from a walker inside 2.5 m or anything driven inside 6 m. ![hens](.github/assets/games/v30/hens.jpg)
+- **No hen run for a tractor.** The same sentence put its eggs inside a wired run whose gate nothing driven gets through. A driven hero's game has no coop; the eggs lie in the open.
+- **A zookeeper is the ranger**, not whoever the weather dresses (it was the mountaineer, because of the snow).
+- **A foe struck down early is struck down.** "Defeats the dragon at the castle" could not be finished if the dragon fell on the way there: the step counted only kills made after it began. Kills already made count for as many as the living can no longer supply.
+- **The lost are seen from the air.** A rescue helicopter had to come within two metres of a lost climber, as a walker does. From a flying hero it is nine.
+- **The benchmark's checks.** A thief played by the library's burglar is a thief. A cast member counts under its name, its model, the part it plays (four men on guard are guards) or as what an objective puts in the world with a model of its own (three villagers to rescue). The probe holds E at things to mend or find, and indoors tests a fall inside the room instead of from above the ceiling.
+- Left as seen: the driven hero's pickups are drawn large (the eggs are half a metre); the rider does not post to the trot, only rises and falls with it; a rider is seated on a walking mount only, not a flying one.
+- **Checked.** The full check, 100 gates, all passed. The benchmark again, all thirty sentences built twice: 30 of 30 built in a median of 27 seconds; the same seed gave the same game 30 of 30; named things present 86 of 87 (was 80); missions finished 25 of 25 (was 21 of 23); a lifted walker came back to ground 19 of 19 (was 18 of 19). The one miss left: the zookeeper is played by the ranger, since the library has no zookeeper. Two games ran under 20 frames a second in headless Chrome (the mystery at 16, the pixel castle at 19), one more than last time.
+
 ### After the release (2026-12-16, night)
 
 - **1.4.0 is released**, and was installed from the published release into an empty folder to see what a stranger gets: two minutes on the development machine's connection, every download's checksum checked, all 591 models in place. Not run: the setup window itself and the Ollama step.
