@@ -12,6 +12,12 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### After the release (2026-12-16, night)
+
+- **1.4.0 is released**, and was installed from the published release into an empty folder to see what a stranger gets: two minutes on the development machine's connection, every download's checksum checked, all 591 models in place. Not run: the setup window itself and the Ollama step.
+- **The seven games on the share hub carry the new grace**, published over themselves so their links did not change (`publish_showcase.py "job=Title@id"`; the publish call takes the id of a game already on the hub). The README opens with them: "Play one now, in your browser".
+- The full check on the release's code: 100 of 100.
+
 ## [1.4.0] - 2026-12-16
 
 Eight weeks of work since 1.3.0, in one installer. The entries below this summary are the day-by-day record.

@@ -128,6 +128,8 @@ class PublishGame(BaseModel):
     project_id: int
     title: str | None = None
     description: str = Field(default="", max_length=300)
+    # (2026-12-16) publish over a game already on the hub: its link stays the same and serves the new build
+    game_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{6,16}$")
 
 
 class PublishCharacter(BaseModel):
@@ -179,9 +181,12 @@ def publish_game(req: PublishGame):
         try:
             _pub_state.clear()
             _pub_state.update({"status": "starting"})
-            r = requests.post(f"{url}/api/games", headers=_hdrs(tok), timeout=30)
-            r.raise_for_status()
-            gid = r.json()["id"]
+            if req.game_id:
+                gid = req.game_id
+            else:
+                r = requests.post(f"{url}/api/games", headers=_hdrs(tok), timeout=30)
+                r.raise_for_status()
+                gid = r.json()["id"]
             n = _upload_tree(url, tok, "games", gid, proot)
             author = _cfg().get("author") or "anonymous"
             r = requests.post(f"{url}/api/games/{gid}/publish", headers=_hdrs(tok),

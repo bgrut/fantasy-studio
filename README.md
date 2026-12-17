@@ -22,7 +22,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-%40Fantasy__lab__ai-FF0000?logo=youtube&logoColor=white)](https://youtube.com/@Fantasy_lab_ai)
 [![GitHub stars](https://img.shields.io/github/stars/bgrut/fantasy-studio?style=social)](https://github.com/bgrut/fantasy-studio)
 
-[What it makes](#what-it-makes-real-builds-unedited) · [Crystal Works](#crystal-works-the-flagship) · [The engine](#whats-inside-the-engine) · [Get started](#get-started) · [Install guide](INSTALL.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Play now](#play-one-now-in-your-browser) · [What it makes](#what-it-makes-real-builds-unedited) · [Crystal Works](#crystal-works-the-flagship) · [The engine](#whats-inside-the-engine) · [Get started](#get-started) · [Install guide](INSTALL.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -65,6 +65,12 @@ A local AI (Gemma 3 via Ollama) reads the sentence and plans the game; the engin
 The same studio still renders **cinematic video** in Blender (see [Video mode](#video-mode)), but the game engine is the heart of it now.
 
 ---
+
+## Play one now, in your browser
+
+Seven games, each built from one sentence and published from the studio as it built them. Nothing to install: a desktop browser, 20 to 55 MB to load, keyboard and mouse.
+
+[**Desert Tank Assault**](https://fantasy-studio-share.fantasy-labai.workers.dev/g/ce99760b/levels/lvl_1/dist/) (a tank destroys three enemy tanks) · [**Canyon Fury**](https://fantasy-studio-share.fantasy-labai.workers.dev/g/e5dc5bce/levels/lvl_1/dist/) (a gunship against three helicopters) · [**Deep Hunter**](https://fantasy-studio-share.fantasy-labai.workers.dev/g/2e5db1ca/levels/lvl_1/dist/) (a submarine hunts three submarines) · [**Clay Pumpkin Harvest**](https://fantasy-studio-share.fantasy-labai.workers.dev/g/c6a7dd61/levels/lvl_1/dist/) (a clay farmer on a tractor) · [**Pixel Pumpkin Harvest**](https://fantasy-studio-share.fantasy-labai.workers.dev/g/03fc896f/levels/lvl_1/dist/) (a pixel-art farm) · [**Knight's Night**](https://fantasy-studio-share.fantasy-labai.workers.dev/g/ea77bdad/levels/lvl_1/dist/) (a pixel-art castle stormed at night) · [**Autumn Orchard**](https://fantasy-studio-share.fantasy-labai.workers.dev/g/fddd0666/levels/lvl_1/dist/) (an 8-bit fox in an orchard)
 
 ## What it makes (real builds, unedited)
 
