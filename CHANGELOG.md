@@ -12,6 +12,29 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-16
+
+Eight weeks of work since 1.3.0, in one installer. The entries below this summary are the day-by-day record.
+
+### Added
+- **Vehicles built in code**: a bicycle, a bus, a tank, a helicopter, a rocket, a flying saucer, a submarine, a tractor, a motorbike with its rider, a moon buggy, a train that runs.
+- **Vehicles that fight**: tanks with turrets that lay themselves and shells that arc; helicopters with rockets that steer; submarines with torpedoes; enemies that stand off and fire back; wrecks that burn or sink.
+- **Places and things to do**: a ship boarded and fought on its deck, a castle to storm, a tomb with traps, an abbey raid, a temple duel, a gold mine and its cart, a caravan and an oasis, soapbox carts, a night market.
+- **A bigger library that knows its models by other names**: 98 photoscanned CC0 props at their true sizes, pickups built in code, a thesaurus, stand-ins said out loud.
+- **A sentence benchmark** (`backend/tools/bench`): thirty sentences built twice and driven in a browser.
+- **Seven games playable from a link** on the share hub.
+
+### Changed
+- **The same sentence and seed build the same game**: the planner draws from the build's seed.
+- **Pixel art is rebuilt**: finer blocks decided with their neighbours, an ordered dither, a blue night, the camera in the world.
+- **People**: everyone in the library can move, sharper faces, bones in the sleeves, a walk that is a walk, a person who swims.
+- **Water, ground and weather**: creeks you can see into, bridges you can walk, fog that is fog, the Moon as the Moon.
+- **Nobody attacks a player who has not moved**: foes hold off while the hero stands where the game began, for up to a minute.
+- **The model library ships in parts** and downloads to disk; the install guide agrees with the README.
+
+### Fixed
+- "Export game" and publishing after a restart; "a village with a windmill" built a factory; rain on Mars; a low-poly sunset that was black.
+
 ### Measured and fixed: the sentence benchmark; the same sentence and seed build the same game (2026-12-16, evening)
 
 - **A benchmark that measures, not looks.** `backend/tools/bench/bench.py` builds thirty fixed sentences (collecting, combat, vehicles, genres, art styles, places, long compound sentences) twice each with the same seed and drives each in a browser: did it build and in how long, is everything the sentence names in the spec (checked by rule against expectations written beside each sentence), are the two builds the same, does the page run, does W move the hero, does a hero lifted six metres come back down, does the mission end in a win when its targets are met. First run: 30 of 30 built, median 27 seconds, 80 of 87 named things present, 29 of 30 ran clean. The table is `backend/tools/bench/results/bench.md`.
@@ -22,6 +45,7 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 - **A 1.4.0 installer was built and its setup run into an empty folder.** The first-run setup installed its own Python, the packages and all 591 models from a local engine zip and library pack, and the installed copy built a fox game, a tank battle, the pixel castle and a submarine hunt that ran in a browser. Not run: the setup window itself, the real downloads, and the Ollama step. Not released yet.
 - **The model library ships in parts.** It had passed 3 GB and its one zip 2.5 GB; a GitHub release file may be 2 GiB. `assets_pack.py` writes parts of at most 1.6 GB of models, `fetch_assets.py` reads every part and downloads to disk, not memory, and takes a pack from a local folder (`--from`) for an offline install. Packs in parts are released as `library-*`, which an engine before 1.4.0 does not look at.
 - **The full check on fresh builds, with the planner seeded: 100 of 100**, studio build and standalone demo.
+- **Nobody attacks a player who has not moved.** The start gave eight seconds before anything charged: a knight left standing at a castle gate was defeated in twenty-five, and so was anyone who opened a shared link and read the card first. The grace now holds while the hero is within three metres of where the game began, for up to a minute, and ends six seconds after they set off; enemy tanks, helicopters and submarines hold their fire the same way. Checked on fresh builds: thirty-five seconds standing still cost no hearts in the castle or the tank battle, and both were engaged after walking off.
 - **What the benchmark still shows.** Named things missed: "defeats three skeletons" built four; a thief was cast as a burglar and a zookeeper as a mountaineer (near names, different models); a wizard who rides a horse was cast as the horse; villagers, chickens and museum guards named in long sentences were left out. Missions the script cannot play (herd, deliver, repair, hold out, name the killer) are listed as not played, not as failures. Frame rates are from headless Chrome on the development machine and are low next to a real window.
 
 ### Changed: pixel art is rebuilt (2026-12-16)

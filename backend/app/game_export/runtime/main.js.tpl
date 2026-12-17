@@ -15142,6 +15142,14 @@ async function main() {
       else if (!_guided && !/[?&]noguide=1/.test(location.search)) setTimeout(() => { try { __fm.start(0); } catch (e) {} }, 3100);
       gameStarted = true;
       window.__hostileGrace = performance.now() + 8000;   // eight seconds to look round before anything charges (2026-10-07)
+      // NOBODY ATTACKS A PLAYER WHO HAS NOT MOVED (2026-12-16). Eight seconds was time to look round, not to read
+      // the controls: a knight left standing at the start of a castle was defeated in twenty-five seconds, and
+      // so was anyone who opened a shared link and read the card first. The grace holds while the hero is
+      // within three metres of where the game began, for up to a minute, and ends six seconds after they set off.
+      try { const g0 = playerObj.position.clone(), t0 = performance.now();
+        const iv = setInterval(() => { try {
+          if (!window.__hostileGrace || performance.now() - t0 > 60000 || Math.hypot(playerObj.position.x - g0.x, playerObj.position.z - g0.z) > 3) { clearInterval(iv); return; }
+          window.__hostileGrace = Math.max(window.__hostileGrace, performance.now() + 6000); } catch (e) { clearInterval(iv); } }, 500); } catch (e) {}
       if (window.__banPend) { const bp = window.__banPend; window.__banPend = null; setTimeout(() => { try { window.__fsBanner(bp[0], bp[1]); } catch (e) {} }, 3200); }
       runT0 = performance.now();
       sfx('step');                        // gesture unlocks WebAudio + confirms start
@@ -31022,7 +31030,7 @@ async function main() {
           if (f.base === undefined || f.base === null) f.base = n.speed;
           n.speed = d < 24 ? 0.001 : d < 34 ? f.base * 0.4 : f.base;                         // it stands off and shoots; it does not ram
           if (d < 85) { const err = lay(f.t, pp.x, pp.z, dt, 0.7); f.cd -= dt;
-            if (f.cd <= 0 && err < 0.06 && d > 6) { f.cd = 4.2 + Math.random() * 2.2; const sp = 4 + d * 0.12, a = Math.random() * 6.28;   // not every round is on the mark
+            if (f.cd <= 0 && err < 0.06 && d > 6 && performance.now() > (window.__hostileGrace || 0)) { f.cd = 4.2 + Math.random() * 2.2; const sp = 4 + d * 0.12, a = Math.random() * 6.28;   // not every round is on the mark
               fire(f.t, pp.x + Math.cos(a) * sp * Math.random(), pp.y + 0.8, pp.z + Math.sin(a) * sp * Math.random(), false, n); } } }
         for (const t of [heroTank, ...foes.map(f => f.wreck ? null : f.t)]) { if (!t) continue; const gun = t.userData.gun;
           if (gun.userData.rec > 0) { gun.userData.rec = Math.max(0, gun.userData.rec - dt * 2.2); gun.position.z = 2.1 - 0.55 * Math.sin(Math.min(1, gun.userData.rec) * Math.PI) * gun.userData.rec; }
@@ -31127,7 +31135,7 @@ async function main() {
           n.speed = d < keep ? 0.001 : d < keep + 12 ? f.base * 0.45 : f.base;                                      // it holds its distance and shoots
           if (d < keep + 2) { const want = Math.atan2(pp.x - o.x, pp.z - o.z); let e = want - n.yaw; while (e > Math.PI) e -= Math.PI * 2; while (e < -Math.PI) e += Math.PI * 2; n.yaw += Math.max(-dt * 1.2, Math.min(dt * 1.2, e)); n.obj.rotation.y = n.yaw; }
           if (d < (f.sub ? 70 : 100)) { f.cd -= dt;
-            if (f.cd <= 0 && d > 8) { let e = Math.atan2(pp.x - o.x, pp.z - o.z) - n.yaw; while (e > Math.PI) e -= Math.PI * 2; while (e < -Math.PI) e += Math.PI * 2;
+            if (f.cd <= 0 && d > 8 && performance.now() > (window.__hostileGrace || 0)) { let e = Math.atan2(pp.x - o.x, pp.z - o.z) - n.yaw; while (e > Math.PI) e -= Math.PI * 2; while (e < -Math.PI) e += Math.PI * 2;
               if (Math.abs(e) < 0.5) { f.cd = (f.sub ? 5.5 : 3.6) + Math.random() * 2.4; const sp = f.sub ? 1.5 : 3 + d * 0.07, a = Math.random() * 6.28, rr = sp * Math.random();
                 launch(v, f.sub ? 'tubes' : 'pods', pp.x + Math.cos(a) * rr, pp.y + 1.2 + (Math.random() - 0.5) * sp * 0.5, pp.z + Math.sin(a) * rr, false, n, null, f.sub ? 9.5 : 46, 0); if (f.sub) { const s = pool.filter(s => s.live && !s.mine && !s.air).pop(); if (s) { s.tgt = 'player'; s.turn = 0.38; } } } } } }
         for (const s of pool) { if (!s.live) continue; s.life -= dt; const p = s.g.position;
