@@ -29211,7 +29211,20 @@ async function main() {
     window.__rider = { name: P.rider, root, seat: seat.toArray(), height: RH, fwd: fwd.toArray(), girth, box: [mb.min.toArray(), mb.max.toArray()], hips: () => wp(B.hips).toArray(), head: () => B.head ? wp(B.head).toArray() : null };
     let _rp = null;
     window.__riderTick = (t, dt) => { const pp = playerObj.position, speed = _rp && dt > 0 ? Math.hypot(pp.x - _rp[0], pp.z - _rp[1]) / dt : 0; _rp = [pp.x, pp.z];
-      root.position.y = y0 + Math.sin(t * (speed > 4 ? 13 : 8)) * Math.min(0.035, speed * 0.012) / (ws.y || 1); };
+      _rs += (speed - _rs) * Math.min(1, dt * 4);
+      const beat = Math.sin(t * (_rs > 4 ? 13 : 8));
+      root.position.y = y0 + beat * Math.min(0.035, _rs * 0.012) / (ws.y || 1);
+      // (2026-12-17) the rider goes with the horse: forward over the withers as it gathers speed, giving a little on
+      // each beat of the stride, upright again at a stand
+      if (_sp) { const lean = Math.min(0.26, _rs * 0.035) + beat * Math.min(0.035, _rs * 0.008);
+        const ax = _sl.clone().applyQuaternion(root.getWorldQuaternion(_q1)).normalize();
+        const pq = _sp.parent.getWorldQuaternion(_q2);
+        _sp.quaternion.copy(pq.clone().invert().multiply(_q3.setFromAxisAngle(ax, lean)).multiply(pq).multiply(_sq0)); } };
+    const _sp = B.spine && B.spine.parent ? B.spine : null, _sq0 = _sp ? _sp.quaternion.clone() : null;
+    const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
+    const _sl = side.clone().applyQuaternion(root.getWorldQuaternion(new THREE.Quaternion()).invert());
+    let _rs = 0;
+    window.__rider.lean = () => _sp ? 2 * Math.acos(Math.min(1, Math.abs(_sp.quaternion.clone().invert().multiply(_sq0).w))) : 0;
   } catch (e) { console.warn('[game] rider not seated:', e.message); } }).catch(() => {});
   // a balloon pilot flies in the basket (2026-10-22): the flyer is centred on its body,
   // so the basket floor sits half the pilot's height below the holder

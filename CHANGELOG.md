@@ -27,6 +27,14 @@ The benchmark's own list of misses, taken one at a time. Each was rebuilt with t
 - Left as seen: the driven hero's pickups are drawn large (the eggs are half a metre); the rider does not post to the trot, only rises and falls with it; a rider is seated on a walking mount only, not a flying one.
 - **Checked.** The full check, 100 gates, all passed. The benchmark again, all thirty sentences built twice: 30 of 30 built in a median of 27 seconds; the same seed gave the same game 30 of 30; named things present 86 of 87 (was 80); missions finished 25 of 25 (was 21 of 23); a lifted walker came back to ground 19 of 19 (was 18 of 19). The one miss left: the zookeeper is played by the ranger, since the library has no zookeeper. Two games ran under 20 frames a second in headless Chrome (the mystery at 16, the pixel castle at 19), one more than last time.
 
+### An egg the size of an egg, a rider who rides (2026-12-17)
+
+- **Small things are small.** A pickup whose model came with no measured size was drawn 0.55 m across, so eight eggs lay in the farmyard like footballs and a fox gathered acorns half a metre wide. A thing held in the fingers (an egg, an acorn, a pearl, a key, a gem, a berry) is 0.24 m, the smallest that can still be found in grass; a thing held in the hand (an apple, a shell, a mushroom, a candle, a scroll) is 0.32 m. A model with a measured size keeps it.
+- **The rider goes with the horse.** The wizard sat bolt upright at a gallop. The rider now leans forward over the withers as the mount gathers speed (0.21 rad at a run, measured), gives a little on each beat of the stride, and sits up again at a stand.
+- `_evalj.mjs` takes `OUT=` and saves the frame as the expression left it.
+- Left as seen: the library's acorn reads as a cluster of orange beads, not an acorn; pickups other than ground things still hang a metre in the air.
+- **Checked.** The farm, the fox and the wizard sentences rebuilt and looked at; the full check, 100 gates, all passed. The benchmark was not run again.
+
 ### After the release (2026-12-16, night)
 
 - **1.4.0 is released**, and was installed from the published release into an empty folder to see what a stranger gets: two minutes on the development machine's connection, every download's checksum checked, all 591 models in place. Not run: the setup window itself and the Ollama step.

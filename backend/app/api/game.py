@@ -4607,6 +4607,18 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                         ob.size_m = round(min(1.0, max(0.24, max(_ms.get("w", 0), _ms.get("h", 0), _ms.get("d", 0)) * 1.15)), 2)
                 except Exception:
                     pass
+                # (2026-12-17) AN EGG IS NOT HALF A METRE: a model with no measured size was still 0.55 m across, so
+                # eight eggs lay in a farmyard the size of footballs. A thing held in the fingers or the hand is
+                # drawn a little over the smallest size that can still be found in grass.
+                if ob.size_m is None:
+                    _w = (sing or "").lower()
+                    if _fre.search(r"\b(egg|acorn|nut|berry|berries|pearl|coin|ring|key|gem|jewel|diamond|ruby|emerald|"
+                                 r"sapphire|seed|bean|marble|button|bead|pebble|cherry|grape|olive|feather)s?\b", _w):
+                        ob.size_m = 0.24
+                    elif _fre.search(r"\b(apple|orange|peach|plum|tomato|potato|shell|seashell|mushroom|carrot|bone|"
+                                   r"candle|scroll|letter|envelope|cup|mug|flower|rose|tulip|daisy|cookie|muffin|"
+                                   r"cupcake|donut|doughnut|fish|bell|battery|card)s?\b", _w):
+                        ob.size_m = 0.32
 
         # RACE SANITY: a race needs rivals — and rivals are the PLAYER'S OWN
         # KIND, whatever that is (foxes race foxes, whales race whales). A

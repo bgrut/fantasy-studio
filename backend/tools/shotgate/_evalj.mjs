@@ -1,4 +1,4 @@
-// Start a job and print the value of an expression. J=10001 JS="expr" node _evalj.mjs
+// Start a job and print the value of an expression. J=10001 JS="expr" [OUT=shot.jpg] node _evalj.mjs
 import puppeteer from 'puppeteer-core';
 const b = await puppeteer.launch({ headless: 'new', executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--window-size=1280,720', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 const p = await b.newPage(); await p.setViewport({ width: 1280, height: 720 });
@@ -8,5 +8,6 @@ await p.waitForFunction(() => window.__game && document.querySelector('#startbtn
 await new Promise(r => setTimeout(r, 5000)); await p.click('#startbtn').catch(() => {});
 await new Promise(r => setTimeout(r, +(process.env.WAIT || 6000)));
 console.log(JSON.stringify(await p.evaluate(src => { try { return eval(src); } catch (e) { return 'ERR ' + e.message; } }, process.env.JS)));
+if (process.env.OUT) await p.screenshot({ path: process.env.OUT, type: 'jpeg', quality: 88 });   // OUT=file.jpg: the frame as the expression left it
 console.log('errs', JSON.stringify(errs.slice(0, 6)));
 await b.close();
