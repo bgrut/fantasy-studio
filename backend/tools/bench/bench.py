@@ -177,7 +177,8 @@ def write_md(rows, out):
          f"{n} sentences, each built twice with the same seed. Built: {len(built)} of {n}. "
          f"Median build {secs[len(secs) // 2] if secs else 0:.0f} s (fastest {secs[0] if secs else 0:.0f}, slowest {secs[-1] if secs else 0:.0f}). "
          f"Named things present: {fo} of {ft} checks. Same spec twice: {cnt('same', 'row')}; same world twice (the written words aside): {cnt('same_world', 'row')}. "
-         f"Runs: {cnt('runs')}. Hero moves: {cnt('moves')}. Falls back to ground: {cnt('falls')}. Mission closes: {cnt('closes')}.", "",
+         f"Runs: {cnt('runs')}. Hero moves: {cnt('moves')}. Falls back to ground: {cnt('falls')}. Mission closes: {cnt('closes')}."
+         + (f" Drawn on: {', '.join(sorted({(r.get('probe') or {}).get('gpu') for r in rows if (r.get('probe') or {}).get('gpu')}))} (headless Chrome, 1280x720, capped at the screen's 60)." if any((r.get('probe') or {}).get('gpu') for r in rows) else ""), "",
          "| sentence | built | s | named things | same twice | same world | runs | fps | moves | falls | closes | missed |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         p = r.get("probe", {})

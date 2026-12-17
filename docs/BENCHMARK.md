@@ -10,7 +10,7 @@ What Fantasy Studio builds from thirty fixed sentences, measured by script. Run 
 | Time to a playable game | median 27 s (21 to 33) | from sending the sentence to a game that can be opened; the 3D models were already in the library |
 | Named things present | 86 of 87 | the hero, the cast, how many foes, the objective and its count, the look, the camera, the sky and the weather the sentence names are in the built game, checked by rule |
 | Same sentence, same seed, same game | 30 of 30, byte for byte | the two builds' specs are identical with the job number taken out of file paths |
-| Runs | 28 of 30 | the page boots with no script error and holds 20 frames a second in headless Chrome; the two misses ran at 16 and 19 |
+| Runs | 30 of 30 | the page boots with no script error and holds 20 frames a second in headless Chrome at 1280x720. On the NVIDIA RTX 5070 Ti every game ran at the screen's cap of 60; on the integrated AMD Radeon 780M of the same PC, 36 to 60 with a median of 57 (`results/bench_integrated.md`) |
 | The hero moves | 28 of 28 | holding the walk key for two seconds moves the hero (two games have no hero to walk) |
 | Gravity holds | 19 of 19 | a walker lifted six metres comes down and stands on something |
 | The mission can be finished | 25 of 25 | with every pickup touched, every foe struck down and the goal reached by the test hooks, the game declares a win. Three more missions ask for something the script cannot play (herd, hold out, name a culprit) and are not counted either way; two games have no mission to finish |
@@ -32,7 +32,7 @@ By kind of sentence:
 Published as measured.
 
 - A zookeeper is played by the ranger: the library has no zookeeper, and the nearest keeper of animals stands in.
-- Two games ran under 20 frames a second in headless Chrome: the mystery manor at 16 and the pixel-art castle at 19.
+- Frame rates in the first two runs were wrong, and low: headless Chrome drew on the integrated chip beside the GeForce, which a player's browser does not, and read as low as 16. The probe now asks for the main card and writes down which card drew each game; both cards are reported above. Why the integrated chip read 16 inside the full run and 36 measured afterwards is not known.
 - Stand-ins the rules count as present but a person would notice: museum guards are plain men, and the hens are built from simple shapes, not a model.
 
 The first run on this code (same day) missed more: three skeletons built as four, a thief and a zookeeper cast as near names, a rider cast as the horse, villagers, chickens and guards dropped from long sentences, two missions that would not close and one walker that did not land. Those were fixed and this is the run after; the changelog has each one.

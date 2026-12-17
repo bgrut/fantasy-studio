@@ -32002,7 +32002,7 @@ async function main() {
     combat: () => ({ hp: php, kills, mode: ATTACK, lost,
                      hostiles: npcs.filter(n => n.behavior === 'hostile' && !n.dead).length }),
     quest: () => ({ step: stepIdx, total: steps.length,
-                    active: steps[stepIdx] ? stepLabel(steps[stepIdx]) : null, won }),
+                    active: steps[stepIdx] ? stepLabel(steps[stepIdx]) : null, won, lost: !!lost }),   // lost: a script can tell a game that ended from one that will not close
     objectives: () => ({ collected: steps.filter(s => s.kind === 'collect').reduce((a, s) => a + (s._got || 0), 0),
                          left: collectibles.filter(c => c.mesh.parent).map(c => c.mesh.position.toArray()) }),
     npcs: () => npcs.filter(n => !n.gone).map(n => ({ behavior: n.behavior, dead: !!n.dead, dormant: !!n.dormant, pos: n.obj.position.toArray(), spectral: !!n.spectral, name: n.name, role: n.role, wind: (n._wind || 0) > 0, hp: n.hp, arms: n._wpn ? n._wpn.w : null, armed: !!n._wpnObj,

@@ -27,6 +27,14 @@ The benchmark's own list of misses, taken one at a time. Each was rebuilt with t
 - Left as seen: the driven hero's pickups are drawn large (the eggs are half a metre); the rider does not post to the trot, only rises and falls with it; a rider is seated on a walking mount only, not a flying one.
 - **Checked.** The full check, 100 gates, all passed. The benchmark again, all thirty sentences built twice: 30 of 30 built in a median of 27 seconds; the same seed gave the same game 30 of 30; named things present 86 of 87 (was 80); missions finished 25 of 25 (was 21 of 23); a lifted walker came back to ground 19 of 19 (was 18 of 19). The one miss left: the zookeeper is played by the ranger, since the library has no zookeeper. Two games ran under 20 frames a second in headless Chrome (the mystery at 16, the pixel castle at 19), one more than last time.
 
+### The frame rates were the test's, not the games' (2026-12-17)
+
+- **The wrong graphics card.** The benchmark put the mystery manor at 16 frames a second and the pixel castle at 19. Headless Chrome was drawing on the PC's integrated AMD Radeon 780M, not the RTX 5070 Ti beside it; the runtime asks for the fast card and a player's browser gives it, the test browser did not. The probe now forces the main card (`GPU=integrated` measures the weak one) and records which card drew each game; the report names it.
+- **Measured again, all thirty, on both.** RTX 5070 Ti: every game at 60, the screen's cap. Radeon 780M: 36 to 60, median 57, none under 20. No game code was changed for speed. Not explained: the same chip read 16 to 24 inside the full benchmark run and 36 or more afterwards.
+- **The fall test waits for rest.** A walker set down inside the museum's roof slab took two seconds to work free before dropping, and a fixed three-second wait sometimes caught it in the air.
+- **The mission is played from a fresh start.** The museum heist closed only sometimes: the thief had stood through the walk and fall tests and been caught by the guards, and the game, rightly lost, would not be won. `__game.quest()` now says `lost`.
+- **Checked.** Runs 30 of 30, hero moves 28 of 28, falls 19 of 19, missions 25 of 25, on both cards. The full check: 99 of 100 on the first pass; the flagship's rank-perks gate (`fworks`, untouched by this) failed once on a seam that yielded 40 of 40 at rank 0 and passed on the runner's rerun.
+
 ### An egg the size of an egg, a rider who rides (2026-12-17)
 
 - **Small things are small.** A pickup whose model came with no measured size was drawn 0.55 m across, so eight eggs lay in the farmyard like footballs and a fox gathered acorns half a metre wide. A thing held in the fingers (an egg, an acorn, a pearl, a key, a gem, a berry) is 0.24 m, the smallest that can still be found in grass; a thing held in the hand (an apple, a shell, a mushroom, a candle, a scroll) is 0.32 m. A model with a measured size keeps it.

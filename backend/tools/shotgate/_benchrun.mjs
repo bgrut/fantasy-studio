@@ -1,7 +1,8 @@
 // One built game, measured in a real browser: does it run, does the hero move and fall, does the mission close.
 //   J=<job> node _benchrun.mjs      (used by tools/bench/bench.py)   prints: BENCH {json}
 import puppeteer from 'puppeteer-core';
-const b = await puppeteer.launch({ headless: 'new', executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--window-size=1280,720', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+const b = await puppeteer.launch({ headless: 'new', executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', ...(process.env.GPU === 'integrated' ? [] : ['--force_high_performance_gpu']),   // (2026-12-17) headless Chrome drew on the integrated chip beside a GeForce; a player's browser does not. GPU=integrated measures the weak one
+  '--window-size=1280,720', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 const p = await b.newPage(); await p.setViewport({ width: 1280, height: 720 });
 const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 160)));
 const w = ms => new Promise(r => setTimeout(r, ms));
@@ -14,6 +15,7 @@ try {
   // frames in five seconds
   const fps = await p.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 5000) requestAnimationFrame(f); else res(Math.round(n / 5)); }; requestAnimationFrame(f); }));
   R.fps = fps; R.runs = ready && errs.length === 0 && fps >= 20;
+  R.gpu = await p.evaluate(() => { try { const gl = window.__renderer.getContext(), d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)).replace(/^ANGLE \(([^,]+), ([^,(]+?)(?: \(0x[0-9A-Fa-f]+\))? Direct3D.*$/, '$2').trim() : null; } catch (e) { return null; } });
   const mode = await p.evaluate(() => { try { return (window.SPEC || {}).player ? window.SPEC.player.mode : null; } catch (e) { return null; } });
   const spec = await p.evaluate(() => fetch('spec.json').then(r => r.json()).catch(() => null));
   const pmode = (spec && spec.player && spec.player.mode) || mode || 'walk';
@@ -31,7 +33,10 @@ try {
       const g0 = await p.evaluate(() => window.__game.bpos());
       await p.evaluate(g => window.__game.tpy(g[0], g[1] + 6, g[2]), g0); await w(120);
       const up = await p.evaluate(() => window.__game.bpos()); await w(3000);
-      const dn = await p.evaluate(() => window.__game.bpos());
+      // (2026-12-17) set down inside a roof slab the body takes two seconds to work free before it drops: wait for it to
+      // come to rest (up to eight seconds more), not for a fixed three
+      let dn = await p.evaluate(() => window.__game.bpos());
+      for (let i = 0; i < 16; i++) { await w(500); const d2 = await p.evaluate(() => window.__game.bpos()); const still = Math.abs(d2[1] - dn[1]) < 0.02; dn = d2; if (still) break; }
       R.lift_m = +(up[1] - g0[1]).toFixed(2); R.rest_m = +(dn[1] - g0[1]).toFixed(2);
       await w(600); const dn2 = await p.evaluate(() => window.__game.bpos());
       // it fell, and it is standing on something (the ground, or a roof or deck that was over its head)
@@ -48,6 +53,11 @@ try {
         R.on_ground = Math.abs(dn3[1] - g0[1]) < 0.6;
       }
     }
+    // (2026-12-17) the mission is played from a fresh start: a thief who stood through the walk and fall tests above had
+    // been caught by the museum's guards, and the game, rightly lost, would not close
+    await p.reload({ waitUntil: 'domcontentloaded', timeout: 90000 });
+    for (let i = 0; i < 240; i++) { if (await p.evaluate(() => !!(window.__game && window.__game.ready))) break; await w(500); }
+    await w(3000); await p.click('#startbtn').catch(() => {}); await w(2500);
     // the mission: touch every pickup, strike every foe down, stand on the goal; is it won
     const closes = await p.evaluate(async () => { const G = window.__game, s = ms => new Promise(r => setTimeout(r, ms));
       const q0 = G.quest(); if (!q0 || !q0.total) return null;
@@ -62,7 +72,7 @@ try {
         const g = G.goal(); if (g) { G.tp(g[0], g[2] ?? g[1]); await s(900); }
         await s(300);
       }
-      const q = G.quest(); return { won: !!q.won, step: q.step, total: q.total, active: q.active }; });
+      const q = G.quest(); return { won: !!q.won, lost: !!q.lost, step: q.step, total: q.total, active: q.active }; });
     // the script can touch pickups, strike foes down and stand on the goal. A mission that asks for something else
     // (herd, deliver, repair, hold out, name a culprit) is not a failure of the game; it is outside what this can play
     if (closes) { R.quest = closes;
