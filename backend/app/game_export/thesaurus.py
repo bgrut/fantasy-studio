@@ -117,6 +117,7 @@ KIN: dict[str, tuple[str, ...]] = {
     "delivery driver": ("courier",), "messenger": ("courier",), "paperboy": ("kid", "courier"),
     "student": ("kid", "girl"), "schoolboy": ("kid",), "orphan": ("child", "kid"), "urchin": ("kid",),
     "athlete": ("soccer player",), "sprinter": ("soccer player",), "jogger": ("soccer player", "hiker"),
+    "hostage": ("man", "woman", "wanderer"), "prisoner": ("wanderer", "farmer", "man"), "captive": ("wanderer", "man"), "civilian": ("man", "woman"), "victim": ("man", "woman"), "bystander": ("man", "woman"),
     "castaway": ("castaway", "wanderer"), "survivor": ("castaway", "wanderer"), "refugee": ("wanderer",), "traveller": ("wanderer",), "traveler": ("wanderer",),
     "gardener": ("gardener",), "florist": ("gardener", "botanist"), "herbalist": ("botanist",),
     "vigilante": ("superhero",), "caped crusader": ("superhero",),

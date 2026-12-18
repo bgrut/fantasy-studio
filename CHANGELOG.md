@@ -12,6 +12,13 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A burning building burns (2026-12-19)
+
+- **Fire where the sentence says fire.** "A firefighter rescues three hostages from a burning warehouse" stood a sound brick warehouse in a quiet wood. Where the sentence says the place is burning, on fire, ablaze or in flames, fire stands in its upper windows and along its roof, smoke rises off it, embers climb, and its front is lit by a light that flickers. ![the warehouse](.github/assets/games/v31/burning-warehouse.jpg)
+- **Hostages and prisoners are people.** Neither word was one the cast list knew, so three hostages and four prisoners were glowing orbs. They are played by people from the library now (a man, a wanderer), and with the round before they stand the height of a person and keep still.
+- Seen and left: the knight who "escapes on horseback" has no horse and no escape; the goblin camp is a log cabin; the ninja's temple has no rooftops to cross; the flames are tall single tongues, not a mass of fire; the wood round the warehouse does not catch.
+- **Checked.** The firefighter and the knight both built, ran at 60 fps and played to a win by the probe. A shepherd herding six sheep into a pen built and ran; herding is not played by the probe. Full gate: 98 of 100 on the first pass; two of the flagship's gates (seams, and the reveal) failed once and passed on their automatic rerun. This round does not touch the flagship; cause not found. The benchmark was not rerun this round.
+
 ### A wreck to row to, sailors in the water (2026-12-19)
 
 - **A wreck you row to is on the rocks, not on the bottom.** "A lighthouse keeper rows to a wrecked ship at night and rescues three sailors" had no ship: the wreck the runtime knew was a diver's, sunk on the sea bed, and "wrecked ship" was not a phrase it read. For a rower she now lies aground in a fathom or two of open water about fifty metres out, broadside to whoever comes, listing, masts snapped, her deck clear of the sea, a lantern hung in what is left of the rigging. The step ends alongside her, not at the lighthouse door.

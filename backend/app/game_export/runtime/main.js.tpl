@@ -13689,6 +13689,18 @@ async function main() {
           body.rotation.y = yaw;
           body.position.set(cx, doorY - 0.25, cz);
           scene.add(body);
+          // (2026-12-19) A BURNING BUILDING BURNS. "a firefighter rescues three hostages from a burning warehouse"
+          // stood a sound brick warehouse in a quiet wood. Where the sentence says the place is burning, fire
+          // stands in its upper windows and along its roof, smoke rises off it, and its front is lit by it
+          if (/\b(burning|on fire|ablaze|in flames|blazing|engulfed)\b/.test(String(SPEC.prompt || '').toLowerCase())) {
+            const hB = FK.st * FK.storeys, rx = nz, rz = -nx, rB = mulberry32((SPEC.seed || 1) + 6767), fires = [];
+            const lay = (o, up, back, sc) => { const f = makeFire(sc); f.position.set(doorX + rx * o - nx * back, doorY + up, doorZ + rz * o - nz * back); scene.add(f); fires.push(f.userData.fire); };
+            for (const o of [-0.36, -0.12, 0.14, 0.38]) lay(o * FK.w, FK.st * (1.45 + Math.floor(rB() * (FK.storeys - 1))), 0.15, 1.5 + rB() * 0.8);   // out of the windows
+            for (let k = 0; k < 5; k++) lay((rB() - 0.5) * FK.w * 0.8, hB - 0.2, 0.6 + rB() * (FK.d - 1.5), 2.6 + rB() * 1.6);                         // through the roof
+            const pl = new THREE.PointLight(0xff7a20, 60, 34, 2); pl.position.set(doorX + nx * 4, doorY + hB * 0.6, doorZ + nz * 4); scene.add(pl);
+            (window.__burning = window.__burning || []).push(...fires);
+            window.__burnStep = (dt, t) => { for (const f of window.__burning) f.tick(dt, t); pl.intensity = 52 + 16 * Math.sin(t * 7.3) + 8 * Math.sin(t * 13.1); };
+          }
           // A DOORWAY, NOT A GLOWING CARD (2026-10-02). The entrance was a
           // translucent amber plane floating unturned in front of a solid
           // wall. It is built now: a stone surround with a lintel, panelled
@@ -14684,6 +14696,7 @@ async function main() {
     if (RAIN) { RAIN.mesh.material.uniforms.uTime.value = t; RAIN.update(camera); }
     if (window.__sandStep) window.__sandStep(t);
     if (window.__swarmStep) window.__swarmStep(dt, playerPos, t);
+    if (window.__burnStep) window.__burnStep(dt, t);
     if (RAIN_SPL) { try { const q = playerObj.position; RAIN_SPL.update(q.x, hAt(q.x, q.z), q.z); } catch (e) {} }
     if (STORM_FX) STORM_FX.step(dt);
     if (precip) {
@@ -17651,7 +17664,7 @@ async function main() {
       const _frog = /\b(frogs?|toads?|bullfrogs?|tree ?frogs?|newts?)\b/.test(String(step.label || '').toLowerCase()) && SPEC.player.mode !== 'swim';
       // (2026-12-19) PEOPLE ARE NOT TOKENS: "rescues three sailors" hung three half-metre fishermen a metre in the air,
       // turning. Somebody to be rescued or found stands on the ground the height of a person, and keeps still
-      const _person = !!tpl && !tpl.userData.procKind && /\b(sailors?|survivors?|castaways?|crew(?:men|man| ?members?)?|fishermen|fisherman|passengers?|swimmers?|villagers?|hikers?|climbers?|miners?|hostages?|prisoners?|skiers?|campers?|explorers?|astronauts?|scientists?|soldiers?|pilots?)\b/.test(String(step.label || '').toLowerCase());
+      const _person = !!tpl && !tpl.userData.procKind && /\b(sailors?|survivors?|castaways?|crew(?:men|man| ?members?)?|fishermen|fisherman|passengers?|swimmers?|villagers?|hikers?|climbers?|miners?|hostages?|prisoners?|captives?|civilians?|victims?|workers?|skiers?|campers?|explorers?|astronauts?|scientists?|soldiers?|pilots?)\b/.test(String(step.label || '').toLowerCase());
       if (_frog) s = makeFrog(i);
       // a third coordinate is the ground the pickup stands on (a platform's top)
       if (_frog && CREEK) {
