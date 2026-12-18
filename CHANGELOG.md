@@ -12,6 +12,13 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A wreck to row to, sailors in the water (2026-12-19)
+
+- **A wreck you row to is on the rocks, not on the bottom.** "A lighthouse keeper rows to a wrecked ship at night and rescues three sailors" had no ship: the wreck the runtime knew was a diver's, sunk on the sea bed, and "wrecked ship" was not a phrase it read. For a rower she now lies aground in a fathom or two of open water about fifty metres out, broadside to whoever comes, listing, masts snapped, her deck clear of the sea, a lantern hung in what is left of the rigging. The step ends alongside her, not at the lighthouse door.
+- **People are not tokens.** The three sailors were half-metre fishermen hung a metre in the air, turning, each in a ball of light. Somebody to be rescued or found is the height of a person, stands still, faces the way help comes from and carries a small light at the head. Round a wreck aground they are in the water to the shoulders. ![the rescue](.github/assets/games/v31/wreck-rescue.jpg)
+- Seen and left: the sailors hold the arms-out pose of a model with no movement of its own; people to be found on land (hostages, lost miners) take the same rule and were not looked at this round.
+- **Checked.** The keeper's rescue played to a win by the probe at 60 fps, all three steps; "a mountain rescuer finds three lost hikers in a blizzard and brings them to the cabin" built and played to a win unchanged. Full gate: 100 of 100, no reruns. The benchmark was not rerun this round.
+
 ### A beachcomber on the beach, a keeper at the oars (2026-12-19)
 
 - **A beachcomber is on the sand.** "A beachcomber collects five shells while crabs scuttle and a jellyfish drifts in the shallows" put a street racer under the sea, swimming over a reef: a jellyfish in the sentence meant the sea floor, and "beachcomber" was no one the cast list knew. An animal of the sea named beside a beach, a shore, sand, the shallows or a tide pool no longer sinks the world, and a beachcomber is played by the hiker. The game is a walk along a beach with parasols and a lifeguard tower.

@@ -3356,7 +3356,7 @@ async function main() {
   const WRECK = (() => {
     if (INTERIOR || OSM || VIEW === 'side') return null;
     const w = String(SPEC.prompt || '').toLowerCase();
-    if (!/\b(ship ?wrecks?|wrecks?|sunken (?:ship|galleon|boat|vessel)|sunk(?:en)? pirate ship)\b/.test(w)) return null;
+    if (!/\b(ship ?wrecks?|wrecks?|wrecked (?:ship|boat|vessel|galleon|trawler|schooner|freighter|steamer)|sunken (?:ship|galleon|boat|vessel)|sunk(?:en)? pirate ship)\b/.test(w)) return null;
     const r = mulberry32((SPEC.seed || 1) + 6161);
     const pth = LVL && LVL.path && LVL.path.length > 2 ? LVL.path[Math.floor(LVL.path.length / 2)] : [0, 28];
     let x = pth[0] + (r() - 0.5) * 6, z = pth[1] + (r() - 0.5) * 6, yaw = r() * Math.PI * 2;
@@ -3368,10 +3368,29 @@ async function main() {
     if (_shipGoal) { const G = LVL.goal, P = LVL.path && LVL.path.length > 1 ? LVL.path[LVL.path.length - 2] : [0, 0];
       let dx = G[0] - P[0], dz = G[1] - P[1]; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
       x = G[0] + dx * 5.5; z = G[1] + dz * 5.5; yaw = Math.atan2(dx, dz) + Math.PI / 2; }
+    // (2026-12-19) A WRECK YOU ROW TO IS ON THE ROCKS, NOT ON THE BOTTOM. "a lighthouse keeper rows to a wrecked
+    // ship at night and rescues three sailors" had no ship, and the step ended at the lighthouse door. For a rower
+    // the ship lies aground in a fathom or two of open water, in reach of the oars, her deck above the sea;
+    // the step ends alongside her
+    let _surface = false;
+    if (_shipGoal && String((SPEC.player || {}).ride || '') === 'rowboat' && LVL && Array.isArray(LVL.heights) && LVL.grid_n && LVL.heights.length === LVL.grid_n * LVL.grid_n) {
+      const n = LVL.grid_n, S = LVL.size_m || SPEC.world.size_m, hs = LVL.heights, wl = (SPEC.world.water_level || 0) - 0.12;
+      const H = (px, pz) => hs[Math.max(0, Math.min(n - 1, Math.round((pz / S + 0.5) * (n - 1)))) * n + Math.max(0, Math.min(n - 1, Math.round((px / S + 0.5) * (n - 1))))];
+      let best = null, bs = 1e9;
+      for (let i = 0; i < 900; i++) { const a = r() * Math.PI * 2, d = 30 + r() * Math.min(60, S * 0.34), px = Math.cos(a) * d, pz = Math.sin(a) * d, dep = wl - H(px, pz);
+        if (dep < 1.0 || dep > 2.8) continue;
+        let open = true; for (let q = 0; q < 8 && open; q++) { const qa = q / 8 * Math.PI * 2; if (wl - H(px + Math.cos(qa) * 9, pz + Math.sin(qa) * 9) < 0.7) open = false; }
+        if (!open) continue;
+        const sc = Math.abs(d - 50) + Math.abs(dep - 1.8) * 6; if (sc < bs) { bs = sc; best = [px, pz]; } }
+      if (best) { x = best[0]; z = best[1]; const dl = Math.hypot(x, z) || 1, ux = -x / dl, uz = -z / dl;
+        yaw = Math.atan2(ux, uz) + Math.PI / 2;                                    // broadside to whoever comes from the start
+        LVL.goal = [+(x + ux * 7).toFixed(2), +(z + uz * 7).toFixed(2)];
+        if (LVL.path && LVL.path.length) LVL.path[LVL.path.length - 1] = LVL.goal.slice();
+        _surface = true; } }
     let k = 0;
     // x and z are settled by the build, on the deepest seabed near here (the
     // heights do not exist yet): an archipelago put the first wreck on an island
-    const W = { x, z, yaw, roll: 0.34 + r() * 0.12, isGoal: !!_shipGoal,
+    const W = { x, z, yaw, roll: 0.34 + r() * 0.12, isGoal: !!_shipGoal, surface: _surface,
       // round the wreck, never inside it: the hull runs 7 m either way along its yaw
       spot: () => { const a = (k++ / 5) * Math.PI * 2 + r() * 0.8, d = 6 + r() * 4, f = Math.abs(Math.cos(a - W.yaw)) < 0.5 ? 1 : 1.4;
         return [W.x + Math.cos(a) * d * f, W.z + Math.sin(a) * d * f]; },
@@ -17630,12 +17649,17 @@ async function main() {
       const _critter = CRITTER_RE.test(String(step.label || '').toLowerCase()) && (!tpl || /\/(creature|monster|beast|spirit)s?\.glb$/.test(String(step.asset || '')));
       if (_critter) s = makeCritter(i);
       const _frog = /\b(frogs?|toads?|bullfrogs?|tree ?frogs?|newts?)\b/.test(String(step.label || '').toLowerCase()) && SPEC.player.mode !== 'swim';
+      // (2026-12-19) PEOPLE ARE NOT TOKENS: "rescues three sailors" hung three half-metre fishermen a metre in the air,
+      // turning. Somebody to be rescued or found stands on the ground the height of a person, and keeps still
+      const _person = !!tpl && !tpl.userData.procKind && /\b(sailors?|survivors?|castaways?|crew(?:men|man| ?members?)?|fishermen|fisherman|passengers?|swimmers?|villagers?|hikers?|climbers?|miners?|hostages?|prisoners?|skiers?|campers?|explorers?|astronauts?|scientists?|soldiers?|pilots?)\b/.test(String(step.label || '').toLowerCase());
       if (_frog) s = makeFrog(i);
       // a third coordinate is the ground the pickup stands on (a platform's top)
       if (_frog && CREEK) {
         const sp = CREEK.frogSpot(); cx = sp[0]; cz = sp[1]; cy = sp[2];   // on the creek's banks and its pads
       } else if (_egg && COOP) {
         const sp = COOP.spot(); cx = sp[0]; cz = sp[1]; cy = hAt(cx, cz) + (sp[2] ? 0.62 : 0.06);   // in a nest box, or in the straw
+      } else if (_person && WRECK && WRECK.surface) {
+        [cx, cz] = WRECK.spot(); cy = (WATER_Y !== null ? WATER_Y : 0) - 1.42;   // in the water round her, to the shoulders
       } else if (_chest && WRECK) {
         [cx, cz] = WRECK.spot();                       // what was in its hold, scattered round it
       } else if (_rslot) {
@@ -17665,7 +17689,9 @@ async function main() {
       // grown things sit where they grow: a carrot half in the soil, a clover
       // in the grass, not a metre up in the air (2026-10-06)
       const _grown = planted || onLawn || _bloom || _litter || _chest || _mush || _nut || _bone || _paper || !!_rslot || !!_tslot || _sonde;     // a flower stands in the grass, litter lies on it
-      let baseY = (cy !== null ? cy : hAt(cx, cz)) + (_evidence || _grown || _frog ? 0.0 : 1.0 + rngC() * 0.6);
+      let baseY = (cy !== null ? cy : hAt(cx, cz)) + (_evidence || _grown || _frog || _person ? 0.0 : 1.0 + rngC() * 0.6);
+      if (_person) { const b0 = new THREE.Box3().setFromObject(s), hh = b0.max.y - b0.min.y; if (hh > 0) s.scale.multiplyScalar(1.75 / hh);
+        const b1 = new THREE.Box3().setFromObject(s); baseY -= b1.min.y; s.rotation.y = Math.atan2(-cx, -cz); }
       if (_grown) {
         // a carrot the size of a carrot, not of the bed it grows in
         { const b0 = new THREE.Box3().setFromObject(s), sz = b0.getSize(new THREE.Vector3());
@@ -17698,9 +17724,10 @@ async function main() {
         pool.rotation.x = -Math.PI / 2; pool.position.y = (hAt(cx, cz) + 0.035 - baseY) * k; pool.renderOrder = 2; s.add(pool);
         const gl = makeGlow(0.5 * k); gl.position.y = 0.16 * k; gl.material.opacity = 0.55; s.add(gl);
       }
+      else if (_person) { const k = 1 / (s.scale.x || 1), gl = makeGlow(0.55 * k); gl.position.y = 1.62 * k; gl.material.opacity = 0.5; s.add(gl); }   // a small light at the head: somebody, not a prize
       else if (!(planted && GARDEN && GARDEN.grow)) s.add(makeGlow(_evidence || _grown ? 1.1 : 1.7));   // a crop in its bed is found by its bed
       scene.add(s);
-      const _c = { mesh: s, baseY, phase: rngC() * Math.PI * 2, still: _evidence || _grown || _haunt };
+      const _c = { mesh: s, baseY, phase: rngC() * Math.PI * 2, still: _evidence || _grown || _haunt || _person };
       if (_haunt) { s.position.y = (cy !== null ? cy : hAt(cx, cz)); s.rotation.y = rngC() * Math.PI * 2; s.userData.fsTag.detail = 'evidence: pick it up'; }
       if (_frog) { _c.still = true; _c.frog = { mode: 'sit', cool: 0, tired: 0, swim: false }; s.rotation.y = rngC() * 6.28;
         s.userData.fsTag.detail = 'catch it: creep up on it (C), or it hops away'; }
@@ -18123,7 +18150,11 @@ async function main() {
     // on the deepest bed within forty metres: never on an island's shoulder
     WRECK.settle();
     const gy = hAt(WRECK.x, WRECK.z);
-    g.position.set(WRECK.x, gy - 1.9, WRECK.z);      // settled into the bed to the turn of the bilge
+    g.position.set(WRECK.x, (WRECK.surface && WATER_Y !== null) ? Math.max(gy - 1.9, WATER_Y - 1.0) : gy - 1.9, WRECK.z);      // settled into the bed to the turn of the bilge; aground, her deck clear of the sea
+    // (2026-12-19) aground in the shallows she shows a light: a lantern someone hung in what is left of the rigging
+    if (WRECK.surface) { const lm = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffb050, emissiveIntensity: 4 }); lm.userData.noAutoTex = true;
+      const ln = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), lm); ln.position.set(0.3, 5.2, 0.5); g.add(ln);
+      const pl = new THREE.PointLight(0xffb060, 26, 26, 2); pl.position.copy(ln.position); g.add(pl); }
     g.rotation.set(0.06, WRECK.yaw, WRECK.roll, 'YXZ');
     scene.add(g);
     // a broken spar lies across the deck where it fell
