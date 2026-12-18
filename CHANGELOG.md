@@ -12,6 +12,17 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A sentence with two jobs in it (2026-12-17, evening)
+
+Six new sentences, longer than the benchmark's, were built and looked at. The worst was "a robot gardener waters four greenhouses on mars and repairs the broken solar array": a factory on green grass, with nobody in it.
+
+- **A hero with errands is an adventure.** Greenhouses and an array read to the planner as a base to expand, and it chose the factory. A factory has no hero. A sentence whose subject is someone who goes and does things (waters, repairs, rescues, delivers, explores), and that names nothing to produce (no belt, no line, nothing made into anything), is theirs to play. The bakery where grain is milled into flour is a factory still.
+- **A greenhouse watered is its beds watered.** "Waters four greenhouses" had no step at all: watering was a job only for plants. Off the Earth, a greenhouse, a dome, a planter or a nursery to water is four trays of wilting seedlings, and they stand in the dome's aisles between the spokes of its beds, not out on the open ground. ![the dome](.github/assets/games/v31/mars-dome.jpg)
+- **The second job is a job.** The work rule read one piece of work from a sentence, and the runtime laid out one. Everything further that the sentence says is fixed, repaired, mended or restored is its own step, in the sentence's order, in place of the planner's walk to it; the runtime gives each its own fault panels, and only the job the mission has reached can be worked. "An engineer collects three fuses, repairs the generator and fixes two broken pumps" is three steps and can be finished.
+- **A solar array is an array.** Three tilted panels of cells on a frame, a cable to the fault panel on its post, one panel dark, askew and cracked until it is mended; then it sits true and lights like the others. It stands out past the airlock, in sight of it. ![the array](.github/assets/games/v31/mars-array.jpg)
+- Left as seen: it is one dome, not four; the guide on Mars is a gardener in shirt sleeves, and the planner's cat walks about outside; the sky over Mars is pale blue. Of the other five sentences: the anime samurai's bridge is a row of pale pools, the lighthouse lamp is a place to walk to, not a thing to light, and "escapes a giant squid" became "defeat the squid".
+- **Checked.** The Mars game and the mine game each played to a win by the probe, both jobs done in order. The full gate passes 100 of 100 with no reruns. The 30-sentence benchmark reads as before: 30 of 30 built, 86 of 87 named things, the same game twice 30 of 30, 25 of 25 missions closed. Inside that run the drift race read 32 fps and the zoo 47; measured again on their own, three times, both hold 60, so the published table is left as it was.
+
 ### An acorn that is an acorn, a squirrel that is not a wolf (2026-12-17)
 
 - **A nut is modelled, and lies where it fell.** The library's acorn was three orange beads on a dark sliver, hanging a metre in the air. The runtime builds it now: a streaked nut, tip first, in a cup of fine overlapping scales on a short stalk, one in four still green. A chestnut is dark and glossy with its pale scar, a hazelnut pointed, a walnut wrinkled along its seam, a pine cone nine rings of woody scales that open toward the base. Each lies on its side on the ground. Nuts and bolts are left to the mechanic. ![acorn](.github/assets/games/v31/acorn.jpg) ![pine cone](.github/assets/games/v31/pinecone.jpg)

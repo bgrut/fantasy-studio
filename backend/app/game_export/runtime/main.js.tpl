@@ -34382,6 +34382,13 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           spots.push([r[0] + sx * 0.6, 1.35, r[1] - r[3] / 2 + 0.33, 0]); }   // the module's end wall, clear of its console and lockers
         for (let k = 0; k < 10; k++) { const sx = k % 2 ? 1 : -1;
           spots.push([hall[0] + sx * (hall[2] / 2 - 0.62), 1.35, hall[1] + (rngR() - 0.5) * hall[3] * 0.8, -sx * Math.PI / 2]); }
+      } else if (THIRST && DOME) {
+        // (2026-12-17) what wilts under glass is under the glass: the trays stand in the dome's aisles, between the
+        // spokes of its beds, not out on the open ground of Mars
+        const ks = [2, 7, 4, 9, 3, 6, 1, 8];
+        for (let k = 0; k < N; k++) { const a = DOME.doorA + ks[k % ks.length] * Math.PI / 5, d = k < ks.length ? 6.6 : 12.2;
+          const x = DOME.C[0] + Math.cos(a) * d, z = DOME.C[1] + Math.sin(a) * d;
+          spots.push([x, hAt(x, z) + 1.15, z, Math.atan2(DOME.C[0] - x, DOME.C[1] - z), false]); }
       } else {
         for (let k = 0; k < N; k++) { const a = rngR() * Math.PI * 2, d = 9 + rngR() * gsize * 0.28; const x = Math.cos(a) * d, z = Math.sin(a) * d;
           spots.push([x, hAt(x, z) + 1.15, z, Math.atan2(-x, -z), true]); }
@@ -34717,6 +34724,76 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         scene.add(g);
         panels.push({ g, scr, spark, fixed: false, p: 0, x, z, ry });
       }
+      // (2026-12-17) A SECOND JOB. "Waters four greenhouses and repairs the broken solar array", "repairs the generator
+      // and fixes two pumps": every further thing to fix has its own fault panel on a post, and only the job the mission
+      // has reached can be worked. A solar array is an array: three tilted panels on a frame, one dark and cracked
+      // until it is mended.
+      for (const xs of steps.filter(o => o.kind === 'repair' && o !== _rpS)) {
+        const lab = String(xs.label || '').toLowerCase(), SOLAR = /\b(solar|photovoltaic|pv)\b/.test(lab);
+        const MS = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
+        for (let k = 0; k < xs.count; k++) {
+          let x = 0, y = 0, z = 0, ry = 0, standing = true;
+          const sp = INTERIOR ? order[N + panels.filter(q => q.own).length] : null;
+          if (sp) { [x, y, z, ry] = sp; standing = false; }
+          else {
+            for (let t = 0; t < 40; t++) { const a = rngR() * 6.28, d = 12 + rngR() * Math.min(40, gsize * 0.22); x = Math.cos(a) * d; z = Math.sin(a) * d;
+              if (DOME) { const a2 = DOME.doorA + (rngR() - 0.5) * 1.6, d2 = DOME.R + 9 + rngR() * 10; x = DOME.C[0] + Math.cos(a2) * d2; z = DOME.C[1] + Math.sin(a2) * d2; }   // out past the airlock, in sight of it
+              if (!(window.__waterAt && window.__waterAt(x, z)) && !panels.some(q => Math.hypot(q.x - x, q.z - z) < 10)) break; }
+            ry = DOME ? Math.atan2(DOME.C[0] - x, DOME.C[1] - z) : Math.atan2(-x, -z); y = hAt(x, z) + 1.15;
+          }
+          const g = new THREE.Group();
+          g.add(new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25, 0.1), plateM));
+          const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.42), new THREE.MeshStandardMaterial({ color: 0x200000, emissive: 0xff2a1a, emissiveIntensity: 1.4 }));
+          scr.position.set(0, 0.24, 0.056); g.add(scr);
+          const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.36, 0.03), plateM); hatch.position.set(0.05, -0.47, 0.2); hatch.rotation.x = -1.0; g.add(hatch);
+          for (const [cx, col] of [[-0.12, 0xd8322a], [0.02, 0xe8c23a], [0.15, 0x3a7ad8]]) {
+            const cb = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.42, 6), new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 }));
+            cb.position.set(cx, -0.42, 0.09 + Math.abs(cx) * 0.3); cb.rotation.x = 0.3 + cx; g.add(cb); }
+          const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, color: 0xffc060, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+          spark.position.set(0.12, -0.25, 0.16); spark.scale.setScalar(0.4); g.add(spark);
+          if (standing) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.2, 8), plateM); post.position.set(0, -0.6, -0.05); g.add(post); }
+          let mend = null;
+          if (SOLAR && standing) {
+            const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const c2 = cv.getContext('2d');
+            const gr = c2.createLinearGradient(0, 0, 256, 160); gr.addColorStop(0, '#16284e'); gr.addColorStop(1, '#0c1830'); c2.fillStyle = gr; c2.fillRect(0, 0, 256, 160);
+            c2.strokeStyle = 'rgba(190,205,225,0.85)'; c2.lineWidth = 2; for (let i = 0; i <= 8; i++) { c2.beginPath(); c2.moveTo(i * 32, 0); c2.lineTo(i * 32, 160); c2.stroke(); }
+            for (let j = 0; j <= 5; j++) { c2.beginPath(); c2.moveTo(0, j * 32); c2.lineTo(256, j * 32); c2.stroke(); }
+            c2.strokeStyle = 'rgba(150,170,200,0.35)'; c2.lineWidth = 1; for (let i = 0; i < 24; i++) { c2.beginPath(); c2.moveTo(i * 10.7, 0); c2.lineTo(i * 10.7, 160); c2.stroke(); }
+            const cellT = new THREE.CanvasTexture(cv); cellT.colorSpace = THREE.SRGBColorSpace; cellT.anisotropy = 8;
+            const frameM = MS({ color: 0xb8bcc4, roughness: 0.35, metalness: 0.85 });
+            const arr = new THREE.Group(); arr.position.set(0, -1.15, -3.2);
+            const live = [];
+            for (let i = -1; i <= 1; i++) {
+              const dead = i === 0;
+              const pm = MS({ map: cellT, color: dead ? 0x555a66 : 0xffffff, roughness: 0.12, metalness: 0.5, emissive: 0x1a3a8a, emissiveIntensity: dead ? 0 : 0.25 });
+              const tilt = new THREE.Group(); tilt.position.set(i * 2.5, 1.25, 0); tilt.rotation.x = 0.62; tilt.rotation.z = dead ? 0.09 : 0; arr.add(tilt);
+              const pn = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.05, 1.45), [frameM, frameM, pm, frameM, frameM, frameM]); tilt.add(pn);
+              const rim = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.07, 1.51), frameM); rim.position.y = -0.03; tilt.add(rim);
+              if (dead) { live.push(pm, tilt);
+                const ck = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.45), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: (() => { const c3 = document.createElement('canvas'); c3.width = 256; c3.height = 160; const q = c3.getContext('2d');
+                  q.strokeStyle = 'rgba(235,240,250,0.9)'; q.lineWidth = 1.6; const rk = mulberry32((SPEC.seed || 3) * 19 + k);
+                  for (let r0 = 0; r0 < 9; r0++) { let ax = 118, ay = 70; q.beginPath(); q.moveTo(ax, ay); const an = r0 / 9 * 6.28 + rk();
+                    for (let u = 0; u < 5; u++) { ax += Math.cos(an + (rk() - 0.5)) * 22; ay += Math.sin(an + (rk() - 0.5)) * 16; q.lineTo(ax, ay); } q.stroke(); }
+                  return new THREE.CanvasTexture(c3); })() }));
+                ck.rotation.x = -Math.PI / 2; ck.position.y = 0.03; tilt.add(ck); live.push(ck); }
+              for (const sx of [-0.9, 0.9]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.7, 8), frameM); leg.position.set(i * 2.5 + sx, 0.85, -0.35); arr.add(leg);
+                const leg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.85, 8), frameM); leg2.position.set(i * 2.5 + sx, 0.42, 0.5); arr.add(leg2);
+                const foot = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.06, 1.3), frameM); foot.position.set(i * 2.5 + sx, 0.03, -0.05); arr.add(foot); }
+            }
+            const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 3.0, 6), MS({ color: 0x1a1a1c, roughness: 0.8 })); cable.rotation.x = Math.PI / 2; cable.position.set(0.1, 0.04, 1.6); arr.add(cable);
+            g.add(arr);
+            mend = () => { live[0].color.setHex(0xffffff); live[0].emissiveIntensity = 0.25; live[1].rotation.z = 0; live[2].visible = false; };
+            // nothing walks through it
+            try { const ca = Math.cos(ry), sa = Math.sin(ry), bx = x - sa * 3.2, bz = z - ca * 3.2;
+              world.createCollider(RAPIER.ColliderDesc.cuboid(3.7, 0.8, 0.7).setTranslation(bx, hAt(bx, bz) + 0.8, bz).setRotation({ x: 0, y: Math.sin(ry / 2), z: 0, w: Math.cos(ry / 2) })); } catch (e) {}
+          }
+          g.position.set(x, y, z); g.rotation.y = ry;
+          g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+          g.userData.fsTag = { type: 'objective', name: xs.label || 'broken panel', detail: 'hold E to repair' };
+          scene.add(g);
+          panels.push({ g, scr, spark, fixed: false, p: 0, x, z, ry, own: xs, mend });
+        }
+      }
       if (BRIDGE && window.__grassRemask) window.__grassRemask();   // the streams under the bridges were laid after the grass
       const bar = document.createElement('div');
       bar.style.cssText = 'position:fixed;left:50%;bottom:24%;transform:translateX(-50%);width:250px;padding:9px 14px;border-radius:12px;'
@@ -34732,7 +34809,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         gr.addColorStop(0, 'rgba(235,248,255,0.95)'); gr.addColorStop(1, 'rgba(180,220,255,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 32, 32);
         const st2 = new THREE.CanvasTexture(c);
         for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: st2, depthWrite: false, transparent: true, opacity: 0.8 })); s.visible = false; s.userData.u = i / 26; scene.add(s); spray.push(s); } }
-      window.__repairSpots = () => panels.filter(q => !q.fixed).map(q => [+q.x.toFixed(2), +q.z.toFixed(2)]);   // (2026-10-27) for probes
+      window.__repairSpots = () => panels.filter(q => !q.fixed && (q.own || _rpS) === ((steps[stepIdx] && steps[stepIdx].kind === 'repair') ? steps[stepIdx] : _rpS)).map(q => [+q.x.toFixed(2), +q.z.toFixed(2)]);   // (2026-10-27) for probes
       window.__repairStep = (dt) => {
         const st = steps[stepIdx], live = st && st.kind === 'repair';
         const tt = performance.now() / 1000;
@@ -34748,6 +34825,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         if (!live || won || lost) { bar.style.display = 'none'; return; }
         const pp = playerObj.position; let near = null, nd = 2.4;
         for (const q of panels) { if (q.fixed) continue;
+          if ((q.own || _rpS) !== st) continue;                                             // the job the mission has reached
           if (q.pad && q.roofY !== undefined && Math.abs(pp.y - q.roofY) > 8) continue;     // fly down to the roof
           if (q.air && pp.y - hAt(q.x, q.z) > 90) continue;                                // low enough to see the field
           if (q.gear && Math.abs(pp.y - q.gy) > 1.6) continue;                              // on its own landing, not under it
@@ -34796,7 +34874,8 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         document.getElementById('fsrpB').style.width = Math.round(near.p * 100) + '%';
         window.__rpP = { p: +near.p.toFixed(2), fixed, held, n: panels.length };   // (2026-10-28) for the probes
         if (near.p >= 1) {
-          near.fixed = true; fixed++; st._fixed = fixed;
+          near.fixed = true; st._fixed = (st._fixed || 0) + 1; fixed = st._fixed;
+          if (near.mend) near.mend();
           if (near.chop) { near.chop.fell(pp.x, pp.z); try { world.removeCollider(near.col, false); } catch (e) {}
             if (SAWMILL && SAWMILL.sled) setTimeout(() => { try { SAWMILL.sled.add(); popText('Bucked and loaded on the sled.', '#d8f0c8'); } catch (e) {} }, 3200); }
           else if (near.camp) near.camp.light();

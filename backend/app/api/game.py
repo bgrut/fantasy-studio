@@ -1065,6 +1065,26 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 spec.theme = None
                 job.setdefault("notes", []).append(
                     "genre held to adventure: the prompt names a tower defence, a platformer or a mystery")
+            # A HERO WITH ERRANDS IS AN ADVENTURE (2026-12-17). "A robot gardener waters four greenhouses on mars and
+            # repairs the broken solar array" was built as a factory on green grass: greenhouses and an array read to
+            # the planner as a base to expand. A factory has no hero. A sentence whose subject is someone who goes and
+            # does things, and that names no production (no belt, no line, nothing made into anything), is theirs to play.
+            try:
+                import re as _hre
+                _hp = (req.prompt or "").lower().strip()
+                if (getattr(spec, "genre", "") == "factory" and base_spec is None
+                        and _hre.match(r"(?:an?|the|one|two|three)\s+(?:[a-z'-]+\s+){1,5}?(?:waters?|repairs?|mends?|fixes|collects?|gathers?|rescues?|saves?|delivers?|"
+                                       r"fights?|defeats?|duels?|slays?|explores?|finds?|search(?:es)?|escapes?|feeds?|herds?|hunts?|catch(?:es)?|climbs?|"
+                                       r"cross(?:es)?|reach(?:es)?|steals?|sneaks?|chases?|races?|relights?|lights?|guards?|protects?|photographs?|"
+                                       r"picks?|rides?|drives?|flies|sails?|swims?|walks?|runs?|visits?|tends?|cleans?|paints?|carries|brings?|returns?)\b", _hp)
+                        and not _hre.search(r"\b(factor(?:y|ies)|automat\w*|conveyors?|belts?|production|assembly|assembl\w+|logistics?|idle|incremental|tycoon|"
+                                            r"refin\w*|smelt\w*|manufactur\w*|builder|supply chain|into|produc\w*|processe?s?|machines?|base[- ]building|expand\w*|colony sim\w*)\b", _hp)):
+                    spec.genre = "adventure"
+                    spec.theme = None
+                    job.setdefault("notes", []).append(
+                        "genre held to adventure: the sentence is about someone who goes and does things, and names nothing to produce")
+            except Exception as _he:
+                job.setdefault("notes", []).append(f"hero genre rule skipped: {_he}")
             # A CITY IS BUILT ON THE WORLDLET (2026-09-29). "A city builder where
             # I lay roads, zone houses and grow the population to 500" came out
             # as a quarry with its words swapped. The factory engine builds it:
@@ -1193,6 +1213,11 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                         if _rre.search(r"\b(plants?|seedlings?|crops?|flowers?|herbs?|vegetables|greens|trees?|saplings?|lettuces?|tomatoes|beds?)\b", _noun) \
                                 and _rre.search(r"\b(stations?|space|ships?|domes?|labs?|greenhouses?|hydroponic\w*|orbit\w*|mars|moon|colony)\b", _rp):
                             _noun = "thirsty " + _noun if not _noun.startswith(("thirsty", "wilting", "dry")) else _noun
+                        # (2026-12-17) "waters four greenhouses on mars" had no step: a greenhouse watered is its beds watered
+                        elif _rre.search(r"\b(greenhouses?|glasshouses?|domes?|planters?|nurser(?:y|ies)|hydroponic\w*)\b", _noun) \
+                                and _rre.search(r"\b(stations?|space|ships?|labs?|orbit\w*|mars|moon|colony|planet|asteroid)\b", _rp):
+                            spec.objectives = [o for o in spec.objectives if not (o.kind == "reach" and _rre.search(r"greenhouse|glasshouse|dome|planter|nursery|hydroponic", (o.label or "").lower()))]
+                            _noun = "thirsty greenhouse beds"
                         else:
                             _noun = "it"
                     if _rre.match(r"(check|inspect|tend|collect|harvest|gather|take|rob)", _rm.group(0)) and not _rre.search(r"\b(?:bee)?hives?\b", _noun):
@@ -1246,6 +1271,45 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                                                              else f"repair: {_cnt} {_lab} to fix (hold E at each)")
             except Exception as _re_e:
                 job.setdefault("notes", []).append(f"repair rule skipped: {_re_e}")
+            # THE SECOND JOB IN THE SENTENCE (2026-12-17). The rule above reads one piece of work. "Waters four
+            # greenhouses on mars and repairs the broken solar array" left the array as a place to walk to. Each
+            # further thing the sentence says is fixed, repaired, mended or restored is its own step, in the
+            # sentence's order, in place of the planner's walk to it.
+            try:
+                import re as _r2
+                _p2 = (req.prompt or "").lower()
+                _wd2 = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+                _stop2 = {"in", "on", "at", "before", "across", "around", "of", "to", "and", "so", "while", "for", "with", "the", "inside", "aboard",
+                          "through", "into", "onto", "along", "past", "over", "under", "between", "from", "by", "toward", "towards", "within",
+                          "near", "during", "until", "after", "up", "down", "out", "then", "but", "as", "when", "that", "which", "it", "them",
+                          "everything", "things", "power", "order", "peace", "balance", "hope", "faith", "harmony", "life", "magic", "light",
+                          "honor", "honour", "justice", "memory", "memories", "his", "her", "their", "my"}
+                if getattr(spec, "genre", "") != "factory":
+                    from app.game_export.spec import ObjectiveSpec as _R2S
+                    for _m2 in _r2.finditer(r"\b(?:fix(?:es|ing)?|repair(?:s|ing)?|mend(?:s|ing)?|restor(?:es?|ing)|reactivat(?:es?|ing)|reboot(?:s|ing)?)\s+"
+                                            r"(?:all\s+)?(?:of\s+)?(?:the\s+|every\s+|an?\s+|his\s+|her\s+|their\s+|its\s+|my\s+)?(\d+|two|three|four|five|six|seven|eight|nine|ten)?\s*"
+                                            r"((?:broken|damaged|dead|faulty|offline|burnt[- ]out|failing|leaking|busted)\s+)?([a-z]+)(?:\s+([a-z]+))?", _p2):
+                        _a, _b2 = _m2.group(3), _m2.group(4)
+                        if _a in _stop2:
+                            continue
+                        _nn = _a if (not _b2 or _b2 in _stop2) else (_a + " " + _b2)
+                        _st2 = _nn.split()[-1].rstrip("s")[:5]
+                        _st1 = _nn.split()[0].rstrip("s")[:5]
+                        if any(o.kind == "repair" and (_st2 in (o.label or "").lower() or _st1 in (o.label or "").lower()) for o in spec.objectives):
+                            continue
+                        _c2 = _m2.group(1)
+                        _n2c = (int(_c2) if _c2 and _c2.isdigit() else _wd2.get(_c2 or "", 0)) or (3 if _nn.endswith("s") and not _nn.endswith("ss") else 1)
+                        _new = _R2S(kind="repair", label=((_m2.group(2) or "") + _nn).strip(), count=max(1, min(_n2c, 10)))
+                        _same = [i for i, o in enumerate(spec.objectives) if o.kind in ("reach", "collect") and (_st2 in (o.label or "").lower() or (_b2 and _st1 in (o.label or "").lower()))]
+                        if _same:
+                            _at = _same[0]
+                            spec.objectives = [o for i, o in enumerate(spec.objectives) if i not in _same]
+                        else:
+                            _at = len(spec.objectives) - (1 if spec.objectives and spec.objectives[-1].kind == "reach" else 0)
+                        spec.objectives.insert(min(_at, len(spec.objectives)), _new)
+                        job.setdefault("notes", []).append(f"a second job from the sentence: {_new.label} to fix ({_new.count}; hold E at each)")
+            except Exception as _r2e:
+                job.setdefault("notes", []).append(f"second repair rule skipped: {_r2e}")
             # A STREET VENDOR SERVES THE STREET (2026-10-25): "a hot dog vendor serving customers on a
             # snowy chicago street corner" was planned as "score customers", a goal no runtime system
             # keeps. Outdoors (the cafe's counter game is indoors), a vendor's round is carrying the
