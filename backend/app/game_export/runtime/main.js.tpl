@@ -5327,6 +5327,7 @@ async function main() {
     const dry = /\b(desert|dunes?|sahara|egypt\w*|canyon|mesa|savann?ah?)\b/.test(W9), cold = /\b(snow\w*|ice|icy|frozen|arctic|glacier|alps|alpine|tundra|winter|polar)\b/.test(W9);
     let kind = /\bbridges?\b/.test(lab) ? 'bridge'
       : /\b(cauldrons?|potions?|brew|witch'?s? pot)\b/.test(lab) ? 'cauldron'   // (2026-12-18)
+      : /\b(bee ?hives?|hives?|apiar(?:y|ies)|skeps?)\b/.test(lab) ? 'hive'
       : /\b(lamps?|lanterns?|lights?|beacons?|signal|torch(es)?)\b/.test(lab) ? 'lantern'
       : /\b(summit|peak|top|ridge|mountain|col|flag|lookout|overlook|cliff)\b/.test(lab) ? 'cairn'
       : /\b(camp|campfire|fire|hearth|bonfire|base)\b/.test(lab) ? 'fire'
@@ -5523,6 +5524,33 @@ async function main() {
         for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(mw); vv[i * 3] = v.x; vv[i * 3 + 1] = v.y; vv[i * 3 + 2] = v.z; }
         const ix = geo.index ? new Uint32Array(geo.index.array) : Uint32Array.from({ length: pa.count }, (_, i) => i);
         world.createCollider(RAPIER.ColliderDesc.trimesh(vv, ix)); }
+    } else if (kind === 'hive') {
+      // AN APIARY (2026-12-18): "leads a swarm of bees back to the hive" ended at a cairn. Three box hives on
+      // their stands, each a stack of painted boxes under a tin roof with a landing board and a dark slot of a
+      // door, an old straw skep on a stump beside them, and bees coming and going at every door
+      const tin = MS({ color: 0xb8bcc0, metalness: 0.7, roughness: 0.45 }), dk = MS({ color: 0x15120e, roughness: 1 });
+      const doors = [];
+      [[-1.3, 0.15, 0xf2ecd8, 3], [0, -0.1, 0xcfe0e8, 2], [1.3, 0.2, 0xf0dca0, 3]].forEach(([hx, hz, col, nb], k) => {
+        const wood = MS({ color: col, roughness: 0.8 });
+        for (const [lx, lz] of [[-0.2, -0.22], [0.2, -0.22], [-0.2, 0.22], [0.2, 0.22]]) add(new THREE.BoxGeometry(0.06, 0.3, 0.06), woodM, hx + lx, 0.15, hz + lz);
+        add(new THREE.BoxGeometry(0.56, 0.05, 0.72), woodM, hx, 0.32, hz + 0.05);                        // the stand, and the landing board proud of the front
+        for (let b = 0; b < nb; b++) { const bx = add(new THREE.BoxGeometry(0.5, 0.26, 0.56), wood, hx, 0.48 + b * 0.27, hz); bx.rotation.y = (r() - 0.5) * 0.03;
+          for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.02, 0.04, 0.16), dk, hx + sx * 0.255, 0.52 + b * 0.27, hz); }   // hand holds
+        add(new THREE.BoxGeometry(0.2, 0.018, 0.02), dk, hx, 0.375, hz + 0.285);                           // the door
+        const rf = add(new THREE.BoxGeometry(0.6, 0.06, 0.66), tin, hx, 0.38 + nb * 0.27, hz); rf.rotation.z = 0.03;
+        add(rock(0.09, k * 5.3), stoneM, hx + 0.1, 0.45 + nb * 0.27, hz);                                  // a stone to hold the roof down
+        doors.push([hx, 0.4, hz + 0.34]); });
+      add(new THREE.CylinderGeometry(0.3, 0.36, 0.5, 12), woodM, 2.5, 0.25, 0.5);
+      { const strawM = MS({ color: 0xc9a657, roughness: 0.95 }); for (let b = 0; b < 7; b++) { const rr = 0.27 * Math.cos(b / 7 * 1.45); add(new THREE.TorusGeometry(rr, 0.04, 6, 18).rotateX(Math.PI / 2), strawM, 2.5, 0.54 + b * 0.065, 0.5); }
+        add(new THREE.SphereGeometry(0.07, 8, 6), strawM, 2.5, 1.0, 0.5); add(new THREE.CircleGeometry(0.05, 8), dk, 2.5, 0.58, 0.82); doors.push([2.5, 0.6, 0.85]); }
+      // the bees at the doors: specks that leave, loop out and come back
+      const NB = 46, bp = new Float32Array(NB * 3), bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+      const bt = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const g2 = x.createRadialGradient(16, 16, 1, 16, 16, 9); g2.addColorStop(0, 'rgba(60,40,10,1)'); g2.addColorStop(0.6, 'rgba(230,170,30,0.95)'); g2.addColorStop(1, 'rgba(230,170,30,0)'); x.fillStyle = g2; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+      const bees = new THREE.Points(bg, new THREE.PointsMaterial({ map: bt, size: 0.07, transparent: true, depthWrite: false, sizeAttenuation: true })); bees.frustumCulled = false; G.add(bees);
+      const bs = []; for (let i = 0; i < NB; i++) bs.push({ d: doors[i % doors.length], ph: r() * 6.28, rate: 0.35 + r() * 0.5, reach: 0.5 + r() * 1.6, az: (r() - 0.5) * 2.2 });
+      ticks.push((t) => { for (let i = 0; i < NB; i++) { const q = bs[i], u = (t * q.rate + q.ph) % 6.28, out = Math.sin(u * 0.5) * q.reach;
+        bp[i * 3] = q.d[0] + Math.sin(q.az + Math.sin(u * 2) * 0.5) * out + Math.sin(t * 9 + i) * 0.03; bp[i * 3 + 1] = q.d[1] + out * 0.45 + Math.sin(u * 3 + i) * 0.08; bp[i * 3 + 2] = q.d[2] + Math.cos(q.az) * out; }
+        bg.attributes.position.needsUpdate = true; });
     } else if (kind === 'cauldron') {
       // A WITCH'S CAULDRON (2026-12-18): "brews a potion in her cauldron" ended at a campfire, when it ended anywhere.
       // A black iron pot on three legs over a fire in a ring of stones, the brew glowing in it and turning, bubbles
@@ -14276,6 +14304,54 @@ async function main() {
       window.__blizzard = { drops: RAIN.count };
     } catch (e) { console.warn('[game] blizzard skipped', e); RAIN = null; }
   }
+  // A SWARM TO LEAD (2026-12-18): "a beekeeper leads a swarm of bees back to the hive" walked alone. A swarm in the
+  // sentence is a cloud of bees that hangs over the hero's shoulder and trails after them, each bee on its own
+  // small orbit, the cloud stretching when you run and gathering when you stand; at the hive it goes in
+  if (!INTERIOR && SPEC.player.mode === 'walk' && /\bswarms? of (?:honey ?)?bees\b|\bbee swarms?\b|\b(?:leads?|guides?|brings?|carr(?:y|ies)|follow\w*)\b[^,.]*\bbees\b/.test(String(SPEC.prompt || '').toLowerCase())) {
+    try {
+      const NS = 240, sp = new Float32Array(NS * 3), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+      const st = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const g2 = x.createRadialGradient(16, 16, 1, 16, 16, 9); g2.addColorStop(0, 'rgba(40,26,6,1)'); g2.addColorStop(0.45, 'rgba(70,45,8,1)'); g2.addColorStop(0.75, 'rgba(225,160,20,0.95)'); g2.addColorStop(1, 'rgba(225,160,20,0)'); x.fillStyle = g2; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+      const swarm = new THREE.Points(sg, new THREE.PointsMaterial({ map: st, size: 0.15, fog: false, transparent: true, depthWrite: false, sizeAttenuation: true })); swarm.frustumCulled = false; scene.add(swarm);
+      const rS = mulberry32((SPEC.seed || 1) + 7717), bb = []; for (let i = 0; i < NS; i++) bb.push({ a: rS() * 6.28, b: rS() * 6.28, r: 0.12 + rS() * rS() * 0.95, w: 1.5 + rS() * 3.5, lag: rS() });
+      const C = new THREE.Vector3(), Cs = new THREE.Vector3(); let init = false, gone = 0;
+      window.__swarm = { bees: NS, at: () => [+C.x.toFixed(2), +C.y.toFixed(2), +C.z.toFixed(2)], home: () => gone > 0.99 };
+      window.__swarmStep = (dt, pp, t) => {
+        const tgt = (typeof won !== 'undefined' && won && goalPos) ? Cs.set(goalPos.x, goalPos.y + 0.6, goalPos.z) : Cs.set(pp.x - Math.sin(t * 0.3) * 0.5, pp.y + 1.35 + Math.sin(t * 0.7) * 0.15, pp.z - Math.cos(t * 0.3) * 0.5);
+        if (!init) { C.copy(tgt); init = true; }
+        const stretch = Math.min(2.5, C.distanceTo(tgt));
+        C.lerp(tgt, Math.min(1, dt * 1.6));
+        if (typeof won !== 'undefined' && won) gone = Math.min(1, gone + dt * 0.35);
+        const k = 1 - gone * 0.9;
+        for (let i = 0; i < NS; i++) { const q = bb[i], th = q.a + t * q.w, ph = q.b + t * q.w * 0.71, rr = q.r * k * (1 + stretch * 0.5 * q.lag);
+          sp[i * 3] = C.x + Math.cos(th) * Math.sin(ph) * rr + (tgt.x - C.x) * -q.lag * 0.6; sp[i * 3 + 1] = C.y + Math.cos(ph) * rr * 0.7 + Math.sin(t * 11 + i) * 0.02; sp[i * 3 + 2] = C.z + Math.sin(th) * Math.sin(ph) * rr + (tgt.z - C.z) * -q.lag * 0.6; }
+        sg.attributes.position.needsUpdate = true; };
+    } catch (e) { console.warn('[game] swarm skipped', e); }
+  }
+  // A SANDSTORM IS THERE (2026-12-18): "a paleontologist digs ... while a sandstorm closes in" dug under a clear
+  // evening. A sandstorm or a dust storm is grains driven flat past you in the place's own dust colour, the air
+  // thick with it so the far ground and the hills go, a wall of it standing over the horizon, and it comes in
+  // gusts: thicker, thinner, thicker
+  if (!RAIN && !INTERIOR && WEATHER !== 'snow' && SPEC.player.mode !== 'swim' && /\b(sand ?storms?|dust ?storms?|haboobs?|simooms?|siroccos?)\b/.test(String(SPEC.prompt || '').toLowerCase())) {
+    try {
+      const _wa = (SPEC.seed || 1) * 0.37, _mars = SPEC.world.sky === 'mars';
+      const dust = new THREE.Color(_mars ? 0xc98a5a : 0xcfa876);
+      try { const gc = SPEC.world.ground_color; if (Array.isArray(gc)) dust.lerp(new THREE.Color().setRGB(gc[0], gc[1], gc[2], THREE.SRGBColorSpace).lerp(new THREE.Color(0xe8d2a8), 0.45), 0.5); } catch (e) {}
+      RAIN = __WEATHER.rainField(THREE, scene, { sand: true, color: dust.clone().multiplyScalar(0.62).getHex(), intensity: 1, wind: 1.6, windDir: [Math.cos(_wa), Math.sin(_wa)], clock: { value: 0 } });
+      const haze = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
+        uniforms: { uCol: { value: dust.clone().multiplyScalar(0.92) }, uK: { value: 1 } },
+        vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform vec3 uCol; uniform float uK; varying vec3 vD; void main(){ float h = clamp(vD.y, -0.2, 1.0); float a = mix(0.97, 0.3, smoothstep(0.0, 0.55, h)) * uK; gl_FragColor = vec4(uCol * mix(0.8, 1.05, smoothstep(0.0, 0.5, h)), a); }' }));
+      haze.scale.setScalar(150); haze.frustumCulled = false; haze.renderOrder = 4; scene.add(haze);
+      const f0 = scene.fog ? { c: scene.fog.color.clone(), d: scene.fog.density, n: scene.fog.near, f: scene.fog.far } : null;
+      window.__sandstorm = { grains: RAIN.count, k: 1 };
+      (window.__sandStep = (t) => { const k = 0.72 + 0.28 * Math.sin(t * 0.21) * Math.sin(t * 0.083 + 1.1) + 0.06 * Math.sin(t * 1.7);
+        haze.position.copy(camera.position); haze.material.uniforms.uK.value = Math.min(1, 0.78 + 0.3 * k);
+        haze.scale.setScalar(150 - 55 * k);                                  // it closes in with each gust
+        if (scene.fog && f0) { scene.fog.color.copy(f0.c).lerp(dust, 0.85);
+          if (f0.d !== undefined) scene.fog.density = Math.max(f0.d * 1.6, 0.011 + 0.009 * k); else { scene.fog.near = Math.min(f0.n, 6); scene.fog.far = Math.min(f0.f, 150 - 60 * k); } }
+        window.__sandstorm.k = +k.toFixed(2); })(0);
+    } catch (e) { console.warn('[game] sandstorm skipped', e); }
+  }
   if ((WEATHER === 'rain' && !RAIN) || WEATHER === 'snow') {
     const N = WEATHER === 'rain' ? 2200 : 1400;
     precipVel = WEATHER === 'rain' ? 20 : 1.6;
@@ -14555,6 +14631,8 @@ async function main() {
 
   function stepDynamics(dt, playerPos, t) {
     if (RAIN) { RAIN.mesh.material.uniforms.uTime.value = t; RAIN.update(camera); }
+    if (window.__sandStep) window.__sandStep(t);
+    if (window.__swarmStep) window.__swarmStep(dt, playerPos, t);
     if (RAIN_SPL) { try { const q = playerObj.position; RAIN_SPL.update(q.x, hAt(q.x, q.z), q.z); } catch (e) {} }
     if (STORM_FX) STORM_FX.step(dt);
     if (precip) {

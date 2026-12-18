@@ -12,6 +12,16 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A sandstorm that is there, a swarm to lead (2026-12-18, night)
+
+Two of the things left as seen from the last round.
+
+- **A sandstorm is there.** "While a sandstorm closes in" dug under a clear evening. A sandstorm or a dust storm in the sentence is now weather: the air thick with the place's own dust so the far ground and the hills go, a wall of it standing over the horizon, grains driven flat past you, and all of it in gusts, the wall nearer with each one. On Mars the dust is Mars's. ![the storm](.github/assets/games/v31/sandstorm.jpg)
+- **A swarm to lead.** "A beekeeper leads a swarm of bees back to the hive" walked alone. A swarm in the sentence is a cloud of two hundred and forty bees that hangs over the hero's shoulder and trails after them, each on its own small orbit, the cloud stretching when you run and gathering when you stand; at the hive it draws in and goes home. ![the swarm](.github/assets/games/v31/bee-swarm.jpg)
+- **An apiary where a hive is the goal.** Where the way ends at a hive and the place has not built one of its own (the lavender farm has its straw skep under the drying rack already), three box hives stand on their stands under tin roofs held down with stones, a skep on a stump beside them, bees coming and going at every door. Built, and not yet seen in a game: the one sentence tried ends at the lavender farm's own hive.
+- Seen and left: the grains of the storm are faint in a still picture; the hero's portrait view shows no storm (it is drawn by another path); the viking's raid is still a sea battle.
+- **Checked.** The dig in its storm and the beekeeper's walk each played to a win by the probe. The full gate passes 100 of 100 with no reruns.
+
 ### A cauldron to brew in, a dig to dig (2026-12-18, evening)
 
 Six more new sentences were built and looked at: a viking raid, a mail round on a bicycle, a witch in a swamp, a firefighter, a fossil dig, a beekeeper in lavender.
