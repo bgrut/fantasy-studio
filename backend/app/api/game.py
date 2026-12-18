@@ -1310,6 +1310,30 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                         job.setdefault("notes", []).append(f"a second job from the sentence: {_new.label} to fix ({_new.count}; hold E at each)")
             except Exception as _r2e:
                 job.setdefault("notes", []).append(f"second repair rule skipped: {_r2e}")
+            # WHAT YOU ESCAPE YOU DO NOT HAVE TO KILL (2026-12-18). "A deep sea diver ... finds three chests and
+            # escapes a giant squid" ended on "defeat squid", and a diver has nothing to fight a squid with. The
+            # thing escaped, fled or outrun stays a hunter; the step is getting away: the planner's own last walk
+            # if it gave one, else a way out the place has (a diver's submarine), else safety.
+            try:
+                import re as _e2
+                _pe = (req.prompt or "").lower()
+                _em = _e2.search(r"\b(?:escap(?:es?|ing)|flee(?:s|ing)?|outruns?|outrunning|evad(?:es?|ing)|gets? away from|runs? (?:away )?from)\s+(?:from\s+)?"
+                                 r"(?:(?:a|an|the|two|three|four|five|six|\d+)\s+)?((?:[\w-]+\s+){0,2}[\w-]+)", _pe)
+                if _em and spec.genre != "factory" and base_spec is None:
+                    _ew = [w.rstrip("s") for w in _em.group(1).split() if len(w) > 2]
+                    _hit = [i for i, o in enumerate(spec.objectives) if o.kind in ("defeat", "hunt", "eliminate")
+                            and any(w and w in (o.label or "").lower() for w in _ew)]
+                    if _hit:
+                        from app.game_export.spec import ObjectiveSpec as _E2S
+                        _lab = spec.objectives[_hit[0]].label
+                        spec.objectives = [o for i, o in enumerate(spec.objectives) if i not in _hit]
+                        if not (spec.objectives and spec.objectives[-1].kind == "reach"):
+                            _sea = bool(_e2.search(r"\b(divers?|diving|deep[- ]sea|underwater|seabed|sea ?floor|shipwrecks?|reefs?|abyss\w*|ocean floor)\b", _pe))
+                            spec.objectives.append(_E2S(kind="reach", label="the submarine" if _sea else "safety", count=1))
+                        job.setdefault("notes", []).append(
+                            f"what the sentence escapes is not fought: '{_lab}' is a hunter to get away from, and the last step is {spec.objectives[-1].label}")
+            except Exception as _e2e:
+                job.setdefault("notes", []).append(f"escape rule skipped: {_e2e}")
             # A STREET VENDOR SERVES THE STREET (2026-10-25): "a hot dog vendor serving customers on a
             # snowy chicago street corner" was planned as "score customers", a goal no runtime system
             # keeps. Outdoors (the cafe's counter game is indoors), a vendor's round is carrying the
@@ -1968,7 +1992,8 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 import re as _gre
                 _gp = (req.prompt or "").lower()
                 if _gre.search(r"\b(gardens?|gardener|gardening|allotments?|veg(?:etable|gie)? (?:patch|plot))\b", _gp) \
-                        and not _gre.search(r"\b(zen|rock|beer|sky|underwater|coral|japanese|palace|botanical) gardens?\b", _gp):
+                        and not _gre.search(r"\b(zen|rock|beer|sky|underwater|coral|japanese|palace|botanical) gardens?\b", _gp) \
+                        and not _gre.search(r"\b(mars|martian|moons?|lunar|space|orbit\w*|asteroids?|planet)\b", _gp):   # (2026-12-18) no cat pads about on Mars
                     _BIG = ("deer", "elk", "moose", "horse", "bear", "wolf", "boar", "gazelle", "tiger", "gorilla", "stag")
                     _kept = [e for e in spec.entities
                              if not (e.behavior in ("wander", "follow", "flee")
@@ -4025,13 +4050,15 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             import re as _gre
             _gset = ((req.prompt or "") + " " + str(getattr(spec.world, "name", "") or "")).lower()
             _ghero = (spec.player.name or "").lower().strip()
-            for _gpat, _groles in ((r"\b(farm\w*|garden\w*|harvest\w*|orchard|allotment|crops?|vegetables?|pumpkins?)\b", ("gardener", "farmer")),
+            for _gpat, _groles in (
+                                   # (2026-12-18) asked first: "a robot gardener waters four greenhouses on mars" was met by a gardener in shirt sleeves
+                                   # no air out there: whoever explains it wears a suit, the hero's own if need be
+                                   (r"\b(moons?|lunar|mars|martian|asteroids?|comet|planet|alien world|outer space|in space|crater)\b", ("astronaut*",)),
+                                   (r"\b(farm\w*|garden\w*|harvest\w*|orchard|allotment|crops?|vegetables?|pumpkins?)\b", ("gardener", "farmer")),
                                    (r"\b(western|frontier|saloon|cowboys?|cowgirls?|outlaws?|ranch)\b", ("sheriff", "ranger")),
                                    # (2026-10-16) a samurai's temple was explained by the park ranger in a lime shirt
                                    (r"\b(samurai|shoguns?|ninjas?|feudal|japan\w*|kyoto|edo|ronin|torii|pagodas?|shrines?|cherry blossoms?|sakura|shaolin|kung fu)\b", ("buddhist monk", "pilgrim")),
                                    (r"\b(villages?|hamlet|cottages?|countryside|shire)\b", ("gardener", "farmer")),
-                                   # no air out there: whoever explains it wears a suit, the hero's own if need be
-                                   (r"\b(moons?|lunar|mars|martian|asteroids?|comet|planet|alien world|outer space|in space|crater)\b", ("astronaut*",)),
                                    (r"\b(space ?station|spaceship|starship|laboratory|lab)\b", ("scientist", "engineer")),
                                    # (2026-10-14) a desert canyon's guide was the forest ranger in a lime shirt
                                    (r"\b(deserts?|dunes?|sahara|oasis|caravan|badlands|wastelands?|mesas?)\b", ("wanderer", "explorer")),
@@ -4281,6 +4308,22 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 ent.count = max(1, min(12, int(ent.count or 1)))
                 kept.append(ent)
                 job.setdefault("notes", []).append(f"the chickens are drawn by the runtime: {ent.count} hens that scratch, peck and scatter")
+                continue
+            # A SQUID IS A SQUID (2026-12-18): "a deep sea diver ... escapes a giant squid" was chased by a shark, the
+            # nearest thing that swims. The library has no squid and no octopus, and eight arms that curl are not
+            # a stand-in's to play: the runtime builds one (proc/creatures.js). height_m is the mantle's length
+            _ck = _fre.search(r"\b(squids?|krakens?|cuttlefish|octopus(?:es)?|octopi)$", ekind.lower().strip().replace("_", " "))
+            if _ck and ent.behavior != "vehicle" and not (ensure_playable(ekind, verbose=False) or library.resolve(ekind)):
+                _oct = _ck.group(1).startswith("octop")
+                _big = bool(_fre.search(r"\b(giant|colossal|huge|enormous|monstrous|monster|krakens?)\b",
+                                        ekind.lower() + " " + (req.prompt or "").lower()))
+                ent.asset = "proc:octopus" if _oct else "proc:squid"
+                ent.height_m = (1.1 if _oct else 2.0) if _big else (0.3 if _oct else 0.35)
+                ent.count = max(1, min(12 if not _big else 3, int(ent.count or 1)))
+                kept.append(ent)
+                job.setdefault("notes", []).append(
+                    f"the {ekind} is built by the runtime: a mantle, the great eyes and arms that curl"
+                    + (", a giant" if _big else ""))
                 continue
             # prefer the ANIMATED variant (real gait — no gliding); static fallback
             glb = ensure_playable(ekind, verbose=False) or library.resolve(ekind)

@@ -12,6 +12,18 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A squid that is a squid, and the sky of Mars (2026-12-18)
+
+The things left as seen in the last round, taken in turn.
+
+- **The sky of Mars is not blue.** A Mars sky had no atmosphere of its own and took the day's: pale blue over red ground. Dust colours that sky, not air. It has a dome of its own now: butterscotch at the horizon, a darker tawny overhead, the dust thickest at the rim, a small sun with the cool pale glow that dust scatters round it; and what shines on the rover's metal is that sky, not Earth's. ![the sky over Mars](.github/assets/games/v31/mars-sky.jpg)
+- **Who meets you on Mars wears a suit, and brings no cat.** "A robot gardener waters four greenhouses on mars" was met by a gardener in shirt sleeves, because the word gardener was asked about before the word Mars, and a garden's cat padded about outside the airlock. The place is asked first, and no garden cat is cast where there is no air.
+- **A squid is built, not stood in for.** "A deep sea diver ... escapes a giant squid" was chased by a shark, the nearest thing that swims. The library has no squid and no octopus, and eight arms that curl are not a stand-in's to play. The runtime builds them: a mantle of mottled hide that breathes, two fins that beat, the great round eyes, a siphon, eight arms with their two rows of suckers down the inner side, and a squid's two long tentacles ending in clubs. Each arm is laid along its curve again every frame: the arms open and close with the stroke, a wave runs down each to its tip, and they draw together when the animal moves fast. A giant's mantle is two metres. An octopus is the same animal with a bag for a mantle, a bar for a pupil and longer, thicker arms. ![the squid](.github/assets/games/v31/squid.jpg) ![the octopus](.github/assets/games/v31/octopus.jpg)
+- **What swims, swims.** Where the hero swims, a shark, a squid and a shoal walked the seabed like dogs, hopping as they went. The sea's own keep to the water above the bed now, never above the surface, and one that hunts comes to the diver's own depth: put nine metres from the squid, the diver had it at arm's length in two seconds, at their depth.
+- **What you escape you do not have to kill.** The mission ended on "defeat squid", and a diver has nothing to fight a squid with. The thing a sentence says is escaped, fled, outrun or evaded stays a hunter, and the last step is getting away: the planner's own last walk if it gave one, else a way out the place has (under the sea, the diver's submarine, which the runtime builds and parks there), else safety.
+- Looked at and left: the lighthouse's lamp already lights when the keeper reaches the top of the stair (October's work); it was miscounted as a miss.
+- **Checked.** Both Mars games rebuilt and looked at; the squid and the octopus seen close, swimming; the diver's game and the pearl diver's each played to a win by the probe. The full gate passes 100 of 100 with no reruns.
+
 ### A sentence with two jobs in it (2026-12-17, evening)
 
 Six new sentences, longer than the benchmark's, were built and looked at. The worst was "a robot gardener waters four greenhouses on mars and repairs the broken solar array": a factory on green grass, with nobody in it.

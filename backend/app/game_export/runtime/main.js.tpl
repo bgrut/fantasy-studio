@@ -49,6 +49,7 @@ import { createWaterfall as __createWaterfall } from './proc/waterfall.js';
 import { makeCape as __makeCape, makeBanner as __makeBanner } from './proc/cloth.js';
 import { createCave as __createCave } from './proc/cave.js';
 import { buildVehicle as __buildVehicle, vehicleKind as __vehicleKind } from './proc/vehicles.js';
+import { buildCreature as __buildCreature } from './proc/creatures.js';
 // the built vehicle a goal's label names ("ufo crash site", "the rocket"), or null
 const __goalVehicleKind = (label) => __vehicleKind(String(label || '').toLowerCase().replace(/\b(the|a|an|crash(?:ed)?|crash ?site|landing ?site|site|wreck(?:age|ed)?|sunken|downed|abandoned|parked|stranded|launch ?pad)\b/g, ' ').replace(/\s+/g, ' ').trim());
 import { plantClutter as __plantClutter } from './proc/clutter.js';
@@ -874,11 +875,35 @@ async function main() {
     || (!!SPEC.world.palette && _palLum < 0.22 && !_volcLava);   // an ash sky is dark, and still not night
   window.__darkWorld = _darkWorld;
   if (!_darkWorld) {
-    const sky = new Sky();
+    // THE SKY OF MARS IS NOT BLUE (2026-12-18). 'mars' had no entry in the table below, so it took the day
+    // atmosphere: a pale blue Earth sky over red ground. Dust, not air, colours that sky: butterscotch at the
+    // horizon, a darker tawny overhead, and around the small sun a cool pale glow (the dust scatters blue
+    // forward). A dome of its own, drawn from those three, and the reflections are baked from it.
+    const _marsSky = SPEC.world.sky === 'mars' && !SPEC.world.palette;
+    const _marsDome = () => new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { sunDir: { value: new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 32), THREE.MathUtils.degToRad(38)) } },
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w; }',
+      fragmentShader: `varying vec3 vD; uniform vec3 sunDir;
+        void main(){ vec3 d = normalize(vD); float h = clamp(d.y, 0.0, 1.0);
+          vec3 hor = vec3(0.86, 0.60, 0.36), mid = vec3(0.70, 0.45, 0.26), zen = vec3(0.40, 0.25, 0.16);
+          vec3 c = mix(hor, mid, smoothstep(0.0, 0.28, h)); c = mix(c, zen, smoothstep(0.22, 1.0, h));
+          c = mix(c, hor * 1.06, (1.0 - smoothstep(0.0, 0.07, h)) * 0.6);            // the dust lies thickest at the rim
+          float s = max(dot(d, normalize(sunDir)), 0.0);
+          c += vec3(0.62, 0.72, 0.86) * (pow(s, 28.0) * 0.38 + pow(s, 6.0) * 0.07);   // the cool glow round the sun
+          c = mix(c, vec3(1.0, 0.97, 0.92), smoothstep(0.99975, 0.99990, s));         // the sun, two thirds the size it is from Earth
+          if (d.y < 0.0) c = mix(hor, vec3(0.50, 0.30, 0.18), clamp(-d.y * 4.0, 0.0, 1.0));
+          gl_FragColor = vec4(c, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` }));
+    const sky = _marsSky ? _marsDome() : new Sky();
     sky.scale.setScalar(4000);
+    sky.frustumCulled = false;
     scene.add(sky);
     window.__skyDome = sky;             // r15: HDRI background hides this
     const su = sky.material.uniforms;
+    if (!_marsSky) {
     const cfg = {
       day:      { turbidity: 6,  rayleigh: 1.2, elev: 35 },
       sunset:   { turbidity: 10, rayleigh: 3.4, elev: 4, mie: 0.0026 },   // (2026-10-24) deeper scatter, a lower sun: the old one blew out white
@@ -891,6 +916,7 @@ async function main() {
     const phi = THREE.MathUtils.degToRad(90 - cfg.elev);
     const theta = THREE.MathUtils.degToRad(38);
     su.sunPosition.value.setFromSphericalCoords(1, phi, theta);
+    }
     scene.background = null;              // the sky IS the background now
     try {
       // ENVIRONMENT REFLECTIONS baked from this same sky: glossy materials
@@ -898,9 +924,9 @@ async function main() {
       // flat and blotchy under pure direct light.
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
-      const sky2 = new Sky();
+      const sky2 = _marsSky ? _marsDome() : new Sky();
       sky2.scale.setScalar(1000);
-      for (const k in su) sky2.material.uniforms[k].value = su[k].value;
+      if (!_marsSky) for (const k in su) sky2.material.uniforms[k].value = su[k].value;
       envScene.add(sky2);
       scene.environment = pmrem.fromScene(envScene, 0.02).texture;
       pmrem.dispose();
@@ -15202,7 +15228,9 @@ async function main() {
       if (_pvK && _pvK !== 'bicycle' && typeof INTERIOR !== 'undefined' && INTERIOR) { console.warn('[game] left outside:', ent.name); continue; }
       // the one the goal names stands at the goal already: not a second beside it
       if (_pvK && ent.behavior === 'static' && window.__pvGoalBuilt === _pvK) continue;
-      const gltf = _pvK ? { scene: new THREE.Group(), animations: [] } : await loadGLB(ent.asset);
+      // (2026-12-18) and a squid or an octopus is built in code too (proc/creatures.js): arms that curl are not a file
+      const _pcK = /^proc:(squid|octopus)$/.test(String(ent.asset || '')) ? String(ent.asset).slice(5) : null;
+      const gltf = (_pvK || _pcK) ? { scene: new THREE.Group(), animations: [] } : await loadGLB(ent.asset);
       // (2026-10-25) A CARD IS NOT A PLANT: "a monarch butterfly migrating across a field of milkweed" scattered
       // black slabs with a flower photo on them through the meadow, a generated "milkweed" that came out as a
       // flat picture. A model a thirtieth as thick as it is wide is a failed generation, not a thing to place
@@ -15232,12 +15260,13 @@ async function main() {
         const _carNpc = _copNpc || (ent.behavior === 'vehicle' && !_kartNpc && !(SPEC.player && SPEC.player.ride) && SPEC.player && SPEC.player.car_params
           && /^(?:(?:rival|race|racing|sports|street|muscle|police)\s+)?(?:car|racer|rival|racecar)s?$/i.test(String(ent.name || '').trim()));
         const _carK = npcs.length;
-        const _procV = !!_pvK;
+        const _procV = !!_pvK || !!_pcK;
         const _pvVar = _pvK ? (/\bschool\b/i.test(ent.name + ' ' + SPEC.prompt) ? 'school' : /double[- ]deck|\blondon\b/i.test(ent.name + ' ' + SPEC.prompt) ? 'double' : /\b(police|cops?)\b/i.test(ent.name) ? 'police'
           : (_pvK === 'tank' && /\b(desert|dunes?|sahara|sand\w*)\b/i.test(String(SPEC.prompt || ''))) ? 'desert'
           : /\b(army|military|war|soldiers?|gunships?|attack|enemy|battle\w*|navy|naval)\b/i.test(ent.name + ' ' + SPEC.prompt) ? (_pvK === 'submarine' ? 'navy' : 'military') : undefined) : undefined;
         const _pvPaint = _pvK && { bicycle: [0x1f6fb5, 0xc8281e, 0x2a8a4a, 0xe8a020, 0x6a3a9a], bus: [undefined, 0xc4161c, 0x2a8a4a, 0xe86a1a], rocket: [0xcf2a1c, 0x1f5fa8, 0xe8a020], tractor: [undefined, 0x2a7a3a, 0x1f5fa8], submarine: [undefined, 0xe8641a, 0xd8d8d0] }[_pvK];
-        const inst = _procV ? __buildVehicle(_pvK, { variant: _pvVar, armed: (_pvK === 'helicopter' || _pvK === 'submarine') ? (ent.behavior === 'hostile' || ent.behavior === 'guard' ? true : undefined) : undefined, paint: _pvPaint ? _pvPaint[(npcs.length + 1) % _pvPaint.length] : undefined, seed: (SPEC.seed || 1) + npcs.length * 7,
+        const inst = _pcK ? __buildCreature(_pcK, { size: ent.height_m || 0.5, seed: (SPEC.seed || 1) + npcs.length * 7 })
+                   : _procV ? __buildVehicle(_pvK, { variant: _pvVar, armed: (_pvK === 'helicopter' || _pvK === 'submarine') ? (ent.behavior === 'hostile' || ent.behavior === 'guard' ? true : undefined) : undefined, paint: _pvPaint ? _pvPaint[(npcs.length + 1) % _pvPaint.length] : undefined, seed: (SPEC.seed || 1) + npcs.length * 7,
                                                    shirt: [0x2a8a4a, 0xe8c020, 0x2060c0, 0xf0f0ec, 0x8a2a9a][npcs.length % 5],
                                                    running: ent.behavior !== 'static', flying: ent.behavior !== 'static' && /^(helicopter|ufo|rocket)$/.test(_pvK), upright: ent.behavior === 'static' })
                    : _kartNpc ? (SPEC.player.car_params.type === 'soapbox' ? makeSoapbox(null, npcs.length + 1) : makeKart(null, npcs.length + 1))
@@ -15643,7 +15672,7 @@ async function main() {
         const quad = !_fk && (_bones > 0 ? _bones <= 14 : Math.max(_bx.x, _bx.z) > _bx.y * 1.15);
         npcs.push({ obj: holder, down: 0, kx: 0, kz: 0, quad, gait: clipSpeeds(inst, anim, quad),
                     body: inst, planter: quad ? __makePlanter(inst, ['shin_FL', 'shin_FR', 'shin_BL', 'shin_BR']) : null,
-                    fly: _fk ? { alt: _fk.alt[0] + rngN() * (_fk.alt[1] - _fk.alt[0]), bob: _fk.bob, bank: _fk.bank, cur: null } : null,
+                    fly: _fk ? { alt: _fk.alt[0] + rngN() * (_fk.alt[1] - _fk.alt[0]), bob: _fk.bob, bank: _fk.bank, cur: null, swim: !!_fk.swim } : null,
                 speed: ent.speed || 1.5, behavior: ent.behavior || 'wander',
                     target: null, yaw: startYaw, phase: rngN() * Math.PI * 2,
                     h: ent.height_m || 1.0, name: ent.name, role: ent.role || null,
@@ -15680,6 +15709,13 @@ async function main() {
       [/firefl|lightning bug|glowworm|wisp|spark/i, { alt: [0.8, 2.6], bob: 0.35, bank: 1.5 }],
       [/jelly|medusa|siphonophore|ctenophore/i, { alt: [1.6, 6.5], bob: 0.7, bank: 0.2 }],   // (2026-10-25) jellyfish drift in the water column, not along the bed
       [/butterfl|moth|bee\b|bees|wasp|dragonfl/i, { alt: [0.6, 2.2], bob: 0.25, bank: 2.0 }],
+      // (2026-12-18) WHAT SWIMS, SWIMS: under the sea a shark, a squid and a shoal walked the bed like dogs, hopping.
+      // Where the hero swims, the sea's own keep to the water above it, and a hunter comes to the hero's depth
+      ...((SPEC.player && SPEC.player.mode === 'swim') ? [
+        [/squid|kraken|cuttlefish|octop|sea ?monster|leviathan|sea ?serpent/i, { alt: [1.8, 3.4], bob: 0.3, bank: 0.5, swim: true }],
+        [/shark|whale|orca|dolphin|barracuda|marlin|swordfish|manta|sting ?ray|\brays?\b|turtle|seal|narwhal|eels?\b/i, { alt: [1.6, 4.5], bob: 0.22, bank: 1.4, swim: true }],
+        [/fish|shoal|piranha|tuna|cod\b|seahorse/i, { alt: [0.9, 3.2], bob: 0.18, bank: 1.2, swim: true }],
+      ] : []),
       [/dragon|wyvern|griffin|gryphon|phoenix/i, { alt: [9, 18], bob: 0.6, bank: 3.0 }],
       [/eagle|hawk|falcon|vulture|condor|raven|crow|gull|seagull|albatross/i, { alt: [7, 16], bob: 0.3, bank: 3.2 }],
       [/bird|owl|bat\b|bats|parrot|pigeon|sparrow|dove|swallow|songbird/i, { alt: [3, 8], bob: 0.25, bank: 2.6 }],
@@ -16380,8 +16416,13 @@ async function main() {
       }
       if (n.fly && !n.spectral) {
         const f = n.fly, gy = hAt(n.obj.position.x, n.obj.position.z);
-        const want = f.alt * (moving ? 1 : 0.85);
-        f.cur = f.cur === null ? want : THREE.MathUtils.damp(f.cur, want, 0.8, dt);
+        let want = f.alt * (moving ? 1 : 0.85);
+        if (f.swim) {   // never out of the water, and one that hunts closes on the hero's own depth
+          const top = WATER_Y !== null ? WATER_Y - gy - 1.2 : 1e9;
+          if (n.behavior === 'hostile' && !n.dead && Math.hypot(playerPos.x - n.obj.position.x, playerPos.z - n.obj.position.z) < 26) want = Math.max(0.7, playerPos.y - gy);
+          want = Math.max(0.4, Math.min(want, top));
+        }
+        f.cur = f.cur === null ? want : THREE.MathUtils.damp(f.cur, want, f.swim ? 1.4 : 0.8, dt);
         const prevY = n.obj.position.y;
         n.obj.position.y = gy + f.cur + Math.sin(t * 1.3 + n.phase) * f.bob + Math.sin(t * 3.1 + n.phase * 2) * f.bob * 0.3;
         f.vy = (n.obj.position.y - prevY) / Math.max(dt, 1e-3);
