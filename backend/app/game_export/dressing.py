@@ -305,7 +305,7 @@ _ARCH_RECIPES = {
 
 
 def game_scatter(setting: str | None, archetype: str | None = None,
-                 seed: int = 0, style: str | None = None) -> list[dict]:
+                 seed: int = 0, style: str | None = None, prompt: str | None = None) -> list[dict]:
     """ScatterSpec dicts for GameSpec.world.scatter (empty if no recipe/props).
 
     A named landform outranks the setting keyword: "plain" keeps the old
@@ -365,7 +365,13 @@ def game_scatter(setting: str | None, archetype: str | None = None,
         if re.search(r"\b(salt ?marsh\w*|tidal marsh\w*|saltings)\b", (setting or "").lower()):
             rec = [e for e in rec if e[0] is not _PH_DEAD and e[0] is not _PH_ROCK] or rec
     # the style's own furniture, on top of whatever the landform grows
-    rec = list(rec) + list(_SIG_GARDEN if _garden else _SIG_GRAVE if _grave else _STYLE_SIGNATURE.get((style or "").lower(), []))
+    _sig = _STYLE_SIGNATURE.get((style or "").lower(), [])
+    # (2026-12-18) a market's carts, fountains and banners are Europe's: "an anime samurai duels three ronin on a
+    # bridge under cherry blossoms" had five square fountains and a dozen hay carts in the clearing. In Japan the
+    # anime, cartoon and watercolour looks bring none of it; the runtime sets the lanterns and the rails
+    if _sig is _SIG_TOWN and re.search(r"\b(samurai|ronin|ninjas?|shoguns?|daimyo|geishas?|japan\w*|kyoto|edo|sakura|cherry blossoms?|shinto|torii|dojo|pagodas?|zen)\b", _sl + " " + (prompt or "").lower()):
+        _sig = []
+    rec = list(rec) + list(_SIG_GARDEN if _garden else _SIG_GRAVE if _grave else _sig)
     out = []
     for entry in rec:
         pool, game_n, _v, scale = entry

@@ -12,6 +12,17 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### What happens on a bridge has a bridge (2026-12-18, later)
+
+"An anime samurai duels three ronin on a bridge under cherry blossoms" was a clearing of bare earth with five square fountains and a dozen hay carts in it. 'Bridge' named the world, and nothing built one.
+
+- **A bridge to fight on.** A fight, a duel or a stand on, at or across a bridge is now a river at the path's shoulder with the arched bridge laid on it, and the mission is the fight and then the crossing: whoever holds the bridge is met on the way to it. Rope bridges, drawbridges, a ship's bridge and bridges in cities keep the rules they had. Where there is a fight the deck is half as wide again, room to swing.
+- **In Japan the rails are vermilion.** The stone arch keeps. Over it, in place of the parapets: lacquered posts with dark onion caps, two rails that follow the hump, a stone kerb, and a lit stone lantern at each corner. ![the bridge](.github/assets/games/v31/samurai-bridge.jpg)
+- **A market's furniture is Europe's.** The anime, cartoon and watercolour looks brought carts, fountains and banners to every place. A sentence set in Japan brings none.
+- **The probe stands where the game does.** A bridge moves the last step to its own near end; the play-test walked to the path's end instead and called the game unwinnable. The runtime now says where the last step is really stood, and the probe walks a walk that comes before a fight first.
+- Tried and put back: the walk to the bridge as the first step, the fight second. The walk did not close while the ronin were already about, and they won. The fight first, then the crossing, plays.
+- **Checked.** The samurai's game played to a win by the probe, both steps; "a knight holds the bridge against four bandits" builds a stone bridge on its river. The full gate passes 100 of 100 with no reruns.
+
 ### A squid that is a squid, and the sky of Mars (2026-12-18)
 
 The things left as seen in the last round, taken in turn.

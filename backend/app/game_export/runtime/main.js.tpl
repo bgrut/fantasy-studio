@@ -5402,7 +5402,13 @@ async function main() {
       // goal is its near end, where the walk along the bank steps onto it
       const RV = (LVL && LVL.river && LVL.river.near && LVL.river.pts && LVL.river.pts.length > 2) ? LVL.river : null;
       let SPAN = 8, RISE = 2.6;
-      const W = 2.8, mossM = MS({ color: 0x2c3d1b, roughness: 1 });
+      // (2026-12-18) IN JAPAN THE RAILS ARE VERMILION: "an anime samurai duels three ronin on a bridge under cherry
+      // blossoms". The stone arch keeps; over it, in place of the parapets, lacquered posts with dark onion caps
+      // and two rails following the hump, a stone lantern lit at each corner, and a deck wide enough to fight on
+      const _pwB = String(SPEC.prompt || '').toLowerCase();
+      const _jpB = /\b(samurai|ronin|ninjas?|shoguns?|daimyo|geishas?|japan\w*|kyoto|edo|sakura|cherry blossoms?|shinto|torii|kimono|katana)\b/.test(_pwB);
+      const _fightB = (SPEC.objectives || []).some(o => o.kind === 'defeat' || o.kind === 'eliminate');
+      const W = _fightB ? 4.2 : 2.8, mossM = MS({ color: 0x2c3d1b, roughness: 1 });
       const pp = (LVL && LVL.path && LVL.path.length > 1) ? LVL.path[LVL.path.length - 2] : [0, 0];
       G.rotation.y = Math.atan2(pp[0] - gp.x, pp[1] - gp.z) + Math.PI / 2;    // the span runs across the way you come
       if (RV) {
@@ -5454,7 +5460,22 @@ async function main() {
       add(way, MS({ map: cobT, normalMap: cobN, normalScale: new THREE.Vector2(1.8, 1.8), color: 0xa49c90, roughness: 0.97 }), 0, 0, 0);
       for (const z of [-W / 2 + 0.17, W / 2 - 0.17]) {
         const par = new THREE.ExtrudeGeometry(prof(x => deckY(x), x => deckY(x) + 0.62), { depth: 0.34, bevelEnabled: false }); par.translate(0, 0, z - 0.17);
-        add(par, stoneM, 0, 0, 0); solids.push(par);
+        solids.push(par);
+        if (_jpB) {
+          const red = MS({ color: 0xb3261a, roughness: 0.42 }), dark = MS({ color: 0x1c1a18, roughness: 0.5, metalness: 0.3 }), zs = z < 0 ? -1 : 1;
+          for (const [y0, y1, dp] of [[0.86, 0.98, 0.14], [0.46, 0.54, 0.08]]) { const rl = new THREE.ExtrudeGeometry(prof(x => deckY(x) + y0, x => deckY(x) + y1), { depth: dp, bevelEnabled: false }); rl.translate(0, 0, z - dp / 2); add(rl, red, 0, 0, 0); }
+          const kerb = new THREE.ExtrudeGeometry(prof(x => deckY(x), x => deckY(x) + 0.12), { depth: 0.3, bevelEnabled: false }); kerb.translate(0, 0, z - 0.15); add(kerb, stoneM, 0, 0, 0);
+          const NP = Math.max(7, Math.round(2 * L / 1.35));
+          for (let k = 0; k <= NP; k++) { const x = -L + 0.12 + (2 * L - 0.24) * k / NP, end = k === 0 || k === NP, hh = end ? 1.22 : 1.04, rr = end ? 0.085 : 0.06;
+            add(new THREE.CylinderGeometry(rr, rr, hh, 10), red, x, deckY(x) + hh / 2, z);
+            add(new THREE.CylinderGeometry(rr * 1.25, rr * 1.25, 0.05, 10), dark, x, deckY(x) + hh + 0.02, z);
+            const cap = add(new THREE.SphereGeometry(rr * 1.35, 10, 8), dark, x, deckY(x) + hh + 0.13, z); cap.scale.y = 1.15;      // the onion cap (giboshi)
+            add(new THREE.ConeGeometry(rr * 0.6, 0.1, 8), dark, x, deckY(x) + hh + 0.3, z); }
+          for (const sx of [-1, 1]) { try { const t = buildToro(); t.position.set(sx * (L + 0.9), 0, zs * (W / 2 + 0.75)); G.add(t);
+            const pl = new THREE.PointLight(0xffb060, 5, 9, 1.8); pl.position.set(sx * (L + 0.9), 1.5, zs * (W / 2 + 0.75)); G.add(pl); } catch (e) {} }
+          continue;
+        }
+        add(par, stoneM, 0, 0, 0);
         const cop = new THREE.ExtrudeGeometry(prof(x => deckY(x) + 0.62, x => deckY(x) + 0.74), { depth: 0.46, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 1 });
         cop.translate(0, 0, z - 0.23); add(cop, stoneM, 0, 0, 0);
         // moss gathers on the coping where water sits, thickest towards the ends
@@ -32103,6 +32124,7 @@ async function main() {
     tp3: (x, y, z) => { const t = { x, y, z }; body.setTranslation(t, true); body.setNextKinematicTranslation(t); },   // a probe stands on a floor the ground does not know (a landing)
     face: (x, z) => { modelYaw = Math.atan2(x - playerObj.position.x, z - playerObj.position.z); },   // (2026-10-27) a probe turns the hero to a thing
     setYaw: (a) => { yaw = a; },
+    goalAt: () => { try { return goalPos ? [goalPos.x, goalPos.y, goalPos.z] : null; } catch (e) { return null; } },   // (2026-12-18) where the last step is really stood: a bridge moves it to its own end
     goal: () => (LVL && LVL.goal) ? LVL.goal.slice() : null,                                          // (2026-10-28) where the way leads, for framing shots                                                                     // and points the camera, which decides what W means
     tpy: (x, y, z) => { body.setTranslation({ x, y, z }, true); body.setNextKinematicTranslation({ x, y, z }); },     // a drop from a height: does a ledge hold you
     npcRefs: () => npcs,                    // the live bodies, for gates that measure how they move

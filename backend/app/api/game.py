@@ -4000,7 +4000,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         if not spec.world.scatter and not _candy_land:      # a candy land's props are the runtime's own
             spec.world.scatter = [ScatterSpec(**s) for s in game_scatter(
                 spec.world.name, getattr(spec.world, 'archetype', 'plain'),
-                int(spec.seed or 0), spec.style)]
+                int(spec.seed or 0), spec.style, prompt=req.prompt)]
         # REAL-CITY DE-CLUTTER (Phase 126): OSM already builds the actual
         # blocks — the boxy prop buildings clash beside them. Trees/bushes
         # stay (parks); prop buildings + duplicate lamps go.
@@ -5369,11 +5369,30 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 and not _fre.search(r"\b(sea|ocean|underwater|islands?|isle|archipelago|atoll|lagoon|space|moon|mars|city|sunken|streets?|cave\w*)\b", _pw7)):
             _river = _creek = True
             job.setdefault("notes", []).append("a creek through the land: the bridges have something to cross")
+        # (2026-12-18) WHAT HAPPENS ON A BRIDGE HAS A BRIDGE: "an anime samurai duels three ronin on a bridge under
+        # cherry blossoms" was a clearing of bare earth with a market's fountains and carts in it: 'bridge' named
+        # the world and nothing built one. A fight, a meeting or a stand on a bridge is a river at the path's
+        # shoulder, the arched bridge the runtime lays on it, and the crossing of it as the last step; whoever is
+        # to be fought is met there
+        _on_bridge = False
+        if (not _coast and not _fjord and not job.get("_naval") and spec.player.mode == "walk" and base_spec is None
+                and not getattr(spec.world, "platforms", False) and spec.genre not in ("factory", "city", "td", "tower_defense")
+                and _fre.search(r"\b(?:on|upon|across|at|holds?|defends?|guards?)\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,2}(?:foot)?bridge\b", _pw7)
+                and not _fre.search(r"\b(rope|swaying|suspension|hanging|plank|draw|toll|rail(?:way)?|train|highway|motorway|golden gate|brooklyn|london|sky|rainbow|ice|lava|glass|ship'?s?|captain'?s?|command|star ?ship|space ?ship)\s+bridges?\b"
+                                    r"|\bbridge of (?:a|the)\b|\b(gorge|chasm|ravine|canyon|abyss|lava|sea|ocean|underwater|islands?|space|moon|mars|city|streets?|cave\w*|castle|moat|treehouses?)\b", _pw7)
+                and not any(_fre.search(r"\bbridges?\b", (o.label or "").lower()) for o in spec.objectives)):
+            _on_bridge = True
+            _river, _creek = True, False
+            from app.game_export.spec import ObjectiveSpec as _DBS
+            spec.objectives = [o for o in spec.objectives if not (o.kind == "reach")] or spec.objectives
+            spec.objectives.append(_DBS(kind="reach", label="the bridge", count=1))   # the fight first, then the crossing: whoever holds the bridge is met on the way to it
+            job.setdefault("notes", []).append("what happens on a bridge has a bridge: a river at the path's shoulder, the bridge on it, and the crossing as the last step")
         # (2026-11-17) A RIVER YOU FOLLOW: "a shepherd follows the river through an autumn valley" laid the
         # river twenty metres off behind the trees. Followed, walked along, gone up or down, it runs at the
         # path's shoulder (build_level river_near), in sight the whole way
         _river_near = _river and not _creek and bool(_fre.search(
             r"\b(?:follow\w*|along|alongside|beside|down|up|by)\s+(?:the\s+|a\s+)?(?:\w+\s+)?(?:rivers?|riverbanks?|stream)\b|\b(?:up|down)(?:river|stream)\b|\briverside\b", _pw7))
+        _river_near = _river_near or _on_bridge
         if _river_near:
             job.setdefault("notes", []).append("the river is followed: it runs at the path's shoulder")
             # and a walk along a river goes somewhere on it: with nothing to reach, the way ends

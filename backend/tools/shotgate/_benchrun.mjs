@@ -67,9 +67,11 @@ try {
         const spots = (!left.length && window.__repairSpots) ? window.__repairSpots() : [];
         if (spots.length) { const t = spots[0]; G.tp(t[0], t[1]); await s(300); G.keys.KeyE = true; await s(5200); G.keys.KeyE = false; await s(200); continue; }
         if (left.length) { const t = left[0]; G.tp(t[0], t[2]); await s(450); try { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', key: 'e' })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', key: 'e' })); } catch (e) {} await s(250); continue; }
+        // (2026-12-18) a walk that comes before the fight is walked first: the foes are not there to strike until it is done
+        if (/^(reach|get to|go to)\b/i.test(G.quest().active || '')) { const g0 = (G.goalAt && G.goalAt()) || G.goal(); if (g0) { G.tp(g0[0], g0[2] ?? g0[1]); await s(1200); continue; } }
         const foes = G.npcs().map((n, i) => [n, i]).filter(([n]) => (n.behavior === 'hostile' || n.behavior === 'guard') && !n.dead);
         if (foes.length) { for (let k = 0; k < 8; k++) G.hurt(foes[0][1], 99); await s(350); continue; }
-        const g = G.goal(); if (g) { G.tp(g[0], g[2] ?? g[1]); await s(900); }
+        const g = (G.goalAt && G.goalAt()) || G.goal(); if (g) { G.tp(g[0], g[2] ?? g[1]); await s(900); }
         await s(300);
       }
       const q = G.quest(); return { won: !!q.won, lost: !!q.lost, step: q.step, total: q.total, active: q.active }; });
