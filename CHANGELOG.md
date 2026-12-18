@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Who rides, rides a horse (2026-12-19)
+
+- **The cowboy's horse is a horse.** "A cowboy rides a horse across the prairie and rounds up five cattle" put the cowboy in the saddle of a second cowboy, while the horse stood at the rail: the western rule recast whatever the hero was as the cowboy, and the hero was the mount. Who rides is in the saddle already, and the mount stays the mount. ![the cowboy rides](.github/assets/games/v31/cowboy-rides.jpg)
+- **A rider's head stays on straight.** On a horse, the code that turns the hero's head to look about found the rider's head (the horse's rig has none of that name) and turned it against the wrong body, a little more each frame: within a few seconds the cowboy's head had wound round and down between his shoulders. This was every rider of a horse, not only this one. A rider's head is left alone; measured for six seconds, it does not move.
+- **A unicorn.** "A princess rides a unicorn through an enchanted forest" had no unicorn: the library has none, the nearest thing it offered was a wolf, and the princess stood in the grass. A unicorn, a pegasus, a pony, a mustang or a warhorse is played by the horse, and a horse ridden as a unicorn is given the horn: a spiral of pearl from the top of the head, leaning forward, that goes with the head. ![the unicorn](.github/assets/games/v31/unicorn.jpg)
+- Seen and left: a pegasus has no wings; the knight who "escapes on horseback" after freeing prisoners is still on foot (the sentence does not say he rides until the end); herding is not played by the probe.
+- **Checked.** Both sentences built and ran at 60 fps; the unicorn game played to a win by the probe. Full gate: 100 of 100, no reruns. The benchmark was not rerun this round.
+
 ### A camp is tents round a fire (2026-12-19)
 
 - **Not a log cabin.** "A knight frees four prisoners from a goblin camp" and "a chef gathers four mushrooms and cooks a stew at camp" both ended at the same log cabin with a stone chimney, a pale disc hung over it. A camp is a fire in a ring of stones with ridge tents drawn up behind it, found by its firelight and smoke.

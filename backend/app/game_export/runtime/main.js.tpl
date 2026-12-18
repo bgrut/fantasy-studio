@@ -29755,6 +29755,20 @@ async function main() {
     if (!(backY > -1e8)) return;
     const seat = new THREE.Vector3(); seat.setComponent(ax, sa); seat.setComponent(cx, cc); seat.y = backY;
     const girth = Math.max(0.18, (wMax - wMin) * 0.5);
+    // (2026-12-19) A UNICORN HAS A HORN. The library has a horse and no unicorn; ridden as one, the horse is given
+    // the horn: a spiral of pearl a forearm long from the top of the head, leaning forward, and it goes with the head
+    if (/\bunicorns?\b/.test(String(SPEC.prompt || '').toLowerCase()) && !window.__horn) { try {
+      let hx = 0, hy = -1e9, hz = 0; for (let i = 0; i < pts.length; i += 3) { if ((pts[i + ax] - c0) * sgn > L * 0.3 && pts[i + 1] > hy) { hy = pts[i + 1]; hx = pts[i]; hz = pts[i + 2]; } }
+      const hl = (mb.max.y - mb.min.y) * 0.3, hg = new THREE.ConeGeometry(hl * 0.085, hl, 10, 14), hp = hg.attributes.position;
+      for (let i = 0; i < hp.count; i++) { const y = hp.getY(i) / hl + 0.5, a = y * 9, x = hp.getX(i), z = hp.getZ(i), rr = 1 + 0.22 * Math.sin(Math.atan2(z, x) * 2 + a);
+        hp.setXYZ(i, (x * Math.cos(a) - z * Math.sin(a)) * rr, hp.getY(i) + hl / 2, (x * Math.sin(a) + z * Math.cos(a)) * rr); } hg.computeVertexNormals();
+      const hm = new THREE.MeshPhysicalMaterial({ color: 0xfbf3e4, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1, emissive: 0xfff0d0, emissiveIntensity: 0.35, sheen: 1, sheenColor: new THREE.Color(0xffd0f0) }); hm.userData.noAutoTex = true;
+      const horn = new THREE.Mesh(hg, hm); horn.castShadow = true; horn.frustumCulled = false;
+      horn.position.set(hx, hy - hl * 0.1, hz).addScaledVector(fwd, -L * 0.03);
+      horn.quaternion.setFromAxisAngle(side, 0.6);
+      scene.add(horn); let nb = null; pRoot.traverse(o => { if (o.isBone && /head|neck/i.test(o.name) && (!nb || /head/i.test(o.name))) nb = o; });
+      (nb || pRoot).attach(horn); window.__horn = true;
+    } catch (e) { console.warn('[game] horn skipped: ' + e.message); } }
     const d = skClone(g.scene), root = new THREE.Group(); root.add(d); scene.add(root);
     hardenAlpha(d);
     const B = {}; d.traverse(o => { if (o.isBone) B[o.name] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
@@ -37089,7 +37103,12 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       // looks where the camera looks. Yaw about the world's up and pitch about
       // the body's right, so the rig's bone axes do not matter; the neck takes a
       // third, the head the rest; a neck turns sixty degrees at most.
-      if (!headBone && pg.scene) pg.scene.traverse(o => { if (!headBone && o.isBone && /head/i.test(o.name) && !/top|end|tip/i.test(o.name)) headBone = o; });
+      // (2026-12-19) a mount's rider is not the hero's own head: on a horse with no head bone the search found the
+      // rider's, and the look-about turned it against the wrong body, a little more each frame, until the cowboy's
+      // head had wound right round and down between his shoulders
+      if (!headBone && !_gaze.none && pg.scene) { pg.scene.traverse(o => { if (!headBone && o.isBone && /head/i.test(o.name) && !/top|end|tip/i.test(o.name)) headBone = o; });
+        if (headBone && window.__rider && window.__rider.root) { for (let q = headBone; q; q = q.parent) if (q === window.__rider.root) { headBone = null; _gaze.none = true; break; } }
+        else if (!headBone && P.rider_asset) { /* the rider may not be seated yet: look again next frame */ } }
       if (headBone && !neckBone && headBone.parent && headBone.parent.isBone && /neck/i.test(headBone.parent.name)) neckBone = headBone.parent;
       if (headBone && !(DRIVE || DRIVING)) {
         const sp = window.__pSpeed || 0, pp = playerObj.position, eyeY = pp.y + (SPEC.player.height_m || 1.8) * 0.93;

@@ -1968,7 +1968,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     _role = _wr.group(1) if _wr else "cowboy"
                     if _role == "ranger":
                         _role = "cowboy"
-                    if (spec.player.name or "").lower() != _role:
+                    # (2026-12-19) who rides is in the saddle already: "a cowboy rides a horse across the prairie" recast
+                    # the horse as the cowboy, and the cowboy sat on a cowboy while the horse stood at the rail
+                    if (spec.player.name or "").lower() != _role and not getattr(spec.player, "rider", None):
                         spec.player.name = _role
                         spec.player.asset = ""
                     if spec.player.attack != "ranged" and _wre.search(r"\b(sheriff|marshal|deputy|cowboy|cowgirl|gunslinger|outlaw|bandit)\b", _role):

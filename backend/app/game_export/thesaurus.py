@@ -49,6 +49,7 @@ SAME: dict[str, tuple[str, ...]] = {
     "stag": ("deer", "elk"), "doe": ("deer",), "fawn": ("deer",), "buck": ("deer",),
     "cow": ("cattle",), "cows": ("cattle",), "bull": ("cattle",), "ox": ("cattle",), "oxen": ("cattle",), "steer": ("cattle",), "calf": ("cattle",),
     "lamb": ("sheep",), "ewe": ("sheep",), "ram": ("sheep", "mountain goat"), "billy goat": ("goat",), "kid goat": ("goat",),
+    "unicorn": ("horse",), "pegasus": ("horse",), "pony": ("horse",), "mustang": ("horse",), "bronco": ("horse",), "warhorse": ("horse",), "war horse": ("horse",), "destrier": ("horse",),
     "mare": ("horse",), "stallion": ("horse",), "steed": ("horse",), "foal": ("horse",), "colt": ("horse",),
     "tyrannosaurus": ("t-rex",), "tyrannosaur": ("t-rex",), "t rex": ("t-rex",), "trex": ("t-rex",),
     "brown bear": ("grizzly", "bear"), "black bear": ("bear",), "ape": ("gorilla", "monkey"), "chimp": ("monkey",), "chimpanzee": ("monkey",),
