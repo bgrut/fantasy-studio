@@ -12,6 +12,16 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A cauldron to brew in, a dig to dig (2026-12-18, evening)
+
+Six more new sentences were built and looked at: a viking raid, a mail round on a bicycle, a witch in a swamp, a firefighter, a fossil dig, a beekeeper in lavender.
+
+- **A fossil is dug, not picked off the air.** "A paleontologist digs up four dinosaur bones in the badlands" hung four glowing beads over the ground. A find is as a dig leaves it: a low heap of the place's own earth, turned and dried paler, the bone lying half out of it, a square of string on four pegs round it with a coloured tag, a trowel and a brush left on the heap. Four finds, four bones: a thigh bone with its condyles, a skull on its side with its teeth, a run of vertebrae with four ribs curving up, a great claw with two toe bones. Old ivory gone ochre, cracked along its length. ![a skull](.github/assets/games/v31/fossil-skull.jpg) ![ribs](.github/assets/games/v31/fossil-ribs.jpg)
+- **The last thing the sentence does is a step.** "A storybook witch gathers five herbs in a swamp and brews a potion in her cauldron" stopped at the fifth herb. What the hero does last at a thing the sentence names (brews, cooks, boils, stirs in a cauldron, over a fire) is the last step, and the herbs are carried there.
+- **A witch's cauldron.** A black iron pot on three legs over a fire in a ring of stones, riveted under the rim, the brew glowing in it and turning, bubbles rising and bursting, coloured steam climbing off it, a long spoon standing in the pot; beside it a stump with her bottles on it, and bunches of herbs hung to dry from a forked stick. The brew is green unless the sentence says what it is for: a love potion is pink, a sleeping draught violet. ![the cauldron](.github/assets/games/v31/cauldron.jpg)
+- Seen and left: the viking who "rows a longship across a fjord and raids a monastery for three golden chalices" is the longship, in a sea battle, and the monastery is never raided; the seaside town of the mail round is flat, and its carrier is a cyclist in a helmet; no sandstorm closes in on the dig, and its paleontologist is dressed for a parade; the beekeeper's swarm is not there to lead. The firefighter's game was right: a ladder to the burning window for each cat, and the fire to put out.
+- **Checked.** The witch's game and the dig each played to a win by the probe; the cauldron and three of the four finds seen close. The full gate: 99 of 100 on the first pass. The genre gate lost its page in the middle of the tower defence (the browser navigated under it, cause not found); it passed on the rerun and on three more runs after.
+
 ### What happens on a bridge has a bridge (2026-12-18, later)
 
 "An anime samurai duels three ronin on a bridge under cherry blossoms" was a clearing of bare earth with five square fountains and a dozen hay carts in it. 'Bridge' named the world, and nothing built one.

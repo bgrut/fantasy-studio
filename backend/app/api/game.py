@@ -1310,6 +1310,23 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                         job.setdefault("notes", []).append(f"a second job from the sentence: {_new.label} to fix ({_new.count}; hold E at each)")
             except Exception as _r2e:
                 job.setdefault("notes", []).append(f"second repair rule skipped: {_r2e}")
+            # THE LAST THING THE SENTENCE DOES (2026-12-18). "A storybook witch gathers five herbs in a swamp and brews a
+            # potion in her cauldron" stopped at the fifth herb. What the hero does last, at a thing the sentence
+            # names (brews in her cauldron, cooks on the campfire, forges at the anvil, rings the bell), is the
+            # last step: the walk to that thing, which the runtime builds
+            try:
+                import re as _l2
+                _pl2 = (req.prompt or "").lower()
+                _lm = _l2.search(r"\band (?:then )?(?:brews?|cooks?|boils?|stews?|simmers?|mix(?:es)?|stirs?)\b[^,.;]*?\b(?:in|at|on|over|by)\s+(?:her|his|their|the|a|an)\s+(?:[a-z-]+\s+)?(cauldron|campfire|camp fire|fire|hearth|pot)\b", _pl2)
+                if _lm and spec.genre not in ("factory", "city") and base_spec is None and not job.get("_naval") \
+                        and spec.objectives and spec.objectives[-1].kind in ("collect", "defeat", "hunt") \
+                        and not any(_lm.group(1) in (o.label or "").lower() for o in spec.objectives):
+                    from app.game_export.spec import ObjectiveSpec as _L2S
+                    _thing = "cauldron" if _lm.group(1) in ("cauldron", "pot") else "campfire"
+                    spec.objectives.append(_L2S(kind="reach", label=f"the {_thing}", count=1))
+                    job.setdefault("notes", []).append(f"the last thing the sentence does is a step: back to the {_thing}")
+            except Exception as _l2e:
+                job.setdefault("notes", []).append(f"last-clause rule skipped: {_l2e}")
             # WHAT YOU ESCAPE YOU DO NOT HAVE TO KILL (2026-12-18). "A deep sea diver ... finds three chests and
             # escapes a giant squid" ended on "defeat squid", and a diver has nothing to fight a squid with. The
             # thing escaped, fled or outrun stays a hunter; the step is getting away: the planner's own last walk

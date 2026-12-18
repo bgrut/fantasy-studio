@@ -5326,6 +5326,7 @@ async function main() {
     const offworld = /\b(moon|lunar|mars|martian|space|asteroid|alien planet|exoplanet|orbit)\b/.test(W9) || SPEC.world.sky === 'space';
     const dry = /\b(desert|dunes?|sahara|egypt\w*|canyon|mesa|savann?ah?)\b/.test(W9), cold = /\b(snow\w*|ice|icy|frozen|arctic|glacier|alps|alpine|tundra|winter|polar)\b/.test(W9);
     let kind = /\bbridges?\b/.test(lab) ? 'bridge'
+      : /\b(cauldrons?|potions?|brew|witch'?s? pot)\b/.test(lab) ? 'cauldron'   // (2026-12-18)
       : /\b(lamps?|lanterns?|lights?|beacons?|signal|torch(es)?)\b/.test(lab) ? 'lantern'
       : /\b(summit|peak|top|ridge|mountain|col|flag|lookout|overlook|cliff)\b/.test(lab) ? 'cairn'
       : /\b(camp|campfire|fire|hearth|bonfire|base)\b/.test(lab) ? 'fire'
@@ -5522,6 +5523,59 @@ async function main() {
         for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(mw); vv[i * 3] = v.x; vv[i * 3 + 1] = v.y; vv[i * 3 + 2] = v.z; }
         const ix = geo.index ? new Uint32Array(geo.index.array) : Uint32Array.from({ length: pa.count }, (_, i) => i);
         world.createCollider(RAPIER.ColliderDesc.trimesh(vv, ix)); }
+    } else if (kind === 'cauldron') {
+      // A WITCH'S CAULDRON (2026-12-18): "brews a potion in her cauldron" ended at a campfire, when it ended anywhere.
+      // A black iron pot on three legs over a fire in a ring of stones, the brew glowing in it and turning, bubbles
+      // rising and bursting, coloured steam climbing off it, a long spoon left in the pot, and beside it a stump with
+      // her bottles on it and bunches of herbs hung to dry from a forked stick
+      for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; add(rock(0.2 + r() * 0.07, i * 3.1), stoneM, Math.cos(a) * 0.95, 0.07, Math.sin(a) * 0.95); }
+      add(new THREE.CircleGeometry(0.8, 20).rotateX(-Math.PI / 2), MS({ color: 0x1a1512, roughness: 1 }), 0, 0.02, 0);
+      for (let i = 0; i < 5; i++) { const lg = add(new THREE.CylinderGeometry(0.05, 0.065, 0.8, 8), woodM, Math.cos(i / 5 * 6.28) * 0.22, 0.1, Math.sin(i / 5 * 6.28) * 0.22); lg.rotation.set(Math.PI / 2, 0, i / 5 * 6.28 + 0.4); }
+      const potM = MS({ color: 0x171615, metalness: 0.75, roughness: 0.5 });
+      const pot = new THREE.LatheGeometry([[0.0, 0.0], [0.3, 0.02], [0.5, 0.14], [0.6, 0.34], [0.6, 0.5], [0.52, 0.66], [0.47, 0.74], [0.53, 0.78], [0.55, 0.8], [0.5, 0.8], [0.44, 0.75], [0.48, 0.64], [0.55, 0.5], [0.55, 0.36], [0.46, 0.18], [0.0, 0.08]].map(q => new THREE.Vector2(q[0], q[1])), 28);
+      add(pot, potM, 0, 0.42, 0);
+      for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5, lg = add(new THREE.CylinderGeometry(0.045, 0.03, 0.5, 8), potM, Math.cos(a) * 0.38, 0.27, Math.sin(a) * 0.38); lg.rotation.set(Math.sin(a) * -0.25, 0, Math.cos(a) * 0.25); }
+      for (const sx of [-1, 1]) { const h = add(new THREE.TorusGeometry(0.11, 0.02, 6, 14), potM, sx * 0.6, 1.0, 0); h.rotation.y = Math.PI / 2; h.rotation.x = sx * 0.35; }
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; add(new THREE.SphereGeometry(0.022, 6, 5), potM, Math.cos(a) * 0.6, 0.86, Math.sin(a) * 0.6); }     // rivets under the rim
+      // the brew: its colour is the sentence's, else a witch's green
+      const _bw = String(SPEC.prompt || '').toLowerCase();
+      const bc = new THREE.Color(/\b(love|pink|rose)\b/.test(_bw) ? 0xff5aa8 : /\b(purple|violet|sleep\w*|dream\w*)\b/.test(_bw) ? 0xa05aff : /\b(blue|frost|ice|moon\w*)\b/.test(_bw) ? 0x4ab8ff : /\b(red|blood|fire|dragon)\b/.test(_bw) ? 0xff4a2a : /\b(gold\w*|sun\w*|honey|luck\w*)\b/.test(_bw) ? 0xffc83a : 0x5cff5a);
+      const brewT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#888'; x.fillRect(0, 0, 128, 128);
+        for (let k = 0; k < 26; k++) { const a = r() * 6.28, d = r() * 58, rr = 4 + r() * 16, g2 = x.createRadialGradient(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 0, 64 + Math.cos(a) * d, 64 + Math.sin(a) * d, rr);
+          g2.addColorStop(0, r() < 0.5 ? 'rgba(255,255,255,0.7)' : 'rgba(30,30,30,0.6)'); g2.addColorStop(1, 'rgba(128,128,128,0)'); x.fillStyle = g2; x.fillRect(0, 0, 128, 128); }
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+      const brewM = MS({ color: bc, map: brewT, emissive: bc, emissiveMap: brewT, emissiveIntensity: 1.7, roughness: 0.15 });
+      const brew = add(new THREE.CircleGeometry(0.49, 28).rotateX(-Math.PI / 2), brewM, 0, 1.12, 0); brew.castShadow = false;
+      const bubM = MS({ color: bc.clone().lerp(new THREE.Color(0xffffff), 0.35), emissive: bc, emissiveIntensity: 1.2, roughness: 0.1, transparent: true, opacity: 0.85 });
+      const bubs = []; for (let i = 0; i < 9; i++) { const b = add(new THREE.SphereGeometry(0.05, 10, 8), bubM, 0, 1.12, 0); b.castShadow = false; bubs.push({ b, t: r(), a: r() * 6.28, d: r() * 0.36, sz: 0.5 + r() * 0.9, rate: 0.5 + r() * 0.7 }); }
+      const BL = new THREE.PointLight(bc, 5, 9, 1.8); BL.position.set(0, 1.5, 0); G.add(BL);
+      const stm = []; for (let i = 0; i < 14; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeT, transparent: true, depthWrite: false, color: bc.clone().lerp(new THREE.Color(0xffffff), 0.45), opacity: 0 })); G.add(sp); stm.push({ sp, t: i / 14, a: r() * 6.28 }); }
+      // the spoon, standing in the pot
+      const spn = add(new THREE.CylinderGeometry(0.022, 0.026, 1.25, 8), woodM, 0.26, 1.5, 0.1); spn.rotation.set(0.1, 0, -0.42);
+      // a stump for a table, her bottles on it
+      add(new THREE.CylinderGeometry(0.34, 0.4, 0.55, 14), woodM, 1.55, 0.27, 0.5);
+      add(new THREE.CircleGeometry(0.34, 14).rotateX(-Math.PI / 2), MS({ color: 0xb89a6c, roughness: 0.8 }), 1.55, 0.551, 0.5);
+      [[0x4ad8a0, 0.1, 0.0, 0.26], [0xb04aff, -0.12, 0.12, 0.2], [0xffb03a, 0.02, -0.16, 0.16], [0x4a9aff, -0.16, -0.08, 0.22]].forEach(([c, ox, oz, hh], k) => {
+        const gm = MS({ color: c, emissive: c, emissiveIntensity: 0.5, roughness: 0.08, transparent: true, opacity: 0.82 });
+        add(k % 2 ? new THREE.SphereGeometry(hh * 0.36, 12, 10) : new THREE.CylinderGeometry(hh * 0.26, hh * 0.3, hh * 0.7, 10), gm, 1.55 + ox, 0.55 + hh * 0.36, 0.5 + oz);
+        add(new THREE.CylinderGeometry(hh * 0.1, hh * 0.12, hh * 0.3, 8), gm, 1.55 + ox, 0.55 + hh * 0.8, 0.5 + oz);
+        add(new THREE.CylinderGeometry(hh * 0.11, hh * 0.1, hh * 0.12, 8), MS({ color: 0x8a6a44, roughness: 0.9 }), 1.55 + ox, 0.55 + hh * 0.99, 0.5 + oz); });
+      // herbs drying on a forked stick
+      const stk = add(new THREE.CylinderGeometry(0.03, 0.045, 1.9, 8), woodM, -1.5, 0.95, 0.55); stk.rotation.z = 0.06;
+      const bar = add(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 6), woodM, -1.5, 1.78, 0.55); bar.rotation.z = Math.PI / 2;
+      for (let i = 0; i < 4; i++) { const hm = MS({ color: [0x5a7a3a, 0x7a8a4a, 0x8a6a9a, 0x6a8a5a][i], roughness: 0.9 }); const hb = add(new THREE.ConeGeometry(0.07 + r() * 0.03, 0.34, 7), hm, -1.86 + i * 0.24, 1.56, 0.55); hb.rotation.z = Math.PI + (r() - 0.5) * 0.2;
+        add(new THREE.CylinderGeometry(0.004, 0.004, 0.08, 4), woodM, -1.86 + i * 0.24, 1.75, 0.55); }
+      fireAt(0, 0.05, 0, 0.75, false);
+      ticks.push((t, dt) => {
+        brew.rotation.y = t * 0.5; brewM.emissiveIntensity = 1.5 + 0.4 * Math.sin(t * 2.3);
+        BL.intensity = 4.5 + 1.2 * Math.sin(t * 3.1) * Math.sin(t * 1.3);
+        for (const q of bubs) { q.t += dt * q.rate; if (q.t > 1) { q.t = 0; q.a = Math.random() * 6.28; q.d = Math.random() * 0.4; }
+          const k = q.t < 0.85 ? q.t / 0.85 : 1 + (q.t - 0.85) * 2.2, sc = q.sz * (q.t < 0.85 ? 0.2 + 0.8 * k : Math.max(0.01, 1.3 - (q.t - 0.85) * 8));
+          q.b.position.set(Math.cos(q.a) * q.d, 1.12 + 0.012 * sc, Math.sin(q.a) * q.d); q.b.scale.set(sc, sc * 0.7, sc); }
+        for (const q of stm) { q.t += dt / 6; if (q.t > 1) q.t -= 1; const h = q.t * 3.6;
+          q.sp.position.set(Math.cos(q.a + q.t * 3) * (0.15 + q.t * 0.5), 1.2 + h, Math.sin(q.a + q.t * 3) * (0.15 + q.t * 0.5)); q.sp.scale.setScalar(0.4 + q.t * 1.8);
+          q.sp.material.opacity = Math.min(1, q.t * 5) * (1 - q.t) * 0.5; }
+      });
     } else if (kind === 'fire') {
       for (let i = 0; i < 11; i++) { const a = i / 11 * 6.28; add(rock(0.22 + r() * 0.06, i * 3.1), stoneM, Math.cos(a) * 0.85, 0.08, Math.sin(a) * 0.85); }
       for (let i = 0; i < 5; i++) { const lg = add(new THREE.CylinderGeometry(0.07, 0.09, 1.1, 8), woodM, 0, 0.32, 0); lg.rotation.set(1.05, i / 5 * 6.28, 0); lg.position.set(Math.cos(i / 5 * 6.28) * 0.18, 0.3, Math.sin(i / 5 * 6.28) * 0.18); }
@@ -17442,6 +17496,11 @@ async function main() {
       const _nut = !_litter && !_chest && /\b(acorns?|nuts?|chestnuts?|hazelnuts?|conkers?|walnuts?|pine ?cones?|fir ?cones?)\b/.test(_lbl0) && !/\b(bolts?|wrench\w*|spanners?|lug|wing ?nuts?|dough ?nuts?|coco ?nuts?)\b/.test(_lbl0)
         && (!tpl || /\/acorn\.glb$/.test(String(step.asset || ''))) && !['swim', 'fly'].includes(SPEC.player.mode);
       if (_nut) s = makeNut(i, _lbl0);
+      // (2026-12-18) a fossil is dug, not picked off the air: "a paleontologist digs up four dinosaur bones" hung four
+      // glowing beads over the badlands. A find lies half out of its spoil inside a pegged string square, each a different bone
+      const _bone = !tpl && !_litter && !_chest && !_nut && /\b(bones?|fossils?|skeletons?|dinosaur (?:skulls?|eggs?|teeth|claws?)|tusks?|ribs?|femurs?|vertebrae?)\b/.test(_lbl0)
+        && !/\b(wish ?bones?|bone ?fish|bone china|chicken)\b/.test(_lbl0) && !['swim', 'fly'].includes(SPEC.player.mode) && !INTERIOR;
+      if (_bone) s = makeBone(i, _lbl0);
       // (2026-10-26) a page is a sheet of paper: "a lost page" was a generated lump a metre high, crumpled and glowing
       const _paper = !_chest && !_litter && /\b(pages?|letters?|notes?|maps?|scrolls?|manuscripts?|documents?|recipes?|sheets? of music|love letters?|diary|diaries|journal pages?)\b/.test(String(step.label || '').toLowerCase())
         && !(/\bnotes?\b/.test(String(step.label || '').toLowerCase()) && /\b(music\w*|melod\w*|songs?|tunes?|piano|guitar|violin|flute)\b/.test(String(SPEC.prompt || '').toLowerCase()));
@@ -17487,20 +17546,20 @@ async function main() {
       if (VIEW === 'side') cz = 0;        // side-scroller: pickups on the lane
       // grown things sit where they grow: a carrot half in the soil, a clover
       // in the grass, not a metre up in the air (2026-10-06)
-      const _grown = planted || onLawn || _bloom || _litter || _chest || _mush || _nut || _paper || !!_rslot || !!_tslot || _sonde;     // a flower stands in the grass, litter lies on it
+      const _grown = planted || onLawn || _bloom || _litter || _chest || _mush || _nut || _bone || _paper || !!_rslot || !!_tslot || _sonde;     // a flower stands in the grass, litter lies on it
       let baseY = (cy !== null ? cy : hAt(cx, cz)) + (_evidence || _grown || _frog ? 0.0 : 1.0 + rngC() * 0.6);
       if (_grown) {
         // a carrot the size of a carrot, not of the bed it grows in
         { const b0 = new THREE.Box3().setFromObject(s), sz = b0.getSize(new THREE.Vector3());
           const big = /pumpkin|squash|gourd|melon|cabbage/.test(String(step.label || '').toLowerCase());
-          const md = Math.max(sz.x, sz.y, sz.z); if (md > 0) s.scale.multiplyScalar((planted ? (big ? 0.55 : 0.3) : _rslot ? 0.26 : _bloom ? 0.72 : _chest ? 0.85 : _litter ? 0.24 : _mush ? 0.34 : _nut ? 0.24 : _paper ? 0.31 : _tslot ? 0.2 : _sonde ? 0.42 : 0.26) / md); }
+          const md = Math.max(sz.x, sz.y, sz.z); if (md > 0) s.scale.multiplyScalar((planted ? (big ? 0.55 : 0.3) : _rslot ? 0.26 : _bloom ? 0.72 : _chest ? 0.85 : _litter ? 0.24 : _mush ? 0.34 : _nut ? 0.24 : _bone ? 1.7 : _paper ? 0.31 : _tslot ? 0.2 : _sonde ? 0.42 : 0.26) / md); }
         const bb = new THREE.Box3().setFromObject(s), hh = bb.max.y - bb.min.y;
         const _sits = /pumpkin|squash|gourd|melon|cabbage/.test(String(step.label || '').toLowerCase());
         baseY += -bb.min.y - (planted ? hh * (_sits ? 0.04 : 0.3) : 0) + (onLawn ? 0.02 : 0);
       }
       s.position.set(cx, baseY, cz);
       if (_evidence || _grown) s.rotation.y = rngC() * Math.PI * 2;
-      if ((_nut || _mush || _paper || _litter) && !planted && cy === null) { (window.__grassShort = window.__grassShort || []).push([cx, cz, 1.5]);
+      if ((_nut || _bone || _mush || _paper || _litter) && !planted && cy === null) { (window.__grassShort = window.__grassShort || []).push([cx, cz, _bone ? 2.2 : 1.5]);
         if (window.__grassRemask) window.__grassRemask([cx - 2.5, cz - 2.5, cx + 2.5, cz + 2.5]); }
       const _subject = _photoP && tpl;
       if (_subject) {
@@ -17515,7 +17574,7 @@ async function main() {
                            detail: 'collect it' };
       if (_bloom) { const gl = makeGlow(0.6); gl.position.y = 0.66; s.add(gl); }       // the nectar glows in the flower's heart, not on the ground
       else if (_critter || _haunt || _subject || _frog) { /* a creature, or a piece of evidence, carries its own light */ }
-      else if (_nut) {
+      else if (_nut || _bone) {
         // (2026-12-17) a thing lying on the ground is lit by a pool of light on the ground: the upright glow was cut in half by the earth and read as a card
         const k = 1 / (s.scale.x || 1), pool = new THREE.Mesh(new THREE.PlaneGeometry(1.5 * k, 1.5 * k), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8 }));
         pool.rotation.x = -Math.PI / 2; pool.position.y = (hAt(cx, cz) + 0.035 - baseY) * k; pool.renderOrder = 2; s.add(pool);
@@ -24846,6 +24905,84 @@ async function main() {
     return g;
   }
   // a treasure chest: planked, iron-banded, a curved lid, a gold lock
+  // ── A FOSSIL IN ITS DIG (2026-12-18) ──────────────────────────────────────
+  // A find as a dig leaves it: a low heap of pale spoil, the bone lying half out of it (a thigh bone, a skull
+  // with its teeth, a run of ribs on their vertebrae, a great claw, by turns), a square of string on four
+  // pegs round it, a trowel and a brush left on the heap. Built in metres; the string square is 1.6 m.
+  function makeBone(i, lbl) {
+    const g = new THREE.Group(), r = mulberry32(i * 53 + 11);
+    const flat = ['lowpoly', 'pixel', 'papercraft'].includes(SPEC.style || '');
+    const M = (o) => { const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.75, flatShading: flat }, o)); m.userData.noAutoTex = true; return m; };
+    const add = (geo, mat, x, y, z, par) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; m.receiveShadow = true; (par || g).add(m); return m; };
+    // old bone: ivory gone ochre, cracked along its length, darker where the earth held it
+    const boneT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+      x.fillStyle = '#d8c7a0'; x.fillRect(0, 0, 128, 128);
+      for (let k = 0; k < 500; k++) { x.fillStyle = r() < 0.5 ? 'rgba(120,92,56,0.16)' : 'rgba(250,240,214,0.2)'; x.fillRect(r() * 128, r() * 128, 1 + r() * 3, 1 + r() * 9); }
+      x.strokeStyle = 'rgba(70,50,30,0.55)'; x.lineWidth = 0.8;
+      for (let k = 0; k < 14; k++) { let px = r() * 128, py = r() * 128; x.beginPath(); x.moveTo(px, py); for (let q = 0; q < 6; q++) { px += (r() - 0.5) * 10; py += 6 + r() * 10; x.lineTo(px, py); } x.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+    const boneM = M({ map: boneT, color: 0xf0e4c8, roughness: 0.62 }), darkM = M({ color: 0x2a2018, roughness: 0.9 });
+    // spoil is the place's own earth, turned and dried paler
+    const _gc = (SPEC.world && Array.isArray(SPEC.world.ground_color)) ? new THREE.Color().setRGB(SPEC.world.ground_color[0], SPEC.world.ground_color[1], SPEC.world.ground_color[2], THREE.SRGBColorSpace) : new THREE.Color(0x9a7c58);
+    const dirtM = M({ color: _gc.clone().lerp(new THREE.Color(0xd8c4a0), 0.45), roughness: 1 }), dirt2 = M({ color: _gc.clone().lerp(new THREE.Color(0xd8c4a0), 0.2), roughness: 1 });
+    // the spoil: a low lumpy heap, and loose clods round it
+    { const hg = new THREE.SphereGeometry(0.62, flat ? 8 : 28, flat ? 5 : 14); const pa = hg.attributes.position;
+      for (let k = 0; k < pa.count; k++) { const x = pa.getX(k), y = pa.getY(k), z = pa.getZ(k), n = 1 + 0.07 * Math.sin(x * 9 + i) * Math.cos(z * 7 + i * 2) + 0.03 * Math.sin(x * 23 + z * 19); const rho = Math.min(1, Math.hypot(x, z) / 0.62);
+        pa.setXYZ(k, x * n, y > 0 ? 0.15 * Math.pow(1 - rho * rho, 1.4) * n : -0.03, z * n * 0.86); }
+      hg.computeVertexNormals(); add(hg, dirtM, 0, 0.0, 0);
+      for (let k = 0; k < 16; k++) { const a = r() * 6.28, d = 0.35 + r() * 0.5, sz = 0.02 + r() * 0.05; const c = add(new THREE.IcosahedronGeometry(sz, 0), r() < 0.5 ? dirtM : dirt2, Math.cos(a) * d, 0.03 + sz * 0.4, Math.sin(a) * d * 0.86); c.rotation.set(r() * 3, r() * 3, r() * 3); } }
+    const find = new THREE.Group(); find.position.y = 0.1; g.add(find);
+    const knob = (x, y, z, rad, par) => { const m = add(new THREE.SphereGeometry(rad, flat ? 6 : 12, flat ? 4 : 8), boneM, x, y, z, par || find); return m; };
+    const kind = /skull/.test(lbl) ? 1 : /rib/.test(lbl) ? 2 : /claw|teeth|tooth|tusk/.test(lbl) ? 3 : /femur/.test(lbl) ? 0 : i % 4;
+    if (kind === 0) {
+      // a thigh bone: a shaft waisted in the middle, two condyles at one end, a ball and a trochanter at the other
+      const sg = new THREE.CylinderGeometry(0.05, 0.05, 0.9, flat ? 7 : 14, 10); const pa = sg.attributes.position;
+      for (let k = 0; k < pa.count; k++) { const y = pa.getY(k), w = 0.78 + 0.5 * Math.pow(Math.abs(y) / 0.45, 2.2); pa.setX(k, pa.getX(k) * w); pa.setZ(k, pa.getZ(k) * w * 0.9); }
+      sg.computeVertexNormals(); const sh = add(sg, boneM, 0, 0.06, 0, find); sh.rotation.z = Math.PI / 2; sh.rotation.y = 0.2; sh.rotation.x = 0.12;
+      const e = new THREE.Group(); e.rotation.y = 0.2; find.add(e);
+      knob(0.47, 0.07, 0.055, 0.075, e).scale.set(1, 0.9, 0.85); knob(0.47, 0.07, -0.055, 0.07, e).scale.set(1, 0.9, 0.85);
+      knob(-0.48, 0.1, 0.05, 0.08, e); knob(-0.44, 0.07, -0.07, 0.06, e).scale.set(1.2, 0.8, 0.9);
+    } else if (kind === 1) {
+      // a skull on its side: a long snout, the eye and the nostril dark, a row of teeth along the jaw
+      const sk = new THREE.Group(); sk.rotation.set(0.1, 0.5, 0.22); find.add(sk);
+      const cg = new THREE.SphereGeometry(0.17, flat ? 8 : 16, flat ? 6 : 12); cg.scale(1.15, 0.95, 0.8); add(cg, boneM, -0.14, 0.14, 0, sk);
+      const ng = new THREE.CylinderGeometry(0.06, 0.13, 0.46, flat ? 7 : 12); ng.rotateZ(-Math.PI / 2); ng.scale(1, 0.8, 0.72); add(ng, boneM, 0.2, 0.11, 0, sk);
+      const jg = new THREE.BoxGeometry(0.5, 0.045, 0.14); add(jg, boneM, 0.14, 0.0, 0, sk).rotation.z = -0.1;
+      for (const sz of [-1, 1]) { const ey = add(new THREE.SphereGeometry(0.052, 10, 8), darkM, -0.07, 0.17, sz * 0.115, sk); ey.scale.set(1.2, 1, 0.5);
+        add(new THREE.SphereGeometry(0.022, 8, 6), darkM, 0.36, 0.13, sz * 0.04, sk); }
+      for (let k = 0; k < 9; k++) for (const sz of [-1, 1]) { const t = add(new THREE.ConeGeometry(0.014, 0.05 + (k % 3) * 0.012, 5), boneM, 0.0 + k * 0.045, 0.045, sz * 0.058, sk); t.rotation.z = Math.PI; }
+    } else if (kind === 2) {
+      // a run of the back: vertebrae with their spines, and four ribs curving up out of the spoil
+      for (let k = 0; k < 6; k++) { const x = -0.34 + k * 0.135; const v = add(new THREE.CylinderGeometry(0.05, 0.05, 0.1, flat ? 6 : 10), boneM, x, 0.05, 0, find); v.rotation.z = Math.PI / 2;
+        add(new THREE.BoxGeometry(0.03, 0.13 - Math.abs(k - 2.5) * 0.012, 0.022), boneM, x, 0.14, 0, find).rotation.z = -0.25; }
+      for (let k = 0; k < 4; k++) for (const sz of [-1, 1]) { const rg = new THREE.TorusGeometry(0.24 - k * 0.012, 0.016, 6, 16, Math.PI * (0.62 - k * 0.03)); const rb = add(rg, boneM, -0.27 + k * 0.135, 0.05, 0, find);
+        rb.rotation.set(0, Math.PI / 2 + (r() - 0.5) * 0.12, 0); rb.scale.z = sz; if (sz < 0) rb.rotation.y += Math.PI; rb.position.z = sz * 0.02; }
+    } else {
+      // a great claw and two toe bones: a curved cone, its base knuckled
+      const pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push(new THREE.Vector3(Math.sin(t * 1.5) * 0.34 - 0.16, 0.06 + (1 - Math.cos(t * 1.5)) * 0.2, 0)); }
+      const cv = new THREE.CatmullRomCurve3(pts), tg = new THREE.TubeGeometry(cv, 20, 0.05, flat ? 6 : 10, false), pa = tg.attributes.position, c0 = new THREE.Vector3();
+      for (let k = 0; k < pa.count; k++) { const ring = Math.floor(k / ((flat ? 6 : 10) + 1)), t = ring / 20; cv.getPointAt(Math.min(1, t), c0); const w = 1.05 - t * 0.96;
+        pa.setXYZ(k, c0.x + (pa.getX(k) - c0.x) * w, c0.y + (pa.getY(k) - c0.y) * w, c0.z + (pa.getZ(k) - c0.z) * w * 0.7); }
+      tg.computeVertexNormals(); const cl = add(tg, boneM, 0.05, 0, 0.05, find); cl.rotation.y = 0.4;
+      knob(-0.13, 0.07, 0.0, 0.065).scale.set(1, 0.85, 0.8);
+      for (let k = 0; k < 2; k++) { const tb = add(new THREE.CapsuleGeometry(0.032, 0.13, 4, 8), boneM, -0.3 - k * 0.19, 0.05, -0.04 - k * 0.05, find); tb.rotation.set(0, 0.3, Math.PI / 2); }
+    }
+    find.rotation.y = r() * 6.28;
+    // the grid square: four pegs and a string round them, a tag on one peg
+    const pegM = M({ color: 0x9a7a4c, roughness: 0.9 }), strM = M({ color: 0xf2ead8, roughness: 0.8 }), H = 0.8;
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const pg = add(new THREE.CylinderGeometry(0.014, 0.008, 0.34, 6), pegM, sx * H, 0.13, sz * H); pg.rotation.set((r() - 0.5) * 0.2, 0, (r() - 0.5) * 0.2); }
+    for (let k = 0; k < 4; k++) { const st = add(new THREE.CylinderGeometry(0.004, 0.004, H * 2, 4), strM, k % 2 ? (k === 1 ? H : -H) : 0, 0.24, k % 2 ? 0 : (k === 0 ? -H : H)); st.rotation.z = Math.PI / 2; if (k % 2) st.rotation.y = Math.PI / 2; st.castShadow = false; }
+    add(new THREE.BoxGeometry(0.06, 0.04, 0.003), M({ color: [0xe8a020, 0xd83a2a, 0x2a7ad8, 0x3aa04a][i % 4], roughness: 0.6 }), -H + 0.02, 0.2, -H + 0.02);
+    // a trowel and a brush, left on the heap
+    { const tw = new THREE.Group(); tw.position.set(0.42, 0.075, 0.3); tw.rotation.set(0.1, r() * 6.28, 0.05); g.add(tw);
+      const bl = new THREE.Shape(); bl.moveTo(0, 0); bl.lineTo(0.035, 0.03); bl.lineTo(0.03, 0.12); bl.lineTo(-0.03, 0.12); bl.lineTo(-0.035, 0.03); bl.closePath();
+      const bg = new THREE.ExtrudeGeometry(bl, { depth: 0.003, bevelEnabled: false }); bg.rotateX(Math.PI / 2); add(bg, M({ color: 0xb8bcc0, roughness: 0.3, metalness: 0.8 }), 0, 0, 0, tw);
+      const hd = add(new THREE.CylinderGeometry(0.013, 0.015, 0.1, 8), M({ color: 0x7a4a26, roughness: 0.7 }), 0, 0.012, 0.17, tw); hd.rotation.x = Math.PI / 2;
+      const br = new THREE.Group(); br.position.set(-0.4, 0.07, 0.34); br.rotation.y = r() * 6.28; g.add(br);
+      const bh = add(new THREE.CylinderGeometry(0.012, 0.014, 0.16, 8), M({ color: 0x9a6a36, roughness: 0.7 }), 0, 0, 0, br); bh.rotation.z = Math.PI / 2;
+      add(new THREE.BoxGeometry(0.05, 0.022, 0.04), M({ color: 0x2a2420, roughness: 1 }), 0.1, 0, 0, br); }
+    return g;
+  }
   function makeChest(i) {
     const g = new THREE.Group();
     const TL = new THREE.TextureLoader(), pl = TL.load('textures/planks.jpg'); pl.colorSpace = THREE.SRGBColorSpace;
