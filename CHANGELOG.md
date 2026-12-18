@@ -12,6 +12,13 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A low poly beach is not a white room (2026-12-19)
+
+- **Sand you can see.** "A low poly pirate digs up three treasure chests on a tropical island" was white from the hero's feet to the horizon: pale sand with no texture to carry it burnt out under the sun, the sea ended in a wall of haze one world's width away, and grey snow-capped ranges ringed the tropics. In the flat looks (low poly, papercraft) a very light ground is taken down to a sand the shadows show on; an island's sea is seen to its horizon; and no mountain ring stands round an island. ![the island](.github/assets/games/v31/lowpoly-island.jpg)
+- **Palms in the tropics.** A tropical island, a lagoon, a pirate's or a castaway's beach grows palms: the planner's flora where the sentence named no tree, and in the drawn looks the kit's own palms in place of its round oaks.
+- Seen and left: the low poly island is a bare spit, its few palms far from the start; the low poly sky is pale to white at the horizon in every world; an anime shrine at sunset has ground crushed to black in the long shadows; "a knight rides a pegasus between floating islands" flies a horse with no knight on it and no wings (a rider is only seated on a mount that walks).
+- **Checked.** The island built, ran at 60 fps and played to a win by the probe; a claymation baker, an anime schoolgirl and the pegasus sentence built, ran at 60 fps and played to a win unchanged. Full gate: 100 of 100, no reruns. The benchmark was not rerun this round.
+
 ### Who rides, rides a horse (2026-12-19)
 
 - **The cowboy's horse is a horse.** "A cowboy rides a horse across the prairie and rounds up five cattle" put the cowboy in the saddle of a second cowboy, while the horse stood at the rail: the western rule recast whatever the hero was as the cowboy, and the hero was the mount. Who rides is in the saddle already, and the mount stays the mount. ![the cowboy rides](.github/assets/games/v31/cowboy-rides.jpg)

@@ -115,6 +115,7 @@ _T_BROAD = ["k_tree_default", "k_tree_detailed", "k_tree_blocks", "k_tree_oak"]
 _T_DARK = ["k_tree_default_dark", "k_tree_detailed_dark", "k_tree_blocks_dark"]
 _T_FALL = ["k_tree_default_fall", "k_tree_detailed_fall", "k_tree_blocks_fall"]
 _T_CONE = ["k_tree_cone", "k_tree_cone_dark", "k_tree_thin", "k_tree_tall"]
+_T_PALM = ["k_tree_palm", "k_tree_palmBend", "k_tree_palmDetailedShort", "k_tree_palmDetailedTall", "k_tree_palmShort"]
 _ROCK_L = ["k_rock_largeA", "k_rock_largeB", "k_rock_largeC", "k_rock_largeD",
            "k_rock_largeE", "k_rock_largeF"]
 _ROCK_S = ["k_rock_smallA", "k_rock_smallB", "k_rock_smallC", "k_rock_smallD"]
@@ -364,6 +365,14 @@ def game_scatter(setting: str | None, archetype: str | None = None,
         # (2026-11-04) a salt marsh is open: driftwood, no dead forest standing in it
         if re.search(r"\b(salt ?marsh\w*|tidal marsh\w*|saltings)\b", (setting or "").lower()):
             rec = [e for e in rec if e[0] is not _PH_DEAD and e[0] is not _PH_ROCK] or rec
+    # A TROPICAL ISLAND GROWS PALMS (2026-12-19): "a low poly pirate digs up three treasure chests on a tropical
+    # island" stood under round oaks. In the drawn looks an island of the tropics, a pirate's or a castaway's,
+    # or any beach with palms named, takes the kit's palms for its trees
+    if table is _ARCH_RECIPES and rec and re.search(
+            r"\b(tropical|tropics|caribbean|hawaii\w*|polynesia\w*|desert island|treasure island|coconuts?|lagoon|atoll|palms?|palm trees?|pirates?|castaways?)\b",
+            _sl + " " + (prompt or "").lower()) and re.search(r"\b(islands?|isle|beach\w*|shore|coast\w*|lagoon|atoll|tropical|caribbean|bay|cove)\b", _sl + " " + (prompt or "").lower()) \
+            and any((PROPS_DIR / f"{n}.glb").exists() for n in _T_PALM):
+        rec = [((_T_PALM, max(e[1], 22), e[2], 5.2) if e[0] is _T_BROAD else e) for e in rec]
     # the style's own furniture, on top of whatever the landform grows
     _sig = _STYLE_SIGNATURE.get((style or "").lower(), [])
     # (2026-12-18) a market's carts, fountains and banners are Europe's: "an anime samurai duels three ronin on a

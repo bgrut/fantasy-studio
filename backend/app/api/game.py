@@ -5221,6 +5221,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             r"dead tree|cactus|jungle)\b", req.prompt.lower())
         if _flm:
             spec.world.flora = _flm.group(1)
+        # (2026-12-19) a tropical island grows palms: "a pirate digs up three treasure chests on a tropical island" stood under oaks
+        elif not spec.world.flora and _flre.search(r"\b(tropical|tropics|caribbean|hawaii\w*|polynesia\w*|desert island|treasure island|coconuts?|lagoon|atoll)\b", req.prompt.lower()):
+            spec.world.flora = "palm"
         # EDITS MUST NOT BULLDOZE THE CITY (2026-08-06). Place detection reads
         # the PROMPT, and an edit's prompt is "add a storefront here" — there is
         # no city name in it, because the setting was decided two builds ago. So
@@ -5771,6 +5774,18 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         if base_spec is None and _fre.search(r"\b(salt ?marsh\w*|tidal marsh\w*|saltings)\b", (req.prompt or "").lower()):
             spec.world.grass = True
             spec.world.ground_color = [0.2, 0.21, 0.13]
+        # (2026-12-19) pale sand under a flat look burns out: with no texture to carry it, a low poly beach lit by the
+        # sun was white from the hero's feet to the horizon. In the flat looks a very light ground is taken down to
+        # a sand you can see the shadows on
+        try:
+            _gc = list(spec.world.ground_color or [])
+            if (spec.style or "") in ("lowpoly", "papercraft") and len(_gc) == 3 and spec.world.weather != "snow":
+                _lum = 0.2126 * _gc[0] + 0.7152 * _gc[1] + 0.0722 * _gc[2]
+                if _lum > 0.62:
+                    _kk = 0.56 / _lum
+                    spec.world.ground_color = [round(_gc[0] * _kk * 1.06, 3), round(_gc[1] * _kk, 3), round(_gc[2] * _kk * 0.86, 3)]
+        except Exception:
+            pass
         # A SWAMP IS STANDING WATER (2026-09-30). "A toxic swamp full of
         # crocodiles" was dry ground, so the crocodiles (and their stand-in)
         # had nowhere to be and were dropped. A wetland floods its low ground:

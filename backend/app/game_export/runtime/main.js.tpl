@@ -774,6 +774,9 @@ async function main() {
     // clear air carry the eye out to the land's far edge, with the haze
     // deepening on the way (aerial perspective); thick fog stays thick
     if (FLORA && FLORA.outer && fd <= 0.6) far = Math.max(far, FLORA.R * 0.95);
+    // (2026-12-19) a sea is seen to its horizon: in the looks that grow no far forest (low poly, papercraft) an island's
+    // sea ended in a wall of haze at one world's width, and the whole beach stood in a white room
+    if (!(FLORA && FLORA.outer) && fd <= 0.6 && SPEC.world.water_level != null && ['archipelago', 'coast', 'island', 'bay', 'fjord'].includes(String(SPEC.world.archetype || ''))) { near = Math.max(near, SPEC.world.size_m * 0.6); far = Math.max(far, SPEC.world.size_m * 4.5); }
     // (2026-10-21) FOG IS NOT HAZE: "in the fog" at 0.7 stood clear for thirty-five
     // metres and the judge found no fog at all. At 0.9 and over (the planner's fog,
     // foggy, thick mist) it closes in from a few metres and swallows the world by
@@ -1080,6 +1083,9 @@ async function main() {
     if (!(((SPEC.world || {}).level || {}).osm) && !(((SPEC.world || {}).level || {}).interior)
         && !SPEC.world.pano && !_caveLvl && !SANDSEA
         && !(((SPEC.world || {}).level || {}).giantroom)                       // (2026-10-22) a room has walls, not ranges
+        // (2026-12-19) an island's horizon is the sea: in the flat looks, with no far land grown to stand before them, a
+        // tropical beach was ringed by grey snow-capped ranges
+        && !(['lowpoly', 'papercraft', 'synthwave'].includes(SPEC.style) && SPEC.world.water_level != null && String(SPEC.world.archetype || '') === 'archipelago')
         && !(!SPEC.world.platforms && window.__skyWords)) {   // image worlds: the PANORAMA is the horizon; a cave has none, nor the open desert; islands in the sky have only sky
       const gsizeM = SPEC.world.size_m;
       const rngM = mulberry32(SPEC.seed + 777);
