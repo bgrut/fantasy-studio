@@ -14304,6 +14304,21 @@ async function main() {
       window.__blizzard = { drops: RAIN.count };
     } catch (e) { console.warn('[game] blizzard skipped', e); RAIN = null; }
   }
+  // THE SHIP THAT BROUGHT YOU (2026-12-18): "a viking rows a longship across a fjord and raids a monastery" walks its
+  // raid now, and the longship it came in lies where it was run ashore: bow on the shingle at the nearest water to
+  // where the raid starts, heeled a little, sail and shields and oars as the sea battles build her
+  if (!INTERIOR && SPEC.player.mode === 'walk' && WATER_Y !== null && /\b(longships?|drakkars?)\b/.test(String(SPEC.prompt || '').toLowerCase())
+      && !(SPEC.entities || []).some(e => /ship|boat|drakkar/i.test(e.name || ''))) {
+    try {
+      const s0 = (LVL && LVL.path && LVL.path[0]) || [0, 0]; let hit = null;
+      for (let rr = 5; rr <= 70 && !hit; rr += 1.5) for (let k = 0; k < 28 && !hit; k++) { const a = k / 28 * 6.283, x = s0[0] + Math.cos(a) * rr, z = s0[1] + Math.sin(a) * rr;
+        if (hAt(x, z) < WATER_Y - 0.4 && hAt(x + Math.cos(a) * 7, z + Math.sin(a) * 7) < WATER_Y - 0.5) hit = [x, z, a]; }
+      if (hit) { const ls = buildLongship({ seed: (SPEC.seed || 1) + 77, sail: [0x7a1e1e, 0xe9e2cf] }), a = hit[2];
+        ls.position.set(hit[0] + Math.cos(a) * 6.5, WATER_Y - 0.32, hit[1] + Math.sin(a) * 6.5);
+        ls.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)) + Math.PI; ls.rotation.z = 0.06;       // bow (local -Z) to the land
+        scene.add(ls); window.__beached = { at: [+ls.position.x.toFixed(1), +ls.position.z.toFixed(1)], from_start_m: +Math.hypot(ls.position.x - s0[0], ls.position.z - s0[1]).toFixed(1) }; }
+    } catch (e) { console.warn('[game] beached longship skipped', e); }
+  }
   // A SWARM TO LEAD (2026-12-18): "a beekeeper leads a swarm of bees back to the hive" walked alone. A swarm in the
   // sentence is a cloud of bees that hangs over the hero's shoulder and trails after them, each bee on its own
   // small orbit, the cloud stretching when you run and gathering when you stand; at the hive it goes in

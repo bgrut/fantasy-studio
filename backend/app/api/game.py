@@ -1503,7 +1503,17 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 # (2026-10-23) "a viking longship raids a foggy coast" stood a viking on a sand spit:
                 # a longship is a ship, and a raid by one is sailed
                 _longship = bool(_nre.search(r"\b(longships?|drakkars?|viking (?:ships?|boats?|fleet))\b", _np))
+                # (2026-12-18) A RAID ON A PLACE IS MADE ON FOOT: "a viking rows a longship across a fjord and raids a
+                # monastery for three golden chalices" was a sea battle with three enemy ships, and the monastery was
+                # never entered. Where what is raided, looted or sacked is a place on land, the ship only brought
+                # the raider there: the hero is the person, and what they came for is there to take
+                _land_raid = bool(_nre.search(r"\b(?:raids?|loots?|plunders?|sacks?|pillages?|storms?|robs?)\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,2}"
+                                              r"(?:monaster(?:y|ies)|abbeys?|priory|church(?:es)?|chapels?|villages?|towns?|forts?|fortress(?:es)?|castles?|keeps?|temples?|halls?|farms?|settlements?|strongholds?)\b", _np))
+                if _land_raid:
+                    job["_land_raid"] = True
+                    job.setdefault("notes", []).append("a raid on a place is made on foot: the ship brought the raider, the raider is the hero")
                 if (not _nre.search(_BOARD_SHIP_RE, _np)     # (2026-12-14) a boarding is fought on a deck, on foot (below)
+                        and not _land_raid
                         and (_nre.search(r"\b(sails?|sailing|naval|sea battle|ship battle|broadside|cannons?|sinks?|sinking|galleons?|frigates?|warships?|fleet|armada)\b", _np) or _longship)
                         and (_nre.search(r"\b(ships?|galleons?|frigates?|fleet|warships?|boats?|vessels?|navy|armada)\b", _np) or _longship)
                         and not _nre.search(r"\b(space|star|air|sky)\s?ships?\b", _np)
@@ -3332,7 +3342,8 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # walked the quay past moored gondolas. The runtime draws the boat as a gondola from the sentence
             _gond = bool(_fre.search(r"\bgondol(?:a|as|ier|iers)\b", _rww))
             if ((_ROW_RE.search(_rww) or _gond) and _fre.search(r"\b(bay|sea|ocean|lake|loch|river|harbou?r|across|island|isle|fjord|pond|cove|lagoon|strait|channel|waters?|canals?|venice|venetian)\b", _rww)
-                    and player_glb and pattern == "biped" and (spec.player.ride or "") == "" and getattr(spec, "genre", "adventure") != "factory"):
+                    and player_glb and pattern == "biped" and (spec.player.ride or "") == "" and getattr(spec, "genre", "adventure") != "factory"
+                    and not job.get("_land_raid")):            # (2026-12-18) a raider gets out of the boat: the raid is on foot
                 spec.player.ride = "rowboat"
                 spec.player.mode = "drive"
                 spec.player.car_params = None
@@ -4271,7 +4282,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # period, but the guide and the passers-by were still the modern man.
             # A generic person who is not a foe wears the period too: a civilian
             # of the setting the library has, picked by the seed.
-            elif ekind == "man" and ent.behavior in ("guide", "wander", "follow", "static", "flee") and not getattr(ent, "spectral", False):
+            elif ekind in ("man", "woman") and ent.behavior in ("guide", "wander", "follow", "static", "flee") and not getattr(ent, "spectral", False):
                 _era_s = ((req.prompt or "") + " " + str(getattr(spec.world, "name", "") or "") + " " + (spec.title or "")).lower()
                 for _epat, _efig in ((r"\b(japan\w*|samurai|ninjas?|shogun\w*|feudal|edo|ronin|daimyo|kyoto)\b", ("buddhist_monk", "samurai")),
                                      (r"\b(vikings?|norse|longships?|fjords?)\b", ("viking", "fisherman", "shepherd", "blacksmith")),

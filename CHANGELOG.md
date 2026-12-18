@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A raid is made on foot (2026-12-19)
+
+- **The raider is the hero, not the ship.** "A viking rows a longship across a fjord and raids a monastery for three golden chalices" was a sea battle against three enemy ships, and the monastery was never entered: a longship in the sentence made the hero a ship. Where what is raided, looted, sacked or stormed is a place on land (a monastery, an abbey, a village, a fort, a hall), the ship only brought the raider there. The viking walks, sword in hand; the mission is the monastery and then the three chalices inside it, with the monks to get past.
+- **And is not left rowing.** With the sea battle gone the same sentence put the viking in a rowing boat for the whole game, at the foot of a stair no boat climbs. A raider gets out of the boat.
+- **The ship that brought you.** The longship lies where it was run ashore: bow on the shingle at the nearest water to where the raid starts, heeled a little, striped sail, shields along the gunwale, oars out. ![the raid](.github/assets/games/v31/viking-raid.jpg)
+- **Whoever meets you belongs to the time, woman or man.** A guide in a viking, samurai, western or medieval sentence was dressed for it only if the planner had cast a man; a woman came in a bomber jacket. Both are cast from the setting's own people now.
+- Seen and left: the fisherman who meets the viking wears yellow oilskins; eight monks hunt one raider.
+- **Checked.** The raid played to a win by the probe, on foot, all three steps; the beached ship seen from the shore. Full gate: 100 of 100, no reruns. Full benchmark: 30 of 30 built, 86 of 87 named things, same twice 30 of 30, 25 of 25 missions closed, the same as before the guide change. Inside the run the drift game read 30 fps and the zoo 48; measured alone straight after, both read 60, so the published table is left as it was.
+
 ### A sandstorm that is there, a swarm to lead (2026-12-18, night)
 
 Two of the things left as seen from the last round.
