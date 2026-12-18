@@ -4353,6 +4353,22 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     f"the {ekind} is built by the runtime: a mantle, the great eyes and arms that curl"
                     + (", a giant" if _big else ""))
                 continue
+            # A CRAB IS A CRAB, A RAY A RAY (2026-12-19): "a diver photographs a jellyfish, a crab and a manta ray"
+            # had no crab at all (the library has none, and it was skipped) and a plain fish for the ray. The
+            # runtime builds both (proc/creatures.js). height_m is the shell's width, or the wingspan
+            _ck2 = _fre.search(r"\b(crabs?|lobsters?|manta rays?|mantas?|sting ?rays?|devil rays?|rays?)$", ekind.lower().strip().replace("_", " "))
+            if _ck2 and ent.behavior != "vehicle" and not (ensure_playable(ekind, verbose=False) or library.resolve(ekind)):
+                _crab = _ck2.group(1).startswith(("crab", "lobster"))
+                _big2 = bool(_fre.search(r"\b(giant|colossal|huge|enormous|monstrous|monster)\b", ekind.lower())
+                             or _fre.search(r"\b(giant|colossal|huge|enormous|monstrous|monster)\s+(?:[a-z]+\s+)?" + _fre.escape(_ck2.group(1)), (req.prompt or "").lower()))
+                _manta = "manta" in ekind.lower() or "devil" in ekind.lower()
+                ent.asset = "proc:crab" if _crab else "proc:ray"
+                ent.height_m = ((1.8 if _big2 else 0.3) if _crab else (5.5 if _big2 else 3.4 if _manta else 1.2))
+                ent.count = max(1, min(3 if _big2 else (10 if _crab else 5), int(ent.count or 1)))
+                kept.append(ent)
+                job.setdefault("notes", []).append(
+                    f"the {ekind} is built by the runtime: " + ("a shell, eight legs that step sideways, two claws" if _crab else "wings that beat from shoulder to tip, horns, a whip of a tail"))
+                continue
             # prefer the ANIMATED variant (real gait — no gliding); static fallback
             glb = ensure_playable(ekind, verbose=False) or library.resolve(ekind)
             # A CREATURE TAKES ITS KIN (2026-09-21). A crocodile the library
@@ -4723,6 +4739,15 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 job.setdefault("notes", []).append(
                     f"'{ob.label}' renders as glowing pickups. Name a specific "
                     f"thing ('fish', 'bones', 'apples') to generate a real mesh for it")
+                continue
+            # (2026-12-19) an animal to find or photograph that the runtime builds is built, not a glowing orb
+            _cpk = _fre.search(r"\b(crab|lobster|manta ray|manta|sting ?ray|devil ray|ray|squid|octopus)$", sing.lower().strip())
+            if _cpk and not library.resolve(sing) and not _factory_genre:
+                _w = _cpk.group(1)
+                _kind = "crab" if _w in ("crab", "lobster") else "squid" if _w == "squid" else "octopus" if _w == "octopus" else "ray"
+                ob.asset = "proc:" + _kind
+                ob.size_m = {"crab": 0.3, "squid": 0.35, "octopus": 0.3}.get(_kind, 3.4 if ("manta" in _w or "devil" in _w) else 1.2)
+                job.setdefault("notes", []).append(f"'{ob.label}' to find: built by the runtime, alive")
                 continue
             glb = library.resolve(sing)
             if not glb and not _factory_genre:        # (2026-12-14) the nearest thing on the shelf first

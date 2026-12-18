@@ -12,6 +12,17 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A colony of domes, a crab and a ray (2026-12-19)
+
+- **A colony is more than one dome.** "An astronaut repairs four domes on a mars colony before the dust storm" stood one glasshouse on bare sand, with four plates to mend scattered on the open ground. Where the sentence has a colony or counts more than one dome to mend, habitat domes stand round the glasshouse: white panelled shells on a curb with a ring of lit ports, an airlock facing home, a mast with a beacon and a dish, tanks on a skid, and a ribbed crawl tube back to the glasshouse. One for every dome counted past the first (up to four), two where the sentence only says colony. ![the colony](.github/assets/games/v31/mars-colony.jpg)
+- **A dome is mended at the dome.** The plates to repair are on the domes: one on the glasshouse by its airlock, one on each habitat's wall.
+- **A crab is a crab.** The library has no crab, so "crabs scuttle" were skipped and the beach was empty of them. The runtime builds one: a low toothed shell, eyes on stalks, eight legs in two fans that step in turn, two claws with a finger that opens, and it travels sideways. ![a crab](.github/assets/games/v31/crab.jpg)
+- **A ray is a ray.** A manta ray was played by a plain fish. It is built now: one skin over a diamond plan, re-laid each frame so the wings beat from shoulder to tip, faster when it hurries; dark above, white below with gill slits and its own spots; horns, eyes, a whip of a tail. A manta is 3.4 m across, a stingray 1.2. ![a manta ray](.github/assets/games/v31/manta-ray.jpg)
+- **An animal to photograph is the animal.** "A diver photographs a jellyfish, a crab and a manta ray" asked for a crab and a ray and got glowing orbs for both. What is found or photographed is the built animal, alive.
+- **Giant means the thing it is said of.** "Three manta rays ... and a giant crab" made the rays giant too.
+- Seen and left: the beachcomber of "collects five shells while crabs scuttle ... in the shallows" is cast as a street racer and the beach is under water; the crab's legs are long for its shell; the ray's pale shoulder marks are faint from most angles.
+- **Checked.** The colony, the diver's three photographs, the three rays with the giant crab, and the giant squid sentence from the round before all built, ran at 60 fps and played to a win by the probe. Full gate: 100 of 100, no reruns. The benchmark was not rerun this round.
+
 ### A park in the city is a park (2026-12-19)
 
 - **The city's park is lawn, not an avenue.** "A zookeeper finds an escaped penguin, a monkey and a tiger in a snowy city park" stood on asphalt between glass towers: the word "city" laid a street grid, and the park the runtime knows how to build (gravel walks, a fountain, benches, lamps, a pond, a playground) was never reached. A park named as the city's (a city park, Central Park, a town park, a park in the city) is now that park, with trees and bushes for its dressing instead of apartment blocks.

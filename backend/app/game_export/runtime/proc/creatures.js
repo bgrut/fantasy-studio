@@ -12,6 +12,8 @@ export function creatureKind(name) {
   const n = String(name || '').toLowerCase().replace(/_/g, ' ').trim();
   if (/\b(squids?|krakens?|cuttlefish|calamari)$/.test(n)) return 'squid';
   if (/\b(octopus|octopuses|octopi|octopods?)$/.test(n)) return 'octopus';
+  if (/\b(crabs?|lobsters?)$/.test(n)) return 'crab';
+  if (/\b(mantas?|rays?|stingrays?)$/.test(n)) return 'ray';
   return null;
 }
 
@@ -55,7 +57,134 @@ function armMesh(rings, mat) {
   const m = new THREE.Mesh(g, mat); m.castShadow = true; m.frustumCulled = false; return m;
 }
 
+// A CRAB AND A RAY (2026-12-19). "a diver photographs a jellyfish, a crab and a manta ray" had no crab (the
+// library has none, so it was skipped) and a plain fish for the ray. Both are built here.
+//   crab: size is the shell's width. It stands on y = 0 and travels along +Z, which for a crab is sideways:
+//         eight legs in two fans that step in turn, two claws carried in front, eyes on stalks.
+//   ray:  size is the wingspan. One skin over a diamond plan, re-laid each frame so the wings beat from the
+//         shoulder to the tip; dark above with pale shoulder marks, white below; horns, eyes, a whip of a tail.
+function speedOf(g) { const lp = new THREE.Vector3(), np = new THREE.Vector3(); let lt = 0, has = false, sp = 0;
+  return () => { const now = performance.now() / 1000; if (now <= lt) return [now, sp, false]; g.getWorldPosition(np);
+    if (has) { const dt = Math.min(0.1, now - lt), v = np.distanceTo(lp) / Math.max(dt, 1e-3); sp += ((v > 40 ? 0 : v) - sp) * Math.min(1, dt * 4); }
+    lp.copy(np); lt = now; has = true; return [now, sp, true]; }; }
+
+function buildCrab(o) {
+  const W = Math.max(0.08, o.size || 0.22), seed = (o.seed | 0) || 7, g = new THREE.Group(); g.userData.procCreature = 'crab';
+  const c = new THREE.Group(); c.rotation.y = -Math.PI / 2; g.add(c);            // the crab faces its own +Z; the group travels sideways to that
+  const pals = [['#c2401f', '#7a1c0c', '#f0a070', '#f2dcc8'], ['#a8562a', '#5a2a10', '#e0b080', '#efe0c8'], ['#b83a3a', '#6a1416', '#f0a0a0', '#f4dcd4']], pal = pals[seed % 3];
+  const skin = skinTexture(seed, pal[0], pal[1], pal[2]);
+  const M = (extra) => { const m = new THREE.MeshPhysicalMaterial(Object.assign({ map: skin, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.25 }, extra || {})); m.userData.noAutoTex = true; return m; };
+  const shell = M(), pale = M({ map: null, color: new THREE.Color(pal[3]), roughness: 0.5 }), tipM = M({ map: null, color: 0x2a1410, roughness: 0.3 });
+  const add = (geo, mat, par) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.frustumCulled = false; (par || c).add(m); return m; };
+  const H = 0.3 * W;                                                              // the height the shell rides at
+  const body = new THREE.Group(); body.position.y = H; c.add(body);
+  // the carapace: wide, low, widest ahead of the middle, with a toothed front edge; the pale apron under it
+  const cg = new THREE.SphereGeometry(0.5 * W, 32, 18), cp = cg.attributes.position;
+  for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i), f = z / (0.5 * W);
+    const wide = 1 + 0.12 * f - 0.18 * f * f, teeth = z > 0 ? 1 + 0.03 * Math.cos(x / W * 34) * Math.max(0, 1 - Math.abs(y) / (0.12 * W)) : 1;
+    cp.setXYZ(i, x * wide * teeth, y * (y > 0 ? 0.42 : 0.26), z * 0.7 * teeth); }
+  cg.computeVertexNormals(); add(cg, shell, body);
+  const ap = add(new THREE.SphereGeometry(0.44 * W, 24, 12), pale, body); ap.scale.set(1, 0.16, 0.62); ap.position.y = -0.07 * W;
+  // eyes on stalks, close together at the front
+  const eyes = [];
+  for (const sx of [-1, 1]) { const st = new THREE.Group(); st.position.set(sx * 0.1 * W, 0.1 * W, 0.3 * W); body.add(st);
+    add(new THREE.CylinderGeometry(0.012 * W, 0.016 * W, 0.12 * W, 8), shell, st).position.y = 0.06 * W;
+    add(new THREE.SphereGeometry(0.03 * W, 12, 10), tipM, st).position.y = 0.13 * W; st.rotation.z = -sx * 0.2; st.rotation.x = 0.25; eyes.push(st); }
+  // the mouth parts, a pale plate
+  add(new THREE.BoxGeometry(0.16 * W, 0.06 * W, 0.03 * W), pale, body).position.set(0, -0.02 * W, 0.33 * W);
+  // eight legs: hip (fan angle), thigh out and up, shin down to the ground with a dark point
+  const legs = [], seg = (r0, r1, len, mat) => { const q = new THREE.CylinderGeometry(r1, r0, len, 8); q.translate(0, len / 2, 0); return new THREE.Mesh(q, mat); };
+  for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) {
+    const fan = (k - 1.5) * 0.46, hip = new THREE.Group(); hip.position.set(sx * (0.43 - Math.abs(k - 1.5) * 0.05) * W, -0.02 * W, (0.17 - k * 0.13) * W); hip.rotation.y = sx * fan; body.add(hip);
+    const sw = new THREE.Group(); hip.add(sw);                                    // swings fore and aft and lifts
+    const tl = (0.42 - Math.abs(k - 1.5) * 0.04) * W, th = seg(0.035 * W, 0.026 * W, tl, shell); th.castShadow = true; th.rotation.z = -sx * 1.2; sw.add(th);
+    const knee = new THREE.Group(); knee.position.set(sx * Math.sin(1.2) * tl, Math.cos(1.2) * tl, 0); sw.add(knee);
+    const sl = H + Math.cos(1.2) * tl - 0.02 * W, shLen = sl / Math.cos(0.42), sh = seg(0.026 * W, 0.008 * W, shLen, shell); sh.castShadow = true; sh.rotation.z = -sx * (Math.PI - 0.42); knee.add(sh);
+    const tp = seg(0.012 * W, 0.002 * W, shLen * 0.3, tipM); tp.position.y = shLen * 0.72; sh.add(tp);
+    legs.push({ sw, knee, sx, k, ph: (k % 2 ? Math.PI : 0) + (sx > 0 ? 0 : Math.PI) }); }
+  // the claws: an arm in two parts, the hand, a fixed finger and one that opens
+  const claws = [];
+  for (const sx of [-1, 1]) { const big = sx > 0 ? 1.2 : 0.95, sh0 = new THREE.Group(); sh0.position.set(sx * 0.3 * W, -0.01 * W, 0.26 * W); body.add(sh0);
+    const up = seg(0.04 * W, 0.045 * W, 0.2 * W, shell); up.rotation.set(Math.PI / 2 - 0.5, 0, -sx * 0.9); up.castShadow = true; sh0.add(up);
+    const el = new THREE.Group(); el.position.y = 0.2 * W; up.add(el); el.rotation.z = sx * 1.5;
+    const hand = add(new THREE.SphereGeometry(0.075 * W * big, 16, 12), shell, el); hand.scale.set(0.8, 1.5, 0.62); hand.position.y = 0.1 * W * big;
+    const f1 = seg(0.035 * W * big, 0.006 * W, 0.15 * W * big, tipM); f1.position.set(-sx * 0.02 * W, 0.17 * W * big, 0); f1.rotation.z = -sx * 0.12; f1.castShadow = true; el.add(f1);
+    const fp = new THREE.Group(); fp.position.set(sx * 0.03 * W, 0.16 * W * big, 0); el.add(fp);
+    const f2 = seg(0.03 * W * big, 0.005 * W, 0.14 * W * big, tipM); f2.castShadow = true; fp.add(f2);
+    claws.push({ sh0, fp, sx }); }
+  const spd = speedOf(g), ph0 = (seed % 13) * 0.5; let gait = 0;
+  cg.boundingSphere = new THREE.Sphere(new THREE.Vector3(), W * 1.2);
+  body.children[0].onBeforeRender = () => { const [now, sp, fresh] = spd(); if (!fresh) return;
+    const t = now + ph0, mv = Math.min(1, sp / (2.2 * W + 0.15)); gait += (0.016) * (2 + sp / Math.max(0.05, W) * 2.2) * (mv > 0.03 ? 1 : 0.12);
+    for (const L of legs) { const s = Math.sin(gait + L.ph), cz = Math.cos(gait + L.ph), a = 0.06 + 0.3 * mv;
+      L.sw.rotation.z = L.sx * a * s * 0.6;                                        // reach out and draw in: the sideways stride
+      L.sw.rotation.x = a * 0.25 * s; L.knee.rotation.z = -L.sx * Math.max(0, cz) * a * 0.9; }
+    body.position.y = H * (1 + 0.04 * Math.sin(gait * 2) * mv + 0.015 * Math.sin(t * 1.3));
+    body.rotation.z = 0.03 * Math.sin(gait) * mv;
+    for (const C of claws) { C.sh0.rotation.x = -0.12 - 0.1 * Math.sin(t * 0.9 + C.sx) - 0.25 * (1 - mv) * Math.max(0, Math.sin(t * 0.37 + C.sx * 2));
+      C.fp.rotation.z = C.sx * (0.18 + 0.3 * Math.max(0, Math.sin(t * 1.7 + C.sx * 1.3))); }
+    for (const e of eyes) e.rotation.x = 0.25 + 0.12 * Math.sin(t * 0.8 + e.position.x * 40); };
+  g.userData.size = { h: 0.62 * W, len: 1.5 * W, w: 0.9 * W };
+  return g;
+}
+
+function buildRay(o) {
+  const S = Math.max(0.3, o.size || 1.6), seed = (o.seed | 0) || 7, g = new THREE.Group(); g.userData.procCreature = 'ray';
+  const hs = S / 2, Lb = 0.5 * S, NU = 40, NV = 14;
+  const tex = (top) => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const x = cv.getContext('2d');
+    let s = seed * 9301 + (top ? 49297 : 1234); const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    if (top) { x.fillStyle = '#15191f'; x.fillRect(0, 0, 512, 256);
+      for (let k = 0; k < 900; k++) { x.fillStyle = rnd() < 0.5 ? 'rgba(60,70,84,0.35)' : 'rgba(0,0,0,0.3)'; x.beginPath(); x.arc(rnd() * 512, rnd() * 256, 0.6 + rnd() * 2.4, 0, 6.3); x.fill(); }
+      for (const sx of [-1, 1]) { const gx = 256 + sx * 86, gr = x.createRadialGradient(gx, 70, 4, gx, 86, 74); gr.addColorStop(0, 'rgba(228,232,236,0.95)'); gr.addColorStop(0.55, 'rgba(190,198,206,0.55)'); gr.addColorStop(1, 'rgba(190,198,206,0)');
+        x.fillStyle = gr; x.beginPath(); x.ellipse(gx, 78, 62, 30, sx * 0.5, 0, 6.3); x.fill(); }                    // the pale shoulder marks
+      const tg = x.createLinearGradient(0, 0, 512, 0); tg.addColorStop(0, 'rgba(120,130,140,0.5)'); tg.addColorStop(0.08, 'rgba(0,0,0,0)'); tg.addColorStop(0.92, 'rgba(0,0,0,0)'); tg.addColorStop(1, 'rgba(120,130,140,0.5)'); x.fillStyle = tg; x.fillRect(0, 0, 512, 256); }
+    else { x.fillStyle = '#eef0ee'; x.fillRect(0, 0, 512, 256);
+      for (let k = 0; k < 26; k++) { x.fillStyle = 'rgba(40,46,54,' + (0.35 + rnd() * 0.4) + ')'; x.beginPath(); x.ellipse(256 + (rnd() - 0.5) * 150, 120 + rnd() * 110, 3 + rnd() * 9, 2 + rnd() * 6, rnd() * 3, 0, 6.3); x.fill(); }
+      x.strokeStyle = 'rgba(40,46,54,0.75)'; x.lineWidth = 2.2;
+      for (const sx of [-1, 1]) for (let k = 0; k < 5; k++) { x.beginPath(); x.moveTo(256 + sx * (22 + k * 3), 62 + k * 15); x.quadraticCurveTo(256 + sx * (40 + k * 3), 66 + k * 15, 256 + sx * (56 + k * 2), 58 + k * 15); x.stroke(); }   // the gill slits
+      const tg = x.createLinearGradient(0, 0, 512, 0); tg.addColorStop(0, 'rgba(50,56,64,0.7)'); tg.addColorStop(0.12, 'rgba(0,0,0,0)'); tg.addColorStop(0.88, 'rgba(0,0,0,0)'); tg.addColorStop(1, 'rgba(50,56,64,0.7)'); x.fillStyle = tg; x.fillRect(0, 0, 512, 256); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const MP = (extra) => { const m = new THREE.MeshPhysicalMaterial(Object.assign({ roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.35, side: THREE.DoubleSide }, extra)); m.userData.noAutoTex = true; return m; };
+  const topM = MP({ map: tex(true) }), botM = MP({ map: tex(false) }), darkM = MP({ color: 0x15191f });
+  const sheet = (mat) => { const n = (NU + 1) * (NV + 1), geo = new THREE.BufferGeometry(), uv = new Float32Array(n * 2), idx = [];
+    for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const k = i * (NV + 1) + j; uv[k * 2] = i / NU; uv[k * 2 + 1] = 1 - j / NV; }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b2 = a + NV + 1; idx.push(a, a + 1, b2, b2, a + 1, b2 + 1); }
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.frustumCulled = false; g.add(m); return m; };
+  const top = sheet(topM), bot = sheet(botM);
+  const lay = (t, amp, rate) => { const P1 = top.geometry.attributes.position.array, P2 = bot.geometry.attributes.position.array;
+    for (let i = 0; i <= NU; i++) { const u = i / NU * 2 - 1, a = Math.abs(u);
+      const le = Lb * (0.5 - 0.62 * Math.pow(a, 1.35) + (a < 0.16 ? 0.05 * (1 - a / 0.16) : 0)), te = Lb * (-0.5 + 0.38 * a + 0.1 * a * (1 - a));
+      const fl = hs * amp * Math.pow(a, 1.5) * Math.sin(t * rate - a * 1.9), lag = hs * amp * 0.35 * Math.pow(a, 1.5) * Math.cos(t * rate - a * 1.9);
+      const x = u * hs * Math.cos(amp * 0.5 * a * Math.sin(t * rate - a * 1.9));                                  // the span draws in a little as the wing lifts
+      for (let j = 0; j <= NV; j++) { const v = j / NV, z = le + (te - le) * v, th = 0.085 * S * Math.pow(1 - a, 1.25) * Math.pow(Math.sin(Math.PI * Math.pow(v, 0.8)), 0.75) + 0.0015 * S;
+        const y = fl + lag * (v - 0.4), k = (i * (NV + 1) + j) * 3;
+        P1[k] = x; P1[k + 1] = y + th; P1[k + 2] = z; P2[k] = x; P2[k + 1] = y - th * 0.55; P2[k + 2] = z; } }
+    for (const m of [top, bot]) { m.geometry.attributes.position.needsUpdate = true; m.geometry.computeVertexNormals(); } };
+  lay(0, 0.3, 2); top.geometry.boundingSphere = bot.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), S);
+  { const na = bot.geometry.index.array; for (let i = 0; i < na.length; i += 3) { const q = na[i + 1]; na[i + 1] = na[i + 2]; na[i + 2] = q; } }   // the belly faces down
+  // the horns that funnel water to the mouth, the eyes at their roots, and the tail
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.frustumCulled = false; g.add(m); return m; };
+  const horns = [];
+  for (const sx of [-1, 1]) { const hg = new THREE.CylinderGeometry(0.004 * S, 0.028 * S, 0.13 * S, 10, 6); hg.translate(0, 0.065 * S, 0);
+    const hp = hg.attributes.position; for (let i = 0; i < hp.count; i++) { const y = hp.getY(i) / (0.13 * S); hp.setX(i, hp.getX(i) * (1 - 0.45 * y) - sx * 0.03 * S * y * y); hp.setZ(i, hp.getZ(i) * 0.45); } hg.computeVertexNormals();
+    const h = add(hg, darkM, sx * 0.075 * S, 0.005 * S, Lb * 0.5); h.rotation.x = Math.PI / 2 - 0.1; horns.push(h);
+    const e = add(new THREE.SphereGeometry(0.014 * S, 12, 10), MP({ color: 0x050506, roughness: 0.08, clearcoat: 1 }), sx * 0.115 * S, 0.022 * S, Lb * 0.43); e.castShadow = false; }
+  const tg2 = new THREE.CylinderGeometry(0.008 * S, 0.001 * S, 0.44 * S, 8, 12); tg2.translate(0, 0.22 * S, 0); tg2.rotateX(-Math.PI / 2);
+  const tail = add(tg2, darkM, 0, 0.01 * S, -Lb * 0.46), tp0 = tail.geometry.attributes.position.array.slice();
+  const spd = speedOf(g), ph0 = (seed % 11) * 0.6;
+  top.onBeforeRender = () => { const [now, sp, fresh] = spd(); if (!fresh) return; const t = now + ph0, fast = Math.min(1, sp / (1.2 + S));
+    lay(t, 0.26 + 0.2 * fast, 1.5 + 1.6 * fast);
+    const tp = tail.geometry.attributes.position; for (let i = 0; i < tp.count; i++) { const z = tp0[i * 3 + 2], s = -z / (0.44 * S); tp.setX(i, tp0[i * 3] + 0.05 * S * s * s * Math.sin(t * 1.8 - s * 3)); tp.setY(i, tp0[i * 3 + 1] + 0.03 * S * s * s * Math.sin(t * 1.5 - s * 2.2)); }
+    tp.needsUpdate = true;
+    for (const h of horns) h.rotation.z = 0.12 * Math.sin(t * 0.9 + h.position.x * 20); };
+  g.userData.size = { h: 0.3 * S, len: 1.1 * S, w: S };
+  return g;
+}
+
 export function buildCreature(kind, opts) {
+  if (kind === 'crab') return buildCrab(opts || {});
+  if (kind === 'ray') return buildRay(opts || {});
   const o = opts || {}, squid = kind !== 'octopus', L = Math.max(0.15, o.size || (squid ? 0.5 : 0.4)), seed = (o.seed | 0) || 7;
   const g = new THREE.Group(); g.userData.procCreature = kind;
   const pal = squid ? ['#8e2418', '#4a0d0a', '#e08a6a', '#f2c6b4'] : ['#a4502a', '#56200f', '#e2a36c', '#f0d2bc'];

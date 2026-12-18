@@ -73,7 +73,7 @@ def verify_dist(dist: str | Path) -> dict:
                 # sculpted code module: verify the shipped JS, not a mesh file
                 # (2026-12-15) the vehicles built in code share one module
                 _pvm = "vehicles" if str(r)[5:] in ("bicycle", "bus", "tank", "helicopter", "rocket", "ufo", "submarine", "tractor") else str(r)[5:]
-                _pvm = "creatures" if _pvm in ("squid", "octopus") else _pvm   # (2026-12-18)
+                _pvm = "creatures" if _pvm in ("squid", "octopus", "crab", "ray") else _pvm   # (2026-12-18)
                 check(f"asset {r}", (dist / "proc" / (_pvm + ".js")).exists())
             else:
                 check(f"asset {Path(r).name}", (dist / r.lstrip("./")).exists())

@@ -3046,7 +3046,23 @@ async function main() {
     for (let k = 0; k < 10; k++) { const a = doorA + Math.PI / 10 + k * Math.PI / 5; if (Math.abs(Math.atan2(Math.sin(a - doorA), Math.cos(a - doorA))) < 0.35) continue;
       beds.push([C[0] + Math.cos(a) * 9.4, C[1] + Math.sin(a) * 9.4, a]); }
     const racks = [0, 1, 2, 3].map(k => { const a = doorA + Math.PI / 4 + k * Math.PI / 2; return [C[0] + Math.cos(a) * 3.4, C[1] + Math.sin(a) * 3.4, a]; });
-    const inside = (x, z, m) => Math.hypot(x - C[0], z - C[1]) < R + (m || 0);
+    // A COLONY IS MORE THAN ONE DOME (2026-12-19). "an astronaut repairs four domes on a mars colony" stood one
+    // glasshouse on bare sand. Where the sentence has a colony, a base or more than one dome to mend, habitat
+    // domes stand round the glasshouse, each on its own levelled pad, joined to it by a crawl tube: one for
+    // every dome the sentence counts past the first, two where it only says colony.
+    const pods = [];
+    { const rp = (SPEC.objectives || []).find(o => o.kind === 'repair' && /\b(domes?|habitats?|habs?|modules?|pods?)\b/.test(String(o.label || '').toLowerCase()));
+      const nP = rp && rp.count > 1 ? Math.min(4, rp.count - 1) : (/\b(colony|colonies|outpost|settlement|moon ?base|mars ?base|habitats?)\b/.test(w) ? 2 : 0);
+      const AS = [1.2, -1.2, 2.3, -2.3];
+      for (let k = 0; k < nP; k++) { const a = doorA + AS[k], r = 6.5, d = R + r + 13; pods.push([C[0] + Math.cos(a) * d, C[1] + Math.sin(a) * d, r, a]); }
+      if (pods.length && Array.isArray(LVL.heights) && LVL.grid_n) { const n = LVL.grid_n, gs = LVL.size_m || SPEC.world.size_m;
+        for (const q of pods) { let s = 0, c = 0;
+          for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (j / (n - 1) - 0.5) * gs, z = (i / (n - 1) - 0.5) * gs; if (Math.hypot(x - q[0], z - q[1]) < q[2] + 2) { s += LVL.heights[i * n + j]; c++; } }
+          const m = c ? s / c : 0;
+          for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (j / (n - 1) - 0.5) * gs, z = (i / (n - 1) - 0.5) * gs;
+            const t = Math.min(1, Math.max(0, (Math.hypot(x - q[0], z - q[1]) - q[2] - 2) / 9)), e = t * t * (3 - 2 * t);
+            LVL.heights[i * n + j] = m + (LVL.heights[i * n + j] - m) * e; } } } }
+    const inside = (x, z, m) => Math.hypot(x - C[0], z - C[1]) < R + (m || 0) || pods.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + (m || 0));
     const solid = (x, z, m) => beds.some(b => { const dx = x - b[0], dz = z - b[1], c = Math.cos(b[2]), s2 = Math.sin(b[2]);
         return Math.abs(dx * c + dz * s2) < 2.0 + (m || 0) && Math.abs(-dx * s2 + dz * c) < 0.8 + (m || 0); })
       || racks.some(q => Math.hypot(x - q[0], z - q[1]) < 1.3 + (m || 0));
@@ -3054,7 +3070,7 @@ async function main() {
     LVL.collect_points = (LVL.collect_points || []).map(p => (inside(p[0], p[1], 2) && solid(p[0], p[1], 0.6)) ? [p[0] + Math.cos(doorA) * 2.5, p[1] + Math.sin(doorA) * 2.5] : p);
     LVL.landmarks = (LVL.landmarks || []).filter(q => !inside(q[0], q[1], 12));
     LVL.pois = (LVL.pois || []).filter(q => !inside(q.x, q.z, 14));
-    return { C, R, doorA, atGoal, beds, racks, inside, solid, ang };
+    return { C, R, doorA, atGoal, beds, racks, inside, solid, ang, pods };
   })();
 
   // ── A CENOTE (2026-10-25) ─────────────────────────────────────────────────
@@ -10367,6 +10383,7 @@ async function main() {
       if (JOUST) for (let a = -JOUST.L2 - 30; a <= JOUST.L2 + 60; a += 8) for (let c = -JOUST.W2 - 18; c <= JOUST.W2 + 18; c += 8) { const [x, z] = JOUST.world(a, c); keepClear.push([x, z, 8]); }   // no wood on the field, the stands or before the castle
       if (ARENA) { const ea = ARENA.A + ARENA.RO + 6, eb = ARENA.B + ARENA.RO + 6;
         for (let a = -ea; a <= ea; a += 8) for (let c = -eb; c <= eb; c += 8) { const [x, z] = ARENA.world(a, c); if (ARENA.inFoot(x, z, 6)) keepClear.push([x, z, 8]); } }   // no wood through the stands
+      if (DOME) for (const q of DOME.pods) keepClear.push([q[0], q[1], q[2] + 4]);
       if (DOME) keepClear.push([DOME.C[0], DOME.C[1], DOME.R + 6]);   // the greenhouse dome's pad
       if (OASIS) keepClear.push([OASIS.C[0], OASIS.C[1], OASIS.R + 22]);   // the pool, its turf and its own palms
       if (SPEC.player && SPEC.player.car_params && SPEC.player.car_params.type === 'soapbox' && LVL && LVL.goal) keepClear.push([LVL.goal[0], LVL.goal[1], 10], [0, 0, 7]);   // the run-out's bales and the start line
@@ -15397,7 +15414,7 @@ async function main() {
       // the one the goal names stands at the goal already: not a second beside it
       if (_pvK && ent.behavior === 'static' && window.__pvGoalBuilt === _pvK) continue;
       // (2026-12-18) and a squid or an octopus is built in code too (proc/creatures.js): arms that curl are not a file
-      const _pcK = /^proc:(squid|octopus)$/.test(String(ent.asset || '')) ? String(ent.asset).slice(5) : null;
+      const _pcK = /^proc:(squid|octopus|crab|ray)$/.test(String(ent.asset || '')) ? String(ent.asset).slice(5) : null;
       const gltf = (_pvK || _pcK) ? { scene: new THREE.Group(), animations: [] } : await loadGLB(ent.asset);
       // (2026-10-25) A CARD IS NOT A PLANT: "a monarch butterfly migrating across a field of milkweed" scattered
       // black slabs with a flower photo on them through the meadow, a generated "milkweed" that came out as a
@@ -16877,6 +16894,9 @@ async function main() {
   for (let ci = 0; ci < steps.length; ci++) {
     const st = steps[ci];
     if (st.kind !== 'collect' || !st.asset) continue;
+    // (2026-12-19) an animal the runtime builds (a crab, a ray, a squid) is built for each one to be found, alive
+    { const pk = /^proc:(squid|octopus|crab|ray)$/.exec(String(st.asset));
+      if (pk) { const grp = new THREE.Group(); grp.userData.procKind = pk[1]; grp.userData.procSize = st.size_m || ({ crab: 0.3, squid: 0.35, octopus: 0.3 }[pk[1]] || (/manta|devil/i.test(String(st.label || '')) ? 3.4 : 1.2)); collectTpl[ci] = grp; continue; } }
     try {
       const g = await loadGLB(st.asset);
       prepModel(g, st.size_m || 0.55, true);                 // (2026-12-15) at its own measured size when the library knows it
@@ -17529,7 +17549,7 @@ async function main() {
     for (let i = 0; i < step.count; i++) {
       let s;
       if (tpl) {
-        s = tpl.clone(true);
+        s = tpl.userData.procKind ? __buildCreature(tpl.userData.procKind, { size: tpl.userData.procSize, seed: (SPEC.seed || 1) + i * 7 + 3 }) : tpl.clone(true);
       } else if (_evidence) {
         const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
         const g = cv.getContext('2d');
@@ -23410,7 +23430,50 @@ async function main() {
       for (let k = 0; k < 44; k++) { const a = k / 44 * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a - K.doorA), Math.cos(a - K.doorA))) < 0.2) continue;
         const wx = K.C[0] + Math.cos(a) * (K.R - 0.2), wz = K.C[1] + Math.sin(a) * (K.R - 0.2), yaw = -a;
         world.createCollider(RAPIER.ColliderDesc.cuboid(0.25, 2.2, 1.2).setTranslation(wx, gy + 2.2, wz).setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) })); }
-      window.__dome = { at: [+K.C[0].toFixed(1), +K.C[1].toFixed(1)], R: K.R, atGoal: K.atGoal, beds: K.beds.length, panes: keep.length / 9, struts: edges.size };
+      // the colony's habitat domes (see DOME.pods): white panelled shells with a ring of ports, an airlock, a mast, tanks, a tube home
+      if (K.pods.length) {
+        const hullM = M({ color: 0xe6e2da, roughness: 0.55, metalness: 0.15, flatShading: true }), seamM = M({ color: 0x8e8a84, roughness: 0.6, metalness: 0.5 });
+        const portM = M({ color: 0x9fd6ff, emissive: 0x7fc4ff, emissiveIntensity: 1.6, roughness: 0.2 }), orangeM = M({ color: 0xd9682a, roughness: 0.6 }), darkM = M({ color: 0x2b2e33, roughness: 0.5, metalness: 0.6 });
+        const tubeM = M({ color: 0xcfcac0, roughness: 0.7, metalness: 0.2 }), lampM = M({ color: 0xff5a3c, emissive: 0xff3a1c, emissiveIntensity: 3 });
+        const W = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
+        K.pods.forEach((q, qi) => { const [px, pz, r] = q, py = hAt(px, pz), toC = Math.atan2(K.C[1] - pz, K.C[0] - px), ux = Math.cos(toC), uz = Math.sin(toC);
+          // the shell: the upper half of a panelled sphere, a little squat, on a curb
+          const ig = new THREE.IcosahedronGeometry(r, 2).toNonIndexed(), pp = ig.attributes.position, kp = [], ed = new Map();
+          const ky = (a, b) => { const f = (v) => v.map(n2 => Math.round(n2 * 100)).join(','); const A = f(a), B = f(b); return A < B ? A + '|' + B : B + '|' + A; };
+          for (let t = 0; t < pp.count; t += 3) { const V = [0, 1, 2].map(k => [pp.getX(t + k), pp.getY(t + k) * 0.8, pp.getZ(t + k)]); if (V.some(v => v[1] < -0.05)) continue;
+            kp.push(...V[0], ...V[1], ...V[2]); for (const [a, b2] of [[V[0], V[1]], [V[1], V[2]], [V[2], V[0]]]) ed.set(ky(a, b2), [a, b2]); }
+          const sh = new THREE.BufferGeometry(); sh.setAttribute('position', new THREE.Float32BufferAttribute(kp, 3)); sh.computeVertexNormals(); W(sh, hullM, px, py + 0.35, pz);
+          const sm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 5), seamM, ed.size); let si = 0;
+          for (const [a, b2] of ed.values()) { _va.set(...a); _vb.set(...b2); _vd.subVectors(_vb, _va); const L = _vd.length(); _q4.setFromUnitVectors(_up, _vd.normalize());
+            _m4.compose(_va.clone().add(_vb).multiplyScalar(0.5), _q4, new THREE.Vector3(1, L, 1)); sm.setMatrixAt(si++, _m4); }
+          sm.position.set(px, py + 0.35, pz); scene.add(sm);
+          W(new THREE.CylinderGeometry(r + 0.2, r + 0.45, 1.0, 40), baseM, px, py + 0.45, pz);
+          // ports round the wall, lit from inside
+          for (let k = 0; k < 10; k++) { const a = toC + 0.5 + k * (Math.PI * 2 - 1.0) / 9, el = 0.34, rr = r * Math.cos(el) + 0.04;
+            const o = W(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 16), portM, px + Math.cos(a) * rr, py + 0.35 + r * 0.8 * Math.sin(el), pz + Math.sin(a) * rr); o.castShadow = false;
+            o.lookAt(px, py + 0.35 - 1.2, pz); o.rotateX(Math.PI / 2);
+            const rim = W(new THREE.TorusGeometry(0.36, 0.05, 6, 18), darkM, o.position.x, o.position.y, o.position.z); rim.quaternion.copy(o.quaternion); rim.rotateX(Math.PI / 2); }
+          // the airlock, facing home, and the tube that runs there
+          const ax = px + ux * (r + 0.6), az = pz + uz * (r + 0.6);
+          const lock = W(new THREE.BoxGeometry(2.4, 2.5, 2.6), tubeM, ax, py + 1.25, az); lock.rotation.y = -toC + Math.PI / 2;
+          const band = W(new THREE.BoxGeometry(2.5, 0.28, 2.7), orangeM, ax, py + 2.3, az); band.rotation.y = lock.rotation.y;
+          const x1 = px + ux * (r + 1.9), z1 = pz + uz * (r + 1.9), x2 = K.C[0] - ux * (K.R + 0.2), z2 = K.C[1] - uz * (K.R + 0.2), TL = Math.hypot(x2 - x1, z2 - z1), y1 = hAt(x1, z1) + 1.05, y2 = hAt(x2, z2) + 1.05;
+          const tube = W(new THREE.CylinderGeometry(1.05, 1.05, Math.hypot(TL, y2 - y1), 14, 1, false), tubeM, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
+          tube.quaternion.setFromUnitVectors(_up, new THREE.Vector3(x2 - x1, y2 - y1, z2 - z1).normalize());
+          for (let s = 0.08; s < 1; s += 0.14) { const rib = W(new THREE.TorusGeometry(1.1, 0.07, 6, 18), seamM, x1 + (x2 - x1) * s, y1 + (y2 - y1) * s, z1 + (z2 - z1) * s); rib.quaternion.copy(tube.quaternion); rib.rotateX(Math.PI / 2); }
+          { const tq = new THREE.Quaternion().setFromAxisAngle(_up, -toC); world.createCollider(RAPIER.ColliderDesc.cuboid(TL / 2 + 1.4, 1.1, 1.0).setTranslation((x1 + x2) / 2 - ux * 0.7, (y1 + y2) / 2, (z1 + z2) / 2 - uz * 0.7).setRotation({ x: tq.x, y: tq.y, z: tq.z, w: tq.w })); }
+          // a mast with a beacon, a dish, and two tanks on a skid at the back
+          const bx = px - ux * (r + 1.6) + uz * 1.5, bz = pz - uz * (r + 1.6) - ux * 1.5;
+          W(new THREE.CylinderGeometry(0.05, 0.08, r * 0.8 + 3.2, 6), darkM, px, py + 0.35 + r * 0.8 + 1.6, pz); W(new THREE.SphereGeometry(0.13, 8, 6), lampM, px, py + 0.35 + r * 0.8 + 3.25, pz).castShadow = false;
+          const dish = W(new THREE.SphereGeometry(0.7, 16, 8, 0, Math.PI * 2, 0, 0.9), hullM, px + 0.5, py + 0.35 + r * 0.8 + 1.7, pz); dish.material.side = THREE.DoubleSide; dish.rotation.set(Math.PI * 0.72, qi * 1.3, 0);
+          for (const o of [-0.55, 0.55]) { const tk = W(new THREE.CapsuleGeometry(0.42, 1.5, 6, 12), qi % 2 ? orangeM : hullM, bx + ux * o * 0 + uz * o, py + 0.75, bz - ux * o); tk.rotation.z = Math.PI / 2; tk.rotation.y = -toC; }
+          W(new THREE.BoxGeometry(2.4, 0.14, 1.6), darkM, bx, py + 0.22, bz).rotation.y = -toC + Math.PI / 2;
+          world.createCollider(RAPIER.ColliderDesc.cylinder(r * 0.4, r + 0.3).setTranslation(px, py + r * 0.4, pz));
+          world.createCollider(RAPIER.ColliderDesc.ball(r * 0.86).setTranslation(px, py + 0.2, pz));
+          world.createCollider(RAPIER.ColliderDesc.cuboid(1.3, 1.25, 1.3).setTranslation(ax, py + 1.25, az));
+        });
+      }
+      window.__dome = { at: [+K.C[0].toFixed(1), +K.C[1].toFixed(1)], R: K.R, atGoal: K.atGoal, beds: K.beds.length, panes: keep.length / 9, struts: edges.size, pods: K.pods.length };
     } catch (e) { console.warn('[game] greenhouse dome skipped: ' + e.message); }
   }
   // ── THE CENOTE, BUILT (see CENOTE above) ─────────────────────────────────
@@ -34693,6 +34756,14 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           spots.push([r[0] + sx * 0.6, 1.35, r[1] - r[3] / 2 + 0.33, 0]); }   // the module's end wall, clear of its console and lockers
         for (let k = 0; k < 10; k++) { const sx = k % 2 ? 1 : -1;
           spots.push([hall[0] + sx * (hall[2] / 2 - 0.62), 1.35, hall[1] + (rngR() - 0.5) * hall[3] * 0.8, -sx * Math.PI / 2]); }
+      } else if (DOME && DOME.pods.length && /\b(domes?|habitats?|habs?|modules?|pods?)\b/.test(String(_rpS.label || '').toLowerCase())) {
+        // (2026-12-19) a dome to mend is mended at the dome: one plate on the glasshouse by its airlock, one on each habitat's wall
+        for (let k = 0; k < N; k++) {
+          if (k === 0 || k > DOME.pods.length) { const a = DOME.doorA + (k === 0 ? 0.42 : -0.42 - (k - DOME.pods.length - 1) * 0.5), d = DOME.R + 0.35, x = DOME.C[0] + Math.cos(a) * d, z = DOME.C[1] + Math.sin(a) * d;
+            spots.push([x, hAt(x, z) + 1.25, z, Math.atan2(x - DOME.C[0], z - DOME.C[1]), false]); }
+          else { const q = DOME.pods[k - 1], a = Math.atan2(DOME.C[1] - q[1], DOME.C[0] - q[0]) + (q[3] > DOME.doorA ? -0.75 : 0.75), d = q[2] * 0.985 + 0.1, x = q[0] + Math.cos(a) * d, z = q[1] + Math.sin(a) * d;
+            spots.push([x, hAt(x, z) + 1.3, z, Math.atan2(x - q[0], z - q[1]), false]); }
+        }
       } else if (THIRST && DOME) {
         // (2026-12-17) what wilts under glass is under the glass: the trays stand in the dome's aisles, between the
         // spokes of its beds, not out on the open ground of Mars
