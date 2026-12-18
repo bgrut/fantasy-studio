@@ -1476,7 +1476,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                             from app.game_export.bake import ensure_playable as _rep
                             from app.game_export.generate import guess_pattern as _rgp
                             _rn = (spec.player.name or "").lower().strip()
-                            if not _flyer and _rn and _rn not in ("player", "hero", "rider", "man", "person") and _mount not in _rn:
+                            if _rn and _rn not in ("player", "hero", "rider", "man", "person") and _mount not in _rn:   # (2026-12-19) and on a mount that flies: a knight on a pegasus was a horse alone in the air
                                 _rg = _rep(_rn, verbose=False)
                                 if _rg and _rgp(_rn) == "biped":
                                     spec.player.rider, spec.player.rider_asset = _rn, str(_rg)
@@ -1487,6 +1487,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                         spec.player.mode = "fly" if _flyer else "walk"
                         if _flyer:
                             spec.player.walk_speed, spec.player.run_speed = max(spec.player.walk_speed, 9.0), max(spec.player.run_speed, 18.0)
+                            # (2026-12-19) a beast that carries somebody through the air is big enough to carry them
+                            if spec.player.rider and _mount in ("dragon", "wyvern", "griffin", "gryphon", "phoenix", "eagle"):
+                                job["_ridden_flyer_h"] = 3.6 if _mount in ("dragon", "wyvern") else 2.6
                         spec.entities = [e for e in spec.entities if _mount not in (e.name or "").lower() or e.behavior == "hostile"]
                         job.setdefault("notes", []).append(f"a rider is carried: you ride the {_mount}" + (" through the air" if _flyer else "")
                                                              + (f", the {spec.player.rider} in the saddle" if spec.player.rider else ""))
@@ -3792,6 +3795,10 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                                         + _gre9.escape(_last9) + r"s?\b", (req.prompt or "").lower()):
                 _sp_h = max(_sp_h, min(10.0, max(spec.player.height_m, _sp_h * 5.0)))
                 spec.player.height_m = _sp_h
+            if job.get("_ridden_flyer_h"):              # (2026-12-19) big enough to carry its rider
+                _sp_h = max(_sp_h, float(job["_ridden_flyer_h"]))
+                spec.player.height_m = _sp_h
+                job.setdefault("notes", []).append(f"the {cast} carries a rider: {_sp_h:.1f} m, big enough to bear one")
             if _sp_h > 0 and not (_sp_h * 0.55 <= spec.player.height_m <= _sp_h * 1.8):
                 job.setdefault("notes", []).append(
                     f"{cast} height {spec.player.height_m:.2f}m → {_sp_h:.2f}m "

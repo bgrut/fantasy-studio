@@ -29736,7 +29736,7 @@ async function main() {
   // THE RIDER IN THE SADDLE (2026-12-17): "a wizard rides a horse" was a horse alone. The one the sentence put
   // on the mount sits it: their own rigged figure, legs down the flanks, hands forward to the reins, placed by
   // the mount's own bones (between the shoulders and the croup, on the line from tail to neck)
-  if (P.rider_asset && (P.mode || 'walk') === 'walk') loadGLB(P.rider_asset).then(g => { try {
+  if (P.rider_asset && ['walk', 'fly'].includes(P.mode || 'walk')) loadGLB(P.rider_asset).then(g => { try {
     // the mount is read from its own shape, not its bones' names (a made rig can name its hind legs the front):
     // the long axis of the body, the end that carries the head (the higher end), and the height of the back
     // where the saddle goes, a little behind the withers
@@ -29775,6 +29775,31 @@ async function main() {
       scene.add(horn); let nb = null; pRoot.traverse(o => { if (o.isBone && /head|neck/i.test(o.name) && (!nb || /head/i.test(o.name))) nb = o; });
       (nb || pRoot).attach(horn); window.__horn = true;
     } catch (e) { console.warn('[game] horn skipped: ' + e.message); } }
+    // (2026-12-19) A PEGASUS HAS WINGS. The horse that plays one is given them: two wings of white feathers from the
+    // withers, each a span as long as the horse, that beat, slower and wider at a stand, quicker in flight
+    if (/\b(pegas(?:us|i)|winged (?:horse|unicorn|steed|stallion|mare)|alicorns?)\b/.test(String(SPEC.prompt || '').toLowerCase()) && !window.__wings) { try {
+      const WL = L * 0.82, wsh = new THREE.Shape(); wsh.moveTo(0, 0); wsh.bezierCurveTo(WL * 0.3, WL * 0.16, WL * 0.75, WL * 0.14, WL, -WL * 0.05);
+      for (let k = 0; k < 9; k++) { const t0 = 1 - k / 9, t1 = 1 - (k + 1) / 9, x0 = WL * t0, x1 = WL * t1, dep = WL * (0.16 + 0.26 * Math.sin(Math.PI * (0.25 + 0.75 * (1 - t1))));
+        wsh.quadraticCurveTo((x0 + x1) / 2 + WL * 0.02, -dep - WL * 0.05, x1, -dep * (k === 8 ? 0.2 : 0.82)); }
+      wsh.lineTo(0, 0);
+      const wcv = document.createElement('canvas'); wcv.width = 256; wcv.height = 128; { const g2 = wcv.getContext('2d'); g2.fillStyle = '#f6f4ee'; g2.fillRect(0, 0, 256, 128);
+        for (let k = 0; k < 26; k++) { g2.strokeStyle = 'rgba(150,150,160,0.5)'; g2.lineWidth = 1.2; g2.beginPath(); g2.moveTo(k * 10, 0); g2.quadraticCurveTo(k * 10 + 8, 64, k * 10 - 4, 128); g2.stroke(); }
+        const gr = g2.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(190,196,210,0.45)'); g2.fillStyle = gr; g2.fillRect(0, 0, 256, 128); }
+      const wtex = new THREE.CanvasTexture(wcv); wtex.colorSpace = THREE.SRGBColorSpace; wtex.wrapS = wtex.wrapT = THREE.RepeatWrapping; wtex.repeat.set(1 / WL, 1 / (WL * 0.5));
+      const wmat = new THREE.MeshStandardMaterial({ map: wtex, color: 0xffffff, roughness: 0.8, side: THREE.DoubleSide }); wmat.userData.noAutoTex = true;
+      const wingRoot = new THREE.Group(); wingRoot.position.copy(seat).addScaledVector(fwd, L * 0.16); wingRoot.position.y -= (mb.max.y - mb.min.y) * 0.04;
+      wingRoot.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, fwd)); scene.add(wingRoot);   // local x = the rider's left, z = ahead
+      const piv = [];
+      for (const sx of [1, -1]) { const pv = new THREE.Group(); pv.position.x = sx * girth * 0.7; wingRoot.add(pv);
+        const wg = new THREE.ShapeGeometry(wsh, 10); wg.rotateX(-Math.PI / 2); if (sx < 0) wg.scale(-1, 1, 1);          // lying flat, reaching out to the side, trailing edge aft
+        const wm = new THREE.Mesh(wg, wmat); wm.castShadow = true; wm.frustumCulled = false; pv.add(wm); piv.push([pv, sx]); }
+      let nb2 = null; pRoot.traverse(o => { if (o.isBone && /^(spine|chest|body|torso)/i.test(o.name) && !nb2) nb2 = o; });
+      (nb2 || pRoot).attach(wingRoot);
+      piv[0][0].children[0].onBeforeRender = () => { const t = performance.now() / 1000, air = (P.mode === 'fly') ? 1 : Math.min(1, (window.__pSpeed || 0) / 6);
+        const a = Math.sin(t * (2.2 + 3.2 * air)), amp = 0.3 + 0.35 * air, rest = (P.mode === 'fly') ? 0.12 : 0.75 - 0.5 * air;   // folded up and back at a stand on the ground
+        for (const [pv, sx] of piv) { pv.rotation.z = sx * (rest + a * amp); pv.rotation.y = -sx * (P.mode === 'fly' ? 0.1 : 0.5 * (1 - air)); } };
+      window.__wings = true;
+    } catch (e) { console.warn('[game] wings skipped: ' + e.message); } }
     const d = skClone(g.scene), root = new THREE.Group(); root.add(d); scene.add(root);
     hardenAlpha(d);
     const B = {}; d.traverse(o => { if (o.isBone) B[o.name] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
@@ -29782,6 +29807,8 @@ async function main() {
     root.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(d), H = bb.max.y - bb.min.y; if (!(H > 0.05)) { scene.remove(root); return; }
     const RH = Math.max(1.5, Math.min(1.9, (P.height_m || 1.6) * 1.05));
+    // (2026-12-19) nobody rides what is smaller than they are: a wizard on a dragon the size of a dog stood on it
+    if (L < RH * 1.2) { scene.remove(root); console.warn('[game] rider not seated: the mount is ' + L.toFixed(1) + ' m long'); return; }
     d.scale.multiplyScalar(RH / H); root.updateMatrixWorld(true);
     // turn the rider to face the way the mount faces
     const lr = wp(B.upleg_L).sub(wp(B.upleg_R)); lr.y = 0; lr.normalize();

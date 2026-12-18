@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A rider in the air (2026-12-19)
+
+- **Whoever rides a thing that flies is on it.** "A knight rides a pegasus between floating islands" flew a horse with nobody on it, and "a wizard rides a dragon over a volcano" a dragon alone: a rider was only ever seated on a mount that walks. The rider is seated on a flyer the same way, at the back's own height behind the withers, and goes where it goes.
+- **A pegasus has wings.** The horse that plays one is given them: two wings of white feathers from the withers, scalloped along the trailing edge, that beat (quicker in the air, folded up and back at a stand on the ground). ![the pegasus](.github/assets/games/v31/pegasus.jpg)
+- **Big enough to carry somebody.** The library's dragon is the size of a large dog, and the wizard stood on it. A dragon or a wyvern that carries a rider is 3.6 m, a griffin, a phoenix or an eagle 2.6; and nobody is seated on a mount shorter than they are tall. ![the dragon](.github/assets/games/v31/dragon-rider.jpg)
+- Seen and left: the pegasus' wings are flat sheets, thin from behind; the dragon flies upright, as it stands; a horse that plays a pegasus is 3 m tall.
+- **Checked.** Both sentences built, ran at 60 fps and played to a win by the probe, the rider seated in each. Full gate: 100 of 100, no reruns. The full benchmark, run after this round over the five rounds since the last one: 30 of 30 built, 86 of 87 named things, same twice 30 of 30, 25 of 25 missions closed, the same as before. The race game read 38 fps inside the run and 60 alone, twice, so the published table is left as it was.
+
 ### A low poly beach is not a white room (2026-12-19)
 
 - **Sand you can see.** "A low poly pirate digs up three treasure chests on a tropical island" was white from the hero's feet to the horizon: pale sand with no texture to carry it burnt out under the sun, the sea ended in a wall of haze one world's width away, and grey snow-capped ranges ringed the tropics. In the flat looks (low poly, papercraft) a very light ground is taken down to a sand the shadows show on; an island's sea is seen to its horizon; and no mountain ring stands round an island. ![the island](.github/assets/games/v31/lowpoly-island.jpg)
