@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A camp is tents round a fire (2026-12-19)
+
+- **Not a log cabin.** "A knight frees four prisoners from a goblin camp" and "a chef gathers four mushrooms and cooks a stew at camp" both ended at the same log cabin with a stone chimney, a pale disc hung over it. A camp is a fire in a ring of stones with ridge tents drawn up behind it, found by its firelight and smoke.
+- **Whose camp it is.** A camp of goblins, orcs, bandits, raiders or pirates is theirs: four tents of patched hide, stitched; a palisade of sharpened stakes round its back; red rags on poles either side of the way in; skulls on spikes; a rack of spears and axes by the fire. ![the goblin camp](.github/assets/games/v31/goblin-camp.jpg)
+- **Anybody else's** is three canvas tents, logs to sit on, a pot hung from a tripod over the fire, crates and a bedroll. ![the chef's camp](.github/assets/games/v31/chef-camp.jpg)
+- Seen and left: long grass grows through the camp's trodden ground; the knight still has no horse to escape on.
+- **Checked.** Both sentences built, ran at 60 fps and played to a win by the probe. Full gate: 100 of 100, no reruns. The benchmark was not rerun this round.
+
 ### A burning building burns (2026-12-19)
 
 - **Fire where the sentence says fire.** "A firefighter rescues three hostages from a burning warehouse" stood a sound brick warehouse in a quiet wood. Where the sentence says the place is burning, on fire, ablaze or in flames, fire stands in its upper windows and along its roof, smoke rises off it, embers climb, and its front is lit by a light that flickers. ![the warehouse](.github/assets/games/v31/burning-warehouse.jpg)

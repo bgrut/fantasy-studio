@@ -4702,7 +4702,13 @@ async function main() {
       // inside, a plank door standing ajar and a porch. The footprint, the
       // doorway and the colliders below are the ones they always were.
       const _isLog = /^(cabin|hut|lodge|shelter|den|camp|outpost)$/.test(_kindWord);
-      const _builtHouse = !isCastle && !isLighthouse && !isTemple && !_wayside && !isStation;
+      // (2026-12-19) A CAMP IS TENTS ROUND A FIRE. "frees four prisoners from a goblin camp" and "cooks a stew at camp"
+      // both ended at a log cabin with a stone chimney. A camp is a fire in a ring of stones with tents drawn up
+      // behind it. A camp of goblins, orcs, bandits or raiders is theirs: patched hide tents, a palisade of
+      // sharpened stakes at its back, red rags on poles, skulls on spikes, a rack of weapons. Anybody else's is
+      // canvas, with logs to sit on, a pot on a tripod over the fire, and crates
+      const isCamp = _kindWord === 'camp';
+      const _builtHouse = !isCastle && !isLighthouse && !isTemple && !_wayside && !isStation && !isCamp;
       // AN ANCIENT TEMPLE IS A MONUMENT (2026-10-10): "reach an ancient temple"
       // across a red canyon ended at a cottage, the same house every goal got.
       // A temple is a stepped platform of dressed sandstone, four tiers with a
@@ -5049,9 +5055,9 @@ async function main() {
           const pr = put(new THREE.BoxGeometry(3.9, 0.08, 1.9), shingleM, 0, 2.75, hd + 0.85);
           pr.rotation.x = 0.28;
         }
-      } else if (!isTemple && !isLighthouse && !_wayside)
+      } else if (!isTemple && !isLighthouse && !_wayside && !isCamp)
       addBox(6.4, 0.16, 5.4, 0, 0.08, 0, roofMat);            // floor slab
-      if (!_builtHouse && !isTemple && !isLighthouse && !_wayside) {
+      if (!_builtHouse && !isTemple && !isLighthouse && !_wayside && !isCamp) {
       addBox(6.4, 3.1, 0.28, 0, 1.63, -2.55);                 // back wall
       addBox(0.28, 3.1, 5.4, -3.06, 1.63, 0);                 // side walls
       addBox(0.28, 3.1, 5.4, 3.06, 1.63, 0);
@@ -5246,6 +5252,74 @@ async function main() {
         S.add(roof);
       }
       }
+      if (isCamp) {
+        const rC = mulberry32((SPEC.seed || 1) * 41 + 577), CM = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
+        const foe = /\b(goblins?|orcs?|bandits?|raiders?|trolls?|ogres?|pirates?|barbarians?|enemy|enemies|outlaws?|marauders?|war ?camp|brigands?|kobolds?|cultists?)\b/.test((String(_reachOb && _reachOb.label || '') + ' ' + String(SPEC.prompt || '')).toLowerCase());
+        const cvs = document.createElement('canvas'); cvs.width = cvs.height = 256; { const g = cvs.getContext('2d');
+          g.fillStyle = foe ? '#6a5a44' : '#b9ae8c'; g.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 2600; i++) { const l = foe ? 70 + rC() * 60 : 150 + rC() * 60; g.fillStyle = `rgba(${l | 0},${l * 0.9 | 0},${l * 0.7 | 0},0.16)`; g.fillRect(rC() * 256, rC() * 256, 1 + rC() * 5, 1 + rC() * 2); }
+          if (foe) { for (let i = 0; i < 9; i++) { const x = rC() * 220, y = rC() * 220, w = 24 + rC() * 40, h = 20 + rC() * 34; g.fillStyle = ['#584632', '#7a6648', '#4a3c2c', '#80583a'][i % 4]; g.fillRect(x, y, w, h);
+              g.strokeStyle = 'rgba(20,14,8,0.8)'; g.lineWidth = 2; g.setLineDash([5, 4]); g.strokeRect(x, y, w, h); g.setLineDash([]); } }                         // patches, stitched on
+          else for (let y = 0; y < 256; y += 64) { g.fillStyle = 'rgba(60,50,30,0.25)'; g.fillRect(0, y, 256, 2); } }
+        const cvT = new THREE.CanvasTexture(cvs); cvT.colorSpace = THREE.SRGBColorSpace; cvT.wrapS = cvT.wrapT = THREE.RepeatWrapping;
+        const clothM = CM({ map: cvT, roughness: 0.95, side: THREE.DoubleSide }), poleM = CM({ color: 0x4a3626, roughness: 0.9 }), darkM = CM({ color: 0x0f0c0a, roughness: 1, side: THREE.DoubleSide });
+        const stoneM = CM({ color: 0x77736c, roughness: 0.95 }), boneM = CM({ color: 0xd9d2bf, roughness: 0.8 }), ragM = CM({ color: 0x8e1f1a, roughness: 0.9, side: THREE.DoubleSide }), ironM = CM({ color: 0x3a3a3e, roughness: 0.5, metalness: 0.7 });
+        const P = (geo, m, x, y, z, par) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; (par || S).add(o); return o; };
+        const solids = [];
+        // the tents: a ridge pole on two uprights, hide or canvas down to the ground either side, the back closed, the front open and dark
+        const tent = (x, z, face, w, h, len) => { const T = new THREE.Group(); T.position.set(x, 0, z); T.rotation.y = face; S.add(T);
+          const hw = w / 2, hl = len / 2, pos = [-hw, 0, -hl, 0, h, -hl, 0, h, hl, -hw, 0, -hl, 0, h, hl, -hw, 0, hl,   hw, 0, -hl, 0, h, hl, 0, h, -hl, hw, 0, -hl, hw, 0, hl, 0, h, hl,   -hw, 0, -hl, hw, 0, -hl, 0, h, -hl];
+          const uv = [0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0,   0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1,   0, 0, 1, 0, 0.5, 1];
+          const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); tg.computeVertexNormals();
+          const tm = new THREE.Mesh(tg, clothM); tm.castShadow = tm.receiveShadow = true; T.add(tm);
+          const ig = new THREE.BufferGeometry(); ig.setAttribute('position', new THREE.Float32BufferAttribute([-hw * 0.9, 0, hl * 0.6, hw * 0.9, 0, hl * 0.6, 0, h * 0.9, hl * 0.6], 3)); ig.computeVertexNormals(); T.add(new THREE.Mesh(ig, darkM));
+          for (const sz of [-hl, hl]) P(new THREE.CylinderGeometry(0.045, 0.055, h + 0.35, 6), poleM, 0, (h + 0.35) / 2, sz, T);
+          P(new THREE.CylinderGeometry(0.04, 0.04, len + 0.5, 6).rotateX(Math.PI / 2), poleM, 0, h + 0.02, 0, T);
+          for (const sx of [-1, 1]) for (const sz of [-hl, hl]) { const pg = P(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 5), poleM, sx * (hw + 0.45), 0.14, sz, T); pg.rotation.z = sx * 0.5; }   // pegs
+          solids.push([Math.max(w, len) * 0.8, h, Math.max(w, len) * 0.8, x, h / 2, z]); };
+        const NT = foe ? 4 : 3;
+        for (let k = 0; k < NT; k++) { const a = Math.PI + (k - (NT - 1) / 2) * (foe ? 0.62 : 0.8), d = 6.2 + rC() * 1.2, x = Math.sin(a) * d, z = Math.cos(a) * d * 0.85 - 1.5;
+          tent(x, z, Math.atan2(-x, -1.5 - z) + (rC() - 0.5) * 0.25, 2.5 + rC() * 0.6, 1.75 + rC() * 0.45, 2.9 + rC() * 0.8); }
+        // the fire: a ring of stones, logs laid in, flames
+        for (let k = 0; k < 11; k++) { const a = k / 11 * 6.283, st = P(new THREE.DodecahedronGeometry(0.2 + rC() * 0.08, 0), stoneM, Math.sin(a) * 0.95, 0.12, -1.5 + Math.cos(a) * 0.95); st.scale.y = 0.7; st.rotation.y = rC() * 3; }
+        for (let k = 0; k < 4; k++) { const lg = P(new THREE.CylinderGeometry(0.07, 0.08, 1.1, 7), CM({ color: 0x2c2018, roughness: 1 }), 0, 0.22, -1.5); lg.rotation.set(Math.PI / 2 - 0.5, k * 0.8, 0); }
+        { const f = makeFire(foe ? 1.15 : 0.85); f.position.set(0, 0.1, -1.5); S.add(f); (window.__burning = window.__burning || []).push(f.userData.fire);
+          const fl = new THREE.PointLight(0xff8a30, 22, 16, 2); fl.position.set(0, 1.2, -1.5); S.add(fl);
+          const prev = window.__burnStep; window.__burnStep = (dt, t) => { if (prev) prev(dt, t); else for (const q of window.__burning) q.tick(dt, t); fl.intensity = 19 + 6 * Math.sin(t * 8.1) + 3 * Math.sin(t * 14.7); }; }
+        if (foe) {
+          // the palisade at its back: sharpened stakes leaning out, a gap either end
+          for (let k = 0; k < 34; k++) { const a = Math.PI + (k / 33 - 0.5) * 2.5, d = 10.2 + rC() * 0.4, hh = 2.3 + rC() * 0.8, x = Math.sin(a) * d, z = Math.cos(a) * d * 0.85 - 1.5;
+            const sk = P(new THREE.CylinderGeometry(0.02, 0.13, hh, 6), poleM, x, hh / 2 - 0.1, z); sk.rotation.set((rC() - 0.5) * 0.16, 0, (rC() - 0.5) * 0.16); }
+          solids.push([15, 2.4, 0.5, 0, 1.2, -10.4], [0.5, 2.4, 6, -8.6, 1.2, -6.5], [0.5, 2.4, 6, 8.6, 1.2, -6.5]);
+          // red rags on poles either side of the way in, skulls on spikes
+          for (const sx of [-1, 1]) { P(new THREE.CylinderGeometry(0.05, 0.07, 4.4, 6), poleM, sx * 3.6, 2.2, 3.4);
+            const rg = new THREE.PlaneGeometry(1.1, 1.7, 4, 6), rp = rg.attributes.position; for (let i = 0; i < rp.count; i++) { const y = rp.getY(i); rp.setZ(i, Math.sin(rp.getX(i) * 3 + y * 2) * 0.09); if (y < -0.6) rp.setX(i, rp.getX(i) * (0.6 + rC() * 0.5)); } rg.computeVertexNormals();
+            P(rg, ragM, sx * 3.6 + 0.6, 3.4, 3.4);
+            for (const o of [1.3, 2.6]) { const px = sx * (3.6 + o), sp = P(new THREE.CylinderGeometry(0.02, 0.05, 1.7, 5), poleM, px, 0.85, 3.9 - o * 0.2); sp.rotation.z = (rC() - 0.5) * 0.2;
+              const sk = P(new THREE.SphereGeometry(0.13, 10, 8), boneM, px, 1.72, 3.9 - o * 0.2); sk.scale.set(0.9, 1, 1.1); P(new THREE.BoxGeometry(0.13, 0.08, 0.12), boneM, px, 1.6, 3.98 - o * 0.2);
+              for (const ex of [-0.045, 0.045]) P(new THREE.SphereGeometry(0.03, 6, 5), darkM, px + ex, 1.74, 4.02 - o * 0.2); } }
+          // a rack of weapons by the fire
+          { const R = new THREE.Group(); R.position.set(3.2, 0, 0.2); R.rotation.y = -0.7; S.add(R);
+            for (const sx of [-0.8, 0.8]) P(new THREE.CylinderGeometry(0.04, 0.05, 1.5, 6), poleM, sx, 0.75, 0, R);
+            P(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 6).rotateZ(Math.PI / 2), poleM, 0, 1.3, 0, R);
+            for (let k = 0; k < 4; k++) { const x = -0.6 + k * 0.4, sh = P(new THREE.CylinderGeometry(0.02, 0.02, 1.7, 5), poleM, x, 0.85, 0.16, R); sh.rotation.x = -0.18;
+              if (k % 2) { const hd = P(new THREE.ConeGeometry(0.06, 0.3, 4), ironM, x, 1.8, 0.01, R); hd.rotation.x = -0.18; }
+              else { const ax = P(new THREE.BoxGeometry(0.03, 0.26, 0.3), ironM, x, 1.55, 0.2, R); ax.rotation.x = -0.18; } }
+            solids.push([1.4, 1.5, 1.4, 3.2, 0.75, 0.2]); }
+        } else {
+          // logs to sit on, a pot on a tripod over the fire, crates and a bedroll
+          for (const [x, z, ry] of [[-1.9, -1.2, 0.2], [1.9, -1.3, -0.25]]) { const lg = P(new THREE.CylinderGeometry(0.22, 0.24, 1.7, 10).rotateX(Math.PI / 2), poleM, x, 0.22, z); lg.rotation.y = ry; solids.push([0.6, 0.45, 1.6, x, 0.22, z]); }
+          for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283 + 0.4, lg = P(new THREE.CylinderGeometry(0.025, 0.03, 2.2, 5), poleM, Math.sin(a) * 0.45, 1.0, -1.5 + Math.cos(a) * 0.45); lg.rotation.set(Math.cos(a) * 0.42, 0, -Math.sin(a) * 0.42); }
+          P(new THREE.SphereGeometry(0.26, 14, 10, 0, 6.283, Math.PI * 0.32, Math.PI * 0.68), ironM, 0, 0.95, -1.5).material.side = THREE.DoubleSide;
+          P(new THREE.CylinderGeometry(0.008, 0.008, 0.9, 4), ironM, 0, 1.6, -1.5);
+          for (const [x, z, s] of [[3.0, 0.6, 0.6], [3.5, 0.0, 0.5], [3.1, 0.3, 0.42]]) { const cr = P(new THREE.BoxGeometry(s, s, s), CM({ color: 0x8a6a44, roughness: 0.9 }), x, s / 2 + (s < 0.45 ? 0.6 : 0), z); cr.rotation.y = rC(); }
+          solids.push([1.2, 0.8, 1.2, 3.2, 0.4, 0.3]);
+          { const br = P(new THREE.CylinderGeometry(0.16, 0.16, 0.7, 12).rotateZ(Math.PI / 2), CM({ color: 0x3f5a48, roughness: 0.95 }), -3.0, 0.16, 0.8); br.rotation.y = 0.5; }
+        }
+        solids.push([1.6, 0.5, 1.6, 0, 0.25, -1.5]);
+        templeCols = solids;
+        window.__camp = { tents: NT, foe };
+      }
       if (isLighthouse) {
         const LH = buildLighthouse({}); LH.position.z = -4.6; S.add(LH);
         templeCols = [];                           // its collider is its own drum, below
@@ -5270,7 +5344,7 @@ async function main() {
         beam.position.y = 10.2;
         S.add(beam);
       }
-      for (const wx of ((_builtHouse || isTemple || isLighthouse || _wayside) ? [] : [-2.05, 2.05])) {   // warm windows
+      for (const wx of ((_builtHouse || isTemple || isLighthouse || _wayside || isCamp) ? [] : [-2.05, 2.05])) {   // warm windows
         const w = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.1), warmMat);
         w.position.set(wx, 1.8, 2.62);
         S.add(w);
@@ -5281,7 +5355,7 @@ async function main() {
       const halo = makeGoalHalo();                            // findable from afar
       if (isTemple && _egy) halo.position.set(0, 7.5, -1.5); else if (isTemple) halo.position.set(0, 14.5, -10.6); else
       halo.position.y = 6.2;
-      if (_wayside) halo.visible = false;                     // it is hidden: no pale moon hung over it (2026-11-04)
+      if (_wayside || isCamp) halo.visible = false;           // it is hidden: no pale moon hung over it (2026-11-04); a camp is found by its fire
       S.add(halo);
       const _accM = window.__accent || 0xffd08a;                // the world's own accent (2026-10-07), not one purple everywhere
       const mat2 = new THREE.Mesh(                            // welcome mat = win spot
@@ -5289,7 +5363,7 @@ async function main() {
         new THREE.MeshStandardMaterial({ color: _accM, emissive: _accM,
                                          emissiveIntensity: 0.8 }));
       mat2.rotation.x = -Math.PI / 2;
-      mat2.position.set(0, _builtHouse ? 0.37 : (isTemple || _wayside) ? 0.06 : 0.18, isTemple ? 1.1 : 0.4);   // on the floorboards where there are any; a temple's at its stair foot
+      mat2.position.set(0, _builtHouse ? 0.37 : (isTemple || _wayside || isCamp) ? 0.06 : 0.18, isTemple ? 1.1 : 0.4);   // on the floorboards where there are any; a temple's at its stair foot
       S.add(mat2);
       if (_wayside) mat2.visible = false;                     // the flagstones lead to it
       scene.add(S);
