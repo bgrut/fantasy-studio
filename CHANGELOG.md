@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A park in the city is a park (2026-12-19)
+
+- **The city's park is lawn, not an avenue.** "A zookeeper finds an escaped penguin, a monkey and a tiger in a snowy city park" stood on asphalt between glass towers: the word "city" laid a street grid, and the park the runtime knows how to build (gravel walks, a fountain, benches, lamps, a pond, a playground) was never reached. A park named as the city's (a city park, Central Park, a town park, a park in the city) is now that park, with trees and bushes for its dressing instead of apartment blocks.
+- **And the city stands round it.** Past the trees the towers rise on every side, windows lit, so the park reads as a clearing in a city and not a meadow. ![a city park](.github/assets/games/v31/city-park.jpg)
+- **A park under snow.** In snow the benches and picnic tables carry it, the pond is ice with cracks and drifted snow, and the fountain is off. ![the park in snow](.github/assets/games/v31/city-park-snow.jpg)
+- Seen and left: the zookeeper is played by the library's ranger and is named "ranger" on the spec (the benchmark's one missed check); the towers stand close and tall; a seaside town is low brick streets with the sea only at the end of one; Mars has one dome where the sentence asked for four.
+- **Checked.** The zoo sentence and "a girl walks her dog through central park and finds five lost tennis balls" both built, ran at 60 fps and played to a win by the probe. Full gate: 99 of 100 on the first pass; the flagship's tutorial gate failed once and passed on its automatic rerun (it does not touch the park; cause not found). The benchmark was not rerun this round.
+
 ### A raid is made on foot (2026-12-19)
 
 - **The raider is the hero, not the ship.** "A viking rows a longship across a fjord and raids a monastery for three golden chalices" was a sea battle against three enemy ships, and the monastery was never entered: a longship in the sentence made the hero a ship. Where what is raided, looted, sacked or stormed is a place on land (a monastery, an abbey, a village, a fort, a hall), the ship only brought the raider there. The viking walks, sword in hand; the mission is the monastery and then the three chalices inside it, with the monks to get past.

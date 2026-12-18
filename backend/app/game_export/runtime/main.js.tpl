@@ -23663,6 +23663,9 @@ async function main() {
   // ── THE PARK, BUILT (see PARK above) ─────────────────────────────────────
   if (PARK) {
     const K = PARK, rP = mulberry32((SPEC.seed || 1) + 3738);
+    // (2026-12-19) a park in the snow is under snow: the benches and tables carry it, the pond is ice, the fountain is off
+    const _pkSnow = SPEC.world.weather === 'snow' || /\b(snow\w*|winter|frozen|icy)\b/.test(String(SPEC.prompt || '').toLowerCase());
+    const _pkCity = /\b(?:city|central|town|public|urban|local|municipal|neighbou?rhood|downtown|dog)\s+parks?\b|\bparks? in (?:the|a) (?:[a-z]+ )?(?:city|town)\b/.test(String(SPEC.prompt || '').toLowerCase());
     const MAT = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
     const cvT = (wd, ht, draw) => { const cv = document.createElement('canvas'); cv.width = wd; cv.height = ht; draw(cv.getContext('2d'), wd, ht);
       const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
@@ -23676,6 +23679,7 @@ async function main() {
     const paveM = MAT({ map: HDT('stone', 3, 3), normalMap: HDN('stone', 3, 3), color: 0xc9c2b4, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     const woodM = MAT({ map: HDT('planks', 1, 1), normalMap: HDN('planks', 1, 1), color: 0xa9774c, roughness: 0.8 });
     const ironM = MAT({ color: 0x23282c, roughness: 0.5, metalness: 0.7 }), stoneM = MAT({ map: HDT('stone', 1, 1), normalMap: HDN('stone', 1, 1), color: 0xbdb5a8, roughness: 0.9 });
+    const _pkSnowM = MAT({ color: 0xf2f5f8, roughness: 0.95 });
     // the walks: ribbons of gravel laid on the ground
     for (const [a, b] of K.segs) {
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.ceil(L / 1.5)), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz * 1.25, nz = ux * 1.25;
@@ -23691,20 +23695,25 @@ async function main() {
       cyl(cx, cz, 3.2, 0, 0.5, stoneM, 40); cyl(cx, cz, 0.35, 0, 2.2, stoneM, 16, 0.25); cyl(cx, cz, 1.1, 2.0, 2.3, stoneM, 24, 1.3);
       const wd = new THREE.Mesh(new THREE.CircleGeometry(3.0, 40), __waterMaterial('lake', WIND_U)); wd.rotation.x = -Math.PI / 2; wd.position.set(cx, at(cx, cz) + 0.62, cz); scene.add(wd);
       const jet = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 16, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.8, 2.0), transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
-      jet.rotation.x = Math.PI; jet.position.set(cx, at(cx, cz) + 2.9, cz); scene.add(jet); window.__parkJet = jet;
+      jet.rotation.x = Math.PI; jet.position.set(cx, at(cx, cz) + 2.9, cz); scene.add(jet); window.__parkJet = jet; if (_pkSnow) jet.visible = false;
       world.createCollider(RAPIER.ColliderDesc.cylinder(0.45, 3.4).setTranslation(cx, at(cx, cz) + 0.45, cz)); }
     // benches facing the plaza, lamp posts along the loop
     for (const [bx, bz, a] of K.benches) { const yaw = -a + Math.PI / 2;
       for (let s = 0; s < 4; s++) boxR(bx + Math.cos(a) * (s * 0.11 - 0.17), bz + Math.sin(a) * (s * 0.11 - 0.17), yaw, 1.8, 0.04, 0.09, 0.46, woodM);
       for (let s = 0; s < 3; s++) boxR(bx + Math.cos(a) * 0.27, bz + Math.sin(a) * 0.27, yaw, 1.8, 0.09, 0.03, 0.62 + s * 0.13, woodM);
       for (const e of [-0.8, 0.8]) boxR(bx - Math.sin(a) * e, bz + Math.cos(a) * e, yaw, 0.05, 0.46, 0.5, 0.23, ironM);
+      if (_pkSnow) boxR(bx, bz, yaw, 1.76, 0.07, 0.42, 0.52, _pkSnowM);
       world.createCollider(RAPIER.ColliderDesc.cuboid(0.9, 0.25, 0.3).setTranslation(bx, at(bx, bz) + 0.25, bz).setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) })); }
     const glowM = MAT({ color: 0xfff1cf, emissive: 0xffd28a, emissiveIntensity: _isNightSky ? 2.4 : 0.15, roughness: 0.4 });
     for (const [lx, lz] of K.lamps) { cyl(lx, lz, 0.07, 0, 3.4, ironM, 8, 0.05); const lg = new THREE.SphereGeometry(0.22, 12, 8); lg.translate(lx, at(lx, lz) + 3.55, lz); put(lg, glowM); cyl(lx, lz, 0.12, 3.75, 3.85, ironM, 8, 0.28);
       world.createCollider(RAPIER.ColliderDesc.cylinder(1.7, 0.1).setTranslation(lx, at(lx, lz) + 1.7, lz)); }
     // the pond: water in its hollow, reeds round the edge, a few ducks
     { const [px, pz, pr] = K.POND, wy = at(px + pr + 2, pz) - 0.32;
-      const pw = new THREE.Mesh(new THREE.CircleGeometry(pr + 2.4, 48), __waterMaterial('lake', WIND_U)); pw.rotation.x = -Math.PI / 2; pw.position.set(px, wy, pz); scene.add(pw);
+      const iceT = _pkSnow ? cvT(512, 512, (g, W, H) => { g.fillStyle = '#c4d8e4'; g.fillRect(0, 0, W, H);
+        for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(255,255,255,${0.25 + rP() * 0.4})`; g.lineWidth = 1 + rP() * 1.5; g.beginPath(); let x = rP() * W, y = rP() * H; g.moveTo(x, y);
+          for (let j = 0; j < 4; j++) { x += (rP() - 0.5) * 120; y += (rP() - 0.5) * 120; g.lineTo(x, y); } g.stroke(); }                                // cracks
+        for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(245,248,250,${0.35 + rP() * 0.4})`; g.beginPath(); g.ellipse(rP() * W, rP() * H, 14 + rP() * 44, 8 + rP() * 22, rP() * 3, 0, 7); g.fill(); } }) : null;   // drifted snow
+      const pw = new THREE.Mesh(new THREE.CircleGeometry(pr + 2.4, 48), _pkSnow ? MAT({ map: iceT, roughness: 0.16, metalness: 0.05, envMapIntensity: 1.4 }) : __waterMaterial('lake', WIND_U)); pw.rotation.x = -Math.PI / 2; pw.position.set(px, wy, pz); scene.add(pw);
       const reedM = MAT({ color: 0x6b7a3a, roughness: 0.9, side: THREE.DoubleSide });
       for (let k = 0; k < 90; k++) { const a = rP() * 6.28, d = pr + 0.4 + rP() * 1.8, x = px + Math.cos(a) * d, z = pz + Math.sin(a) * d, hh = 0.6 + rP() * 0.9;
         const g = new THREE.ConeGeometry(0.03, hh, 3); g.translate(x, Math.max(at(x, z), wy) + hh / 2, z); put(g, reedM); }
@@ -23729,7 +23738,7 @@ async function main() {
       world.createCollider(RAPIER.ColliderDesc.cuboid(0.7, 1.3, 0.7).setTranslation(qx - 3, at(qx - 3, qz) + 1.3, qz)); }
     // picnic tables on the lawn, a bin by each
     for (const [tx, tz] of K.PIC) { const yaw = rP() * 3.14;
-      boxR(tx, tz, yaw, 1.9, 0.06, 0.8, 0.76, woodM);
+      boxR(tx, tz, yaw, 1.9, 0.06, 0.8, 0.76, woodM); if (_pkSnow) boxR(tx, tz, yaw, 1.84, 0.07, 0.74, 0.825, _pkSnowM);
       for (const s of [-0.7, 0.7]) boxR(tx + Math.sin(yaw) * s, tz + Math.cos(yaw) * s, yaw, 1.9, 0.05, 0.28, 0.45, woodM);
       for (const e of [-0.75, 0.75]) boxR(tx + Math.cos(yaw) * e, tz - Math.sin(yaw) * e, yaw, 0.08, 0.75, 1.5, 0.38, woodM);
       cyl(tx + 2.2, tz, 0.28, 0, 0.9, MAT({ color: 0x2f4a3a, roughness: 0.6 }), 14);
@@ -23737,6 +23746,15 @@ async function main() {
     for (const { mat, shadow, list } of bins.values()) { const geo = mergeGeometries(list.map(g => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
         if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; }));
       if (!geo) continue; const m = new THREE.Mesh(geo, mat); m.castShadow = shadow; m.receiveShadow = true; scene.add(m); }
+    // (2026-12-19) a park named as the city's has the city standing round it: towers back past the trees, their windows lit
+    if (_pkCity) { const nT = 80, cvw = document.createElement('canvas'); cvw.width = 64; cvw.height = 256; const g = cvw.getContext('2d'); g.fillStyle = '#59626e'; g.fillRect(0, 0, 64, 256);
+      for (let r = 0; r < 32; r++) for (let c = 0; c < 6; c++) { g.fillStyle = rP() < (_isNightSky ? 0.45 : 0.12) ? '#ffe2a0' : (rP() < 0.5 ? '#2c3540' : '#3b4754'); g.fillRect(4 + c * 10, 3 + r * 8, 7, 5); }
+      const wt = new THREE.CanvasTexture(cvw); wt.colorSpace = THREE.SRGBColorSpace; wt.magFilter = THREE.NearestFilter;
+      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), MAT({ map: wt, roughness: 0.5, metalness: 0.2, emissiveMap: wt, emissive: 0xffffff, emissiveIntensity: _isNightSky ? 0.7 : 0.05 }), nT);
+      const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), y0 = at(0, 0);
+      for (let i = 0; i < nT; i++) { const ang = i / nT * Math.PI * 2 + rP() * 0.1, d = gsize * 0.6 + rP() * 150, h = 34 + rP() * 110, wd = 18 + rP() * 26;
+        m4.compose(new THREE.Vector3(Math.cos(ang) * d, y0 + h / 2 - 3, Math.sin(ang) * d), q4.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.round(rP() * 2) * Math.PI / 2), new THREE.Vector3(wd, h, wd * (0.6 + rP() * 0.8))); im.setMatrixAt(i, m4); }
+      im.castShadow = false; im.name = 'skyline'; scene.add(im); window.__parkCity = nT; }
     window.__parkTick = (dt) => { if (window.__parkJet) window.__parkJet.scale.y = 1 + 0.06 * Math.sin(performance.now() / 160); };
     window.__park = { benches: K.benches.length, lamps: K.lamps.length };
   }

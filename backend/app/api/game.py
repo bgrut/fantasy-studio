@@ -5145,6 +5145,27 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         if _fre.search(r"\b(skate ?parks?|skate ?plaza|half ?pipe|halfpipe|skate bowl)\b", (req.prompt or "").lower()) and not detect_place(req.prompt):
             is_city = False
             spec.world.archetype = "plain"
+        # A CITY PARK IS A PARK (2026-12-19): "a zookeeper finds an escaped
+        # penguin, a monkey and a tiger in a snowy city park" stood on an
+        # avenue between glass towers, no tree or lawn in sight. A park named
+        # as the city's is the runtime's park (PARK: walks, a fountain, benches,
+        # a pond, a playground), with the city standing round it as a skyline.
+        if (_fre.search(r"\b(?:city|central|town|public|urban|local|municipal|neighbou?rhood|downtown|dog)\s+parks?\b|"
+                        r"\bparks? in (?:the|a) (?:[a-z]+ )?(?:city|town)\b", (req.prompt or "").lower())
+                and not _fre.search(r"\b(skate ?park|car ?park|parking|theme park|amusement park|water ?park|trailer park)\b", (req.prompt or "").lower())
+                and not detect_place(req.prompt)):
+            is_city = False
+            spec.world.archetype = "plain"
+            spec.world.grass = True
+            job["_city_park"] = True
+            if any(k in (spec.world.name or "").lower() for k in ("city", "street", "town", "downtown", "urban")):
+                spec.world.name = "park"          # the scatter reads the name: no apartment blocks on the lawn
+                try:
+                    spec.world.scatter = [ScatterSpec(**s) for s in game_scatter(
+                        "park", "plain", int(spec.seed or 0), spec.style, prompt=req.prompt)]
+                except Exception as _cpe:
+                    job.setdefault("notes", []).append(f"park scatter skipped: {_cpe}")
+            job.setdefault("notes", []).append("a city park: lawn, trees, paths, benches and a pond, the city round it as a skyline")
         # A MEDIEVAL MARKET IS NOT A DOWNTOWN (2026-10-14): "a baker delivering
         # bread through a bustling medieval village market" was named "city" by
         # the planner and built an asphalt grid with taxis and shirtless street
