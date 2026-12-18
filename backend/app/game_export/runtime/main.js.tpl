@@ -13760,6 +13760,9 @@ async function main() {
             const dd = Math.hypot(x - g[0] - ex * t, z - g[1] - ez * t);
             // a metre each side: the mask is most of a metre to a texel, and a narrower line vanished between them
             if (dd < 1.05) { const k = dd / 1.05; h *= 0.02 + 0.98 * k * k; d *= 0.18 + 0.82 * k * k; dry = Math.max(dry, 0.45 * (1 - k)); break; } }
+          // (2026-12-17) a small thing lying in the grass has short grass round it, or it is lost under the blades
+          if (window.__grassShort) for (const q of window.__grassShort) { const dd = Math.hypot(x - q[0], z - q[1]);
+            if (dd < q[2]) { const k = dd / q[2]; h *= 0.03 + 0.97 * k * k; d *= 0.25 + 0.75 * k * k; dry = Math.max(dry, 0.5 * (1 - k)); break; } }
           return [d, dry, h];
         };
         GRASS_LIVE = __GRASS.plantGrass({
@@ -17373,6 +17376,10 @@ async function main() {
         s = new THREE.Mesh(eg, new THREE.MeshStandardMaterial({ color: i % 3 ? 0xd9a878 : 0xf2ece0, roughness: 0.6 })); s.material.userData.noAutoTex = true; }
       const _mush = !tpl && /\b(mushrooms?|toadstools?|fung(?:i|us)|truffles?)\b/.test(String(step.label || '').toLowerCase());
       if (_mush) s = makeMushroom(i);
+      // (2026-12-17) a nut lies where it fell: an acorn, a chestnut, a cone, modelled, not the library's beads in the air
+      const _nut = !_litter && !_chest && /\b(acorns?|nuts?|chestnuts?|hazelnuts?|conkers?|walnuts?|pine ?cones?|fir ?cones?)\b/.test(_lbl0) && !/\b(bolts?|wrench\w*|spanners?|lug|wing ?nuts?|dough ?nuts?|coco ?nuts?)\b/.test(_lbl0)
+        && (!tpl || /\/acorn\.glb$/.test(String(step.asset || ''))) && !['swim', 'fly'].includes(SPEC.player.mode);
+      if (_nut) s = makeNut(i, _lbl0);
       // (2026-10-26) a page is a sheet of paper: "a lost page" was a generated lump a metre high, crumpled and glowing
       const _paper = !_chest && !_litter && /\b(pages?|letters?|notes?|maps?|scrolls?|manuscripts?|documents?|recipes?|sheets? of music|love letters?|diary|diaries|journal pages?)\b/.test(String(step.label || '').toLowerCase())
         && !(/\bnotes?\b/.test(String(step.label || '').toLowerCase()) && /\b(music\w*|melod\w*|songs?|tunes?|piano|guitar|violin|flute)\b/.test(String(SPEC.prompt || '').toLowerCase()));
@@ -17418,19 +17425,21 @@ async function main() {
       if (VIEW === 'side') cz = 0;        // side-scroller: pickups on the lane
       // grown things sit where they grow: a carrot half in the soil, a clover
       // in the grass, not a metre up in the air (2026-10-06)
-      const _grown = planted || onLawn || _bloom || _litter || _chest || _mush || _paper || !!_rslot || !!_tslot || _sonde;     // a flower stands in the grass, litter lies on it
+      const _grown = planted || onLawn || _bloom || _litter || _chest || _mush || _nut || _paper || !!_rslot || !!_tslot || _sonde;     // a flower stands in the grass, litter lies on it
       let baseY = (cy !== null ? cy : hAt(cx, cz)) + (_evidence || _grown || _frog ? 0.0 : 1.0 + rngC() * 0.6);
       if (_grown) {
         // a carrot the size of a carrot, not of the bed it grows in
         { const b0 = new THREE.Box3().setFromObject(s), sz = b0.getSize(new THREE.Vector3());
           const big = /pumpkin|squash|gourd|melon|cabbage/.test(String(step.label || '').toLowerCase());
-          const md = Math.max(sz.x, sz.y, sz.z); if (md > 0) s.scale.multiplyScalar((planted ? (big ? 0.55 : 0.3) : _rslot ? 0.26 : _bloom ? 0.72 : _chest ? 0.85 : _litter ? 0.24 : _mush ? 0.34 : _paper ? 0.31 : _tslot ? 0.2 : _sonde ? 0.42 : 0.26) / md); }
+          const md = Math.max(sz.x, sz.y, sz.z); if (md > 0) s.scale.multiplyScalar((planted ? (big ? 0.55 : 0.3) : _rslot ? 0.26 : _bloom ? 0.72 : _chest ? 0.85 : _litter ? 0.24 : _mush ? 0.34 : _nut ? 0.24 : _paper ? 0.31 : _tslot ? 0.2 : _sonde ? 0.42 : 0.26) / md); }
         const bb = new THREE.Box3().setFromObject(s), hh = bb.max.y - bb.min.y;
         const _sits = /pumpkin|squash|gourd|melon|cabbage/.test(String(step.label || '').toLowerCase());
         baseY += -bb.min.y - (planted ? hh * (_sits ? 0.04 : 0.3) : 0) + (onLawn ? 0.02 : 0);
       }
       s.position.set(cx, baseY, cz);
       if (_evidence || _grown) s.rotation.y = rngC() * Math.PI * 2;
+      if ((_nut || _mush || _paper || _litter) && !planted && cy === null) { (window.__grassShort = window.__grassShort || []).push([cx, cz, 1.5]);
+        if (window.__grassRemask) window.__grassRemask([cx - 2.5, cz - 2.5, cx + 2.5, cz + 2.5]); }
       const _subject = _photoP && tpl;
       if (_subject) {
         // the size the animal is: the cast's own height for it, else about a metre
@@ -17444,6 +17453,12 @@ async function main() {
                            detail: 'collect it' };
       if (_bloom) { const gl = makeGlow(0.6); gl.position.y = 0.66; s.add(gl); }       // the nectar glows in the flower's heart, not on the ground
       else if (_critter || _haunt || _subject || _frog) { /* a creature, or a piece of evidence, carries its own light */ }
+      else if (_nut) {
+        // (2026-12-17) a thing lying on the ground is lit by a pool of light on the ground: the upright glow was cut in half by the earth and read as a card
+        const k = 1 / (s.scale.x || 1), pool = new THREE.Mesh(new THREE.PlaneGeometry(1.5 * k, 1.5 * k), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8 }));
+        pool.rotation.x = -Math.PI / 2; pool.position.y = (hAt(cx, cz) + 0.035 - baseY) * k; pool.renderOrder = 2; s.add(pool);
+        const gl = makeGlow(0.5 * k); gl.position.y = 0.16 * k; gl.material.opacity = 0.55; s.add(gl);
+      }
       else if (!(planted && GARDEN && GARDEN.grow)) s.add(makeGlow(_evidence || _grown ? 1.1 : 1.7));   // a crop in its bed is found by its bed
       scene.add(s);
       const _c = { mesh: s, baseY, phase: rngC() * Math.PI * 2, still: _evidence || _grown || _haunt };
@@ -24700,6 +24715,71 @@ async function main() {
         const sp = new THREE.Mesh(new THREE.SphereGeometry(0.014 * s, 6, 4), spotM);
         sp.position.set(ox + Math.cos(a) * Math.cos(el) * 0.105 * s, 0.155 * s + Math.sin(el) * 0.08 * s, oz + Math.sin(a) * Math.cos(el) * 0.105 * s); g.add(sp); }
     }
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    return g;
+  }
+  // a nut (2026-12-17): the library's acorn was three orange beads on a dark sliver, hanging a metre up.
+  // An acorn is a streaked nut in a scaled cup on a short stalk; a chestnut is glossy with a pale scar; a cone
+  // is rings of woody scales. Each lies on the ground where it fell.
+  function makeNut(i, lbl) {
+    const g = new THREE.Group(), r = mulberry32(i * 41 + 5);
+    const flat = ['lowpoly', 'pixel', 'papercraft'].includes(SPEC.style || '');
+    const M = (o) => { const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.6, flatShading: flat }, o)); m.userData.noAutoTex = true; return m; };
+    const tex = (w, h, draw, rx, ry) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1); return t; };
+    const body = new THREE.Group();
+    if (/\b(pine ?cones?|fir ?cones?|cones?)\b/.test(lbl)) {
+      // a cone: a woody core, and scales in a spiral, wide at the base and closing to the tip
+      const scM = M({ color: 0x7a5232, roughness: 0.85 }), tipM = M({ color: 0xb08a5a, roughness: 0.8 });
+      body.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.05, 0.3, 8), M({ color: 0x4a3220, roughness: 0.9 })));
+      const sg = new THREE.SphereGeometry(0.036, flat ? 5 : 8, flat ? 3 : 5); sg.scale(1, 0.38, 1.25);
+      const tg = new THREE.SphereGeometry(0.014, 5, 3);
+      const RINGS = 9;
+      for (let k = 0; k < RINGS; k++) {
+        const v = k / (RINGS - 1), y = -0.14 + v * 0.28, rad = 0.02 + 0.075 * Math.sin(Math.PI * Math.pow(v, 0.7) * 0.92 + 0.12), n = Math.max(4, Math.round(5 + 4 * Math.sin(Math.PI * v)));
+        for (let q = 0; q < n; q++) { const a = (q + (k % 2) * 0.5) / n * Math.PI * 2 + k * 0.37;
+          const sc = new THREE.Mesh(sg, scM), open = 0.55 - v * 0.35;
+          sc.position.set(Math.cos(a) * rad, y, Math.sin(a) * rad); sc.rotation.set(0, -a + Math.PI / 2, 0); sc.rotateX(-open); sc.scale.setScalar(0.75 + 0.5 * Math.sin(Math.PI * v) + r() * 0.1); body.add(sc);
+          const tp = new THREE.Mesh(tg, tipM); tp.position.set(Math.cos(a) * (rad + 0.034), y + 0.016, Math.sin(a) * (rad + 0.034)); body.add(tp); }
+      }
+    } else if (/\b(chestnuts?|conkers?|hazelnuts?|walnuts?|nuts?)\b/.test(lbl) && !/\bacorns?\b/.test(lbl)) {
+      const hazel = /hazel/.test(lbl), wal = /walnut/.test(lbl);
+      const col = wal ? 0xa8845a : hazel ? 0xa86a32 : 0x5e2c14;
+      const sk = tex(128, 128, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+        for (let k = 0; k < 90; k++) { x.strokeStyle = 'rgba(60,30,10,' + (0.04 + r() * (wal ? 0.3 : 0.07)) + ')'; x.lineWidth = 1 + r() * (wal ? 3 : 1.5); const u = r() * w; x.beginPath(); x.moveTo(u, 0);
+          x.bezierCurveTo(u + (r() - 0.5) * (wal ? 40 : 10), h * 0.3, u + (r() - 0.5) * (wal ? 40 : 10), h * 0.7, u + (r() - 0.5) * 8, h); x.stroke(); } }, 2, 1);
+      const nut = new THREE.Mesh(new THREE.SphereGeometry(0.12, flat ? 8 : 28, flat ? 6 : 20), M({ color: col, map: sk, bumpMap: wal ? sk : null, bumpScale: wal ? 0.6 : 0, roughness: wal ? 0.8 : hazel ? 0.45 : 0.22 }));
+      nut.scale.set(1, hazel ? 1.08 : wal ? 0.95 : 0.8, hazel ? 0.92 : wal ? 0.9 : 0.95); body.add(nut);
+      if (!wal) { const scar = new THREE.Mesh(new THREE.SphereGeometry(0.1215, flat ? 8 : 24, 8, 0, Math.PI * 2, Math.PI * 0.8, Math.PI * 0.2), M({ color: hazel ? 0xd9c29a : 0xc9a877, roughness: 0.85 }));
+        scar.scale.copy(nut.scale); body.add(scar); }
+      if (hazel) { const tip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.05, 10), M({ color: 0x8a5426 })); tip.position.y = 0.135; body.add(tip); }
+      else if (wal) { const seam = new THREE.Mesh(new THREE.TorusGeometry(0.113, 0.008, 6, 28), M({ color: 0x8a6a44, roughness: 0.85 })); seam.rotation.y = Math.PI / 2; seam.scale.set(1, 0.95, 1); body.add(seam); }
+    } else {
+      // an acorn: the nut, tip down; the cup over its top third; the stalk
+      const green = i % 4 === 3;
+      const sk = tex(128, 128, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, green ? '#9aa84a' : '#c99a52'); gr.addColorStop(0.55, green ? '#7f9a3c' : '#b07a3a'); gr.addColorStop(1, green ? '#8a8a3a' : '#7a4a22');
+        x.fillStyle = gr; x.fillRect(0, 0, w, h);
+        for (let k = 0; k < 70; k++) { x.strokeStyle = 'rgba(70,40,12,' + (0.05 + r() * 0.16) + ')'; x.lineWidth = 0.6 + r() * 1.6; const u = r() * w; x.beginPath(); x.moveTo(u, 0); x.lineTo(u + (r() - 0.5) * 4, h); x.stroke(); } });
+      const NP = [[0.0, 0.0], [0.012, 0.004], [0.018, 0.022], [0.05, 0.05], [0.082, 0.1], [0.098, 0.16], [0.102, 0.21], [0.098, 0.25], [0.086, 0.28]].map(q => new THREE.Vector2(q[0], q[1]));
+      const nut = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(NP).getPoints(flat ? 8 : 26), flat ? 8 : 30), M({ map: sk, roughness: 0.32 })); body.add(nut);
+      const cs = tex(128, 64, (x, w, h) => { x.fillStyle = '#6a4c2e'; x.fillRect(0, 0, w, h);
+        for (let row = 0; row < 11; row++) for (let q = 0; q < 20; q++) { const cx2 = (q + (row % 2) * 0.5) * w / 20, cy2 = row * h / 10;
+          x.fillStyle = 'rgba(' + (128 + r() * 26 | 0) + ',' + (98 + r() * 20 | 0) + ',' + (62 + r() * 14 | 0) + ',1)'; x.beginPath(); x.ellipse(cx2, cy2, w / 42, h / 15, 0, 0, 7); x.fill();
+          x.strokeStyle = 'rgba(58,38,20,0.7)'; x.lineWidth = 1; x.stroke(); } });
+      const cb = tex(128, 64, (x, w, h) => { x.fillStyle = '#404040'; x.fillRect(0, 0, w, h);
+        for (let row = 0; row < 11; row++) for (let q = 0; q < 20; q++) { const cx2 = (q + (row % 2) * 0.5) * w / 20, cy2 = row * h / 10;
+          const gg = x.createRadialGradient(cx2, cy2, 0, cx2, cy2, w / 38); gg.addColorStop(0, '#fff'); gg.addColorStop(1, '#404040'); x.fillStyle = gg; x.beginPath(); x.ellipse(cx2, cy2, w / 40, h / 15, 0, 0, 7); x.fill(); } });
+      cb.colorSpace = THREE.NoColorSpace;
+      const CP = [[0.108, 0.185], [0.114, 0.2], [0.116, 0.235], [0.108, 0.272], [0.088, 0.3], [0.055, 0.318], [0.02, 0.326], [0.0, 0.327]].map(q => new THREE.Vector2(q[0], q[1]));
+      const cup = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(CP).getPoints(flat ? 6 : 18), flat ? 8 : 30), M({ map: cs, bumpMap: cb, bumpScale: 1.2, roughness: 0.9, side: THREE.DoubleSide })); body.add(cup);
+      const rimG = new THREE.Mesh(new THREE.TorusGeometry(0.109, 0.007, 6, flat ? 8 : 30), M({ color: 0x6a4a2a, roughness: 0.9 })); rimG.rotation.x = Math.PI / 2; rimG.position.y = 0.187; body.add(rimG);
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.013, 0.07, 7), M({ color: 0x5a4028, roughness: 0.9 })); stalk.position.set(0.006, 0.355, 0); stalk.rotation.z = -0.18; body.add(stalk);
+      body.position.y = -0.165;
+      const hold = new THREE.Group(); hold.add(body); hold.rotation.z = 1.15 + r() * 0.3; g.add(hold);
+      g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      return g;
+    }
+    body.rotation.z = 1.2 + r() * 0.4; body.rotation.x = (r() - 0.5) * 0.5; g.add(body);
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     return g;
   }

@@ -3012,6 +3012,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     _STANDIN[_wk] = _sk
             if (want or "").lower().strip() in _STANDIN:
                 job.setdefault("notes", []).append(f"'{want}' is played by the library's {_STANDIN[(want or '').lower().strip()]}")
+                _stood_for = (want or "").lower().strip()
                 want = _STANDIN[(want or "").lower().strip()]
                 cast = want
                 pattern = guess_pattern(want)
@@ -3564,6 +3565,11 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # because a 1.2m fox and a 2.4m ogre do not walk at one speed.
             _h = max(0.4, float(spec.player.height_m or 1.8))
             _k = _h / 1.8
+            # (2026-12-17) a small animal is not slow in proportion to its size: speed at a given gait goes with the
+            # square root of the leg (the Froude number), so a half-metre fox trots at 1.2 m/s and runs at 3.5,
+            # not 0.6 and 1.75; the legs turn over faster, as a small animal's do
+            if pattern == "quadruped" and _h < 1.8:
+                _k = (_h / 1.8) ** 0.5
             # A WALK IS A WALK (2026-10-07): 2.4 m/s is a jog (people break into
             # a run near 2 m/s), and the motion-matching database's walks sit
             # at 1.4-1.75 m/s, so a 2.4 "walk" played a squashed jog: the hips
@@ -3612,6 +3618,8 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     f"'{stand_in}', plays this build; building the same prompt "
                     f"again uses the real '{want}' once it has been made.")
             player_glb = library.resolve(stand_in)
+            if stand_in != want:
+                _stood_for = want
             cast = stand_in
         if not player_glb:
             raise RuntimeError("no player asset in library (assets/library.json)")
@@ -3670,6 +3678,12 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     f"{cast} height {spec.player.height_m:.2f}m → {_sp_h:.2f}m "
                     f"(species scale; the mesh decides, not the name)")
                 spec.player.height_m = _sp_h
+        # (2026-12-17) a stand-in is drawn at the size of the animal it stands for, as far as its own shape allows:
+        # the fox that plays a squirrel is a small fox, not a fox
+        if locals().get("_stood_for") and pattern == "quadruped":
+            _wh, _sh = library._true_height(_stood_for), library.default_height(cast)
+            if _wh and _sh > 0:
+                spec.player.height_m = round(min(_sh * 1.8, max(_sh * 0.56, _wh)), 2)
         # CAMERA SCALED TO THE HERO: a 0.6 m fox filmed from person-distance
         # is a speck on screen. Whatever the extractor picked, CLAMP distance
         # and height into a band derived from the cast's actual size — the

@@ -337,6 +337,21 @@ def nearest(kind: str, pattern: str = "biped") -> str:
     is guaranteed to satisfy (falls back to the first playable asset)."""
     if resolve(kind):
         return (kind or "").strip().lower()
+    # (2026-12-17) the thesaurus first, then the animal nearest in size: a squirrel was played by a wolf,
+    # the first name on the four-legged list, four times its height
+    from .thesaurus import kin as _kin
+    for cand in _kin(kind):
+        if resolve(cand):
+            return cand
+    if pattern == "quadruped":
+        import math as _m
+        th = _true_height(kind)
+        if th:
+            shelf = [(abs(_m.log(_true_height(c) / th)), c) for c in
+                     ("mouse", "hedgehog", "rabbit", "cat", "fox", "dog", "wolf", "sheep", "deer", "bear", "tiger", "horse", "cattle", "moose", "elk", "elephant")
+                     if _true_height(c) and resolve(c)]
+            if shelf:
+                return min(shelf)[1]
     for cand in _NEAREST.get(pattern, _NEAREST["biped"]):
         if resolve(cand):
             return cand

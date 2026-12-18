@@ -12,6 +12,16 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### An acorn that is an acorn, a squirrel that is not a wolf (2026-12-17)
+
+- **A nut is modelled, and lies where it fell.** The library's acorn was three orange beads on a dark sliver, hanging a metre in the air. The runtime builds it now: a streaked nut, tip first, in a cup of fine overlapping scales on a short stalk, one in four still green. A chestnut is dark and glossy with its pale scar, a hazelnut pointed, a walnut wrinkled along its seam, a pine cone nine rings of woody scales that open toward the base. Each lies on its side on the ground. Nuts and bolts are left to the mechanic. ![acorn](.github/assets/games/v31/acorn.jpg) ![pine cone](.github/assets/games/v31/pinecone.jpg)
+- **Short grass round a small thing.** Lying in the meadow, the acorn was under the blades: the first picture of it was a picture of grass. A nut, a mushroom, a page or a piece of litter on open ground now has the grass round it grown short and dry for a metre and a half, as it is where things fall and are trodden.
+- **A pool of light, not a card.** The glow that marks a pickup is a picture that faces the camera; on a thing that lies on the ground the earth cut it in half and it read as a tan card stood behind the acorn. A fallen nut is lit by a soft pool on the ground under it, and a small glow at its own height.
+- **A squirrel is not a wolf.** "A squirrel collects six pinecones" was played by a wolf, the first name on the four-legged list. A hero the library lacks is stood in for by its kin in the thesaurus (a squirrel by the fox: red, bushy-tailed, quick), and failing that by the animal on the shelf nearest it in size. The stand-in is drawn at the size of the animal it plays, as far as its own shape allows: the fox that plays a squirrel is 0.25 m at the ears, not 0.45.
+- **Small animals are not slow.** The speed ceiling scaled with height, so a half-metre fox walked at 0.6 m/s and ran at 1.75, and crossing its own forest took minutes. Speed at a gait goes with the square root of leg length (the Froude number): the fox trots at 1.3 and runs at 3.7, a squirrel-sized one at 1.1 and 3.3, and the legs turn over faster, as a small animal's do. People and anything over 1.8 m are as before.
+- Left as seen: the grass blades inside the short patch show pale at the foot; a pickup that is not a nut still hangs in the air and turns, by the convention of the form; the library still has no squirrel of its own.
+- **Checked.** The acorn, cone and chestnut each seen close and from walking distance; an acorn on the ground is picked up by walking onto it; the fox and squirrel sentences play through to a win. The full check, 100 gates, all passed on the first pass, run twice (after the nuts, and again after the speed rule).
+
 ### What the benchmark missed, mended (2026-12-17)
 
 The benchmark's own list of misses, taken one at a time. Each was rebuilt with the seed of the run that caught it.

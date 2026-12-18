@@ -144,6 +144,9 @@ KIN: dict[str, tuple[str, ...]] = {
     "rat": ("mouse",), "hamster": ("mouse",), "vole": ("mouse",), "shrew": ("mouse",), "gerbil": ("mouse",),
     "badger": ("otter", "beaver"), "weasel": ("otter",), "ferret": ("otter",), "stoat": ("otter",), "mink": ("otter",), "marten": ("otter",),
     "raccoon": ("otter", "fox"), "muskrat": ("beaver",), "porcupine": ("hedgehog",),
+    # (2026-12-17) a squirrel was played by a wolf: red, bushy-tailed and quick is the fox, drawn at a squirrel's size
+    "squirrel": ("fox", "rabbit"), "chipmunk": ("mouse", "fox"), "giraffe": ("horse", "deer"),
+    "skunk": ("otter", "fox", "cat"), "mole": ("mouse", "hedgehog"), "mongoose": ("otter", "fox"), "meerkat": ("otter", "fox"),
     "orangutan": ("gorilla", "monkey"), "baboon": ("monkey",), "lemur": ("monkey",),
     "dinosaur": ("t-rex",), "raptor": ("t-rex",), "velociraptor": ("t-rex",), "allosaurus": ("t-rex",),
     "alligator": ("crocodile",), "caiman": ("crocodile",), "lizard": ("crocodile",), "iguana": ("crocodile",), "komodo dragon": ("crocodile",),
