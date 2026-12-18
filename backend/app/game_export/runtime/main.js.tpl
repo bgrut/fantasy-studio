@@ -15794,6 +15794,11 @@ async function main() {
         if (YARD && (!YARD.inYard(holder.position.x, holder.position.z, 0.5) || YARD.blocked(holder.position.x, holder.position.z, 0.6))) { const q = YARD.spot(rngN); holder.position.set(q[0], hAt(q[0], q[1]), q[1]); }
         // a park: nobody in the pond or the fountain (2026-10-22)
         if (PARK && (PARK.inPond(holder.position.x, holder.position.z, 1) || PARK.solid(holder.position.x, holder.position.z, 0.6))) { holder.position.x += 12; holder.position.y = hAt(holder.position.x, holder.position.z); }
+        // (2026-12-19) a crab on a shore is on the wet sand by the waterline, in sight of the walker, not out under the sea
+        if (_pcK === 'crab' && WATER_Y !== null && SPEC.player.mode !== 'swim') {
+          for (let k = 0; k < 120; k++) { const a = rngN() * Math.PI * 2, d = 6 + rngN() * Math.min(46, gsize * 0.3), x = Math.cos(a) * d, z = Math.sin(a) * d, h = hAt(x, z);
+            if (h > WATER_Y + 0.06 && h < WATER_Y + (k < 80 ? 0.9 : 2.5)) { holder.position.set(x, h, z); break; } }
+        }
         // a ship is put to sea: open water, a fair way off (2026-10-06)
         if (/\b(ship|boat|galleon|frigate|schooner|sloop|warship|brig|yacht|canoe|raft|sailboat)s?\b/i.test(ent.name || '') && WATER_Y !== null) {
           for (let k = 0; k < 60; k++) { const a = rngN() * Math.PI * 2, d = 18 + rngN() * gsize * 0.32, x = Math.cos(a) * d, z = Math.sin(a) * d;

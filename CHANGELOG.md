@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A beachcomber on the beach, a keeper at the oars (2026-12-19)
+
+- **A beachcomber is on the sand.** "A beachcomber collects five shells while crabs scuttle and a jellyfish drifts in the shallows" put a street racer under the sea, swimming over a reef: a jellyfish in the sentence meant the sea floor, and "beachcomber" was no one the cast list knew. An animal of the sea named beside a beach, a shore, sand, the shallows or a tide pool no longer sinks the world, and a beachcomber is played by the hiker. The game is a walk along a beach with parasols and a lifeguard tower.
+- **Shore crabs keep to the shore.** They were spread over the whole map, most of them out under the water. On a shore they start on the wet sand just above the waterline. The crab also stands lower on shorter legs. ![a crab on the beach](.github/assets/games/v31/beach-crab.jpg)
+- **Who rows to a wreck rows.** "A lighthouse keeper rows to a wrecked ship at night and rescues three sailors" walked along the shore: the rowing rule wanted a bay, a sea or a lake named, and a lighthouse or a wreck was not enough to say there was water. It is now. ![the keeper rows](.github/assets/games/v31/keeper-rows.jpg)
+- Tried and taken back: watering "six sunflowers on a rooftop garden in a cyberpunk city" as a watering job put six doorsteps in the street where the sunflowers should be, so it stays a collection of sunflowers.
+- Seen and left: the keeper's wrecked ship is not built, and the step ends at the lighthouse door; the three sailors are things picked up; a rooftop garden is a street.
+- **Checked.** The beachcomber and the keeper both built, ran at 60 fps and played to a win by the probe; so did a chef gathering mushrooms for a stew at camp and the robot gardener, unchanged. Full gate: 100 of 100, no reruns. The benchmark was not rerun this round.
+
 ### A colony of domes, a crab and a ray (2026-12-19)
 
 - **A colony is more than one dome.** "An astronaut repairs four domes on a mars colony before the dust storm" stood one glasshouse on bare sand, with four plates to mend scattered on the open ground. Where the sentence has a colony or counts more than one dome to mend, habitat domes stand round the glasshouse: white panelled shells on a curb with a ring of lit ports, an airlock facing home, a mast with a beacon and a dish, tanks on a skid, and a ribbed crawl tube back to the glasshouse. One for every dome counted past the first (up to four), two where the sentence only says colony. ![the colony](.github/assets/games/v31/mars-colony.jpg)

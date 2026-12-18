@@ -29,7 +29,7 @@ SAME: dict[str, tuple[str, ...]] = {
     "sorceress": ("witch",), "enchantress": ("witch",), "hag": ("witch",),
     "spaceman": ("astronaut",), "cosmonaut": ("astronaut",), "spacewoman": ("astronaut",),
     "woodcutter": ("lumberjack",), "woodsman": ("lumberjack", "ranger"), "logger": ("lumberjack",),
-    "fisher": ("fisherman",), "angler": ("fisherman",),
+    "fisher": ("fisherman",), "angler": ("fisherman",), "beachcomber": ("hiker", "explorer", "fisherman"), "beach comber": ("hiker", "explorer"), "shell collector": ("hiker", "explorer"),
     "cook": ("chef",), "postie": ("postman",), "mailman": ("postman",), "letter carrier": ("postman",), "mail carrier": ("postman",),
     "shepherdess": ("shepherd",), "herdsman": ("shepherd",), "herder": ("shepherd",),
     "robber": ("bandit", "burglar"), "highwayman": ("bandit",), "brigand": ("bandit",), "thief": ("burglar",), "cat burglar": ("burglar",),

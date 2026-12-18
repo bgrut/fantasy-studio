@@ -76,7 +76,7 @@ function buildCrab(o) {
   const M = (extra) => { const m = new THREE.MeshPhysicalMaterial(Object.assign({ map: skin, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.25 }, extra || {})); m.userData.noAutoTex = true; return m; };
   const shell = M(), pale = M({ map: null, color: new THREE.Color(pal[3]), roughness: 0.5 }), tipM = M({ map: null, color: 0x2a1410, roughness: 0.3 });
   const add = (geo, mat, par) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.frustumCulled = false; (par || c).add(m); return m; };
-  const H = 0.3 * W;                                                              // the height the shell rides at
+  const H = 0.22 * W;                                                              // the height the shell rides at
   const body = new THREE.Group(); body.position.y = H; c.add(body);
   // the carapace: wide, low, widest ahead of the middle, with a toothed front edge; the pale apron under it
   const cg = new THREE.SphereGeometry(0.5 * W, 32, 18), cp = cg.attributes.position;
@@ -97,7 +97,7 @@ function buildCrab(o) {
   for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) {
     const fan = (k - 1.5) * 0.46, hip = new THREE.Group(); hip.position.set(sx * (0.43 - Math.abs(k - 1.5) * 0.05) * W, -0.02 * W, (0.17 - k * 0.13) * W); hip.rotation.y = sx * fan; body.add(hip);
     const sw = new THREE.Group(); hip.add(sw);                                    // swings fore and aft and lifts
-    const tl = (0.42 - Math.abs(k - 1.5) * 0.04) * W, th = seg(0.035 * W, 0.026 * W, tl, shell); th.castShadow = true; th.rotation.z = -sx * 1.2; sw.add(th);
+    const tl = (0.36 - Math.abs(k - 1.5) * 0.03) * W, th = seg(0.035 * W, 0.026 * W, tl, shell); th.castShadow = true; th.rotation.z = -sx * 1.2; sw.add(th);
     const knee = new THREE.Group(); knee.position.set(sx * Math.sin(1.2) * tl, Math.cos(1.2) * tl, 0); sw.add(knee);
     const sl = H + Math.cos(1.2) * tl - 0.02 * W, shLen = sl / Math.cos(0.42), sh = seg(0.026 * W, 0.008 * W, shLen, shell); sh.castShadow = true; sh.rotation.z = -sx * (Math.PI - 0.42); knee.add(sh);
     const tp = seg(0.012 * W, 0.002 * W, shLen * 0.3, tipM); tp.position.y = shLen * 0.72; sh.add(tp);

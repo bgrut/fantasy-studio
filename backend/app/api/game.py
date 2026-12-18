@@ -2536,7 +2536,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             r"\b(underwater|undersea|under ?the ?(?:sea|ocean|waves)|beneath the (?:sea|ocean|waves|surface)|ocean floor|sea ?floor|sea ?bed"
             r"|coral reefs?|deep[- ]sea|kelp forests?|scuba|abyss\w*|sunlit shallows)\b", _ptl)
             or (_fre.search(r"\b(jellyfish|octop(?:us|i|uses)|squids?|seahorses?|sea horses?|stingrays?|manta rays?|clownfish|anglerfish|sea turtles?|narwhals?)\b", _ptl)
-                and not _fre.search(r"\b(beach|shore|boat|ship|aquarium|island|on the surface)\b", _ptl)))
+                and not _fre.search(r"\b(beach\w*|shore\w*|boat|ship|aquarium|island|on the surface|shallows|tide ?pools?|rock ?pools?|seaside|coast\w*|sand\w*|dunes?)\b", _ptl)))   # (2026-12-19) a beachcomber's jellyfish drifts in the shallows; the beachcomber is on the sand
         if (base_spec is None and _undersea and not getattr(spec.world, "platforms", False)
                 # (the planner's own sky is no guide: it called the jellyfish's sea "space")
                 and not _fre.search(r"\b(submarine base|space|planet|moon|mars)\b", _ptl)):
@@ -3341,7 +3341,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # (2026-10-26) a gondolier is a rower who stands: "a gondolier singing on a Venice canal at sunset"
             # walked the quay past moored gondolas. The runtime draws the boat as a gondola from the sentence
             _gond = bool(_fre.search(r"\bgondol(?:a|as|ier|iers)\b", _rww))
-            if ((_ROW_RE.search(_rww) or _gond) and _fre.search(r"\b(bay|sea|ocean|lake|loch|river|harbou?r|across|island|isle|fjord|pond|cove|lagoon|strait|channel|waters?|canals?|venice|venetian)\b", _rww)
+            if ((_ROW_RE.search(_rww) or _gond) and _fre.search(r"\b(bay|sea|ocean|lake|loch|river|harbou?r|across|island|isle|fjord|pond|cove|lagoon|strait|channel|waters?|canals?|venice|venetian|lighthouses?|wreck\w*|shipwrecks?|reefs?|shoals?|drowning|overboard)\b", _rww)
                     and player_glb and pattern == "biped" and (spec.player.ride or "") == "" and getattr(spec, "genre", "adventure") != "factory"
                     and not job.get("_land_raid")):            # (2026-12-18) a raider gets out of the boat: the raid is on foot
                 spec.player.ride = "rowboat"
@@ -5402,7 +5402,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # warehouses: "a sushi chef buying fish at a busy tokyo fish market" stood on a european dock
         _harbor = bool(_fre.search(r"\b(harbou?rs?|quays?|quayside|docks|dockside|wharf|wharves|piers?|fishing port|fishing village|marina)\b", _pw7))
         # (2026-10-24) "a penguin sliding down an icy slope to reach the sea" had no sea: a goal of the sea is a coast
-        if ((_fre.search(r"\b(beach|beaches|seaside|lifeguards?|swimmers?|sunbathers?|surf|surfing|surfers?|lighthouses?|coastline|coastal|sea cliffs?|headland|cove|(?:above|over|overlooking|by|beside|facing) the (?:sea|ocean)|sea views?|(?:reach(?:es|ing)?|to|toward|towards|into|down to|back to) the (?:sea|ocean|shore)|(?:across|over|on|into|round|around) (?:a |the )?(?:[a-z]+ )?bay)\b", _pw7) or _harbor)
+        if ((_fre.search(r"\b(beach|beaches|beachcomb\w*|tide ?pools?|rock ?pools?|seaside|lifeguards?|swimmers?|sunbathers?|surf|surfing|surfers?|lighthouses?|coastline|coastal|sea cliffs?|headland|cove|(?:above|over|overlooking|by|beside|facing) the (?:sea|ocean)|sea views?|(?:reach(?:es|ing)?|to|toward|towards|into|down to|back to) the (?:sea|ocean|shore)|(?:across|over|on|into|round|around) (?:a |the )?(?:[a-z]+ )?bay)\b", _pw7) or _harbor)
                 and not _fre.search(r"\b(desert|dune|space|moon|mars|city|street|underwater)\b", _pw7)
                 and not getattr(spec.world, "platforms", False) and (_arch in ("plain", "dunes", "basin", "mesa")
                      # a lighthouse stands on a coast, not on a flooded plain of islets (2026-10-12)
