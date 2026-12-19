@@ -12,6 +12,10 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-19
+
+Three days of rounds since 1.4.0, each built, looked at, gated and recorded below, newest first.
+
 ### A 1.5.0 installer, built and tested here (2026-12-19)
 
 - **Built.** The desktop app's version is 1.5.0, and `package_release.py 1.5.0` made the engine zip (1.05 GB, the committed backend and the built interface) and the installer (1.8 MB) with their checksums. The model library, the interface and the desktop shell have not changed since 1.4.0, so the library pack published with 1.4.0 still serves.
