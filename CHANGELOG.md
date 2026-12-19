@@ -12,6 +12,13 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A 1.5.0 installer, built and tested here (2026-12-19)
+
+- **Built.** The desktop app's version is 1.5.0, and `package_release.py 1.5.0` made the engine zip (1.05 GB, the committed backend and the built interface) and the installer (1.8 MB) with their checksums. The model library, the interface and the desktop shell have not changed since 1.4.0, so the library pack published with 1.4.0 still serves.
+- **Installed into an empty folder.** The first-run setup installed its own Python, the packages and all 591 models from the local engine zip and library pack, and finished without an error.
+- **Five games built from the installed copy.** The rooftop, the iceberg, the wizard and the dragon at the castle, the courier on a motorbike and the ghost in the mansion each built and ran at 60 fps in a browser. The probe played the iceberg, the dragon and the courier to a win; the rooftop and the haunting have people who flee, which the probe does not chase, as on the development copy.
+- Not run: the setup window itself, the real downloads from GitHub, and the Ollama step. Not released: the installer fetches its engine from a `v1.5.0` release, which does not exist yet.
+
 ### The street is not full of you (2026-12-19)
 
 - **Ordinary cars at the kerb.** In a city you drive through, the parked cars and the traffic were copies of the hero's own vehicle. With a hero on a motorbike the streets held thirty-four copies of rider and bike, each ninety-six separate parts: 3,368 draws a frame, and the game ran at 25 to 30 fps. Where the hero's vehicle is built in code (a motorbike, a kart, a tank) the street's cars are ordinary cars. The same street is 1,338 draws at its busiest and 60 fps. ![the courier's street](.github/assets/games/v31/street-cars.jpg)

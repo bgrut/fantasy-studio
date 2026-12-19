@@ -1,6 +1,6 @@
 [package]
 name = "fantasy-studio-desktop"
-version = "1.4.0"
+version = "1.5.0"
 description = "Fantasy Studio — local text-to-video and text-to-game studio"
 edition = "2021"
 
