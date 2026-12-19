@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### On a rooftop (2026-12-19)
+
+- **A roof over the city.** "A superhero stops three robbers on a city rooftop at night" was a street at the foot of the towers, in daylight. What happens on a rooftop now happens on one: a flat roof forty-six metres across with a parapet and coping, a brick stair head with a lit door, a wooden water tank on its legs, air handlers, skylights that glow at night, vents and a mast with a red lamp; the street forty-six metres below, picked out in lamps; and the city's towers on every side, some below the roof and some far above it, their windows lit. ![the rooftop at night](.github/assets/games/v31/rooftop-night.jpg)
+- **At any hour, in any look.** "A cat burglar chases a pigeon across the roof of a skyscraper at sunset" is the same roof in a low sun, and the comic book version is seen from the side along it. ![the rooftop at sunset](.github/assets/games/v31/rooftop-sunset.jpg)
+- **Nobody leaves by the edge.** The parapet is solid. Whoever goes over it is set back where they last stood on the roof, and those who flee are turned at the parapet and cornered there, not run off into the street.
+- Faults found on the way: the three robbers, who flee, ran off the edge and stood in the street forty-six metres down; and a block sixteen metres long, meant as the stair head of a neighbouring tower, stood on the roof itself.
+- Seen and left: the robbers flee and the probe strikes only those who fight, and the hero hovers six metres up until the player dives, so the fight is closed by script here (three robbers put down, then the beacon); a street lamp from the path's dressing stands on the roof; the comic look's night is pale yellow, not dark; the neighbouring towers are plain boxes with one facade each; the low poly astronaut is still a chrome figure under one moon. "A shepherd herds six sheep into a pen before a storm" and "a noir detective follows a suspect through rainy streets" were right as built.
+- **Checked.** All three rooftop games ran at 60 fps; the sunset chase was played to a win by the probe, and the superhero's was won by script. The full gate passed 100 of 100 with no reruns.
+
 ### Five letters that can be delivered (2026-12-19)
 
 - **In a side view the work is on the lane.** "A papercraft rabbit delivers five letters across a windy meadow" is seen from the side, where the hero is held to one lane. Four of its five doors stood thirty to fifty metres off that lane, so only the first letter could ever be delivered and the game could not be won. Seen from the side, each place to deliver, mend or light now stands just behind the lane at its own distance along it, no two closer than seven metres and none on the start. This held for every side-view game with such a step, not only this one.

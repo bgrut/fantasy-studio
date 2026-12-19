@@ -527,7 +527,7 @@ async function main() {
     const placeWords = (String(SPEC.prompt || '').toLowerCase().match(/\b(polders?|dutch|holland|netherlands|frisian|friesland|redwoods?|sequoias?|himalaya\w*|tibet\w*|nepal\w*|bhutan\w*|monaster(?:y|ies)|gompa|lavender|vineyards?|provence|tuscan\w*|black sand|basalt|sea stacks?|iceland\w*|kansas|wheat|olive groves?|tea plantations?|bamboo|cherry blossoms?|cherry trees?|sakura|hanami|highlands?|glens?|moors?|heather|lighthouses?|storm\w*|gales?|scottish|scotland|hebrid\w*|orkney|shetland|irish|ireland|cornwall|cornish|welsh|wales|maine|newfoundland|north sea|atlantic|faroe\w*|brittany|breton|cliffs?|headland|alien|xeno\w*|extraterrestrial|exoplanet|purple plants|fjords?|norw\w*|vikings?|norse|nordic|scandinavia\w*|egypt\w*|giza|pyramids?|pharaoh\w*|sphinx|sahara|oasis|alps|alpine|swiss|switzerland|tyrol\w*|dolomit\w*|sea ice|ice floes?|pack ice|polar bears?|icebergs?|orchards?|apples?|cider|tropical|islands?|isle|palms?|lagoon|atoll|pirates?|treasure|castaway|autumn|october|maples?|beach|seaside|lifeguards?|surf\w*|scuba|deep blue|deep ocean|deep sea|humpback|underwater|undersea|seabed|sea ?floor|ocean floor|coral|reefs?|kelp|cappadocia\w*|kapadokya|g[oö]reme|fairy chimneys?|chinese|china|jiangnan|suzhou|wuzhen|zhouzhuang|tongli|xitang|hangzhou|zhujiajiao|water ?town|canad\w*|quebec|ontario|yukon|alaska\w*|boreal|taiga|siberia\w*|lumberjacks?|log ?driv\w*|logging|sawmill|antarctic\w*|south pole|penguins?|ice shelf|maya\w*|cenotes?|yucat\w*|aztec\w*|camels?|caravans?|bedouin|tuareg|berber|gobi|kalahari|namib\w*|arabia\w*|morocc\w*|jungles?|rainforests?|rain forests?|amazon\w*|tropical forests?|borneo|congo)\b/g) || []);   // (jungle words 2026-10-27: "a rainforest canopy" grew oaks) (alien words, 2026-10-11; fjord, Egypt, Alps, sea ice the same day)
     const words = [W.name, W.sky, W.flora, W.weather, W.setting, SPEC.title, SPEC.description, ...placeWords]
       .filter(Boolean).join(' ').toLowerCase();
-    if (L0.osm || L0.interior || W.pano || L0.cave || L0.giantroom) return null;
+    if (L0.osm || L0.interior || W.pano || L0.cave || L0.giantroom || L0.rooftop) return null;
     if (!W.platforms && /\b(floating (?:islands?|isles?|rocks?|mountains?|lands?)|sky ?islands?|islands? (?:in|of) the (?:sky|clouds)|above the clouds|cloud (?:kingdom|islands?|sea|city)|sea of clouds|sky kingdom|sky realm)\b/.test(String(SPEC.prompt || '').toLowerCase())) return null;   // islands in the sky grow their own (SKYISLES)
     if (new URLSearchParams(location.search).get('flora') === '0') return null;   // A/B and debugging
     // (2026-10-01) the moon, Mars and every barren place grow stone now, not nothing
@@ -1083,6 +1083,7 @@ async function main() {
     if (!(((SPEC.world || {}).level || {}).osm) && !(((SPEC.world || {}).level || {}).interior)
         && !SPEC.world.pano && !_caveLvl && !SANDSEA
         && !(((SPEC.world || {}).level || {}).giantroom)                       // (2026-10-22) a room has walls, not ranges
+        && !(((SPEC.world || {}).level || {}).rooftop)                         // (2026-12-19) a roof's horizon is the city
         // (2026-12-19) an island's horizon is the sea: in the flat looks, with no far land grown to stand before them, a
         // tropical beach was ringed by grey snow-capped ranges
         && !(['lowpoly', 'papercraft', 'synthwave'].includes(SPEC.style) && SPEC.world.water_level != null && String(SPEC.world.archetype || '') === 'archipelago')
@@ -2535,6 +2536,31 @@ async function main() {
     LVL.landmarks = []; LVL.pois = []; LVL.spokes = []; LVL.enterable = null; LVL.enterables = [];
     (window.__placeSpots = window.__placeSpots || []).push([0, 0, 46]);
     return B;
+  })();
+  // ── ON A ROOFTOP (2026-12-19) ───────────────────────────────────────────
+  // "a comic book superhero stops three robbers on a city rooftop at night" was a street at the foot of the
+  // towers. The planner marks it (LVL.rooftop); the place is one flat roof forty-six metres across, the street
+  // forty-six metres below it, and the city's towers standing round. Planned here as numbers (the roof and
+  // what stands on it); the build is further down
+  const ROOFTOP = (() => {
+    if (!LVL || !LVL.rooftop || INTERIOR || (LVL && LVL.osm) || !LVL.heights || LVL.heights.length !== LVL.grid_n * LVL.grid_n) return null;
+    const n = LVL.grid_n, S = LVL.size_m, hs = LVL.heights, W = 46, D = 34, DROP = 46, r = mulberry32((SPEC.seed || 1) + 771);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (j / (n - 1) - 0.5) * S, z = (i / (n - 1) - 0.5) * S;
+      hs[i * n + j] = (Math.abs(x) <= W / 2 + 1.7 && Math.abs(z) <= D / 2 + 1.7) ? 0 : -DROP; }
+    // what stands on the roof: [x, z, w, d, h, kind], kept off the lane through the middle and off the start
+    const B = [[-W / 2 + 5.5, -D / 2 + 4.6, 6.0, 4.4, 3.3, 'stair'], [W / 2 - 6.5, -D / 2 + 5.5, 4.2, 4.2, 6.4, 'tank'],
+      [W / 2 - 5, D / 2 - 4.5, 3.4, 2.2, 1.5, 'ac'], [W / 2 - 9.5, D / 2 - 4.5, 3.4, 2.2, 1.5, 'ac'], [-W / 2 + 4.5, D / 2 - 4.2, 3.4, 2.2, 1.5, 'ac'],
+      [-4, -D / 2 + 4, 5.0, 3.2, 0.9, 'skylight'], [6, -D / 2 + 4, 5.0, 3.2, 0.9, 'skylight'], [-9, D / 2 - 5, 1.1, 1.1, 2.3, 'vent'], [3, D / 2 - 5.5, 1.1, 1.1, 2.3, 'vent'],
+      [12, -D / 2 + 9.5, 0.5, 0.5, 9.5, 'mast']];
+    const inside = (x, z, m) => Math.abs(x) < W / 2 - (m || 0) && Math.abs(z) < D / 2 - (m || 0);
+    const solid = (x, z, m) => B.some(b => Math.abs(x - b[0]) < b[2] / 2 + (m || 0) && Math.abs(z - b[1]) < b[3] / 2 + (m || 0));
+    const spot = (rng) => { for (let t = 0; t < 60; t++) { const x = (rng() - 0.5) * (W - 6), z = VIEW === 'side' ? 0 : (rng() - 0.5) * (D - 6);
+      if (!solid(x, z, 1.0) && Math.hypot(x, z) > 6) return [x, z]; } return [W / 2 - 8, 0]; };
+    LVL.goal = VIEW === 'side' ? [W / 2 - 5, 0] : [W / 2 - 7, 3.5];
+    LVL.path = [[0, 0], LVL.goal];
+    if (LVL.collect_points) LVL.collect_points = LVL.collect_points.map(() => spot(r));
+    LVL.pois = []; LVL.landmarks = []; LVL.enterable = null; LVL.enterables = [];
+    return { W, D, DROP, B, inside, solid, spot };
   })();
   const COURTYARD = (() => {
     if (INTERIOR || OSM || !LVL || !LVL.heights || VIEW === 'side' || SPEC.genre === 'factory') return null;
@@ -15929,6 +15955,8 @@ async function main() {
         // a frontier town: the outlaws wait up the street; nobody stands inside a building
         if (WEST && hostile) { const hs = WEST.hostileSpot(); holder.position.set(hs[0], 0, hs[1]); holder.position.y = hAt(hs[0], hs[1]); }
         // a giant room: everyone on its floor, never inside a cupboard (2026-10-22)
+        // on a rooftop: everyone on the roof, nobody inside the tank or down in the street (2026-12-19)
+        if (ROOFTOP && ent.behavior !== 'vehicle' && (!ROOFTOP.inside(holder.position.x, holder.position.z, 2) || ROOFTOP.solid(holder.position.x, holder.position.z, 0.8))) { const q = ROOFTOP.spot(rngN); holder.position.set(q[0], hAt(q[0], q[1]), q[1]); }
         if (GIANTROOM && (!GIANTROOM.inside(holder.position.x, holder.position.z, 1) || GIANTROOM.solid(holder.position.x, holder.position.z, 0.6))) { const q = GIANTROOM.spot(rngN); holder.position.set(q[0], hAt(q[0], q[1]), q[1]); }
         // islands in the sky: everyone on an island, not on the cloud below (2026-10-22)
         if (SKYISLES && SKYISLES.top(holder.position.x, holder.position.z) === null && ent.behavior !== 'vehicle') { const q = SKYISLES.spot(rngN); holder.position.set(q[0], hAt(q[0], q[1]), q[1]); }
@@ -22888,6 +22916,80 @@ async function main() {
     for (let u = U0 + 9; u < U1; u += 15) { const [x, z] = L(u, -1.2); put(new THREE.CylinderGeometry(0.06, 0.08, 3.6, 8).translate(x, QY + 1.8, z), ironM); put(new THREE.BoxGeometry(0.32, 0.45, 0.32).translate(x, QY + 3.75, z), lampM); }
     for (const [m, list] of buckets) { const mesh = new THREE.Mesh(mergeGeometries(list, false), m); mesh.castShadow = mesh.receiveShadow = true; G.add(mesh); for (const q of list) q.dispose(); }
     window.__harbor = { boats: boats.length };
+  }
+  // ── THE ROOFTOP, BUILT (see ROOFTOP above) ─────────────────────────────
+  if (ROOFTOP) {
+    const R = ROOFTOP, W = R.W, D = R.D, DROP = R.DROP, rR = mulberry32((SPEC.seed || 1) + 772);
+    const _night = ['night', 'dusk'].includes(SPEC.world.sky);
+    const cvT = (wd, ht, draw) => { const cv = document.createElement('canvas'); cv.width = wd; cv.height = ht; draw(cv.getContext('2d'), wd, ht);
+      const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+    const MAT = (o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.noAutoTex = true; return m; };
+    const add = (geo, mat, x, y, z, sh) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = sh !== false; m.receiveShadow = true; scene.add(m); return m; };
+    const wall = (hx, hy, hz, x, y, z) => world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z));
+    // a facade: floors of windows, some lit; the lit ones glow at night
+    const facade = (base, lit) => { const cols = 8, rows = 16;
+      const mk = (em) => cvT(256, 512, (g, Wd, H) => { g.fillStyle = em ? '#000' : base; g.fillRect(0, 0, Wd, H);
+        const rr = mulberry32(lit * 977 + 5);
+        for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const on = rr() < (_night ? 0.38 : 0.12), x = j * Wd / cols + 5, y = i * H / rows + 6, w = Wd / cols - 10, h = H / rows - 13;
+          if (em) { if (on) { g.fillStyle = rr() < 0.7 ? '#ffd98a' : '#bfe0ff'; g.fillRect(x, y, w, h); } }
+          else { g.fillStyle = on ? '#f3d9a0' : (rr() < 0.5 ? '#27323d' : '#1d2630'); g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(x, y, w, 3); } } });
+      return [mk(false), mk(true)]; };
+    const tower = (x, z, w, d, top, base, k) => { const h = top + DROP, [tx, te] = facade(base, k);
+      const fl = Math.max(1, Math.round(h / 3.4 / 16)), bays = Math.max(1, Math.round(w / 3.2 / 8));
+      const mk = (b) => { const a = tx.clone(), e = te.clone(); a.repeat.set(b, fl); e.repeat.set(b, fl); a.needsUpdate = e.needsUpdate = true;
+        return MAT({ map: a, emissiveMap: e, emissive: 0xffffff, emissiveIntensity: _night ? 1.15 : 0.12, roughness: 0.6, metalness: 0.1 }); };
+      const capM = MAT({ color: 0x2b2d31, roughness: 0.9 }), mx = mk(Math.max(1, Math.round(d / 3.2 / 8))), mz = mk(bays);
+      const m = add(new THREE.BoxGeometry(w, h, d), [mx, mx, capM, capM, mz, mz], x, top - h / 2, z, false); m.name = 'roofTower';
+      if (top > -4 && k !== 1) { add(new THREE.BoxGeometry(w * 0.3, 2.6, d * 0.3), capM, x + w * 0.15, top + 1.3, z - d * 0.1, false);                       // a stair head or a tank on its own roof
+        if (k % 3 === 0) { add(new THREE.CylinderGeometry(0.12, 0.2, 9, 6), capM, x - w * 0.25, top + 4.5, z + d * 0.2, false);
+          const lamp = add(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3a2a }), x - w * 0.25, top + 9.1, z + d * 0.2, false); lamp.userData.noAutoTex = true; } } };
+    // THE BUILDING ITSELF under the roof: its faces fall to the street
+    { const base = ['#6d6a66', '#5c626b', '#74695c'][Math.floor(rR() * 3)]; tower(0, 0, W + 6.8, D + 6.8, -0.02, base, 1); }
+    // the roof deck: gravel felt in panels, a drain stain here and there
+    const deckT = cvT(1024, 1024, (g, Wd, H) => { g.fillStyle = '#4b4d50'; g.fillRect(0, 0, Wd, H);
+      for (let i = 0; i < 26000; i++) { const l = 60 + Math.floor(rR() * 70); g.fillStyle = `rgba(${l},${l},${l + 4},${0.25 + rR() * 0.4})`; g.fillRect(rR() * Wd, rR() * H, 1 + rR() * 2, 1 + rR() * 2); }
+      g.strokeStyle = 'rgba(20,20,22,0.55)'; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * Wd / 4, 0); g.lineTo(i * Wd / 4, H); g.moveTo(0, i * H / 4); g.lineTo(Wd, i * H / 4); g.stroke(); }
+      for (let i = 0; i < 9; i++) { const x = rR() * Wd, y = rR() * H, rr = 30 + rR() * 70, gr = g.createRadialGradient(x, y, 2, x, y, rr); gr.addColorStop(0, 'rgba(18,20,24,0.4)'); gr.addColorStop(1, 'rgba(18,20,24,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } });
+    deckT.repeat.set((W + 6.8) / 12, (D + 6.8) / 12);
+    { const g = new THREE.PlaneGeometry(W + 6.8, D + 6.8); g.rotateX(-Math.PI / 2); const m = add(g, MAT({ map: deckT, bumpMap: deckT, bumpScale: 0.6, roughness: 0.92 }), 0, 0.03, 0, false); m.name = 'roofDeck'; }
+    // THE PARAPET: a low wall all round with a pale coping, solid
+    const parM = MAT({ color: 0x77726a, roughness: 0.9 }), copM = MAT({ color: 0xb9b4aa, roughness: 0.8 });
+    for (const [x, z, w, d] of [[0, -D / 2, W + 0.5, 0.5], [0, D / 2, W + 0.5, 0.5], [-W / 2, 0, 0.5, D + 0.5], [W / 2, 0, 0.5, D + 0.5]]) {
+      add(new THREE.BoxGeometry(w, 1.05, d), parM, x, 0.525, z); add(new THREE.BoxGeometry(w + 0.16, 0.1, d + 0.16), copM, x, 1.1, z); wall(w / 2, 1.2, d / 2, x, 1.2, z); }
+    // WHAT STANDS ON IT
+    const steelM = MAT({ color: 0x8d949a, roughness: 0.45, metalness: 0.7 }), brickM = MAT({ color: 0x6a4a3c, roughness: 0.9 }), darkM = MAT({ color: 0x24272b, roughness: 0.7 }), woodM = MAT({ color: 0x6b4a2e, roughness: 0.85 });
+    const glassM = MAT({ color: 0x9fc4d8, roughness: 0.15, metalness: 0.2, emissive: 0xffe2a0, emissiveIntensity: _night ? 0.9 : 0.05 });
+    for (const [x, z, w, d, h, kind] of R.B) {
+      if (kind === 'stair') { add(new THREE.BoxGeometry(w, h, d), brickM, x, h / 2, z); add(new THREE.BoxGeometry(w + 0.4, 0.18, d + 0.4), copM, x, h + 0.09, z);
+        add(new THREE.BoxGeometry(1.1, 2.1, 0.08), darkM, x + 1.2, 1.05, z + d / 2 + 0.04);                                                // the door
+        const lampL = new THREE.PointLight(0xffd9a0, _night ? 14 : 0, 12, 2); lampL.position.set(x + 1.2, 2.6, z + d / 2 + 0.6); scene.add(lampL);
+        const bulb = add(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }), x + 1.2, 2.45, z + d / 2 + 0.12, false); bulb.userData.noAutoTex = true;
+        wall(w / 2, h / 2, d / 2, x, h / 2, z); }
+      else if (kind === 'tank') { for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.18, 3.0, 0.18), steelM, x + sx * w * 0.36, 1.5, z + sz * d * 0.36);
+        add(new THREE.CylinderGeometry(w / 2, w / 2, 3.0, 20), woodM, x, 4.5, z); add(new THREE.ConeGeometry(w / 2 + 0.15, 1.1, 20), darkM, x, 6.55, z);
+        for (const yy of [3.5, 4.5, 5.5]) add(new THREE.TorusGeometry(w / 2 + 0.02, 0.035, 6, 28).rotateX(Math.PI / 2), steelM, x, yy, z, false);
+        wall(w * 0.4, 1.5, d * 0.4, x, 1.5, z); }
+      else if (kind === 'ac') { add(new THREE.BoxGeometry(w, h, d), steelM, x, h / 2 + 0.15, z); add(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 18), darkM, x - w * 0.22, h + 0.2, z, false); add(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 18), darkM, x + w * 0.22, h + 0.2, z, false);
+        wall(w / 2, h / 2 + 0.1, d / 2, x, h / 2 + 0.1, z); }
+      else if (kind === 'skylight') { add(new THREE.BoxGeometry(w, 0.35, d), parM, x, 0.175, z); const sk = add(new THREE.BoxGeometry(w - 0.3, 0.5, d - 0.3), glassM, x, 0.55, z, false); sk.scale.y = 1; wall(w / 2, 0.45, d / 2, x, 0.45, z); }
+      else if (kind === 'vent') { add(new THREE.CylinderGeometry(w / 2 * 0.7, w / 2 * 0.7, h, 12), steelM, x, h / 2, z); add(new THREE.CylinderGeometry(w / 2, w / 2 * 0.75, 0.35, 12), steelM, x, h + 0.1, z); wall(w * 0.4, h / 2, d * 0.4, x, h / 2, z); }
+      else if (kind === 'mast') { add(new THREE.CylinderGeometry(0.06, 0.14, h, 8), steelM, x, h / 2, z); for (const yy of [h * 0.55, h * 0.75]) add(new THREE.BoxGeometry(1.6, 0.05, 0.05), steelM, x, yy, z, false);
+        const lamp = add(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3a2a }), x, h + 0.1, z, false); lamp.userData.noAutoTex = true; wall(0.2, 1.2, 0.2, x, 1.2, z); }
+    }
+    // THE CITY ROUND IT: towers on every side, some lower than this roof and some far above it
+    { const bases = ['#5b5f66', '#6a655e', '#4f5a66', '#6f6a70', '#59605a', '#7a6e62']; let k = 2;
+      for (let ring = 0; ring < 3; ring++) { const nT = 10 + ring * 4, rad = 44 + ring * 26;
+        for (let i = 0; i < nT; i++) { const a = (i + rR() * 0.6) / nT * Math.PI * 2, x = Math.cos(a) * rad * (1 + 0.14 * (rR() - 0.5)) * 1.15, z = Math.sin(a) * rad * (1 + 0.14 * (rR() - 0.5));
+          if (Math.abs(x) < W / 2 + 16 && Math.abs(z) < D / 2 + 14) continue;
+          const w = 13 + rR() * 12, d = 13 + rR() * 12, top = ring === 0 ? -26 + rR() * 34 : -18 + rR() * (46 + ring * 22);
+          tower(x, z, w, d, top, bases[k % bases.length], k++); } } }
+    // the street below: lamps as points of light along a grid, so the depth reads
+    { const P = []; for (let gx = -90; gx <= 90; gx += 15) for (let gz = -90; gz <= 90; gz += 6) { if (Math.abs(gx) < W / 2 + 6 && Math.abs(gz) < D / 2 + 6) continue; P.push(gx + 4, -DROP + 5, gz); }
+      for (let gz = -90; gz <= 90; gz += 15) for (let gx = -90; gx <= 90; gx += 6) { if (Math.abs(gx) < W / 2 + 6 && Math.abs(gz) < D / 2 + 6) continue; P.push(gx, -DROP + 5, gz + 4); }
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      const pm = new THREE.PointsMaterial({ color: 0xffc27a, size: _night ? 1.5 : 0.6, sizeAttenuation: true, transparent: true, opacity: _night ? 0.95 : 0.4, depthWrite: false }); pm.userData.noAutoTex = true;
+      const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; scene.add(pts); }
+    window.__rooftop = { W, D, drop: DROP, things: R.B.length };
   }
   // ── THE GIANT ROOM, BUILT (see GIANTROOM above) ────────────────────────
   if (GIANTROOM) {
@@ -36829,6 +36931,20 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (p0.y < LG._safe.y - 7) { body.setTranslation({ x: LG._safe.x, y: LG._safe.y + 0.3, z: LG._safe.z }, true); vy = 0;
         popText('Back on the ledge', '#cfe6ff'); try { sfx('hit'); } catch (e) {} }
     }
+    // (2026-12-19) OFF THE ROOF: whoever goes over the parapet is set back where they last stood on the roof
+    if (ROOFTOP && gameStarted && !won && !lost) {
+      const p0 = body.translation();
+      ROOFTOP._safe = ROOFTOP._safe || { x: p0.x, y: p0.y, z: p0.z };
+      if (ROOFTOP.inside(p0.x, p0.z, 0.6) && p0.y > -0.5 && p0.y < 12) { if (kcc.computedGrounded()) ROOFTOP._safe = { x: p0.x, y: p0.y, z: p0.z }; }
+      else if (p0.y < -6) { body.setTranslation({ x: ROOFTOP._safe.x, y: ROOFTOP._safe.y + 0.3, z: ROOFTOP._safe.z }, true); vy = 0;
+        popText('Back on the roof', '#cfe6ff'); try { sfx('hit'); } catch (e) {} }
+    }
+    // and nobody who walks runs off it: those who flee are turned at the parapet, cornered there
+    if (ROOFTOP) { const hx = ROOFTOP.W / 2 - 1.1, hz = ROOFTOP.D / 2 - 1.1;
+      for (const n of npcs) { if (!n || n.gone || n.fly || !n.obj) continue; const q = n.obj.position;
+        if (q.y < -3 && !n.dead) { const s9 = ROOFTOP.spot(Math.random); q.set(s9[0], hAt(s9[0], s9[1]), s9[1]); continue; }
+        const cx = Math.max(-hx, Math.min(hx, q.x)), cz = Math.max(-hz, Math.min(hz, q.z));
+        if (cx !== q.x || cz !== q.z) { q.x = cx; q.z = cz; q.y = hAt(cx, cz); if (typeof n.yaw === 'number') n.yaw += Math.PI * 0.5; } } }
     // (2026-12-19) OFF THE ICE (level.py _berg_height): the sea round a berg is deep and its sides are sheer.
     // The last place stood on the ice is remembered; whoever goes into the deep water is set back there
     if (LVL && LVL.berg && WATER_Y !== null && gameStarted && !won && !lost && SPEC.player.mode !== 'swim') {

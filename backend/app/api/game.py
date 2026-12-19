@@ -5169,6 +5169,29 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 spec.world.sky = "day"
             spec.world.fog_density = min(spec.world.fog_density if spec.world.fog_density is not None else 0.3, 0.3)
             job.setdefault("notes", []).append("islands in the sky: rock and turf hanging over a sea of cloud, a chain of them leading on")
+        # ON A ROOFTOP (2026-12-19): "a comic book superhero stops three robbers on a city rooftop at night" was a
+        # street at the foot of the towers in daylight. What happens on a rooftop happens on one roof: a flat
+        # roof with its parapet, stair head, water tank and vents, the street far below and the city's lit
+        # towers standing round it (the runtime's ROOFTOP)
+        _rooftop = bool(_fre.search(r"\b(?:on|upon|atop|across|over|from)\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,3}(?:roof ?top|roof)\b"
+                                    r"|\b(?:roof ?top|roof) of (?:a|an|the)\s+(?:[a-z-]+\s+){0,2}(?:skyscrapers?|towers?|buildings?|high-?rises?|blocks?|banks?|hotels?|offices?)\b", _ptl)
+                        and not _fre.search(r"\b(trains?|carriages?|paris|leap\w*|parkour|free ?run\w*|drones?|deliver\w*|chimney\w*|santa|sleighs?|helicopters?|tightropes?|high ?wires?|cars?|vans?|bus(?:es)?|barns?|cottages?|huts?|sheds?|church\w*|temples?|castles?)\b", _ptl)
+                        and not _giantroom and not _skyisles and base_spec is None and spec.player.mode not in ("drive", "swim")
+                        and getattr(spec, "genre", "") not in ("factory", "towerdefense"))
+        if _rooftop:
+            is_city = False
+            spec.world.archetype = "plain"
+            spec.world.water_level = None
+            spec.world.grass = False
+            spec.world.scatter = []
+            spec.world.flora = None
+            spec.world.size_m = 200.0
+            spec.world.ground_color = [0.1, 0.1, 0.11]
+            if spec.world.sky in ("space", "mars"):
+                spec.world.sky = "night"
+            spec.entities = [e for e in spec.entities if not _fre.search(r"\b(trees?|bush\w*|rocks?|boulders?|deer|wolf|wolves|bears?|cars?|taxis?|bus(?:es)?|trucks?|grass)\b", (e.name or "").lower())]
+            job["_rooftop"] = True
+            job.setdefault("notes", []).append("on a rooftop: one flat roof with its parapet, stair head, tank and vents, the street far below and lit towers round it")
         # A CITY WITH NO MAP (2026-09-11): a city prompt without a known place, or
         # one whose map fetch fails, still gets streets and blocks: the procedural
         # district below, in the same shape the real map arrives in.
@@ -5269,6 +5292,8 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             amp = 0.35                              # cities are near-flat
         if _sunken:
             amp = 0.25                              # the flood lies level over the old streets
+        if job.get("_rooftop"):
+            amp = 0.0                               # a roof is level
         if _giantroom:
             amp = 0.0                               # a floor is level
             # (2026-12-19) A ROOM HAS NO MIST: "a pixel art mouse steals cheese from a giant kitchen" was planned
@@ -5712,6 +5737,8 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             job.setdefault("notes", []).append("ledges: a band of rock shelves climbing to the top, a sheer wall above and the glacier below")
         if _giantroom and isinstance(spec.world.level, dict):
             spec.world.level["giantroom"] = _grk
+        if job.get("_rooftop") and isinstance(spec.world.level, dict):
+            spec.world.level["rooftop"] = True
         if _design and isinstance(spec.world.level, dict):
             spec.world.level["design"] = {k: _design[k] for k in ("layout", "mechanic", "moment")}
             spec.world.level["design"]["layout"] = spec.world.level.get("layout", "route")
