@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A fire is a mass of flame (2026-12-19)
+
+- **Flames that climb.** A fire was seven tongues standing where they were put, each swelling and shrinking in place. Flames are now born wide and white-yellow at the bed, climb, lean in toward the middle and with the draught, narrow to a lick and go out red at the top, one after another, in three shapes of tongue over a steady bright bed. This is every fire: the campfire, the burning building, the fire a firefighter puts out. ![the burning building](.github/assets/games/v31/burning-flames.jpg)
+- **The ground of a camp is trodden bare.** Long grass grew up through the tents and the fire. No grass grows inside a camp. ![the camp's fire](.github/assets/games/v31/camp-fire.jpg)
+- **A camp the sentence names is there.** "A chef gathers four mushrooms in the forest and brings them to camp" and "a ranger sneaks into a goblin camp to steal three gems" ended at a lamp post in the grass: the camp was only built when the planner wrote the last step as reaching it, and here it had written none. Where the walk ends at no named building and the sentence has a camp in it, the walk ends at the camp, and the last step reads "Reach the camp". ![brought to camp](.github/assets/games/v31/camp-named.jpg)
+- Seen and left: the fire in a window has a pink haze round it by day; the firefighter's ladder rescue is not played by the probe; the goblin camp's gems lie about the meadow, not in the camp; a zookeeper is still named ranger in the benchmark's one missed check.
+- **Checked.** The ranger's raid, the chef's camp and "a knight frees four prisoners from a goblin camp" built, ran at 60 fps and played to a win by the probe; the firefighter's game built and ran at 60 fps. Full gate: 99 of 100 on the first pass; the building gate failed once and passed on its automatic rerun. Run alone ten times it failed twice, each time on one reading: the camera's dip on landing from a jump read 0, as if the probe's jump had not been taken. This round does not touch jumping or the camera; whether it is the probe or the game is not found, and it is the next thing to look at. The benchmark was not rerun this round.
+
 ### On horseback, and head first (2026-12-19)
 
 - **The last round unseated every rider of a horse; they are back.** The rule that nobody rides a mount smaller than they are measured the mount against 1.2 times the rider's height, and a horse of ordinary size is not that long: from the last commit a cowboy, a knight or a wizard on a horse was a horse alone again. Only the pegasus, then 3 m tall, passed. The measure is now three quarters of the rider's height, which still turns away a dragon the size of a dog. The gate does not look for a rider, which is how this got through; the riders were looked at this time, each one.

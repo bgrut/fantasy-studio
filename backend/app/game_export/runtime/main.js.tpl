@@ -4613,10 +4613,14 @@ async function main() {
   let goalPos = null, goalMesh = null;
   const _defOb = (SPEC.objectives || []).find(o => o.kind === 'defend');
   const _reachOb = _defOb || (SPEC.objectives || []).find(o => o.kind === 'reach');
-  const _structHit = _defOb ? (((_defOb.label || '').toLowerCase().match(
+  const _structHit0 = _defOb ? (((_defOb.label || '').toLowerCase().match(
     /\b(shelter|cabin|house|home|hut|shrine|castle|tower|barn|cottage|inn|temple|church|fort|lodge|den|village|camp|outpost|lighthouse|station|pyramids?|ruins?)\b/))
     || ['castle', 'castle']) : _reachOb && (_reachOb.label || '').toLowerCase().match(
     /\b(shelter|cabin|house|home|hut|shrine|castle|tower|barn|cottage|inn|temple|church|fort|lodge|den|village|camp|outpost|lighthouse|station|pyramids?|ruins?)\b/);
+  // (2026-12-19) A CAMP THE SENTENCE NAMES IS THERE: "brings them to camp" and "steals three gems from a goblin camp"
+  // ended at a lamp post in the grass, because the last step was written as a beacon. Where the walk ends at no
+  // named building and the sentence has a camp in it, the walk ends at the camp
+  const _structHit = _structHit0 || (!_defOb && /\b(?:to|at|into|in|from|of|near|raids?|finds?|reach(?:es)?)\s+(?:(?:a|an|the|his|her|their|our|base|my)\s+)?(?:[a-z]+\s+){0,2}?camp(?:site)?\b/.test(String(SPEC.prompt || '').toLowerCase()) ? ['camp', 'camp'] : null);
   // THE GOAL IS THE BUILDING THAT IS ALREADY THERE (2026-10-07): "reach the
   // temple entrance" put up a cottage at the goal while the temple itself, a
   // pagoda, stood at its own door elsewhere. When the goal names a building
@@ -5283,6 +5287,8 @@ async function main() {
           P(new THREE.CylinderGeometry(0.04, 0.04, len + 0.5, 6).rotateX(Math.PI / 2), poleM, 0, h + 0.02, 0, T);
           for (const sx of [-1, 1]) for (const sz of [-hl, hl]) { const pg = P(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 5), poleM, sx * (hw + 0.45), 0.14, sz, T); pg.rotation.z = sx * 0.5; }   // pegs
           solids.push([Math.max(w, len) * 0.8, h, Math.max(w, len) * 0.8, x, h / 2, z]); };
+        // (2026-12-19) the ground of a camp is trodden bare: long grass grew up through the tents and the fire
+        (window.__grassHoles = window.__grassHoles || []).push({ x: goalPos.x - Math.sin(doorYaw) * 1.5, z: goalPos.z - Math.cos(doorYaw) * 1.5, c: Math.cos(doorYaw), s: Math.sin(doorYaw), hx: 7.2, hz: 6.6 });
         const NT = foe ? 4 : 3;
         for (let k = 0; k < NT; k++) { const a = Math.PI + (k - (NT - 1) / 2) * (foe ? 0.62 : 0.8), d = 6.2 + rC() * 1.2, x = Math.sin(a) * d, z = Math.cos(a) * d * 0.85 - 1.5;
           tent(x, z, Math.atan2(-x, -1.5 - z) + (rC() - 0.5) * 0.25, 2.5 + rC() * 0.6, 1.75 + rC() * 0.45, 2.9 + rC() * 0.8); }
@@ -16813,13 +16819,13 @@ async function main() {
   const objEl = document.getElementById('obj');
   const questEl = document.getElementById('quest');
   let steps = (SPEC.objectives || []).map(o => ({ ...o }));
-  if (!steps.length && goalPos) steps = [{ kind: 'reach', label: 'the beacon', count: 1 }];
+  if (!steps.length && goalPos) steps = [{ kind: 'reach', label: (_structHit && !_structHit0 && _structHit[1] === 'camp') ? 'the camp' : 'the beacon', count: 1 }];
   // a defence ends when the last wave falls: the keep IS the goal, and a
   // beacon to walk to afterwards would be a chore after the game is won
   // (and a shift at the counter ends when the last order is served)
   else if (goalPos && steps.length && !['reach', 'defend', 'accuse', 'serve', 'repair'].includes(steps[steps.length - 1].kind)
            && !(SPEC.player.mode === 'swim' && SPEC.player.buoyant && steps[steps.length - 1].kind === 'defeat'))
-    steps.push({ kind: 'reach', label: GARDEN ? 'the shed' : TEAHILL ? 'the weighing shed' : CANOPY ? 'the last treehouse' : ROWS ? (ROWS.crop === 'vine' ? 'the winery' : 'the farmhouse') : WEST ? "the sheriff's office" : GRAVE ? 'the mausoleum' : 'the beacon', count: 1 });
+    steps.push({ kind: 'reach', label: (_structHit && !_structHit0 && _structHit[1] === 'camp') ? 'the camp' : GARDEN ? 'the shed' : TEAHILL ? 'the weighing shed' : CANOPY ? 'the last treehouse' : ROWS ? (ROWS.crop === 'vine' ? 'the winery' : 'the farmhouse') : WEST ? "the sheriff's office" : GRAVE ? 'the mausoleum' : 'the beacon', count: 1 });
   let stepIdx = -1, kills = 0, won = false, lost = false, raceFinishers = 0;
   const collectibles = [];
   const rngC = mulberry32(SPEC.seed + 77);
@@ -24790,8 +24796,17 @@ async function main() {
       gg.fillStyle = gr; gg.beginPath(); gg.moveTo(32, 2); gg.bezierCurveTo(52, 26, 58, 46, 32, 62); gg.bezierCurveTo(6, 46, 12, 26, 32, 2); gg.fill(); });
     const smokeT = tex(gg => { const gr = gg.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gg.fillStyle = gr; gg.fillRect(0, 0, 64, 64); });
     const flames = [], embers = [], smoke = [];
-    for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-      s.position.set((Math.random() - 0.5) * 1.3 * S, 0.3 * S, (Math.random() - 0.5) * 0.9 * S); s.userData.ph = Math.random() * 6; g.add(s); flames.push(s); }
+    // (2026-12-19) A FIRE IS NOT SEVEN TONGUES STANDING STILL. Each flame swelled and shrank where it stood. Flames
+    // are born wide and white-yellow at the bed, climb, lean in toward the middle and with the draught, narrow to a
+    // lick and go out red at the top, one after another; three shapes of tongue, and a steady bright bed under them
+    const lickT = [[52, 26, 58, 46, 6, 46, 12, 26, 32], [44, 22, 60, 44, 10, 50, 22, 30, 24], [56, 30, 50, 48, 4, 44, 6, 20, 40]].map(q => tex(gg => { const gr = gg.createRadialGradient(32, 46, 2, 32, 40, 30);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      gg.fillStyle = gr; gg.beginPath(); gg.moveTo(q[8], 2); gg.bezierCurveTo(q[0], q[1], q[2], q[3], 32, 62); gg.bezierCurveTo(q[4], q[5], q[6], q[7], q[8], 2); gg.fill(); }));
+    const _cHot = new THREE.Color(0xfff0b0), _cMid = new THREE.Color(0xff9a28), _cTip = new THREE.Color(0xd83208);
+    for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: lickT[i % 3], blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+      s.userData = { t: i / 16, rate: 0.75 + Math.random() * 0.6, x: (Math.random() - 0.5) * 1.3 * S, z: (Math.random() - 0.5) * 0.9 * S, ph: Math.random() * 6, big: 0.8 + Math.random() * 0.5 }; g.add(s); flames.push(s); }
+    const bed = []; for (let i = 0; i < 3; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+      s.position.set((i - 1) * 0.42 * S, 0.45 * S, (i % 2) * 0.2 * S); s.userData.ph = i * 2.1; g.add(s); bed.push(s); }
     for (let i = 0; i < 18; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeT, color: 0xffa040, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
       s.scale.setScalar(0.08 * S); s.userData = { t: Math.random(), x: (Math.random() - 0.5) * 1.2 * S, z: (Math.random() - 0.5) * 0.8 * S }; g.add(s); embers.push(s); }
     for (let i = 0; i < 8; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeT, color: 0x2a2622, depthWrite: false, transparent: true, opacity: 0.4 }));
@@ -24802,8 +24817,13 @@ async function main() {
     g.userData.fire = {
       tick: (dt, t) => {
         if (out) outT += dt;
-        for (const f of flames) { f.visible = !out; if (out) continue; const k = 0.75 + 0.35 * Math.sin(t * 9 + f.userData.ph) + Math.random() * 0.15;
-          f.scale.set(0.9 * S * k, 1.6 * S * k, 1); f.position.y = 0.3 * S + 0.6 * S * k * 0.5; }
+        for (const f of bed) { f.visible = !out; if (out) continue; const k = 0.85 + 0.15 * Math.sin(t * 11 + f.userData.ph) + Math.random() * 0.08; f.scale.set(1.0 * S * k, 1.1 * S * k, 1); }
+        for (const f of flames) { f.visible = !out; if (out) continue; const d = f.userData; d.t += dt * d.rate; if (d.t > 1) { d.t = 0; d.x = (Math.random() - 0.5) * 1.3 * S; d.z = (Math.random() - 0.5) * 0.9 * S; d.big = 0.8 + Math.random() * 0.5; }
+          const u = d.t, w = (1 - u * 0.72) * d.big * (0.9 + 0.12 * Math.sin(t * 13 + d.ph));
+          f.scale.set(0.85 * S * w, (1.15 + 0.55 * u) * S * d.big, 1);
+          f.position.set(d.x * (1 - 0.65 * u) + Math.sin(t * 3.1 + d.ph) * 0.12 * S * u + u * u * 0.25 * S, (0.35 + u * 1.75 * d.big) * S, d.z * (1 - 0.65 * u));
+          f.material.opacity = Math.min(1, u * 6) * Math.pow(1 - u, 0.8);
+          if (u < 0.4) f.material.color.copy(_cHot).lerp(_cMid, u / 0.4); else f.material.color.copy(_cMid).lerp(_cTip, (u - 0.4) / 0.6); }
         for (const e of embers) { e.visible = !out; if (out) continue; e.userData.t += dt * 0.5; if (e.userData.t > 1) e.userData.t = 0;
           e.position.set(e.userData.x + Math.sin(t * 2 + e.userData.x * 9) * 0.2, e.userData.t * 3.2 * S, e.userData.z); e.material.opacity = 1 - e.userData.t; }
         for (const s of smoke) { s.userData.t += dt * (out ? 0.12 : 0.22); if (s.userData.t > 1) s.userData.t = 0; const u = s.userData.t;
