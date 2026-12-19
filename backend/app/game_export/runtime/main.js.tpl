@@ -1372,7 +1372,9 @@ async function main() {
   // islands. A platformer frames a few body heights around the hero; other
   // side-on games keep the wide view their scenery is composed for.
   const SIDE_OS = (SPEC.world && SPEC.world.platforms)
-    ? Math.min(9, Math.max(4.5, 3.2 * ((SPEC.player && SPEC.player.height_m) || 1.8) + 2.5)) : 9;
+    ? Math.min(9, Math.max(4.5, 3.2 * ((SPEC.player && SPEC.player.height_m) || 1.8) + 2.5))
+    // (2026-12-19) and so is any side view whose hero is small: a half-metre rabbit in an 18 m frame was twenty pixels tall
+    : (((SPEC.player && SPEC.player.height_m) || 1.8) < 1.0 && (SPEC.player.mode || 'walk') === 'walk') ? Math.max(3.4, 3.2 * SPEC.player.height_m + 2.5) : 9;
   if (VIEW === '3d') {
     camera = new THREE.PerspectiveCamera(SPEC.camera.fov_deg, innerWidth / innerHeight, 0.1,
                                          FLORA && FLORA.outer ? Math.max(1000, FLORA.R * 1.25) : 1000);
@@ -14038,6 +14040,11 @@ async function main() {
           // (2026-12-17) a small thing lying in the grass has short grass round it, or it is lost under the blades
           if (window.__grassShort) for (const q of window.__grassShort) { const dd = Math.hypot(x - q[0], z - q[1]);
             if (dd < q[2]) { const k = dd / q[2]; h *= 0.03 + 0.97 * k * k; d *= 0.25 + 0.75 * k * k; dry = Math.max(dry, 0.5 * (1 - k)); break; } }
+          // (2026-12-19) SEEN FROM THE SIDE, THE GRASS STANDS IN FRONT: "a papercraft rabbit delivers five letters across
+          // a windy meadow" is a side view, and the 32 cm rabbit ran behind half a metre of grass and was never seen.
+          // In a side view the blades stand no higher than two fifths of the hero, and lower again along the lane
+          if (VIEW === 'side') { const hk = Math.min(1, ((SPEC.player && SPEC.player.height_m) || 1.7) * 0.4 / 0.46);
+            h *= hk * (Math.abs(z) < 1.2 ? 0.55 : 1); }
           return [d, dry, h];
         };
         GRASS_LIVE = __GRASS.plantGrass({
@@ -14321,7 +14328,11 @@ async function main() {
         if (WATER !== null && hAt(x, z) < WATER + 0.1) continue;
         if (_rg && (_rg.kind === 'rock' || _rg.kind === 'sand')
             && _rg.w > 0.4 && rngG() < 0.85) continue;
-        const s = 0.7 + rngG() * 0.8;
+        let s = 0.7 + rngG() * 0.8;
+        // (2026-12-19) SEEN FROM THE SIDE, THE GRASS STANDS IN FRONT: a small hero in a side view ran behind tufts
+        // taller than itself. There the tufts are cut to the hero's size, lower again between the lane and the camera
+        if (VIEW === 'side') { const _hh = (SPEC.player && SPEC.player.height_m) || 1.7;
+          if (_hh < 1.0) s *= Math.max(0.12, _hh * 0.55) * (z > -0.6 && z < 8 ? 0.5 : 1); }
         M.makeRotationY(baseRot + rngG() * 0.9)
           .multiply(RX.makeRotationX((rngG() - 0.5) * 0.5))          // random lean
           .scale(SV.set(s, s * (0.8 + rngG() * 0.5), s));
@@ -35064,6 +35075,17 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       const first = INTERIOR ? spots.slice(0, Math.max(0, INTERIOR.rooms.length - 1)) : spots;
       for (let i = first.length - 1; i > 0; i--) { const j = Math.floor(rngR() * (i + 1)); [first[i], first[j]] = [first[j], first[i]]; }
       const order = first.concat(spots.slice(first.length));
+      // (2026-12-19) IN A SIDE VIEW THE WORK IS ON THE LANE: "a papercraft rabbit delivers five letters across a windy
+      // meadow" put four of its five doors thirty to fifty metres off the lane the rabbit is held to, and only the
+      // first letter could ever be delivered. Seen from the side, each place stands just behind the lane, at its own
+      // distance along it, no two closer than seven metres and none on the start
+      if (VIEW === 'side' && !INTERIOR) {
+        const _lim = gsize * 0.42, _xs = [];
+        order.forEach((sp, i) => { let x = Math.max(-_lim, Math.min(_lim, sp[0]));
+          for (let t = 0; t < 40 && (Math.abs(x) < 5 || _xs.some(q => Math.abs(q - x) < 7)); t++) x = ((i % 2 ? -1 : 1) * (6 + 7 * t + i) ) * (t % 2 ? -1 : 1);
+          x = Math.max(-_lim, Math.min(_lim, x)); _xs.push(x);
+          sp[0] = x; sp[2] = -1.1; sp[1] = hAt(x, -1.1) + 0.02; sp[3] = 0; });
+      }
       const sparkTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
         const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,230,1)'); gr.addColorStop(0.25, 'rgba(255,190,80,.9)'); gr.addColorStop(1, 'rgba(255,120,20,0)');
         g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();

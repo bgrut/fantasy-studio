@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Five letters that can be delivered (2026-12-19)
+
+- **In a side view the work is on the lane.** "A papercraft rabbit delivers five letters across a windy meadow" is seen from the side, where the hero is held to one lane. Four of its five doors stood thirty to fifty metres off that lane, so only the first letter could ever be delivered and the game could not be won. Seen from the side, each place to deliver, mend or light now stands just behind the lane at its own distance along it, no two closer than seven metres and none on the start. This held for every side-view game with such a step, not only this one.
+- **A small hero is framed.** A side view that is not a platformer showed eighteen metres of height whoever played, and the half-metre rabbit was twenty pixels tall. A walking hero under a metre is framed in a few body heights, as a platformer's is.
+- **Grass that does not hide the hero.** The rabbit ran behind tufts taller than itself. In a side view with a small hero the grass is cut to the hero's size, and lower again between the lane and the camera. ![the rabbit on its lane](.github/assets/games/v31/rabbit-letters.jpg)
+- Seen and left: the rabbit is still small and grey against the meadow and stands facing the camera; siege engines stand in the meadow; the probe's own loop for such steps runs longer than its time limit, so the five deliveries are played by hand here; a zero-size framebuffer warning is logged once as the side view starts, on the build from before this round as well.
+- **Checked.** All five letters were delivered by hand and the game was won; it ran at 60 fps. The full gate passed 100 of 100 with no reruns.
+
 ### A ghost in its house (2026-12-19)
 
 - **A haunting is indoors.** "A ghost haunts a victorian mansion scaring four guests at midnight" was a pine wood with gravestones and no house. A ghost who haunts a building haunts its rooms: the game is inside the mansion, the guests in its hall and rooms. ![the ghost in the hall](.github/assets/games/v31/ghost-mansion.jpg)
