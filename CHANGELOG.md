@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A ghost in its house (2026-12-19)
+
+- **A haunting is indoors.** "A ghost haunts a victorian mansion scaring four guests at midnight" was a pine wood with gravestones and no house. A ghost who haunts a building haunts its rooms: the game is inside the mansion, the guests in its hall and rooms. ![the ghost in the hall](.github/assets/games/v31/ghost-mansion.jpg)
+- **The ghost you play is a ghost.** The hero was a solid grey figure. Whatever body plays it, it is now the cold translucent figure the game's other ghosts are, and casts no shadow.
+- **Scared off, not defeated.** The step read "Defeat 4 guests" and the guide said "You will have to fight. Put down 4 guests." It reads "Scare off 4 guests", and the guide says to drift up close and press F to frighten them away.
+- **Four guests, not eight.** The planner's own four guests stood still beside the four who flee, one of them on the ghost's own spot. Only those who flee are in the house.
+- Seen and left: the mansion's rooms are plain boards and plaster, nothing Victorian in them; the probe does not chase those who flee, so the scaring is played by hand here; after the last guest the step reads "Reach the beacon"; in "a papercraft rabbit delivers five letters across a windy meadow" the rabbit is hidden in grass taller than it is, its step reads "repair letters", and the probe timed out on it; the low poly astronaut is a chrome figure and the alien planet has one moon, not two. "A blacksmith forges three swords in a mountain village while goblins raid" was right as built.
+- **Checked.** The ghost's game ran at 60 fps; all four guests were scared off by hand and the step closed. The full gate passed 100 of 100 with no reruns.
+
 ### A mouse you can see (2026-12-19)
 
 - **Filmed from closer.** "A mouse steals cheese from a giant kitchen while a cat prowls" filmed its 20 cm hero from a metre and a half back, because the camera stood off by the length of the body and a mouse is mostly tail: it was a speck on the kitchen floor. A hero under 35 cm is now filmed from about two thirds of that distance. ![the mouse on the kitchen floor](.github/assets/games/v31/mouse-kitchen.jpg)

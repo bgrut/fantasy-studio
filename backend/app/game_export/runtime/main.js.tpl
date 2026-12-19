@@ -15016,7 +15016,7 @@ async function main() {
       if (o.kind === 'race') return `Beat ${o.count} rivals to the finish`;
       if (o.kind === 'herd') return `Herd ${o.count} ${o.label || 'sheep'} into the pen. They shy from you: walk them on`;
       if (o.kind === 'collect') return (o.count === 1 && /[^s]s$/i.test(String(o.label || '').trim()) && !/(?:ss|us|is)$/i.test(String(o.label || '').trim())) ? `Collect the ${o.label}` : `Collect ${o.count} ${o.label}`;
-      if (o.kind === 'defeat') return `${/\b(captur\w*|catch\w*|traps?|trapping|banish\w*)\b/.test(String(SPEC.prompt || '').toLowerCase()) ? 'Capture' : 'Defeat'} ${o.count} ${o.label}`;   // a ghost hunter catches them (2026-10-07)
+      if (o.kind === 'defeat') return `${/\b(captur\w*|catch\w*|traps?|trapping|banish\w*)\b/.test(String(SPEC.prompt || '').toLowerCase()) ? 'Capture' : /^(ghost|spirit|phantom|poltergeist|spectre|specter|wraith|banshee|apparition)$/.test(String((SPEC.player && SPEC.player.name) || '').toLowerCase().trim()) ? 'Scare off' : 'Defeat'} ${o.count} ${o.label}`;   // a ghost hunter catches them (2026-10-07)
       if (o.kind === 'survive') return `Survive ${o.count} seconds of ${o.label || 'the onslaught'}`;
       if (o.kind === 'defend') return `Hold the ${o.label || 'keep'} through ${o.count} waves. T builds a tower`;
       if (o.kind === 'accuse') return `Name ${o.label || 'the killer'}. E questions a suspect, Y accuses them`;
@@ -28180,6 +28180,7 @@ async function main() {
         + `is in your way, throw something with Q to pull him off it.`
       : `Find ${cnt(n, l)} for me. ${n === 1 ? 'It is out there somewhere' : 'They are scattered'}; keep your eyes on the ground as you go.`;
     if (st.kind === 'defeat' && /\b(captur\w*|catch\w*|traps?|trapping|banish\w*)\b/.test(String(SPEC.prompt || '').toLowerCase())) return `${n} ${l} to catch. Hold F to raise the lantern and let go to flash it at one; a caught one is gone for good.`;
+    if (st.kind === 'defeat' && window.__ghostHero) return `They do not know you are here. Drift up close to ${n} ${l} and press F to frighten them away.`;
     if (st.kind === 'defeat') return `You will have to fight. Put down ${n} ${l}. ${window.__heroGun === 'pistol' ? 'Hold F to aim and let go to fire.' : window.__heroGun === 'guns' ? 'Hold F to fire your guns.' : 'Press F to strike.'}`;
     if (st.kind === 'escort')
       return `${l ? l[0].toUpperCase() + l.slice(1) : 'Your charge'} walks the road `
@@ -28255,7 +28256,7 @@ async function main() {
   function stepLabel(st) {
     if (st.kind === 'collect' && st._stall) return 'Knock down the three stands of cans';
     if (st.kind === 'collect') return `Collect ${cnt(st.count, st.label || 'items')}`;
-    if (st.kind === 'defeat') return `${/\b(captur\w*|catch\w*|traps?|trapping|banish\w*)\b/.test(String(SPEC.prompt || '').toLowerCase()) ? 'Capture' : 'Defeat'} ${cnt(st.count, st.label || 'enemies')}`;
+    if (st.kind === 'defeat') return `${/\b(captur\w*|catch\w*|traps?|trapping|banish\w*)\b/.test(String(SPEC.prompt || '').toLowerCase()) ? 'Capture' : /^(ghost|spirit|phantom|poltergeist|spectre|specter|wraith|banshee|apparition)$/.test(String((SPEC.player && SPEC.player.name) || '').toLowerCase().trim()) ? 'Scare off' : 'Defeat'} ${cnt(st.count, st.label || 'enemies')}`;
     if (st.kind === 'race') return `Win the race (${st.count} ${st.label || 'rivals'})`;
     if (st.kind === 'survive') return `Survive ${st.label || 'the onslaught'}`;
     if (st.kind === 'defend') return `Hold the ${st.label || 'keep'}`;
@@ -31314,6 +31315,19 @@ async function main() {
     Object.assign(WEAPONS[0], { name: 'Snowballs', icon: '\u2744', desc: 'hold F to pack one, release to throw' });
   if (/^(ghost|spirit|phantom|poltergeist|spectre|specter|wraith|banshee)$/.test(HERO_ROLE))
     Object.assign(WEAPONS[0], { name: 'Scare', icon: '\u{1F47B}', desc: 'drift up close and press F' });
+  // (2026-12-19) THE GHOST YOU PLAY IS A GHOST: the hero of "a ghost haunts a victorian mansion" was a solid grey
+  // figure. Whatever body plays it, it is the cold translucent figure the game's other ghosts are, and casts no shadow
+  if (/^(ghost|spirit|phantom|poltergeist|spectre|specter|wraith|banshee|apparition)$/.test(HERO_ROLE)) {
+    let _ghTries = 0;
+    const _ghIv = setInterval(() => {
+      let n = 0;
+      try { holder.traverse(o => { if (!o.isMesh || o.userData._gh) return; o.userData._gh = 1; n++;
+        const m = new THREE.MeshStandardMaterial({ color: 0xdfe8ff, emissive: 0x9fb4ff, emissiveIntensity: 0.9, transparent: true, opacity: 0.5, depthWrite: false, roughness: 0.6, side: THREE.DoubleSide });
+        m.userData.noAutoTex = true; o.material = m; o.castShadow = false; }); } catch (e) {}
+      if (!n && ++_ghTries > 24) clearInterval(_ghIv);
+    }, 500);
+    window.__ghostHero = true;
+  }
   window.__heroGun = ROLE_PICK === 'pistol' ? 'pistol'      // the guide tells a gunman to aim, not to strike
     : (SPEC.player && SPEC.player.attack === 'ranged' && _craft) ? 'guns' : null;
   const NO_ARMS = (!ROLE_PICK && (!_hostile || ATTACK === 'none')) || !!TRAP;   // (2026-12-10) and a hero who will not fight what prowls holds nothing either   // (2026-10-13) a trapped climber carries nothing to fight with

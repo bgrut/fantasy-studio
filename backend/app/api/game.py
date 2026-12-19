@@ -1859,9 +1859,11 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     spec.player.asset = ""
                     spec.player.attack = "melee"
                     _body = "woman" if _hre2.search(r"\b(she|her|lady|woman|girl|bride|maid|queen|nun|widow)\b", _hp2) else "man"
-                    spec.entities = [e for e in spec.entities if not _hre2.search(r"\b(ghosts?|spirits?|phantoms?|detectives?|clues?)\b", (e.name or "").lower())
+                    # (2026-12-19) the planner's own guests go too: four of them stood still beside the four who flee, one on the ghost's own spot
+                    _wstem = _hre2.escape(_who_n.split()[0].rstrip("s"))
+                    spec.entities = [e for e in spec.entities if not _hre2.search(r"\b(ghosts?|spirits?|phantoms?|detectives?|clues?|" + _wstem + r"\w*)\b", (e.name or "").lower())
                                      and e.behavior not in ("hostile", "guard", "suspect")]
-                    spec.entities.append(_HE2(name=_body, behavior="flee", count=_n2, speed=2.2, hp=1, height_m=1.75))
+                    spec.entities.append(_HE2(name=_body, behavior="flee", count=_n2, speed=2.2, hp=1, height_m=1.75, role=("a " + _who_n.split()[0].rstrip("s"))))
                     spec.objectives = [_HO2(kind="defeat", label=_who_n, count=_n2)]
                     job["_haunter"] = True
                     job.setdefault("notes", []).append(f"you are the ghost: {_n2} {_who_n} to frighten away (they flee you; a touch sends them running)")
@@ -5930,6 +5932,10 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # BLOCK — see the multi-building pass after the OSM fetch. An explicit
         # "inside the vault" still wins; only the implied case defers.
         _city_heist = bool(_heist and is_city and place)
+        # (2026-12-19) A HAUNTING IS INDOORS: "a ghost haunts a victorian mansion scaring four guests at midnight"
+        # was a pine wood with gravestones and no house. A ghost who haunts a building haunts its rooms
+        if job.get("_haunter") and _bld and not _heist and not is_city:
+            _heist = _bld
         # ...and a BARE "inside" defers too. The interior regex matches the
         # word alone with no building noun, so "4 guards patrol inside them"
         # in a Manhattan heist collapsed the whole street grid into one
