@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### An iceberg stands in the sea (2026-12-19)
+
+- **Ice with the sea round it.** "A penguin slides down an iceberg collecting six fish" was a snowfield with grass tufts and gazanias growing out of the snow and no water anywhere. An iceberg, an ice floe or pack ice is ice with the sea round it and nothing growing on it; round an iceberg the sea is open water, not a frozen sheet. ![the iceberg](.github/assets/games/v31/iceberg.jpg)
+- **Every penguin is the penguin.** The penguins of the cast were still the library's thin-legged ones. They are the one built in code now, each a little different in its waddle. ![one of the colony](.github/assets/games/v31/penguin-colony.jpg)
+- **On the ice, not under it.** With the sea in, the cast's penguins were put down on the sea bed. A penguin placed under the water is moved to the ice.
+- Seen and left: the iceberg is flat, with no slope to slide down and no cliff of blue ice at its edge; a ring of snowy shore with boulders stands round the sea; "pack ice" is one floe, not many; the polar explorer wears summer khaki and the night is the planner's; the explorer's steps read "Reach penguin 1" to "Reach penguin 4".
+- **Checked.** The penguin's game and "a polar explorer crosses the pack ice to photograph four penguins" built, ran at 60 fps and played to a win by the probe. The full gate passed 100 of 100 with no reruns. The full benchmark, run on rounds 20 to 23 together, read as before: 30 of 30 built, 86 of 87 named things (the zookeeper is still named a ranger), the same twice 30 of 30, 25 of 25 missions closed. The night race read 37 fps inside the run and 60 fps twice when measured alone, as in the last benchmark, so the stored results are left as they were.
+
 ### A penguin, and a tomb in the desert (2026-12-19)
 
 Four new sentences were built and looked at: a samurai duelling bandits in a bamboo forest in the rain, an archaeologist in a desert tomb, a penguin on an iceberg, a witch gathering herbs in a foggy graveyard. The samurai and the witch were right as built.

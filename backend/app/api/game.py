@@ -5572,6 +5572,24 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             spec.world.archetype = "archipelago"
             if spec.world.water_level is None:
                 spec.world.water_level = 0.0
+        # AN ICEBERG STANDS IN THE SEA (2026-12-19): "a penguin slides down an iceberg collecting six fish" was a
+        # snowfield with mountains round it, grass tufts and gazanias growing out of the snow, and no water
+        # anywhere. An iceberg, an ice floe or pack ice is ice with the sea round it and nothing growing on it
+        if (_fre.search(r"\b(icebergs?|ice ?floes?|pack ice|ice ?bergs?)\b", _pw7)
+                and not getattr(spec.world, "platforms", False) and spec.world.sky != "space"
+                and getattr(spec.world, "archetype", "plain") in ("plain", "archipelago")):
+            _arch = "archipelago"
+            spec.world.archetype = "archipelago"
+            if spec.world.water_level is None:
+                spec.world.water_level = 0.0
+            spec.world.ground_color = [0.86, 0.89, 0.95]
+            spec.world.grass = False
+            try:
+                _ga = lambda s: str(s.get("asset") if isinstance(s, dict) else getattr(s, "asset", "")).lower()
+                spec.world.scatter = [s for s in (spec.world.scatter or []) if any(k in _ga(s) for k in ("boulder", "rock", "ice", "snow"))]
+            except Exception:
+                pass
+            job.setdefault("notes", []).append("an iceberg: ice with the sea round it, nothing growing on it")
         # A PLATFORMER'S ISLANDS FLOAT (2026-09-27). "Jumps between floating
         # islands" also read as an archipelago, and the side view filled with
         # the edge of a sea. In a platformer the islands are the platforms;

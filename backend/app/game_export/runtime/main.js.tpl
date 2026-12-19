@@ -4124,7 +4124,8 @@ async function main() {
     // reef keeps the clear blue it is lit and fogged for from below
     const _wWords = ((FLORA && FLORA.words) || [SPEC.world.name, SPEC.world.setting, SPEC.title].filter(Boolean).join(' ')).toLowerCase()
       + (window.__stormSea ? ' storm' : '');
-    const _frozen = SPEC.player.mode !== 'swim' && (SPEC.world.weather === 'snow' || /frozen|\bice\b|icy|arctic|tundra/.test(_wWords));
+    const _frozen = SPEC.player.mode !== 'swim' && (SPEC.world.weather === 'snow' || /frozen|\bice\b|icy|arctic|tundra/.test(_wWords))
+      && !/\b(icebergs?|ice ?bergs?)\b/.test(String(SPEC.prompt || '').toLowerCase());   // (2026-12-19) an iceberg floats: the sea round it is open water
     waterMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(_wS, _wS),
       // CLEAR WATER OVER A REEF (2026-10-10): at 0.7 deep blue with a metal
@@ -15532,7 +15533,8 @@ async function main() {
       // the one the goal names stands at the goal already: not a second beside it
       if (_pvK && ent.behavior === 'static' && window.__pvGoalBuilt === _pvK) continue;
       // (2026-12-18) and a squid or an octopus is built in code too (proc/creatures.js): arms that curl are not a file
-      const _pcK = /^proc:(squid|octopus|crab|ray)$/.test(String(ent.asset || '')) ? String(ent.asset).slice(5) : null;
+      const _pcK = /^proc:(squid|octopus|crab|ray)$/.test(String(ent.asset || '')) ? String(ent.asset).slice(5)
+        : (/penguins?$/i.test(String(ent.name || '').trim()) && /penguin/i.test(String(ent.asset || ''))) ? 'penguin' : null;   // (2026-12-19) every penguin is the one built in code, not only the hero
       const gltf = (_pvK || _pcK) ? { scene: new THREE.Group(), animations: [] } : await loadGLB(ent.asset);
       // (2026-10-25) A CARD IS NOT A PLANT: "a monarch butterfly migrating across a field of milkweed" scattered
       // black slabs with a flower photo on them through the meadow, a generated "milkweed" that came out as a
@@ -15568,7 +15570,7 @@ async function main() {
           : (_pvK === 'tank' && /\b(desert|dunes?|sahara|sand\w*)\b/i.test(String(SPEC.prompt || ''))) ? 'desert'
           : /\b(army|military|war|soldiers?|gunships?|attack|enemy|battle\w*|navy|naval)\b/i.test(ent.name + ' ' + SPEC.prompt) ? (_pvK === 'submarine' ? 'navy' : 'military') : undefined) : undefined;
         const _pvPaint = _pvK && { bicycle: [0x1f6fb5, 0xc8281e, 0x2a8a4a, 0xe8a020, 0x6a3a9a], bus: [undefined, 0xc4161c, 0x2a8a4a, 0xe86a1a], rocket: [0xcf2a1c, 0x1f5fa8, 0xe8a020], tractor: [undefined, 0x2a7a3a, 0x1f5fa8], submarine: [undefined, 0xe8641a, 0xd8d8d0] }[_pvK];
-        const inst = _pcK ? __buildCreature(_pcK, { size: ent.height_m || 0.5, seed: (SPEC.seed || 1) + npcs.length * 7 })
+        const inst = _pcK ? __buildCreature(_pcK, { size: _pcK === 'penguin' ? Math.max(0.65, Math.min(1.2, ent.height_m || 0.7)) : ent.height_m || 0.5, seed: (SPEC.seed || 1) + npcs.length * 7 })
                    : _procV ? __buildVehicle(_pvK, { variant: _pvVar, armed: (_pvK === 'helicopter' || _pvK === 'submarine') ? (ent.behavior === 'hostile' || ent.behavior === 'guard' ? true : undefined) : undefined, paint: _pvPaint ? _pvPaint[(npcs.length + 1) % _pvPaint.length] : undefined, seed: (SPEC.seed || 1) + npcs.length * 7,
                                                    shirt: [0x2a8a4a, 0xe8c020, 0x2060c0, 0xf0f0ec, 0x8a2a9a][npcs.length % 5],
                                                    running: ent.behavior !== 'static', flying: ent.behavior !== 'static' && /^(helicopter|ufo|rocket)$/.test(_pvK), upright: ent.behavior === 'static' })
@@ -15916,6 +15918,11 @@ async function main() {
         if (_pcK === 'crab' && WATER_Y !== null && SPEC.player.mode !== 'swim') {
           for (let k = 0; k < 120; k++) { const a = rngN() * Math.PI * 2, d = 6 + rngN() * Math.min(46, gsize * 0.3), x = Math.cos(a) * d, z = Math.sin(a) * d, h = hAt(x, z);
             if (h > WATER_Y + 0.06 && h < WATER_Y + (k < 80 ? 0.9 : 2.5)) { holder.position.set(x, h, z); break; } }
+        }
+        // (2026-12-19) a penguin stands on the ice, not on the sea bed under it
+        if (_pcK === 'penguin' && WATER_Y !== null && hAt(holder.position.x, holder.position.z) < WATER_Y + 0.08) {
+          for (let k = 0; k < 160; k++) { const a = rngN() * Math.PI * 2, d = 5 + rngN() * Math.min(60, gsize * 0.4), x = Math.cos(a) * d, z = Math.sin(a) * d, h = hAt(x, z);
+            if (h > WATER_Y + 0.1) { holder.position.set(x, h, z); break; } }
         }
         // a ship is put to sea: open water, a fair way off (2026-10-06)
         if (/\b(ship|boat|galleon|frigate|schooner|sloop|warship|brig|yacht|canoe|raft|sailboat)s?\b/i.test(ent.name || '') && WATER_Y !== null) {
