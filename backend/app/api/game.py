@@ -2594,6 +2594,12 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         _etomb = bool(_fre.search(r"\b(egypt\w*|pharaoh\w*|hieroglyph\w*|mumm(?:y|ies)|nile|sarcophag\w*|valley of the kings|tutankhamun|anubis)\b", _ptl)
                       and _fre.search(r"\b(tombs?|burial chambers?|sarcophag\w*|(?:inside|into|within|under|beneath)\s+(?:a\s+|an\s+|the\s+)?(?:great\s+|ancient\s+)?pyramid)\b", _ptl)
                       and not _fre.search(r"\b(outside|in front of|entrance to|at the foot of|museum|exhibit\w*)\b", _ptl))
+        # (2026-12-19) "an archaeologist explores a desert tomb and finds four golden idols" was open dunes with a
+        # wooden arch at the end: a tomb in the desert that somebody explores, enters or robs is that tomb too
+        if not _etomb and _fre.search(r"\b(desert|dunes?|sands?|sahara|archaeolog\w*)\b", _ptl) \
+                and _fre.search(r"\b(?:explor\w+|enters?|entering|inside|into|descends?|descending|raids?|robs?|loots?|delv\w+|search\w+|through)\b[^.]{0,40}\btombs?\b", _ptl) \
+                and not _fre.search(r"\b(outside|in front of|entrance to|at the foot of|museum|exhibit\w*)\b", _ptl):
+            _etomb = True
         if (getattr(spec.world, "archetype", "plain") == "cave" and not _etomb
                 and not _fre.search(r"\b(caves?|caverns?|grottos?|grottoes|underground|subterranean|catacombs?|mines?|tunnels?|crypts?|lairs?|dens?)\b", _ptl)):
             spec.world.archetype = "plain"

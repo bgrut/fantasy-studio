@@ -140,7 +140,8 @@ export function createCave({ scene, level, gsize, hAt, camera, seed = 1, words =
   // figures and hieroglyphs, braziers burning along the way (they are the
   // light, as the crystals are in a cave), papyrus columns in the halls and a
   // gilded sarcophagus in the burial chamber. No stalactites, no glow-worms.
-  const TOMB = /\b(egypt\w*|pharaoh\w*|hieroglyph\w*|mumm(?:y|ies)|nile|sarcophag\w*|valley of the kings|tutankhamun|anubis)\b/.test(words || '');
+  const TOMB = /\b(egypt\w*|pharaoh\w*|hieroglyph\w*|mumm(?:y|ies)|nile|sarcophag\w*|valley of the kings|tutankhamun|anubis)\b/.test(words || '')
+    || (/\b(desert|dunes?|sands?|sahara|archaeolog\w*)\b/.test(words || '') && /\btombs?\b/.test(words || ''));   // (2026-12-19) a tomb in the desert is that tomb
   facts.tomb = TOMB;
   const MINE = !TOMB && /\b(mines?|mine ?shafts?|mineshafts?|mine ?carts?|minecarts?|mining|goldmines?|colliery|diggings)\b/.test(words || '');
   let tombFlames = [];

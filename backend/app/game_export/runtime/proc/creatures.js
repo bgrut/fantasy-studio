@@ -14,6 +14,7 @@ export function creatureKind(name) {
   if (/\b(octopus|octopuses|octopi|octopods?)$/.test(n)) return 'octopus';
   if (/\b(crabs?|lobsters?)$/.test(n)) return 'crab';
   if (/\b(mantas?|rays?|stingrays?)$/.test(n)) return 'ray';
+  if (/\bpenguins?$/.test(n)) return 'penguin';
   return null;
 }
 
@@ -182,7 +183,68 @@ function buildRay(o) {
   return g;
 }
 
+// A PENGUIN (2026-12-19). The library's penguin stood on two long thin legs, a wading bird in a dinner jacket.
+//   size is its height. It stands on y = 0 facing +Z: one plump body from tail to crown, black over the back
+//   and head, white down the front, a gold patch at the throat; a beak, two eyes, two flippers that hang and
+//   swing, two webbed feet that step, a stub of a tail. It rocks from foot to foot as it goes: a waddle.
+function buildPenguin(o) {
+  const H = Math.max(0.2, o.size || 0.8), seed = (o.seed | 0) || 7, g = new THREE.Group(); g.userData.procCreature = 'penguin';
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; { const x = cv.getContext('2d');
+    x.fillStyle = '#15181d'; x.fillRect(0, 0, 512, 512);
+    let s = seed * 9301 + 49297; const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    for (let i = 0; i < 5000; i++) { const l = 20 + rnd() * 34; x.fillStyle = `rgba(${l | 0},${l + 4 | 0},${l + 12 | 0},0.35)`; x.fillRect(rnd() * 512, rnd() * 512, 1, 2 + rnd() * 4); }   // the lie of the feathers
+    // the white front: u = 0 and u = 1 are the front of the body; v runs from the tail (canvas bottom) to the crown
+    for (const cx of [0, 512]) { const gr = x.createRadialGradient(cx, 300, 10, cx, 300, 150); gr.addColorStop(0, '#fbfaf5'); gr.addColorStop(0.8, '#f3f1ea'); gr.addColorStop(1, 'rgba(243,241,234,0)');
+      x.fillStyle = gr; x.save(); x.translate(cx, 300); x.scale(0.78, 1.5); x.translate(-cx, -300); x.beginPath(); x.arc(cx, 300, 150, 0, 6.283); x.fill(); x.restore();
+      const gd = x.createRadialGradient(cx, 118, 4, cx, 118, 78); gd.addColorStop(0, 'rgba(250,196,60,0.95)'); gd.addColorStop(0.6, 'rgba(250,214,120,0.6)'); gd.addColorStop(1, 'rgba(250,230,170,0)');
+      x.fillStyle = gd; x.save(); x.translate(cx, 118); x.scale(1.5, 0.7); x.translate(-cx, -118); x.beginPath(); x.arc(cx, 118, 78, 0, 6.283); x.fill(); x.restore(); }
+    for (let i = 0; i < 1200; i++) { x.fillStyle = 'rgba(200,200,205,0.10)'; const u = (rnd() < 0.5 ? rnd() * 100 : 512 - rnd() * 100); x.fillRect(u, 110 + rnd() * 380, 1, 3 + rnd() * 5); } }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4;
+  const M = (p) => { const m = new THREE.MeshPhysicalMaterial(Object.assign({ roughness: 0.55, metalness: 0, sheen: 0.7, sheenColor: new THREE.Color(0x8fa0c0), sheenRoughness: 0.45 }, p)); m.userData.noAutoTex = true; return m; };
+  const featherM = M({ map: tex }), darkM = M({ color: 0x15181d }), beakM = M({ color: 0x2a2420, roughness: 0.4 }), goldM = M({ color: 0xe8922a, roughness: 0.5 }), footM = M({ color: 0x3a3632, roughness: 0.7 });
+  const add = (geo, mat, par) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; (par || g).add(m); return m; };
+  const rock = new THREE.Group(); g.add(rock);                    // everything above the feet rocks about the ground
+  const prof = [[0.001, 0.035], [0.1, 0.04], [0.19, 0.085], [0.255, 0.17], [0.288, 0.3], [0.283, 0.44], [0.25, 0.57], [0.2, 0.68], [0.158, 0.755], [0.146, 0.8], [0.158, 0.85], [0.165, 0.9], [0.148, 0.95], [0.1, 0.985], [0.001, 1.0]];
+  const bg = new THREE.LatheGeometry(new THREE.SplineCurve(prof.map(p => new THREE.Vector2(p[0] * H, p[1] * H))).getPoints(44).map(v => (v.x = Math.max(0.0005 * H, v.x), v)), 48);   // a smooth round body, not a stack of rings
+  { const pa = bg.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i) / H, z = pa.getZ(i);
+      pa.setZ(i, z * (z < 0 ? 0.86 : 1.0) + (y > 0.78 ? 0.035 * H * Math.min(1, (y - 0.78) / 0.1) : 0) + (y < 0.5 ? 0.02 * H : 0)); } bg.computeVertexNormals(); }   // a flatter back, the head carried a little forward, the belly out in front
+  const body = add(bg, featherM, rock);
+  // the beak: long and a little down-turned, a stripe of gold along the lower half
+  const bk = new THREE.Group(); bk.position.set(0, 0.905 * H, 0.17 * H); bk.rotation.x = 0.12; rock.add(bk);
+  add(new THREE.ConeGeometry(0.036 * H, 0.17 * H, 12).rotateX(Math.PI / 2).translate(0, 0, 0.08 * H), beakM, bk);
+  add(new THREE.ConeGeometry(0.02 * H, 0.13 * H, 8).rotateX(Math.PI / 2).translate(0, -0.016 * H, 0.065 * H), goldM, bk);
+  for (const sx of [-1, 1]) { const e = add(new THREE.SphereGeometry(0.019 * H, 12, 10), M({ color: 0x050505, roughness: 0.1, clearcoat: 1 }), rock); e.position.set(sx * 0.108 * H, 0.925 * H, 0.14 * H);
+    const r = add(new THREE.TorusGeometry(0.021 * H, 0.004 * H, 6, 16), M({ color: 0xd8d4c8 }), rock); r.position.copy(e.position); r.rotation.y = sx * 0.9; }
+  // flippers: flat blades from the shoulders, dark outside, pale within
+  const flips = [];
+  for (const sx of [-1, 1]) { const pv = new THREE.Group(); pv.position.set(sx * 0.245 * H, 0.63 * H, 0.01 * H); rock.add(pv);
+    const fg = new THREE.SphereGeometry(1, 16, 12); fg.scale(0.028 * H, 0.2 * H, 0.085 * H); fg.translate(0, -0.185 * H, 0);
+    { const pa = fg.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i) / H; pa.setZ(i, pa.getZ(i) * (1 + y * 1.4) - 0.05 * H * y * y * 8); } fg.computeVertexNormals(); }   // tapering to the tip, swept back
+    add(fg, darkM, pv); pv.rotation.z = sx * 0.2; flips.push([pv, sx]); }
+  // the tail: a short stiff wedge it props itself on
+  { const t = add(new THREE.ConeGeometry(0.07 * H, 0.16 * H, 8), darkM, rock); t.scale.z = 0.4; t.position.set(0, 0.06 * H, -0.24 * H); t.rotation.x = -1.9; }
+  // the feet: webbed, three toes each, under the belly, stepping
+  const feet = [];
+  for (const sx of [-1, 1]) { const f = new THREE.Group(); f.position.set(sx * 0.105 * H, 0, 0.06 * H); g.add(f);
+    const sh = new THREE.Shape(); sh.moveTo(-0.035 * H, -0.06 * H); sh.lineTo(-0.085 * H, 0.1 * H); sh.lineTo(-0.035 * H, 0.085 * H); sh.lineTo(0, 0.13 * H); sh.lineTo(0.035 * H, 0.085 * H); sh.lineTo(0.085 * H, 0.1 * H); sh.lineTo(0.035 * H, -0.06 * H); sh.closePath();
+    const wg = new THREE.ExtrudeGeometry(sh, { depth: 0.018 * H, bevelEnabled: true, bevelSize: 0.006 * H, bevelThickness: 0.006 * H, bevelSegments: 2 }); wg.rotateX(-Math.PI / 2); wg.translate(0, 0.006 * H, 0);
+    add(wg, footM, f); f.rotation.y = -sx * 0.22; feet.push([f, sx]); }
+  const spd = speedOf(g), ph0 = (seed % 11) * 0.6; let gait = 0;
+  bg.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, H * 0.5, 0), H * 0.9);
+  body.onBeforeRender = () => { const [now, sp, fresh] = spd(); if (!fresh) return;
+    const t = now + ph0, mv = Math.min(1, sp / (1.2 * H + 0.2)); gait += 0.016 * (3.5 + sp / Math.max(0.2, H) * 3.2) * (mv > 0.04 ? 1 : 0);
+    const s = Math.sin(gait), a = 0.16 * mv;
+    rock.rotation.z = a * s; rock.rotation.y = -a * 0.5 * s; rock.position.x = -a * s * 0.12 * H;       // weight over the standing foot
+    rock.position.y = 0.012 * H * Math.abs(Math.cos(gait)) * mv + 0.004 * H * Math.sin(t * 1.6);
+    rock.rotation.x = 0.06 * mv + 0.015 * Math.sin(t * 0.9);
+    for (const [f, sx] of feet) { const k = Math.max(0, sx * s) * mv; f.position.y = 0.035 * H * k; f.position.z = 0.06 * H + sx * Math.cos(gait) * 0.06 * H * mv; f.rotation.x = -0.35 * k; }
+    for (const [pv, sx] of flips) pv.rotation.z = sx * (0.2 + 0.3 * mv + 0.18 * mv * Math.sin(gait * 2 + sx) + 0.05 * Math.sin(t * 1.1 + sx)); };
+  g.userData.size = { h: H, len: 0.6 * H, w: 0.62 * H };
+  return g;
+}
+
 export function buildCreature(kind, opts) {
+  if (kind === 'penguin') return buildPenguin(opts || {});
   if (kind === 'crab') return buildCrab(opts || {});
   if (kind === 'ray') return buildRay(opts || {});
   const o = opts || {}, squid = kind !== 'octopus', L = Math.max(0.15, o.size || (squid ? 0.5 : 0.4)), seed = (o.seed | 0) || 7;

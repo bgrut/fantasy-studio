@@ -29697,6 +29697,11 @@ async function main() {
     });
     window.__procDrive = procRoot;
   }
+  // (2026-12-19) A PENGUIN IS BUILT IN CODE (proc/creatures.js): the library's stood on two long thin legs
+  if (!procRoot && !LOCO_HERO && /^(?:an? |the )?(?:\w+ )?penguins?$/i.test(String(P.name || '').trim()) && (P.mode || 'walk') !== 'drive') {
+    P.height_m = Math.max(0.8, Math.min(1.3, +P.height_m || 0.8));       // seen from a chase camera: an emperor's height, not a bantam's
+    procRoot = __buildCreature('penguin', { size: P.height_m, seed: SPEC.seed || 7 }); window.__procHero = 'penguin';
+  }
   // a rider on a board (snowboard, skis, skateboard, surfboard, sled): drive
   // physics, but an upright person on a board, not a car (2026-10-06)
   const RIDE = ((P.mode || 'walk') === 'drive' && P.ride) ? String(P.ride).toLowerCase() : null;

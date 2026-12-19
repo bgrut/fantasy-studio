@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A penguin, and a tomb in the desert (2026-12-19)
+
+Four new sentences were built and looked at: a samurai duelling bandits in a bamboo forest in the rain, an archaeologist in a desert tomb, a penguin on an iceberg, a witch gathering herbs in a foggy graveyard. The samurai and the witch were right as built.
+
+- **A penguin is a penguin.** The library's penguin stood half a metre tall on two long thin legs, a wading bird in a dinner jacket. A penguin hero is now built in code: one plump body from tail to crown, black over the back and head, white down the front, gold at the throat; a beak, two eyes, two flippers that hang and swing, two webbed feet that step, a stub of a tail. It rocks from foot to foot as it goes, and stands 0.8 m so the camera behind it has something to look at. ![the penguin](.github/assets/games/v31/penguin.jpg)
+- **A tomb in the desert is a tomb.** "An archaeologist explores a desert tomb and finds four golden idols" was open dunes with a wooden arch at the end. The tomb under the ground (painted columns, braziers, the sarcophagus) was only built when the sentence said Egypt, a pharaoh or a mummy. A tomb in a desert, or one an archaeologist goes into, is that tomb. ![the tomb](.github/assets/games/v31/desert-tomb.jpg)
+- Seen and left: other penguins in a scene are still the library's; a woman in a flying jacket stands on the penguin's iceberg; the iceberg is a snowfield with no sea round it and no slope to slide down; the tomb's idols lie on the floor with no plinths; the building gate's landing reading (last round) was not looked into further: a diagnostic copy of the gate hung and was removed.
+- **Checked.** The penguin's game and the archaeologist's built, ran at 60 fps and played to a win by the probe. Full gate: 100 of 100, no reruns. The benchmark was not rerun this round.
+
 ### A fire is a mass of flame (2026-12-19)
 
 - **Flames that climb.** A fire was seven tongues standing where they were put, each swelling and shrinking in place. Flames are now born wide and white-yellow at the bed, climb, lean in toward the middle and with the draught, narrow to a lick and go out red at the top, one after another, in three shapes of tongue over a steady bright bed. This is every fire: the campfire, the burning building, the fire a firefighter puts out. ![the burning building](.github/assets/games/v31/burning-flames.jpg)
