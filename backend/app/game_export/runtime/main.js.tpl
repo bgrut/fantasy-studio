@@ -15170,6 +15170,13 @@ async function main() {
         shadow: paperLight ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.65)',
         frame: (() => { const f = pick(V.frames); return paperLight && (f === 'veil' || f === 'rule') ? 'plate' : f; })(),   // the maker's frame (a light page needs a panel to be printed on)
         corner: pick(['tl', 'tl', 'tr', 'bl']),
+        // (2026-12-19) WHERE THE GAME KEEPS ITS COUNT. Every game showed its objective, hearts and level bar in the
+        // same place, top centre, whatever its faces and colours: the one thing no two shipped games share. Each
+        // game now draws one of eight arrangements from its seed: a crown at the top, a plaque at the foot, a rail
+        // down either side, a ticker across the top, a tag in the corner, a headline under the title, a slate low
+        // on the left. ?lay=<name> picks one
+        lay: (() => { const all = ['crown', 'footer', 'railr', 'raill', 'ticker', 'tag', 'headline', 'slate'];
+          const ql = new URLSearchParams(location.search).get('lay'); return all.includes(ql) ? ql : pick(all); })(),
         open: pick(['left', 'lower', 'center', 'right', 'left', 'lower']),
         banner: pick(['high', 'low', 'side']),
         radius: pick([0, 0, 2, 6, 14]),
@@ -15179,11 +15186,13 @@ async function main() {
       return A;
     })();
     window.__ART = ART;
-    window.__art = { reg: ART.reg, head: ART.head.h, body: ART.body, acc: ART.acc, frame: ART.frame, corner: ART.corner, open: ART.open, banner: ART.banner, paperLight: ART.paperLight,
+    // an arrangement that keeps a side of the screen for itself puts the title's corner where it leaves room
+    ART.corner = ({ railr: 'tl', raill: 'tr', tag: 'tl', headline: 'tl', slate: 'tr', ticker: 'bl' })[ART.lay] || ART.corner;
+    window.__art = { lay: ART.lay, reg: ART.reg, head: ART.head.h, body: ART.body, acc: ART.acc, frame: ART.frame, corner: ART.corner, open: ART.open, banner: ART.banner, paperLight: ART.paperLight,
                      maker: VIBE_OF().id, title: VIBE_OF().title };
     {
       const B = document.body, H = ART.head;
-      B.dataset.art = ART.frame; B.dataset.hud = ART.corner; B.dataset.paper = ART.paperLight ? 'light' : 'dark';
+      B.dataset.art = ART.frame; B.dataset.hud = ART.corner; B.dataset.lay = ART.lay; B.dataset.paper = ART.paperLight ? 'light' : 'dark';
       const v = { '--fs-accent': ART.acc, '--fs-gold': ART.acc, '--tcol': ART.ink, '--tglow': ART.accA(0.32), '--rule': ART.accA(0.75), '--sub': ART.ink2,
         '--f-head': H.h + ',"Instrument Sans",system-ui,sans-serif', '--f-ui': ART.body + ',"Instrument Sans",system-ui,sans-serif',
         '--art-paper': ART.paper, '--art-shadow': ART.shadow, '--art-ink': ART.ink, '--art-ink2': ART.ink2, '--art-acc': ART.acc, '--art-accd': ART.accD, '--art-rad': ART.radius + 'px',
@@ -15201,6 +15210,45 @@ async function main() {
         body[data-hud="bl"] #hud{top:auto;bottom:18px}
         body[data-hud="bl"] #quest{top:auto;bottom:64px}
         body[data-hud="tr"] #quest{left:auto;right:16px;text-align:right}
+        /* (2026-12-19) where the game keeps its count: one of eight arrangements (a touch screen keeps the crown, its thumbs need the corners) */
+        @media (pointer:fine){
+        #obj,#hearts,#fsxp,#quest{pointer-events:none}   /* (found by the benchmark) at the foot of the screen the level bar lay over the Begin button and took its click: the game never started */
+        #fsstart{z-index:40 !important}
+        body[data-lay="footer"] #obj{top:auto !important;bottom:84px;background:var(--art-paper);padding:9px 22px 10px;border-radius:var(--art-rad);border-bottom:2px solid var(--art-acc);font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+        body[data-lay="footer"] #hearts{top:auto !important;bottom:132px}
+        body[data-lay="footer"] #fsxp{top:auto !important;bottom:70px !important;width:220px !important;height:3px !important}
+        body[data-lay="railr"] #obj{left:auto !important;right:0;top:30% !important;transform:none !important;text-align:right;padding:10px 18px 10px 26px;border-right:4px solid var(--art-acc);
+          background:linear-gradient(270deg,var(--art-paper),transparent);font-size:17px;max-width:34vw;line-height:1.25}
+        body[data-lay="railr"] #hearts{left:auto !important;right:20px;top:calc(30% - 30px) !important;transform:none !important}
+        body[data-lay="railr"] #fsxp{left:auto !important;right:20px !important;top:calc(30% + 64px) !important;transform:none !important;width:120px !important}
+        body[data-lay="railr"] #quest{left:auto !important;right:20px;top:calc(30% + 84px) !important;bottom:auto !important;text-align:right}
+        body[data-lay="raill"] #obj{left:0 !important;top:32% !important;transform:none !important;text-align:left;padding:10px 26px 10px 18px;border-left:4px solid var(--art-acc);
+          background:linear-gradient(90deg,var(--art-paper),transparent);font-size:17px;max-width:34vw;line-height:1.25}
+        body[data-lay="raill"] #hearts{left:20px !important;top:calc(32% - 30px) !important;transform:none !important}
+        body[data-lay="raill"] #fsxp{left:56px !important;top:calc(32% + 64px) !important;transform:none !important;width:120px !important}
+        body[data-lay="raill"] #quest{left:20px !important;right:auto !important;top:calc(32% + 84px) !important;bottom:auto !important;text-align:left}
+        body[data-lay="ticker"] #obj{left:0 !important;right:0;top:0 !important;transform:none !important;text-align:center;padding:9px 0 8px;letter-spacing:.3em !important;text-transform:uppercase;font-size:12px;
+          background:var(--art-paper);border-bottom:1px solid var(--art-acc)}
+        body[data-lay="ticker"] #hearts{left:16px !important;top:44px !important;transform:none !important}
+        body[data-lay="ticker"] #fsxp{left:0 !important;top:0 !important;transform:none !important;width:100vw !important;height:3px !important;border-radius:0 !important;z-index:6 !important}
+        body[data-lay="ticker"] #fsxp > div + div{left:auto !important;right:14px !important;top:44px !important}
+        body[data-lay="tag"] #obj{left:auto !important;right:18px;top:16px !important;transform:rotate(1.2deg) !important;background:var(--art-paper);padding:8px 16px 9px;border-radius:var(--art-rad);
+          border:1px solid var(--art-acc);font-size:14px;box-shadow:4px 6px 0 rgba(0,0,0,.28)}
+        body[data-lay="tag"] #hearts{left:auto !important;right:20px;top:62px !important;transform:none !important}
+        body[data-lay="tag"] #fsxp{left:auto !important;right:20px !important;top:92px !important;transform:none !important;width:130px !important}
+        body[data-lay="headline"] #hud h1{font-size:11px !important;opacity:.7;letter-spacing:.22em !important}
+        body[data-lay="headline"] #hud .hint{display:none}
+        body[data-lay="headline"] #obj{left:14px !important;top:30px !important;transform:none !important;font-size:26px;line-height:1.1;letter-spacing:0 !important;max-width:46vw;text-align:left;color:var(--art-ink) !important}
+        body[data-lay="headline"] #hearts{left:16px !important;top:66px !important;transform:none !important}
+        body[data-lay="headline"] #fsxp{left:52px !important;top:98px !important;transform:none !important;width:160px !important}
+        body[data-lay="headline"] #quest{top:112px !important;left:16px !important;right:auto !important;bottom:auto !important;text-align:left}
+        body[data-lay="slate"] #obj{left:22px !important;top:auto !important;bottom:96px;transform:none !important;text-align:left;background:var(--art-paper);padding:12px 20px 13px;border-left:3px solid var(--art-acc);
+          border-radius:0 var(--art-rad) var(--art-rad) 0;font-size:16px;max-width:36vw;line-height:1.25}
+        body[data-lay="slate"] #hearts{left:24px !important;top:auto !important;bottom:150px;transform:none !important}
+        body[data-lay="slate"] #fsxp{left:58px !important;top:auto !important;bottom:82px !important;transform:none !important;width:150px !important}
+        body[data-lay="slate"] .fs-card{left:auto !important;right:18px !important;bottom:22px !important}
+        body[data-lay="raill"] #fsboss,body[data-lay="railr"] #fsboss,body[data-lay="footer"] #fsboss,body[data-lay="slate"] #fsboss,body[data-lay="tag"] #fsboss{top:18px !important}
+        }
         #hud h1{font-family:var(--f-head) !important;font-weight:var(--art-hw);letter-spacing:var(--art-tr);text-transform:var(--art-tt);font-variant:var(--art-fv);font-style:var(--art-fs);color:var(--art-acc) !important}
         #quest .qs.active{color:var(--art-acc) !important}
         /* the guide card becomes the narrator's line, in this game's frame */
@@ -16036,7 +16084,7 @@ async function main() {
           const _dc = _dm && ({ fire: 0xc8341c, flame: 0xc8341c, lava: 0xb02c14, magma: 0xb02c14, red: 0xc02a20, crimson: 0xa81c26, ice: 0xa6d8f2, frost: 0xa6d8f2, snow: 0xe6eef4, white: 0xe6eef4,
             black: 0x26262c, shadow: 0x2c2638, dark: 0x2a2a30, green: 0x3f8a3a, emerald: 0x1f9a5a, forest: 0x3f7a34, poison: 0x7aa82a, gold: 0xd6a22c, golden: 0xd6a22c, blue: 0x2f62c4, sea: 0x2a8a9c,
             storm: 0x5a6a88, purple: 0x7a3aa8, bone: 0xd8d0b8 })[_dm[1]];
-          if (_dc !== undefined) {
+          if (_dm && _dc !== undefined && _dc !== null) {
             const _dC = new THREE.Color(_dc), _hot = /fire|flame|lava|magma/.test(_dm[1]);
             inst.traverse(m => { if (!m.isMesh || !m.material) return;
               const mats = (Array.isArray(m.material) ? m.material : [m.material]).map(mt => { const c = mt.clone();
