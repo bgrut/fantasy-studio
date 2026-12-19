@@ -12,6 +12,13 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A mouse you can see (2026-12-19)
+
+- **Filmed from closer.** "A mouse steals cheese from a giant kitchen while a cat prowls" filmed its 20 cm hero from a metre and a half back, because the camera stood off by the length of the body and a mouse is mostly tail: it was a speck on the kitchen floor. A hero under 35 cm is now filmed from about two thirds of that distance. ![the mouse on the kitchen floor](.github/assets/games/v31/mouse-kitchen.jpg)
+- **A room has no mist.** The pixel art version of the same sentence was planned at night in fog, and the mouse was lost in grey haze a metre from the camera. A giant room's air is clear, and it is night in it only when the sentence says so.
+- Seen and left: the pixel art kitchen is still pale and low in contrast, the white floor washing out the picture, though the mouse can now be made out; the mouse itself is a pale grey on a white tile; the game is still titled "Midnight Cheese Heist" in daylight. Three other new sentences were right as built and are unchanged: a robot gardener in a greenhouse dome on Mars, a pirate captain on a jungle island, and a climber crossing a rope bridge over a gorge.
+- **Checked.** Both mouse games ran at 60 fps and the pixel art one was played to a win by the probe. The full gate passed 100 of 100 with no reruns.
+
 ### On a castle bridge, and a dragon of its own colour (2026-12-19)
 
 - **What happens on a castle's bridge has a castle.** "A cel shaded wizard duels a fire dragon on a castle bridge" was a clearing in a pine wood with no castle and no bridge. A fight, a duel or a stand on a castle's bridge or drawbridge is now the castle of the storm: the road, the moat, the drawbridge down and the gate behind it, with whoever is fought on the bridge's end. "A knight holds the castle drawbridge against four orcs" is the same place. ![orcs at the drawbridge](.github/assets/games/v31/castle-bridge.jpg)

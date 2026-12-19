@@ -38148,7 +38148,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           if (isFinite(_bb.min.x)) _heroSpan = Math.max(_bb.max.x - _bb.min.x, _bb.max.z - _bb.min.z);
         }
       }
-      const _spanD = _heroSpan && _heroSpan > SPEC.camera.distance_m * 0.4 ? _heroSpan * 2.2 : 0;
+      const _spanD = _heroSpan && _heroSpan > SPEC.camera.distance_m * 0.4 ? _heroSpan * ((SPEC.player.height_m || 1) < 0.35 ? 1.45 : 2.2) : 0;   // (2026-12-19) a mouse is mostly tail: stood back by its length, a 20 cm hero was a speck on the kitchen floor
       const cd = Math.max(SPEC.camera.distance_m, _spanD) * camZoom * camDistMul * (inspectOn ? 1.5 : 1);
       // THE FIRST FRAME SEES THE HERO (2026-10-17). The opening yaw faces the
       // landmark's door, and the camera stands behind the hero along it; a

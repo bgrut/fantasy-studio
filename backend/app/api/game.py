@@ -5269,6 +5269,13 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             amp = 0.25                              # the flood lies level over the old streets
         if _giantroom:
             amp = 0.0                               # a floor is level
+            # (2026-12-19) A ROOM HAS NO MIST: "a pixel art mouse steals cheese from a giant kitchen" was planned
+            # at night in fog, and the mouse was lost in a grey haze a metre from the camera. A room's air is
+            # clear, and it is night in it only when the sentence says so
+            spec.world.fog = False
+            spec.world.fog_density = None
+            if spec.world.sky in ("night", "dusk") and not _fre.search(r"\b(night|midnight|dark|dusk|evening|moonlit|after dark|bedtime|asleep|sleeping)\b", _ptl):
+                spec.world.sky = "day"
         if _skyisles:
             amp = 0.0                               # the ground lies flat under the cloud
         if _backyard:
