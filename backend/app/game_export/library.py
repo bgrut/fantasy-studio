@@ -395,7 +395,8 @@ _TRUE_HEIGHT = (
     (("train", "locomotive"), 4.4), (("rover", "buggy"), 2.0),
     (("sparrow", "songbird", "swallow", "finch", "robin"), 0.3), (("bat", "parrot", "pigeon", "dove"), 0.5),
     (("crow", "raven", "owl", "gull", "seagull"), 1.0), (("eagle", "hawk", "falcon", "vulture", "condor"), 2.0),
-    (("dragon", "wyvern", "griffin", "gryphon", "pegasus", "phoenix"), 3.2),
+    (("pegasus", "alicorn"), 2.0),   # (2026-12-19) a winged horse is a big horse, not a dragon
+    (("dragon", "wyvern", "griffin", "gryphon", "phoenix"), 3.2),
 )
 
 
@@ -461,7 +462,8 @@ def default_height(kind: str) -> float:
     for words, h in ((("dog", "cat", "fox", "rabbit"), 0.6),
                      (("horse", "cow", "deer"), 1.7),
                      (("car", "truck", "vehicle"), 1.4),
-                     (("dragon", "griffin", "pegasus"), 3.2),
+                     (("pegasus",), 2.0),
+                     (("dragon", "griffin"), 3.2),
                      (("bird", "eagle", "hawk", "owl", "bat"), 0.5),
                      (("plane", "jet", "helicopter", "spaceship"), 3.0),
                      (("whale", "orca"), 8.0),

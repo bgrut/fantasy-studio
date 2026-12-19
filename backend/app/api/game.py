@@ -1462,6 +1462,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             try:
                 import re as _mre2
                 _mp2 = (req.prompt or "").lower()
+                # (2026-12-19) "on horseback" is riding a horse, and so is "on her horse": a cowboy on horseback walked
+                _mp2 = _mre2.sub(r"\bon (horse|camel|elephant|pony|dragon)back\b", r"riding a \1", _mp2)
+                _mp2 = _mre2.sub(r"\b(?:on|upon|atop) (his|her|their|my) ((?:[a-z-]+ ){0,2}?(?:horse|pony|stallion|mare|steed|camel|elephant|dragon|griffin|pegasus|unicorn))\b", r"riding \1 \2", _mp2)
                 _MOUNTS = r"(dragons?|wyverns?|griffins?|gryphons?|pegas(?:us|i)|phoenix(?:es)?|eagles?|horses?|ponies|pony|stallions?|mares?|unicorns?|camels?|elephants?|wolf|wolves|bears?|tigers?|dire ?wolf|stags?|elk|moose)"
                 _mm2 = (_mre2.search(r"\b" + _MOUNTS + r"[- ]riders?\b", _mp2)
                         or _mre2.search(r"\b(?:rides?|riding|rode|mounted on|astride|saddles? up)\s+(?:on\s+)?(?:a|an|the|his|her|their|my)?\s*(?:[a-z-]+\s+){0,2}?" + _MOUNTS + r"\b", _mp2))

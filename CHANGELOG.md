@@ -12,6 +12,16 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### On horseback, and head first (2026-12-19)
+
+- **The last round unseated every rider of a horse; they are back.** The rule that nobody rides a mount smaller than they are measured the mount against 1.2 times the rider's height, and a horse of ordinary size is not that long: from the last commit a cowboy, a knight or a wizard on a horse was a horse alone again. Only the pegasus, then 3 m tall, passed. The measure is now three quarters of the rider's height, which still turns away a dragon the size of a dog. The gate does not look for a rider, which is how this got through; the riders were looked at this time, each one.
+- **"On horseback" is riding.** "A cowboy on horseback herds five cattle into a corral" was a cowboy on foot, and "a knight rescues the princess from the tower and escapes on horseback" a knight on foot: only "rides", "riding", "mounted on" and "astride" were read. "On horseback" (and camelback, elephantback, dragonback), and "on her horse", "upon his dragon", put the hero in the saddle. ![on horseback](.github/assets/games/v31/horseback.jpg)
+- **A dragon flies head first.** The library's dragon stands reared up, and flew that way, like a statue carried along. A flying creature that stands taller than it is long leans into its flight as it gathers speed, nearly level at full speed, and rears up again to hover; its rider leans with it. ![the dragon in flight](.github/assets/games/v31/dragon-flight.jpg)
+- **A wing is not a sheet of paper.** The pegasus' wings arch from root to tip and droop to their trailing feathers, a feathered arm runs along each leading edge, and a second, shorter row of feathers lies over the first. ![the wings](.github/assets/games/v31/pegasus-wings.jpg)
+- **A pegasus is a big horse.** It was sized with the dragons, 3.2 m, so the horse that plays it stood 3 m with a knight like a child on its back. A pegasus is 2 m.
+- Seen and left: the dragon has no wingbeat (its model has no animation); over the floating islands the white wings are lost against the white cloud; the wings beat as one piece, with no fold at the wrist; herding is still not played by the probe.
+- **Checked.** The dragon and the pegasus games built, ran at 60 fps and played to a win by the probe; so did the knight's rescue on horseback; the cowboy's herding built and ran at 60 fps. The rider is seated in all four. Full gate: 100 of 100, no reruns. The benchmark was not rerun this round.
+
 ### A rider in the air (2026-12-19)
 
 - **Whoever rides a thing that flies is on it.** "A knight rides a pegasus between floating islands" flew a horse with nobody on it, and "a wizard rides a dragon over a volcano" a dragon alone: a rider was only ever seated on a mount that walks. The rider is seated on a flyer the same way, at the back's own height behind the withers, and goes where it goes.

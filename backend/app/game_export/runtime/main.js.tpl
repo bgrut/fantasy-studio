@@ -29792,7 +29792,18 @@ async function main() {
       const piv = [];
       for (const sx of [1, -1]) { const pv = new THREE.Group(); pv.position.x = sx * girth * 0.7; wingRoot.add(pv);
         const wg = new THREE.ShapeGeometry(wsh, 10); wg.rotateX(-Math.PI / 2); if (sx < 0) wg.scale(-1, 1, 1);          // lying flat, reaching out to the side, trailing edge aft
-        const wm = new THREE.Mesh(wg, wmat); wm.castShadow = true; wm.frustumCulled = false; pv.add(wm); piv.push([pv, sx]); }
+        // (2026-12-19) A WING IS NOT A SHEET OF PAPER: it arches from root to tip and droops to its trailing feathers,
+        // a feathered arm runs along its leading edge, and a second row of shorter feathers lies over the first
+        const _camber = (g, lift) => { const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const u = Math.min(1, Math.abs(pa.getX(i)) / WL), c = pa.getZ(i) / WL;
+          pa.setY(i, lift + WL * (0.1 * Math.sin(Math.PI * u) - 0.05 * u * u - 0.55 * c * c)); } pa.needsUpdate = true; g.computeVertexNormals(); };
+        _camber(wg, 0);
+        const wm = new THREE.Mesh(wg, wmat); wm.castShadow = true; wm.frustumCulled = false; pv.add(wm); piv.push([pv, sx]);
+        const cg = new THREE.ShapeGeometry(wsh, 10); cg.rotateX(-Math.PI / 2); cg.scale(sx * 0.66, 1, 0.52); _camber(cg, WL * 0.022);
+        const cm = new THREE.Mesh(cg, wmat); cm.castShadow = true; cm.frustumCulled = false; pv.add(cm);
+        for (let k = 0; k < 5; k++) { const u0 = k / 5 * 0.72, u1 = (k + 1) / 5 * 0.72, um = (u0 + u1) / 2, r = WL * (0.05 - 0.034 * um);
+          const y0 = WL * (0.1 * Math.sin(Math.PI * u0) - 0.05 * u0 * u0), y1 = WL * (0.1 * Math.sin(Math.PI * u1) - 0.05 * u1 * u1);
+          const ag = new THREE.CapsuleGeometry(r, WL * (u1 - u0), 3, 8); const am = new THREE.Mesh(ag, wmat); am.castShadow = true; am.frustumCulled = false;
+          am.position.set(sx * WL * um, (y0 + y1) / 2 + r * 0.4, 0); am.rotation.z = -Math.PI / 2 + sx * Math.atan2(y1 - y0, WL * (u1 - u0)); pv.add(am); } }
       let nb2 = null; pRoot.traverse(o => { if (o.isBone && /^(spine|chest|body|torso)/i.test(o.name) && !nb2) nb2 = o; });
       (nb2 || pRoot).attach(wingRoot);
       piv[0][0].children[0].onBeforeRender = () => { const t = performance.now() / 1000, air = (P.mode === 'fly') ? 1 : Math.min(1, (window.__pSpeed || 0) / 6);
@@ -29808,7 +29819,7 @@ async function main() {
     const bb = new THREE.Box3().setFromObject(d), H = bb.max.y - bb.min.y; if (!(H > 0.05)) { scene.remove(root); return; }
     const RH = Math.max(1.5, Math.min(1.9, (P.height_m || 1.6) * 1.05));
     // (2026-12-19) nobody rides what is smaller than they are: a wizard on a dragon the size of a dog stood on it
-    if (L < RH * 1.2) { scene.remove(root); console.warn('[game] rider not seated: the mount is ' + L.toFixed(1) + ' m long'); return; }
+    if (L < RH * 0.75) { scene.remove(root); console.warn('[game] rider not seated: the mount is ' + L.toFixed(1) + ' m long'); return; }
     d.scale.multiplyScalar(RH / H); root.updateMatrixWorld(true);
     // turn the rider to face the way the mount faces
     const lr = wp(B.upleg_L).sub(wp(B.upleg_R)); lr.y = 0; lr.normalize();
@@ -30931,6 +30942,7 @@ async function main() {
   const keys = {};
   addEventListener('keydown', e => { keys[e.code] = true; });
   addEventListener('keyup', e => { keys[e.code] = false; });
+  let _flyUp = null;   // (2026-12-19) is the flyer a creature that stands upright (taller than it is long or wide)?
   const FLY = SPEC.player.mode === 'fly';   // dragons/birds/aircraft — flight loop below
   // a person in flight (a superhero): rigged and upright, unlike a craft or a bird
   const HERO_BIPED_FLY = FLY && /^(superhero|superheroine|hero|heroine|angel|wizard|witch|astronaut|cosmonaut|spaceman|spacewoman)$/.test(String(SPEC.player.name || '').toLowerCase().trim());
@@ -36365,7 +36377,13 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       // A PERSON FLIES LYING ON THE AIR (2026-10-06): a superhero glided bolt
       // upright like a lift; a body in flight leans into it, nearly flat at
       // full speed, upright again to hover
-      const _flat = HERO_BIPED_FLY ? THREE.MathUtils.clamp(horiz / Math.max(P.run_speed, 1), 0, 1) * (HERO_FLOATS ? 0.45 : 1.25) : 0;
+      // (2026-12-19) A DRAGON FLIES HEAD FIRST: the library's dragon stands reared up, and flew that way, like a
+      // statue carried along. A flying creature that stands taller than it is long leans into its flight too
+      if (_flyUp === null) { _flyUp = 0; if (!HERO_BIPED_FLY) { try { const bx = new THREE.Box3(), rr = window.__rider && window.__rider.root, oq = holder.quaternion.clone(); holder.quaternion.identity(); holder.updateMatrixWorld(true);
+        pRoot.traverse(o => { if (!o.isMesh) return; for (let q = o; q; q = q.parent) if (q === rr) return; bx.expandByObject(o); });
+        holder.quaternion.copy(oq); holder.updateMatrixWorld(true);
+        const s = bx.getSize(new THREE.Vector3()); if (isFinite(s.y) && s.y > (/dragon|wyvern|drake/i.test(String(SPEC.player.name || '')) ? 0.9 : 1.25) * Math.max(s.x, s.z)) _flyUp = 1; } catch (e) {} } }   // the dragon's spread wings make it as wide as it is tall
+      const _flat = HERO_BIPED_FLY ? THREE.MathUtils.clamp(horiz / Math.max(P.run_speed, 1), 0, 1) * (HERO_FLOATS ? 0.45 : 1.25) : _flyUp ? THREE.MathUtils.clamp(horiz / Math.max(P.run_speed, 1), 0, 1) * 0.95 : 0;
       leanP = THREE.MathUtils.damp(leanP, THREE.MathUtils.clamp(-vv * 0.045, -0.4, 0.4) + _flat, 4, dt);
       leanR = THREE.MathUtils.damp(leanR, THREE.MathUtils.clamp(-mv.x * 0.32, -0.45, 0.45), 4, dt);
       holder.rotation.x = leanP; holder.rotation.z = leanR;
