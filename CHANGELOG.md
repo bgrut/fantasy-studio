@@ -12,6 +12,16 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### An iceberg has a top and a side (2026-12-19)
+
+- **A high end, a low end and a sheer side.** The iceberg of the round before was a flat white island with a beach. It is a block of ice standing in deep water now: the hero starts on its high end eleven metres up, the ice falls toward the far end where it comes down near the water, a pinnacle stands behind the start, and all round the edge is a sheer wall into the sea with no shore. Where the ice stands sheer it is bare and blue, banded, deepest at the waterline; snow lies on the top. ![the side of the iceberg](.github/assets/games/v31/iceberg-side.jpg)
+- **Other bergs in the sea.** The ring of snowy shore and boulders that stood round the sea is gone. The horizon is open water with other icebergs standing in it, steep-sided, six to twenty metres out of the water, and nothing rides them. ![the sea from the iceberg](.github/assets/games/v31/iceberg-sea.jpg)
+- **Pack ice is many floes.** "A polar explorer crosses the pack ice" and "a polar bear hunts three seals on the ice floes" walked one floe. The pack is many floes a step above the water with leads of open water between them; the way across is whole. A lead is knee-deep over a shelf of ice: a seal that slips in swims, and a walker wades across and climbs out the other side. ![a polar bear on the pack ice](.github/assets/games/v31/pack-ice.jpg)
+- **Back on the ice.** The sea round a berg is deep and its sides are sheer, so whoever goes into the deep water is set back where they last stood on the ice.
+- A fault found on the way: with the leads first cut six metres deep, the seals that fled the bear walked down into them and stood on the sea bed, where the bear could not follow. That is why a lead is a shallow shelf.
+- Seen and left: the probe cannot hunt by stealth, so the bear's hunt is closed by hand here (three seals caught, then the beacon); a woman in a flying jacket still stands on the ice beside the bear; the far bergs are soft-edged; nothing slides on the slope, the penguin walks down it; the snowy ranges still stand beyond the sea.
+- **Checked.** The penguin's game and the explorer's built, ran at 60 fps and played to a win by the probe; the bear's ran at 60 fps and its hunt was played to the end by hand. The penguin put into the sea was set back on the ice. The full gate passed 100 of 100 with no reruns.
+
 ### An iceberg stands in the sea (2026-12-19)
 
 - **Ice with the sea round it.** "A penguin slides down an iceberg collecting six fish" was a snowfield with grass tufts and gazanias growing out of the snow and no water anywhere. An iceberg, an ice floe or pack ice is ice with the sea round it and nothing growing on it; round an iceberg the sea is open water, not a frozen sheet. ![the iceberg](.github/assets/games/v31/iceberg.jpg)

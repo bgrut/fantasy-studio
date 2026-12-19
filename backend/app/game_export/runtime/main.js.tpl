@@ -3975,7 +3975,7 @@ async function main() {
     const _openW = SPEC.world.water_level ?? null;
     const _sailSea = _openW !== null && !(FLORA.biome && FLORA.biome.underwater)
       && (SPEC.player.mode === 'swim' || SPEC.world.archetype === 'archipelago');
-    if (FLORA.biome && FLORA.biome.island && _sailSea) {
+    if (((FLORA.biome && FLORA.biome.island) || (LVL && LVL.berg)) && _sailSea) {   // (2026-12-19) an iceberg's horizon is the sea, with other bergs standing in it
       SEA_Y = _openW;
       const land = hOut;
       hOut = (x, z) => {
@@ -3986,6 +3986,11 @@ async function main() {
         const fall = Math.max(0, Math.min(1, (dd + 6) / 40)), sm = fall * fall * (3 - 2 * fall);
         const e = Math.min(land(x, z), hAt(cx, cz) + 2);
         const base = e + (SEA_Y - 9 - e) * sm;
+        if (LVL && LVL.berg) {
+          // other bergs stand in the sea: steep-sided, flat-topped or peaked, six to twenty metres out of the water
+          const ib = Math.max(0, Math.min(1, (fbm(x / 70 + 11, z / 70 - 7) - 0.3) / 0.07)), isb = ib * ib * (3 - 2 * ib);
+          return Math.max(base, SEA_Y - 9 + (15 + 14 * (fbm(x / 160 - 2, z / 160 + 4) + 0.5) + 5 * fbm(x / 22, z / 22)) * isb * Math.min(1, d / 50));
+        }
         const il = Math.max(0, Math.min(1, (fbm(x / 95 + 11, z / 95 - 7) - 0.3) / 0.18)), is = il * il * (3 - 2 * il);
         return Math.max(base, SEA_Y - 9 + (10.5 + 5 * (fbm(x / 28 - 2, z / 28 + 4) + 0.3)) * is * Math.min(1, d / 70));
       };
@@ -4046,6 +4051,7 @@ async function main() {
         if (SEA_Y !== null) {        // a sand shore, wet below the line
           const hy = pos[k + 1] - SEA_Y;
           if (window.__lagoon) c.setRGB(0.2, 0.22, 0.12).lerp(new THREE.Color(0.16, 0.13, 0.09), hy < 0.12 ? 1 : 0.25 * (fbm(x / 6, z / 6) + 0.5));   // salt marsh, mud at the edge
+          else if (LVL && LVL.berg) c.setRGB(0.80, 0.85, 0.92).lerp(new THREE.Color(0.30, 0.58, 0.76), Math.max(0, Math.min(1, (4.5 - hy) / 4.5)) * 0.85).multiplyScalar(hy < 0 ? 0.5 : 1);   // snow on top, blue ice toward the water
           else if (hy < 2.2) c.lerp(_sandC, Math.min(1, (2.2 - hy) / 1.4)).multiplyScalar(hy < 0 ? 0.72 : 1);
         }
         col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b;
@@ -4125,7 +4131,8 @@ async function main() {
     const _wWords = ((FLORA && FLORA.words) || [SPEC.world.name, SPEC.world.setting, SPEC.title].filter(Boolean).join(' ')).toLowerCase()
       + (window.__stormSea ? ' storm' : '');
     const _frozen = SPEC.player.mode !== 'swim' && (SPEC.world.weather === 'snow' || /frozen|\bice\b|icy|arctic|tundra/.test(_wWords))
-      && !/\b(icebergs?|ice ?bergs?)\b/.test(String(SPEC.prompt || '').toLowerCase());   // (2026-12-19) an iceberg floats: the sea round it is open water
+      && !/\b(icebergs?|ice ?bergs?)\b/.test(String(SPEC.prompt || '').toLowerCase())   // (2026-12-19) an iceberg floats: the sea round it is open water
+      && !(LVL && LVL.berg);                                                              // and the leads between floes are open too
     waterMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(_wS, _wS),
       // CLEAR WATER OVER A REEF (2026-10-10): at 0.7 deep blue with a metal
@@ -10613,7 +10620,7 @@ async function main() {
             T.push(jx, y, jz, s, rT() * Math.PI * 2, ak); colliders.push([jx, y, jz, s, 'apple']); ROWS.trees.push([jx, y, jz, s]); _floraInner++; } } }
       // beyond it, to the horizon
       let outerN = 0;
-      if (FLORA.outer) {
+      if (FLORA.outer && !(LVL && LVL.berg)) {   // (2026-12-19) no rocks ride the other bergs
         const mtn = window.__mtnRing || [];
         const R = FLORA.R, target = Math.round(FLORA.n * FLORA.dens);
         for (let t = 0; t < target * 4 && outerN < target; t++) {
@@ -33973,6 +33980,16 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     bed = mix(bed, vec3(0.50, 0.20, 0.12), smoothstep(0.86, 0.96, seam) * 0.65);
     float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
     diffuseColor.rgb = mix(diffuseColor.rgb, bed * (0.45 + 0.75 * lum), steep * 0.38);   // the photographed beds lead; the drawn ones vary their hue
+  }` : ''}
+  ${(LVL && LVL.berg) ? `{
+    // (2026-12-19) AN ICEBERG'S SIDE IS BLUE ICE: snow lies on the top; where the ice stands sheer it is bare
+    // and blue, banded where it was laid down, deepest at the waterline and darker again under it
+    float stB = smoothstep(0.3, 0.7, 1.0 - normalize(vWNrmG).y);
+    float bandB = 0.5 + 0.5 * sin(vWPosG.y * 1.9 + sin(vWPosG.x * 0.21 + vWPosG.z * 0.17) * 1.6);
+    vec3 iceB = mix(vec3(0.20, 0.50, 0.70), vec3(0.42, 0.70, 0.85), bandB * 0.5);
+    iceB = mix(vec3(0.07, 0.30, 0.48), iceB, smoothstep(-1.5, 1.4, vWPosG.y));
+    diffuseColor.rgb = mix(diffuseColor.rgb, iceB, stB);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.20, 0.32), smoothstep(0.0, -0.45, vWPosG.y) * 0.9);
   }` : ''}`);
       };
       }
@@ -36753,6 +36770,15 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (kcc.computedGrounded() && p0.y > LG.glacier + 10) LG._safe = { x: p0.x, y: p0.y, z: p0.z };
       if (p0.y < LG._safe.y - 7) { body.setTranslation({ x: LG._safe.x, y: LG._safe.y + 0.3, z: LG._safe.z }, true); vy = 0;
         popText('Back on the ledge', '#cfe6ff'); try { sfx('hit'); } catch (e) {} }
+    }
+    // (2026-12-19) OFF THE ICE (level.py _berg_height): the sea round a berg is deep and its sides are sheer.
+    // The last place stood on the ice is remembered; whoever goes into the deep water is set back there
+    if (LVL && LVL.berg && WATER_Y !== null && gameStarted && !won && !lost && SPEC.player.mode !== 'swim') {
+      const p0 = body.translation();
+      LVL._bsafe = LVL._bsafe || { x: p0.x, y: p0.y, z: p0.z };
+      if (kcc.computedGrounded() && hAt(p0.x, p0.z) > WATER_Y + 0.3) LVL._bsafe = { x: p0.x, y: p0.y, z: p0.z };
+      else if (hAt(p0.x, p0.z) < WATER_Y - 1.6 && p0.y < WATER_Y + 0.4) { body.setTranslation({ x: LVL._bsafe.x, y: LVL._bsafe.y + 0.3, z: LVL._bsafe.z }, true); vy = 0;
+        popText('Back on the ice', '#cfe6ff'); try { sfx('hit'); } catch (e) {} }
     }
     // (2026-10-25) THE HIGH WIRE (see the city build): the walker is held on the line from the
     // first roof to the second; on the cable the wind leans the body and the lean grows unless A

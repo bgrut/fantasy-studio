@@ -5590,6 +5590,10 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             except Exception:
                 pass
             job.setdefault("notes", []).append("an iceberg: ice with the sea round it, nothing growing on it")
+            # (2026-12-19) the ice has a shape: a berg with a high end, a low end and a sheer side;
+            # pack ice in many floes with leads between
+            if not (_fjord or _coast or _river or job.get("_naval")):
+                job["_berg"] = "berg" if _fre.search(r"\b(icebergs?|ice ?bergs?)\b", _pw7) else "floes"
         # A PLATFORMER'S ISLANDS FLOAT (2026-09-27). "Jumps between floating
         # islands" also read as an archipelago, and the side view filled with
         # the edge of a sea. In a platformer the islands are the platforms;
@@ -5686,7 +5690,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # A SLOT CANYON IS A CRACK, NOT A GORGE (2026-10-13)
             slot=bool(_fre.search(r"\b(slot canyons?|slot|narrows|crevices?|fissures?|trapped in (?:a|the) canyon|pinned|wedged)\b", (req.prompt or "").lower())
                       and _fre.search(r"\b(canyons?|gorges?|crevices?|fissures?|narrows|ravines?)\b", (req.prompt or "").lower())),
-            river=_river, creek=_creek, river_near=_river_near, layout=(_design or {}).get("layout", "route"), headland=bool(_coast and _hilltown), stack=_stack,
+            river=_river, creek=_creek, river_near=_river_near, layout=(_design or {}).get("layout", "route"), headland=bool(_coast and _hilltown), stack=_stack, berg=str(job.get("_berg") or ""),
             aloft=(spec.player.ride or "") == "plane" and not (_fjord or _coast or job.get("_naval")),
             # (2026-10-24) a crop duster over Kansas flew 37 m hills: farm and prairie country is flat
             # (2026-10-25) cliff ledges to leap between: a goat, an ibex, a climber among crags

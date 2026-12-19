@@ -341,6 +341,69 @@ def _ledge_height(x: float, z: float, goal: list[float], goal_r: float, noise) -
     return base
 
 
+def _berg_height(kind: str, x: float, z: float, d: float, goal: list[float], goal_r: float,
+                 seed: int, n1: float, n2: float, corridor: float) -> float:
+    """AN ICEBERG HAS A TOP AND A SIDE (2026-12-19). The iceberg of the round before was a
+    flat white island with a beach. An iceberg ("berg") is a block of ice standing in deep
+    water: the hero starts on its high end, the ice falls toward the far end where it comes
+    down near the water, a pinnacle stands behind the start, and all round the edge is a
+    sheer wall into the sea with no shore. Pack ice ("floes") is many flat floes a step
+    above the water with dark leads of open water between them; the way across is whole.
+    d is the distance to the route."""
+    import math as _m
+    ux, uz = goal[0] / max(goal_r, 1e-6), goal[1] / max(goal_r, 1e-6)
+    u = (x * ux + z * uz) / max(goal_r, 1e-6)
+    sq = -x * uz + z * ux
+    SEA = -6.0
+    if kind == "floes":
+        W = 46.0 + 9.0 * _m.sin(u * 5.0 + seed % 7) + 5.0 * (n1 - 0.5)
+        if d > W:
+            return SEA
+        # jittered cells sixteen metres across: a lead runs where two floes meet
+        C = 16.0
+        cx, cz = _m.floor(x / C), _m.floor(z / C)
+        f1 = f2 = 1e9
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                gx, gz = int(cx + a), int(cz + b)
+                hh = (gx * 73856093) ^ (gz * 19349663) ^ (seed * 83492791)
+                jx = ((hh & 1023) / 1023.0) * 0.7 + 0.15
+                jz = (((hh >> 10) & 1023) / 1023.0) * 0.7 + 0.15
+                dd = _m.hypot(x - (gx + jx) * C, z - (gz + jz) * C)
+                if dd < f1:
+                    f1, f2 = dd, f1
+                elif dd < f2:
+                    f2 = dd
+        gap = (f2 - f1) * 0.5                       # metres to the nearest floe edge
+        top = 0.55 + 0.18 * (n2 - 0.5)
+        if d < corridor * 1.4 or gap > 1.5:
+            edge = min(1.0, (W - d) / 1.5)
+            return SEA + (top - SEA) * edge * edge * (3 - 2 * edge)
+        # a lead about two metres wide, its sides sheer. Its floor is a shelf of ice knee-deep under the
+        # water: a seal that slips in swims, and a walker wades across and climbs out the other side
+        t = max(0.0, gap - 0.9) / 0.6
+        edge = min(1.0, (W - d) / 1.5)
+        lead = SEA + (-0.5 - SEA) * edge * edge * (3 - 2 * edge)
+        return lead + (top - lead) * t * t * (3 - 2 * t)
+    W = 21.0 + 6.0 * _m.sin(u * 6.3 + seed % 5) * _m.cos(sq * 0.07 + seed % 3) + 5.0 * (n1 - 0.5)
+    inside = W - d
+    if inside <= 0.0:
+        return SEA
+    t = max(0.0, min(1.0, (u - 0.12) / 0.8))
+    top = 1.3 + 10.0 * (1.0 - t * t * (3 - 2 * t))
+    if d > corridor:
+        # off the way the ice stands in broad steps, the way a berg's top is broken
+        k = min(1.0, (d - corridor) / 4.0)
+        top += k * (_m.floor(n1 * 4.0) * 0.55 - 0.5 + (n2 - 0.5) * 0.5)
+    # the pinnacle behind the start
+    pr = _m.hypot(x - (-ux * 7.0 - uz * 9.0), z - (-uz * 7.0 + ux * 9.0))
+    if pr < 9.0:
+        q = 1.0 - pr / 9.0
+        top += 13.0 * q ** 1.4
+    wall = min(1.0, inside / 1.6)
+    return SEA + (max(top, 0.9) - SEA) * wall * wall * (3 - 2 * wall)
+
+
 def _fjord_height(x: float, z: float, base: float, goal: list[float],
                   goal_r: float, seed: int) -> float:
     """A FJORD IS SEA BETWEEN WALLS (2026-10-11). "a viking rows a longship up
@@ -638,7 +701,7 @@ def build_level(seed: int, size_m: float, n_objectives: int = 0,
                 archetype: str = "plain", terrain_form: str = "natural", sea: bool = False,
                 fjord: bool = False, coast: bool = False, harbor: bool = False, slot: bool = False,
                 river: bool = False, creek: bool = False, river_near: bool = False, layout: str = "route", aloft: bool = False, aloft_relief: str = "hills", ledges: bool = False,
-                headland: bool = False, stack: bool = False) -> dict:
+                headland: bool = False, stack: bool = False, berg: str = "") -> dict:
     """Deterministic LevelPlan. Returns a JSON-safe dict for the runtime.
 
     sea (2026-10-06): a sea battle sails, it does not walk. The islands sit
@@ -656,6 +719,9 @@ def build_level(seed: int, size_m: float, n_objectives: int = 0,
         grid_n = max(grid_n, int(size_m / 0.9))      # a ledge's riser is a step, not a ramp
     if stack:
         grid_n = max(grid_n, int(size_m / 0.9))      # a riser round a sea stack, the same
+    if berg:
+        grid_n = max(grid_n, int(size_m / 1.1))      # an ice cliff is sheer, and a lead between floes is two metres wide
+        layout = "route"                             # the way runs the length of the ice
 
     # ── zones: spawn at origin; goal at a far edge; corridor between ────────
     half = size_m / 2.0
@@ -1001,6 +1067,8 @@ def build_level(seed: int, size_m: float, n_objectives: int = 0,
                 h *= max(0.0, (1.0 - edge) / 0.08)
             if lava_segs and not _ch:
                 h = max(h, LAVA_LEVEL + 0.25)   # only a channel lies under the lava
+            if berg:
+                h = _berg_height(berg, x, z, d, goal, goal_r, seed, hgrid[i][j], hgrid[i2][j2], corridor)
             if _stk is not None:
                 # the sea all round; the shore you start on; the spit out to the foot of the ledge
                 _rgh = (hgrid[i2][j2] - 0.5) * 0.3
@@ -1085,6 +1153,7 @@ def build_level(seed: int, size_m: float, n_objectives: int = 0,
         "heights": heights,                    # row-major, z rows then x cols
         "path": [[round(a, 2), round(b, 2)] for a, b in path],
         "corridor_m": corridor,
+        **({"berg": berg} if berg else {}),
         **({"ledges": {"step": LEDGE_STEP, "len": LEDGE_LEN, "half": LEDGE_HALF, "glacier": GLACIER_Y}} if ledges else {}),
         "goal": [round(goal[0], 2), round(goal[1], 2)],
         "collect_points": collect_points,
