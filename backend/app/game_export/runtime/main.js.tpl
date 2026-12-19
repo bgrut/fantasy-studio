@@ -14195,7 +14195,8 @@ async function main() {
   }
   // GRASS: instanced cross-blades on the terrain, thinned along the walking
   // path — the "flat green plane" is gone. (Gated off for cities/snow.)
-  if (!PURE_SCENE && !ASTEROIDS && !window.__alien && !SANDSEA && !GRASS_LIVE && (SPEC.world.scatter || []).length && SPEC.world.grass !== false) {   // no Earth grass on another world, nor in the sand sea
+  // (2026-12-19) and gated off for cities in fact: "a synthwave hoverbike rider ... on a sunset highway" had grass standing through the asphalt of every street
+  if (!PURE_SCENE && !ASTEROIDS && !window.__alien && !SANDSEA && !GRASS_LIVE && !(OSM && !PARK) && (SPEC.world.scatter || []).length && SPEC.world.grass !== false) {   // no Earth grass on another world, nor in the sand sea
     // undergrowth stays PLANT-colored: pull toward green so brown forest
     // floors get living tufts, not floating tan cards
     // Blades are instance-coloured, so THIS is the lever, not bmat.color: a
@@ -15412,6 +15413,20 @@ async function main() {
       + `<button id="startbtn" class="fs-art-go">${_esc(ART.go)}</button>`
       + '</div>';
     document.body.appendChild(ov);
+    // (2026-12-19) THE OPENING FITS ITS SCREEN. A four-paragraph prologue under a two-line title stood taller than a
+    // 720-line window, and the Begin button lay below the bottom edge: "a robot repairs three antennas on a space
+    // station" could not be started there with a mouse (the benchmark caught it as a hero who never moved). The
+    // opening gives up its last paragraphs, then its mark, then some of its title's size, until the button is on screen
+    { const _fit = () => { const b9 = document.getElementById('startbtn'), bx9 = ov.querySelector('.fs-art-open'); if (!b9 || !bx9 || !ov.parentNode) return;
+        const over = () => b9.getBoundingClientRect().bottom > innerHeight - 14 || bx9.getBoundingClientRect().top < 4;
+        for (let g9 = 0; g9 < 14 && over(); g9++) { const ps = ov.querySelectorAll('.fs-art-pro');
+          if (ps.length > 1) { ps[ps.length - 1].remove(); continue; }
+          const mk = ov.querySelector('.fs-art-mark'); if (mk && mk.style.display !== 'none') { mk.style.display = 'none'; continue; }
+          const t9 = ov.querySelector('.fs-art-title'); const fs9 = t9 ? parseFloat(getComputedStyle(t9).fontSize) : 0;
+          if (t9 && fs9 > 26) { t9.style.setProperty('font-size', (fs9 * 0.85) + 'px', 'important'); continue; }
+          if (ps.length === 1) { ps[0].remove(); continue; }
+          break; } };
+      _fit(); setTimeout(_fit, 300); setTimeout(_fit, 1500); try { document.fonts.ready.then(_fit); } catch (e) {} addEventListener('resize', _fit); }
     // THE MAKER'S MARK (2026-10-21). The user: "keep improving on indie/custom things ... fonts,
     // artwork". An indie game carries its maker's mark, and every opening here was type alone.
     // Each maker draws one in their own hand, from the game's title and seed: a woodcut
@@ -30167,6 +30182,19 @@ async function main() {
     const rngT = mulberry32(SPEC.seed + 717);
     const carTints = [0xd8d8dc, 0x23252c, 0x8a1f24, 0x2a4d7f, 0xc9a13b, 0x3d3f45];
     const mkCar = (tint) => {
+      // (2026-12-19) THE STREET IS NOT FULL OF YOU: the kerbs and the traffic were copies of the hero's own
+      // vehicle, so a hero on a motorbike rode among thirty-four copies of rider and bike, each ninety-six
+      // separate parts: 3,368 draws a frame and 30 fps. Where the hero's vehicle is built in code (a
+      // motorbike, a kart, a tank) the street's cars are ordinary cars
+      if (P.car_params && !P.car_params.library) {
+        try { const ty = CAR_TYPE_KEYS[Math.floor(rngT() * CAR_TYPE_KEYS.length)];
+          const sh = buildCar({ type: ty, paint: ty === 'taxi' ? 0xf2b400 : tint }); sh.rotation.y = -Math.PI / 2;
+          sh.traverse(o => { if (!o.isMesh) return; o.castShadow = !o.userData.noShadow; o.receiveShadow = true;
+            const ms = Array.isArray(o.material) ? o.material : [o.material];
+            if (ms.some(m => m && m.transmission > 0)) { o.material = new THREE.MeshStandardMaterial({ color: 0x0d1116, metalness: 0.4, roughness: 0.12 }); o.material.userData.noAutoTex = true; } });
+          const _hb = sh.getObjectByName('headBeams'); if (_hb && _hb.parent) _hb.parent.remove(_hb);
+          const g9 = new THREE.Group(); g9.add(sh); return g9; } catch (e) { /* the copy below stands in */ }
+      }
       const c2 = pRoot.clone(true);
       c2.traverse(o => {
         if (!o.isMesh) return;

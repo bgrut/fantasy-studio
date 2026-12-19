@@ -3427,8 +3427,12 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         _crew_bike = False
         if (pattern in ("biped", "vehicle") and player_glb and (spec.player.mode or "walk") in ("walk", "drive")
                 and getattr(spec, "genre", "adventure") != "factory"
-                and _fre.search(r"\b(?:on|astride|rid(?:es?|ing)|driv(?:es?|ing)|rac(?:es?|ing))\s+(?:(?:a|an|the|his|her|their)\s+)?(?:[a-z-]+\s+){0,2}?"
-                                r"(?:motor ?bikes?|motor ?cycles?|dirt ?bikes?|sports? ?bikes?|scooters?|mopeds?|choppers?|superbikes?)\b", (req.prompt or "").lower())):
+                # (2026-12-19) and so does "a hoverbike rider": "a synthwave hoverbike rider collects six neon orbs on a
+                # sunset highway" walked. A hoverbike, a speeder or a light cycle is played by the motorbike, and
+                # "a motorbike rider" rides as surely as someone "on a motorbike"
+                and (_fre.search(r"\b(?:on|astride|rid(?:es?|ing)|driv(?:es?|ing)|rac(?:es?|ing))\s+(?:(?:a|an|the|his|her|their)\s+)?(?:[a-z-]+\s+){0,2}?"
+                                 r"(?:motor ?bikes?|motor ?cycles?|dirt ?bikes?|sports? ?bikes?|scooters?|mopeds?|choppers?|superbikes?|hover ?bikes?|speeder ?bikes?|light ?cycles?)\b", (req.prompt or "").lower())
+                     or _fre.search(r"\b(?:motor ?bike|motor ?cycle|dirt ?bike|sports? ?bike|scooter|moped|superbike|hover ?bike|speeder ?bike|light ?cycle)\s+(?:riders?|racers?|couriers?|gangs?)\b|\bbikers?\b", (req.prompt or "").lower()))):
             pattern = "vehicle"
             _race_seated = True
             _crew_bike = True
