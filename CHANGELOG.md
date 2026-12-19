@@ -12,6 +12,13 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### On a castle bridge, and a dragon of its own colour (2026-12-19)
+
+- **What happens on a castle's bridge has a castle.** "A cel shaded wizard duels a fire dragon on a castle bridge" was a clearing in a pine wood with no castle and no bridge. A fight, a duel or a stand on a castle's bridge or drawbridge is now the castle of the storm: the road, the moat, the drawbridge down and the gate behind it, with whoever is fought on the bridge's end. "A knight holds the castle drawbridge against four orcs" is the same place. ![orcs at the drawbridge](.github/assets/games/v31/castle-bridge.jpg)
+- **A fire dragon is red.** The library's dragon is pale stone, and a fire dragon, an ice dragon and a black dragon all flew in as the same white one. The word the sentence puts before the dragon colours it (fire, ice, black, green, gold, blue, storm and others), keeping the model's own light and dark; a fire dragon glows a little. ![the fire dragon over the gate](.github/assets/games/v31/fire-dragon.jpg)
+- Seen and left: in the cel-shaded look one of the castle's towers and its hall are plain white beside the stone curtain wall; the dragon flies over the bridge and does not land on it; "a viking rows a longship up a fjord to raid a monastery" starts on the shore with no longship drawn up behind them; the lighthouse keeper's game stands in a pine wood; the ice dragon's knight starts in the trees and the first step reads "Reach mountain peak".
+- **Checked.** The wizard's duel ran at 60 fps and was played to a win by the probe; the drawbridge stand ran at 60 fps (a five-minute survival, which the probe does not sit through). The full gate passed 100 of 100 with no reruns.
+
 ### An iceberg has a top and a side (2026-12-19)
 
 - **A high end, a low end and a sheer side.** The iceberg of the round before was a flat white island with a beach. It is a block of ice standing in deep water now: the hero starts on its high end eleven metres up, the ice falls toward the far end where it comes down near the water, a pinnacle stands behind the start, and all round the edge is a sheer wall into the sea with no shore. Where the ice stands sheer it is bare and blue, banded, deepest at the waterline; snow lies on the top. ![the side of the iceberg](.github/assets/games/v31/iceberg-side.jpg)

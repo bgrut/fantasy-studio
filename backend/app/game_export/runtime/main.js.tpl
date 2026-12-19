@@ -2568,7 +2568,11 @@ async function main() {
     // the dungeon" began in a bare stone room. To storm a castle is to come at it from outside: you start
     // on the road before the moat, the drawbridge down and the portcullis up, guards on the bridge's end
     // and in the ward, and whoever is held is behind bars in the gaol at the foot of the keep
-    const stormW = castleW && /\bstorm(?:s|ed|ing)?\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,2}(?:castles?|gatehouses?|keeps?|fortress\w*|citadels?|strongholds?)\b/.test(w);
+    const stormW = castleW && /\bstorm(?:s|ed|ing)?\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,2}(?:castles?|gatehouses?|keeps?|fortress\w*|citadels?|strongholds?)\b/.test(w)
+      // (2026-12-19) WHAT HAPPENS ON A CASTLE'S BRIDGE: "a wizard duels a fire dragon on a castle bridge" was a clearing
+      // in a pine wood with no castle and no bridge. The castle of the storm is that place: the road, the moat,
+      // the drawbridge down, the gate behind it, and whoever is fought stands on the bridge's end
+      || (castleW && /\b(?:on|upon|across|at|holds?|defends?|guards?)\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,2}(?:castle(?:'s)?\s+(?:draw)?bridge|drawbridge)\b/.test(w));
     if ((!yardW && !stormW) || !castleW || /\b(ruin\w*|sandcastles?|bouncy|siege\w*|besieg\w*)\b/.test(w)) return null;
     const n = LVL.grid_n, S = LVL.size_m, hs = LVL.heights;
     const W = 48, Z0 = -7, Z1 = 37, T = 2.4, WH = 9.5;
@@ -15986,6 +15990,24 @@ async function main() {
         // by its box, longer than tall being four-legged.
         let _bones = 0; inst.traverse(m => { if (m.isSkinnedMesh && m.skeleton) _bones = Math.max(_bones, m.skeleton.bones.length); });
         const _bx = new THREE.Box3().setFromObject(inst).getSize(new THREE.Vector3());
+        // (2026-12-19) A FIRE DRAGON IS RED: the library's dragon is pale stone, and "a fire dragon", "an ice dragon",
+        // "a black dragon" all flew in as the same white one. The word the sentence puts before the dragon colours it
+        if (/dragon|wyvern|drake/i.test(ent.name || '')) {
+          const _dm = String(SPEC.prompt || '').toLowerCase().match(/\b(fire|flame|lava|magma|red|crimson|ice|frost|snow|white|black|shadow|dark|green|emerald|forest|poison|gold|golden|blue|sea|storm|purple|bone)\s+(?:[a-z-]+\s+)?(?:dragons?|wyverns?|drakes?)\b/);
+          const _dc = _dm && ({ fire: 0xc8341c, flame: 0xc8341c, lava: 0xb02c14, magma: 0xb02c14, red: 0xc02a20, crimson: 0xa81c26, ice: 0xa6d8f2, frost: 0xa6d8f2, snow: 0xe6eef4, white: 0xe6eef4,
+            black: 0x26262c, shadow: 0x2c2638, dark: 0x2a2a30, green: 0x3f8a3a, emerald: 0x1f9a5a, forest: 0x3f7a34, poison: 0x7aa82a, gold: 0xd6a22c, golden: 0xd6a22c, blue: 0x2f62c4, sea: 0x2a8a9c,
+            storm: 0x5a6a88, purple: 0x7a3aa8, bone: 0xd8d0b8 })[_dm[1]];
+          if (_dc !== undefined) {
+            const _dC = new THREE.Color(_dc), _hot = /fire|flame|lava|magma/.test(_dm[1]);
+            inst.traverse(m => { if (!m.isMesh || !m.material) return;
+              const mats = (Array.isArray(m.material) ? m.material : [m.material]).map(mt => { const c = mt.clone();
+                if (c.color) { const l = c.color.getHSL({ h: 0, s: 0, l: 0 }).l; c.color.copy(_dC).multiplyScalar(0.45 + 0.85 * l); }   // the model's own light and dark survive: belly paler, back darker
+                if (_hot && c.emissive) { c.emissive.setHex(0x3a0c02); c.emissiveIntensity = 0.6; }
+                return c; });
+              m.material = Array.isArray(m.material) ? mats : mats[0]; });
+            holder.userData.dragonTint = _dm[1];
+          }
+        }
         // THINGS THAT FLY, FLY (2026-10-04): a firefly, a bird, a dragon was
         // walked along the ground like a dog. A flyer cruises at the height
         // its kind keeps, bobs on the air, banks into its turns and noses
