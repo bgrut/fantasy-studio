@@ -12,6 +12,10 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### After the release (2026-12-19)
+
+- **1.5.0 is released**, and was installed from the published release into an empty folder to see what a stranger gets: a minute and a half on the development machine's connection, every download's checksum checked, all 591 models in place. From that copy "a cat burglar chases a pigeon across the roof of a skyscraper at sunset" and "a fox collects five acorns in an autumn forest" built, ran at 60 fps and were played to a win by the probe. Not run: the setup window itself and the Ollama step.
+
 ## [1.5.0] - 2026-12-19
 
 Three days of rounds since 1.4.0, each built, looked at, gated and recorded below, newest first.
