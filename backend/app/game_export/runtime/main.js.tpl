@@ -14075,7 +14075,7 @@ async function main() {
         };
         GRASS_LIVE = __GRASS.plantGrass({
           scene, seed: SPEC.seed + 91, hAt, maskAt, center: [0, 0], size: gsize,
-          colA: A0, colB: B0, colDry: D0, height: _golden0 ? 0.78 : 0.46, quality: QUALITY, wind: WIND_U,
+          colA: A0, colB: B0, colDry: D0, height: _golden0 ? 0.78 : 0.46, quality: QUALITY, wind: WIND_U, patch: 1,
           dead: _golden0 ? 0.12 : 0.05,
           // FINE GRASS AT YOUR FEET (2026-10-04): the hero's camera looks
           // down into the nearest few metres, where a hundred blades a square
@@ -34382,6 +34382,43 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     renderer.setRenderTarget(null);
     scene.overrideMaterial = null; scene.fog = fogSave;
   }
+  // CLOUDS CROSS THE LAND (2026-12-25): a fine day lit every metre of a meadow alike, from the hero's feet to the
+  // far trees, and it read as a model under a lamp. The sky has clouds in it; now they throw their shade, in
+  // slow drifts sixty metres across that travel with the wind, over grass, water, trees and the hero alike.
+  // One full-screen pass: each pixel's place in the world is read back from the depth the scene was drawn with,
+  // followed up the sun's ray to the cloud deck, and dimmed and cooled where a cloud stands there. ?clouds=0 is without
+  const cloudSh = (!INTERIOR && !_caveLvl && !window.__darkWorld && !GIANTROOM && !MOON && !ASTEROIDS && !SWIM && !PURE_SCENE
+      && ['day', 'sunset'].includes(SPEC.world.sky) && !['rain', 'storm', 'snow', 'fog', 'thunder', 'blizzard'].includes(String(SPEC.world.weather || '').toLowerCase())
+      && (SPEC.style || 'default') !== 'pixel' && n8ao.beautyRenderTarget && n8ao.beautyRenderTarget.depthTexture
+      && new URLSearchParams(location.search).get('clouds') !== '0') ? new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, tDepth: { value: n8ao.beautyRenderTarget.depthTexture },
+                uInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
+                uSunD: { value: new THREE.Vector3(...pal.sunPos).normalize() }, uT: { value: 0 },
+                uStr: { value: SPEC.world.sky === 'sunset' ? 0.7 : 0.9 } },
+    vertexShader: `varying vec2 vUv;
+      void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform mat4 uInv; uniform vec3 uCam;
+      uniform vec3 uSunD; uniform float uT; uniform float uStr; varying vec2 vUv;
+      float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+      void main(){
+        vec4 c = texture2D(tDiffuse, vUv);
+        float d = texture2D(tDepth, vUv).r;
+        if (d > 0.99999) { gl_FragColor = c; return; }
+        vec4 w = uInv * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); w /= w.w;
+        float far = length(w.xyz - uCam);
+        // up the sun's ray to a deck 260 m up
+        vec2 q = w.xz + uSunD.xz / max(uSunD.y, 0.25) * (260.0 - w.y);
+        q = q * 0.014 + vec2(0.8, 0.45) * uT * 0.045;
+        float n = n2(q) * 0.55 + n2(q * 2.1 + 11.0) * 0.3 + n2(q * 4.3 + 37.0) * 0.15;
+        float sh = smoothstep(0.48, 0.66, n) * uStr * (1.0 - smoothstep(700.0, 1400.0, far));
+        c.rgb *= mix(vec3(1.0), vec3(0.6, 0.65, 0.76), sh);
+        gl_FragColor = c;
+      }`,
+  }) : null;
+  if (cloudSh) { composer.addPass(cloudSh); window.__cloudShade = cloudSh; }
+  const _cloudM = new THREE.Matrix4();
   const bloom = new UnrealBloomPass(
     new THREE.Vector2(innerWidth, innerHeight), 0.25, 0.65, 0.85);
   // ONE BAD PIXEL IS NOT A BLACK BOX (2026-10-23): a NaN from any shader went
@@ -37746,6 +37783,13 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     stepDynamics(dt, nt, performance.now() / 1000);
     if (VFX) VFX.step(dt, nt);          // element aura + trail follow the hero
     if (MINIMAP) MINIMAP.step(nt);      // live city map, view-direction wedge
+    if (cloudSh) {
+      cloudSh.uniforms.tDepth.value = n8ao.beautyRenderTarget.depthTexture;
+      cloudSh.uniforms.uInv.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
+      cloudSh.uniforms.uCam.value.copy(camera.position);
+      cloudSh.uniforms.uSunD.value.copy(sun.position).normalize();
+      cloudSh.uniforms.uT.value = performance.now() / 1000;
+    }
     if (godray) {                       // sun screen position + eased strength
       _grV1.copy(sun.position).normalize().multiplyScalar(600).add(camera.position);
       _grV2.copy(_grV1).project(camera);

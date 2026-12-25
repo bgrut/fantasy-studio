@@ -137,7 +137,7 @@ export function plantGrass(o) {
       uHgt: { value: hTex }, uMask: { value: mTex },
       uMap: { value: new THREE.Vector4(cx - half, cz - half, size, 0) },
       uColA: { value: o.colA.clone() }, uColB: { value: o.colB.clone() }, uColDry: { value: o.colDry.clone() },
-      uDead: { value: o.dead ?? 0.05 }, uFold: { value: o.fold ?? 0.5 },
+      uDead: { value: o.dead ?? 0.05 }, uFold: { value: o.fold ?? 0.5 }, uPatch: { value: o.patch ?? 0 },
       uSunDir: { value: (o.sunDir || new THREE.Vector3(0.4, 0.8, 0.3)).clone().normalize() },
       uSunCol: { value: (o.sunCol || new THREE.Color(1, 1, 1)).clone() },
       // FLOWERS IN THE SWARD (2026-10-30): wildflowers painted into a ground sheet as specks
@@ -154,8 +154,11 @@ export function plantGrass(o) {
         uniform float uTime; uniform float uWindK; uniform float uH; uniform float uW; uniform float uSeg; uniform float uFlK;
         uniform sampler2D uHgt; uniform sampler2D uMask; uniform vec4 uMap;
         uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uColDry; uniform float uDead; uniform float uFold;
-        uniform vec3 uFlow[5]; uniform float uFlowN;
+        uniform vec3 uFlow[5]; uniform float uFlowN; uniform float uPatch;
         varying vec3 vGW; varying float vGT; varying float vGF; varying float vGX; varying float vGS;
+        float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(gHash(i), gHash(i + vec2(1.0, 0.0)), f.x), mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), f.x), f.y); }
         ` + sh.vertexShader
         .replace('#include <color_vertex>', `#include <color_vertex>
           // the copy of this blade's spot nearest the camera
@@ -182,6 +185,11 @@ export function plantGrass(o) {
           gLean += (gHd > 1e-3 ? gAway / gHd : vec2(0.0)) * 1.2
                  * (1.0 - smoothstep(0.3, 1.0, gHd)) * step(abs(uHero.y - gY), 2.5);
           float gH = uH * (0.55 + 0.9 * aOff.w) * (0.35 + 0.65 * gK.b) * gKeep;
+          // A MEADOW GROWS IN PATCHES (2026-12-25): every square metre stood the same height in the same green, a
+          // carpet. Rank tussocks and grazed lawns a few metres across, darker where it is lush, strawed where it is thin
+          float gPat = gNoise(gW * 0.11) * 0.62 + gNoise(gW * 0.37 + 19.0) * 0.38;
+          float gLush = gNoise(gW * 0.045 + 7.0), gThin = smoothstep(0.56, 0.84, gNoise(gW * 0.13 + 31.0));
+          gH *= mix(1.0, 0.62 + 0.8 * gPat, uPatch);
           float gWid = uW * (0.75 + 0.5 * gR2) * (1.0 + gFar * 0.8);
           float gT = position.y;
           // a flower: up to a third of the blades in a dense drift, a stem then a head
@@ -230,6 +238,8 @@ export function plantGrass(o) {
           gTint = mix(gTint, uColDry, gK.g * (0.35 + 0.65 * fract(aOff.w * 3.31)));
           // a few blades are last year's, straw from root to tip; many more
           // are browning at the tip
+          gTint *= mix(1.0, 0.8 + 0.36 * gLush, uPatch);
+          gTint = mix(gTint, uColDry, 0.3 * gThin * uPatch);
           gTint = mix(gTint, uColDry * 0.92, step(fract(aOff.w * 29.17), uDead));
           gTint = mix(gTint, uColDry, smoothstep(0.62, 1.0, gT) * step(0.55, fract(aOff.w * 17.3)) * 0.55);
           if (gFl > 0.5) {
