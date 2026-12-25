@@ -12,6 +12,13 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A compass, and a fox that shakes itself dry (2026-12-25)
+
+- **A compass across the top.** Open country had no instrument at all: the way on was the guide's words and a beacon somewhere ahead. Where the top of the screen is free (the game keeps its count elsewhere) and there is no city map, three games in five now carry a compass strip in their own accent and face: the points slide past as you turn, and a mark rides it where the next place lies. `?compass=1` shows it in any such game. ![the compass over an autumn wood](.github/assets/games/v32/compass.jpg)
+- **An animal shakes itself dry.** A fox, a dog, a bear or a penguin that has been in over its legs and then stands still on the bank shakes: the body twists fast along its length for a second and the water flies off it in a ring. People, vehicles and swimmers do not. ![the fox shaking on the bank](.github/assets/games/v32/shake-dry.jpg)
+- Seen and left: the shake is the whole body turning, not the coat moving over it; the compass is not shown in a city (it has its map), indoors, from the side, on a touch screen, or where the count sits top centre.
+- **Checked.** "A fox crosses a river to collect five acorns in an autumn forest" built, ran at 60 fps and was played to a win by the probe; waded into the river and stood on the bank, the fox shook once; the compass's mark lay under the needle when the camera faced the goal. The full gate passed 100 of 100 with no reruns. The full benchmark read 30 of 30 built, 86 of 87 named things (the zookeeper is still named a ranger), the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, missions closed 25 of 25. The night race read 36 fps inside the run and 51 alone; the previous round's build of it read the same 51 alone, so the round did not slow it, but it is not a 60 fps game.
+
 ### After the release (2026-12-19)
 
 - **1.5.0 is released**, and was installed from the published release into an empty folder to see what a stranger gets: a minute and a half on the development machine's connection, every download's checksum checked, all 591 models in place. From that copy "a cat burglar chases a pigeon across the roof of a skyscraper at sunset" and "a fox collects five acorns in an autumn forest" built, ran at 60 fps and were played to a win by the probe. Not run: the setup window itself and the Ollama step.

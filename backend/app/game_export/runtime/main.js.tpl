@@ -15193,7 +15193,47 @@ async function main() {
                      maker: VIBE_OF().id, title: VIBE_OF().title };
     {
       const B = document.body, H = ART.head;
-      B.dataset.art = ART.frame; B.dataset.hud = ART.corner; B.dataset.lay = ART.lay; B.dataset.paper = ART.paperLight ? 'light' : 'dark';
+      B.dataset.art = ART.frame; B.dataset.hud = ART.corner; B.dataset.lay = ART.lay;
+      // (2026-12-25) A COMPASS ACROSS THE TOP. Open country had no instrument at all: the way on was the guide's
+      // words and a beacon somewhere ahead. Where the top of the screen is free (the arrangement keeps its count
+      // elsewhere) and there is no city map, three games in five carry a compass strip in their own accent: the
+      // points of the compass slide past as you turn, and a mark rides it where the next place lies
+      try {
+        const _cmpOk = VIEW === '3d' && !INTERIOR && !(LVL && (LVL.osm || LVL.giantroom || LVL.interior)) && ['footer', 'railr', 'raill', 'headline', 'slate', 'tag'].includes(ART.lay)
+          && matchMedia('(pointer:fine)').matches && (((SPEC.seed || 1) % 5) < 3 || new URLSearchParams(location.search).get('compass') === '1');
+        if (_cmpOk) {
+          const CW = 360, PX = 150;                                   // the strip's width, and pixels to a radian
+          const el = document.createElement('div'); el.id = 'fscompass';
+          el.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);width:' + CW + 'px;height:30px;overflow:hidden;z-index:5;pointer-events:none;opacity:0;transition:opacity .6s;'
+            + '-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);border-bottom:1px solid var(--art-acc);background:linear-gradient(180deg,var(--art-paper),transparent)';
+          if (ART.lay === 'headline' || ART.lay === 'raill') { el.style.left = 'auto'; el.style.right = '24px'; el.style.transform = 'none'; }   // the left is the headline's
+          if (ART.lay === 'tag') { el.style.left = '36%'; }
+          else if (ART.corner === 'tr') { el.style.left = '34%'; }                                    // the title and its keys hold the right
+          const marks = [];
+          for (let d = 0; d < 360; d += 15) { const m = document.createElement('div'); const card = d % 90 === 0, half = d % 45 === 0;
+            m.textContent = card ? 'NESW'[d / 90] : half ? ['NE', 'SE', 'SW', 'NW'][(d - 45) / 90] : '';
+            m.style.cssText = 'position:absolute;top:0;width:40px;margin-left:-20px;text-align:center;font:' + (card ? '700 15px' : '600 10px') + ' var(--f-head);letter-spacing:.08em;color:' + (card ? 'var(--art-ink)' : 'var(--art-ink2)')
+              + ';text-shadow:0 1px 3px rgba(0,0,0,.7);padding-top:' + (card ? 2 : 6) + 'px';
+            const tk = document.createElement('i'); tk.style.cssText = 'position:absolute;left:50%;bottom:0;width:1px;height:' + (card ? 9 : half ? 6 : 4) + 'px;background:var(--art-ink2);opacity:.8'; m.appendChild(tk);
+            el.appendChild(m); marks.push([d * Math.PI / 180, m]); }
+          const goalM = document.createElement('div');
+          goalM.style.cssText = 'position:absolute;top:1px;width:0;height:0;margin-left:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--art-acc);filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))';
+          el.appendChild(goalM);
+          const needle = document.createElement('div'); needle.style.cssText = 'position:absolute;left:50%;bottom:0;width:2px;height:12px;margin-left:-1px;background:var(--art-acc)'; el.appendChild(needle);
+          document.body.appendChild(el);
+          const wrap = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
+          const tick = () => { requestAnimationFrame(tick); const G = window.__game; if (!G || !G.heading || document.getElementById('fsstart')) return;
+            el.style.opacity = '1';
+            // the way the camera looks: north is -z, east +x
+            const h = -G.heading();   // the game's yaw turns the other way from a compass bearing
+            for (const [a, m] of marks) { const dx = wrap(a - h) * PX; m.style.display = Math.abs(dx) < CW / 2 + 20 ? 'block' : 'none'; m.style.left = (CW / 2 + dx) + 'px'; }
+            const g = G.goalAt && G.goalAt(), p = G.pos && G.pos();
+            if (g && p) { const b = Math.atan2(g[0] - p[0], -(g[2] - p[2])); const dx = Math.max(-CW / 2 + 26, Math.min(CW / 2 - 26, wrap(b - h) * PX)); goalM.style.display = 'block'; goalM.style.left = (CW / 2 + dx) + 'px'; }
+            else goalM.style.display = 'none'; };
+          requestAnimationFrame(tick);
+          window.__compass = true;
+        }
+      } catch (e) { /* no compass */ } B.dataset.paper = ART.paperLight ? 'light' : 'dark';
       const v = { '--fs-accent': ART.acc, '--fs-gold': ART.acc, '--tcol': ART.ink, '--tglow': ART.accA(0.32), '--rule': ART.accA(0.75), '--sub': ART.ink2,
         '--f-head': H.h + ',"Instrument Sans",system-ui,sans-serif', '--f-ui': ART.body + ',"Instrument Sans",system-ui,sans-serif',
         '--art-paper': ART.paper, '--art-shadow': ART.shadow, '--art-ink': ART.ink, '--art-ink2': ART.ink2, '--art-acc': ART.acc, '--art-accd': ART.accD, '--art-rad': ART.radius + 'px',
@@ -31726,6 +31766,10 @@ async function main() {
       depthWrite: false, color: murky ? 0xc8c4a8 : 0xeaf4f8, opacity: 0.85, sizeAttenuation: true }));
     drops.frustumCulled = false; drops.renderOrder = 3; scene.add(drops);
     let ri = 0, di = 0, walked = 0, stepped = 0, idleT = 0, depth = 0, wetT = 0, dripT = 0, side = 1, live = 0;
+    let shakeT = 0, shakeOff = 0, stillT = 0, shook = false;
+    // who shakes: four-legged and small heroes and the birds built in code, not people, vehicles or swimmers
+    const SHAKER = (SPEC.player.mode || 'walk') === 'walk' && !SPEC.player.ride && ((SPEC.player.height_m || 1.7) < 1.15 || !!window.__procHero
+      || /\b(fox|dog|wolf|bear|cat|otter|beaver|deer|horse|sheep|goat|lion|tiger|rabbit|hare|duck|goose|penguin|badger|raccoon|boar|pig|cow)\b/i.test(String(SPEC.player.name || '')));
     const surf = () => waterMesh.position.y;
     function ring(x, z, r0, r1, dur, a) {
       const R = rings[ri++ % rings.length];
@@ -31769,6 +31813,17 @@ async function main() {
         if (depth > H * 0.25) wetT = Math.min(5, wetT + dt * 2);
       } else {
         walked = stepped = 0;
+        // (2026-12-25) AN ANIMAL SHAKES ITSELF DRY: a fox, a dog or a penguin that has been in over its legs stops
+        // on the bank and shakes, the body twisting fast along its length and the water flying off it in a ring
+        if (wetT > 1.6 && shakeT <= 0 && !shook && v < 0.25 && SHAKER) { stillT += dt; if (stillT > 0.35) { shakeT = 1.15; shook = true; stillT = 0; try { sfx('step'); } catch (e) {} } }
+        else if (v >= 0.25) stillT = 0;
+        if (shakeT > 0) { shakeT -= dt; const env = Math.sin(Math.PI * Math.max(0, shakeT) / 1.15), off = Math.sin((1.15 - shakeT) * 46) * 0.42 * env;
+          pRoot.rotation.z += off - shakeOff; shakeOff = off;
+          for (let k = 0; k < 5; k++) { const a = Math.random() * 6.28, o = 1.4 + Math.random() * 2.2;
+            drop(p.x + Math.cos(a) * 0.15, p.y + H * (0.35 + Math.random() * 0.5), p.z + Math.sin(a) * 0.15, Math.cos(a) * o, 0.6 + Math.random() * 1.4, Math.sin(a) * o, 1.0); }
+          wetT = Math.min(wetT, 0.6 + Math.max(0, shakeT));
+          if (shakeT <= 0) { pRoot.rotation.z -= shakeOff; shakeOff = 0; window.__shookDry = (window.__shookDry || 0) + 1; } }
+        if (wetT <= 0) shook = false;
         if (wetT > 0) {               // out of the water and still running wet
           wetT -= dt; dripT -= dt;
           if (dripT <= 0) { dripT = 0.05 + Math.random() * 0.08;
