@@ -3473,7 +3473,7 @@ async function main() {
   let _ldust, _ldQ = 0, _legLead = 0, _LEG_FWD = 1, _stepD = 0, _stepF = 0;   // (2026-12-27) the dust of a landing and a skid; which leg leads a jump
   let _leg2;   // (2026-12-27) the legs of a jump and a landing: thighs, shins, feet and the hips that sink between them
   let _arm2, _airK = 0, _ARM_SGN = -1;   // measured at the hands: this way they part   // (2026-12-26) the arms in the air: the two upper arms, and how far off the ground the body is
-  let _wst, _wstOn = false, _foldT = 0, _fold = 0, _slP = 0;   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
+  let _wst, _wstOn = false, _foldT = 0, _fold = 0, _slP = 0, _ftP = 0, _ftR = 0, _FT_R = -1;   // measured against the ground's normal: this way the sole lies along it   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
   let _lnV = 0, _lnH = 0, _lnW = 0, _lnA = 0;   // (2026-12-25) the lean: last speed and heading, the turn rate and the push, smoothed
   let _coyote = 0, _jumpBuf = 0, _spaceWas = false, _skidT = 0;   // (2026-12-11) the jump's grace and the turn-about's skid
   let _lavaSafe = null;             // the last ground clear of the lava (a volcano world)
@@ -37795,27 +37795,44 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           if (_h && _bs.every(Boolean)) { const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
             _bs[0].getWorldPosition(_a); _bs[1].getWorldPosition(_b); _bs[2].getWorldPosition(_c);
             _leg2 = { b: _bs, h: _h, len: _a.distanceTo(_b) + _b.distanceTo(_c), base: _bs.map(() => new THREE.Quaternion()), last: _bs.map(() => new THREE.Quaternion()),
-              hb: new THREE.Vector3(), hl: new THREE.Vector3(1e9, 0, 0), q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], r: new THREE.Vector3(), v: new THREE.Vector3(), s: new THREE.Vector3() }; } } }
+              hb: new THREE.Vector3(), hl: new THREE.Vector3(1e9, 0, 0), q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], r: new THREE.Vector3(), f: new THREE.Vector3(), v: new THREE.Vector3(), s: new THREE.Vector3() }; } } }
       if (_leg2 && _wstOn) {
         const L = _leg2, _th = Math.min(0.75, _fold * 2.6), _g8 = kcc.computedGrounded() || window.__onDeck;
         // (2026-12-27) the leg that was forward when the ground was left leads the tuck; the legs are long on the way up and
         // on a fast way down, and drawn up most over the top
         if (!_g8 && _airK < 0.12) { L.b[2].getWorldPosition(L.v); L.b[5].getWorldPosition(L.s); _legLead = ((L.s.x - L.v.x) * Math.sin(modelYaw) + (L.s.z - L.v.z) * Math.cos(modelYaw)) * _LEG_FWD > 0 ? 1 : 0; }
         const _ak = _airK * (window.__onDeck ? 0 : 1) * (0.4 + 0.6 * THREE.MathUtils.clamp(1 - Math.abs(vy) / 9, 0, 1));
+        // FEET ON THE SLOPE (2026-12-27). On a hillside the soles stayed level, so the toes dug in going up and hung in
+        // the air going down. A foot that is down now takes the ground's tilt, along the way the body faces and across
+        // it; a foot in the swing of a stride keeps the clip's. Read from the ground a foot's length each way.
+        let _w0 = 0, _w1 = 0;
+        { let tp = 0, tr = 0;
+          if (_g8 && !INTERIOR && !window.__onDeck && !window.__noFootTilt) { const pp = playerObj.position, fx = Math.sin(modelYaw) * 0.3, fz = Math.cos(modelYaw) * 0.3;
+            tp = Math.atan(THREE.MathUtils.clamp((hAt(pp.x + fx, pp.z + fz) - hAt(pp.x - fx, pp.z - fz)) / 0.6, -0.7, 0.7));
+            tr = Math.atan(THREE.MathUtils.clamp((hAt(pp.x + fz, pp.z - fx) - hAt(pp.x - fz, pp.z + fx)) / 0.6, -0.5, 0.5)); }
+          _ftP = THREE.MathUtils.damp(_ftP, tp, 10, dt); _ftR = THREE.MathUtils.damp(_ftR, tr, 10, dt);
+          L.b[2].getWorldPosition(L.v); L.b[5].getWorldPosition(L.s); const lo = Math.min(L.v.y, L.s.y);
+          _w0 = THREE.MathUtils.clamp(1 - (L.v.y - lo) / 0.12, 0, 1); _w1 = THREE.MathUtils.clamp(1 - (L.s.y - lo) / 0.12, 0, 1);
+          window.__footTilt = [+_ftP.toFixed(3), +_ftR.toFixed(3)]; }
+        const _ftOn = Math.abs(_ftP) > 4e-3 || Math.abs(_ftR) > 4e-3;
         for (let i = 0; i < 6; i++) if (Math.abs(L.b[i].quaternion.dot(L.last[i])) > 0.9999995) L.b[i].quaternion.copy(L.base[i]);
         if (L.h.position.distanceToSquared(L.hl) < 1e-12) L.h.position.copy(L.hb);
-        if ((_th > 2e-3 || _ak > 2e-3) && performance.now() >= attackUntil) {
+        if ((_th > 2e-3 || _ak > 2e-3 || _ftOn) && performance.now() >= attackUntil) {
           if (_th > 2e-3) {                                   // the hips sink first, so the legs under them are turned from where they then are
             L.hb.copy(L.h.position);
             const pq = L.h.parent.getWorldQuaternion(L.q[2]); L.h.parent.getWorldScale(L.s);
             L.v.set(0, -L.len * (1 - Math.cos(_th)), 0).applyQuaternion(pq.invert()).divide(L.s);
             L.h.position.add(L.v); L.hl.copy(L.h.position);
           }
-          L.r.set(1, 0, 0).applyQuaternion(holder.getWorldQuaternion(L.q[0]));
+          L.r.set(1, 0, 0).applyQuaternion(holder.getWorldQuaternion(L.q[0])); L.f.set(0, 0, 1).applyQuaternion(L.q[0]);
           for (let i = 0; i < 6; i++) { const b = L.b[i], lead = (i < 3) === (_legLead === 0), part = i % 3;
-            const ang = part === 0 ? -(_th + (lead ? 0.9 : 0.25) * _ak) : part === 1 ? 2 * _th + (lead ? 1.6 : 0.8) * _ak : -_th;
+            const _fw = part === 2 ? (i < 3 ? _w0 : _w1) : 0;
+            const ang = part === 0 ? -(_th + (lead ? 0.9 : 0.25) * _ak) : part === 1 ? 2 * _th + (lead ? 1.6 : 0.8) * _ak : -_th - _ftP * _fw;
             L.base[i].copy(b.quaternion);
             if (Math.abs(ang) > 1e-4) { L.q[1].setFromAxisAngle(L.r, -ang);   // seen from the side: this way the knee goes forward
+              const pq = b.parent.getWorldQuaternion(L.q[2]);
+              b.quaternion.premultiply(L.q[0].copy(pq).invert().multiply(L.q[1]).multiply(pq)); }
+            if (_fw > 0 && Math.abs(_ftR) > 4e-3) { L.q[1].setFromAxisAngle(L.f, _ftR * _fw * _FT_R);   // across the slope
               const pq = b.parent.getWorldQuaternion(L.q[2]);
               b.quaternion.premultiply(L.q[0].copy(pq).invert().multiply(L.q[1]).multiply(pq)); }
             L.last[i].copy(b.quaternion); }

@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Feet on the slope (2026-12-27)
+
+![A samurai standing on a hillside, both feet lying along the slope](.github/assets/games/v45/samurai-feet-on-slope.jpg)
+
+- **The soles lie along the ground.** On a hillside the hero's feet stayed level, so the toes dug in going up and hung in the air going down. A foot that is down now takes the ground's tilt, along the way the body faces and across it; a foot in the swing of a stride keeps the clip's. Standing still on a slope the feet stay tilted. Not indoors, on a deck or in the air.
+- **Seen and left.** The feet are tilted but not moved: on a steep slope the uphill foot still sinks a little and the downhill one still floats a little, because the legs are not yet bent to reach the ground under each foot. Four-legged heroes and people other than the hero do not do it.
+- **Checked.** In "A samurai climbs a rocky hill to a shrine and fights three bandits" the tilt was measured against the ground's own normal on runs in four directions over slopes of 0.34 to 0.89 rad: the sole came within 0.08 rad of the ground on three and 0.16 on the steepest (the picture). That game, the desert nomad, the prairie knight, the moon astronaut, a haunted-manor detective and a snow-pass climber were each played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 53 fps, the night race 34 and the pixel-art knight 58, the rest 59 or 60.
+
 ### The hill (2026-12-27)
 
 ![A samurai running up a wooded hillside, the trunk leaning into the slope](.github/assets/games/v44/samurai-uphill.jpg)
