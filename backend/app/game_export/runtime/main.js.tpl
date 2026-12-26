@@ -14239,10 +14239,11 @@ async function main() {
                 const sd = rS() < 0.5 ? -1 : 1, off = minOff + rS() * rS() * (maxOff - minOff), x = ax + (bx - ax) * u - (bz - az) / L * sd * off, z = az + (bz - az) * u + (bx - ax) / L * sd * off;
                 if (free(x, z, rad, minOff * 0.9)) return [x, z]; } return null; };
               const sets = new Map(), d9 = new THREE.Object3D();
-              const put = (part, x, z, s, yaw, solid, sink) => {
+              const put = (part, x, z, s, yaw, solid, sink, quiet) => {
                 let e = sets.get(part); if (!e) { e = { part, m: [] }; sets.set(part, e); }
                 const y = hAt(x, z) - (sink || 0);
                 d9.position.set(x, y, z); d9.rotation.set(0, yaw, 0); d9.scale.setScalar(s); d9.updateMatrix(); e.m.push(d9.matrix.clone());
+                if (quiet) return 0;
                 const bb = part.bb, rad = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.5 * s; placed.push([x, z, rad * 0.8]);
                 if (!ferns.includes(part)) (window.__grassShort = window.__grassShort || []).push([x, z, rad + 0.8]);
                 if (solid) { const hy = Math.max(0.1, bb.max.y * s * 0.5);
@@ -14265,12 +14266,45 @@ async function main() {
               for (let i = 0; i < 5; i++) { const p = spot(CORR * 0.5 + 2, 28, 2.4); if (!p) continue;
                 put(boughs[0], p[0], p[1], 1.6 + rS() * 0.8, rS() * 6.283, false, 0.03); nB++; fernBy(p[0], p[1], 0.6, 1 + Math.floor(rS() * 2)); }
               for (let i = 0; i < 16; i++) { const p = spot(CORR * 0.5 + 0.5, 22, 0.5); if (!p) continue; fernBy(p[0], p[1], 0, 2 + Math.floor(rS() * 3)); }
+              // THE WATER'S EDGE (2026-12-26): a river that was not a creek met its bank on a clean line, grass
+              // on one side and water on the other, as no bank does. Reeds stand in the shallows and on the wet
+              // margin now, thick in stretches and gone in others, and small stones lie on the shore above them;
+              // both keep off the way down to the water, the goal, and what is to be found
+              let nReed = 0, nShore = 0;
+              if (WATER_Y !== null && !window.__creekReeds && !BEACH && !SWIM
+                  && !/\b(sea|ocean|beach|island|harbou?r|coast|pirate|ship|sail|reef|pond|moat|canal|swamp|marsh)\b/.test(_words)) {
+                const rB = mulberry32((SPEC.seed || 1) * 613 + 11), step = 1.3, rm = [];
+                const okB = (x, z, d) => pathDist(x, z) > CORR * 0.5 + 0.8 && !clear.some(c => Math.hypot(c[0] - x, c[1] - z) < c[2])
+                  && !(window.__deckAt && window.__deckAt(x, z, WATER_Y + 0.5) !== null) && !(d > 0.06 && keepOut(x, z, 'twig'));
+                for (let x = -lim; x <= lim; x += step) for (let z = -lim; z <= lim; z += step) {
+                  const jx = x + (rB() - 0.5) * step, jz = z + (rB() - 0.5) * step, u1 = rB(), u2 = rB(), u3 = rB(), d = hAt(jx, jz) - WATER_Y;
+                  if (d < -0.3 || d > 0.32) continue;
+                  if (Math.sin(jx * 0.21) + Math.sin(jz * 0.17 + 1.3) + Math.sin((jx + jz) * 0.09) < -0.35) continue;      // stretches of bare bank
+                  if (!okB(jx, jz, d)) continue;
+                  if (d < 0.14 && rm.length < 2400) { const n = 2 + Math.floor(u1 * 3);
+                    for (let i = 0; i < n; i++) { const a = (u2 + i * 0.37) * 6.283, r = i ? 0.25 + u3 * 0.45 : 0, rx = jx + Math.cos(a) * r, rz = jz + Math.sin(a) * r, hh = hAt(rx, rz);
+                      if (hh - WATER_Y < -0.34 || hh - WATER_Y > 0.2) continue;
+                      d9.position.set(rx, Math.max(hh, WATER_Y - 0.3) - 0.06, rz); d9.rotation.set(0, (u1 + i * 0.61) * 6.283, 0); d9.scale.set(1, 1, 1).multiplyScalar(0.8 + ((u3 + i * 0.29) % 1) * 0.7); d9.updateMatrix(); rm.push(d9.matrix.clone()); } }
+                  else if (d > 0.04 && u1 < 0.22) { put(rocks[Math.floor(u2 * rocks.length)], jx, jz, 0.1 + u3 * 0.2, u2 * 6.283, false, 0.02, true); nShore++; }
+                }
+                if (rm.length) { const pos = [], col = [], nor = [], idx = [], rr = mulberry32(77);
+                  for (let b = 0; b < 9; b++) { const a = rr() * 6.283, r0 = rr() * 0.16, ht = 0.7 + rr() * 0.7, w = 0.02 + rr() * 0.014, ln = (rr() - 0.3) * 0.35, ca = Math.cos(a), sa = Math.sin(a), base = pos.length / 3;
+                    for (let q = 0; q <= 3; q++) { const t = q / 3, off = r0 + ln * t * t * ht, hw = w * (1 - 0.9 * t), c = 0.38 + 0.4 * t;
+                      pos.push(ca * off + sa * hw, ht * t, sa * off - ca * hw, ca * off - sa * hw, ht * t, sa * off + ca * hw);
+                      col.push(c * 0.4, c * 0.52, c * 0.2, c * 0.4, c * 0.52, c * 0.2); nor.push(0, 1, 0, 0, 1, 0); }
+                    for (let q = 0; q < 3; q++) { const i = base + q * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); } }
+                  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+                  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
+                  const mt = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }); mt.userData.noAutoTex = true;
+                  const im = new THREE.InstancedMesh(g, mt, rm.length); rm.forEach((m4, i) => im.setMatrixAt(i, m4)); im.instanceMatrix.needsUpdate = true; if (im.computeBoundingSphere) im.computeBoundingSphere();
+                  im.receiveShadow = true; im.name = 'bank-reeds'; scene.add(im); nReed = rm.length; }
+              }
               for (const e of sets.values()) { const im = new THREE.InstancedMesh(e.part.geo, e.part.mat, e.m.length);
                 e.m.forEach((m4, i) => im.setMatrixAt(i, m4)); im.instanceMatrix.needsUpdate = true; if (im.computeBoundingSphere) im.computeBoundingSphere();
                 im.castShadow = !ferns.includes(e.part); im.receiveShadow = true; im.name = 'scan'; scene.add(im); }
               if (window.__csmPatch) window.__csmPatch();
               if (window.__grassRemask) window.__grassRemask();
-              window.__scans = { rocks: nR, stumps: nS, boughs: nB, ferns: nF, at: placed.slice(0, 12).map(c => [+c[0].toFixed(1), +c[1].toFixed(1)]) };
+              window.__scans = { rocks: nR, stumps: nS, boughs: nB, ferns: nF, reeds: nReed, shore: nShore, at: placed.slice(0, 12).map(c => [+c[0].toFixed(1), +c[1].toFixed(1)]) };
             } catch (e) { console.warn('[game] scanned stones skipped: ' + e.message); }
           })();
         }

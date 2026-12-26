@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### The water's edge (2026-12-26)
+
+![A river through pine forest, reeds standing in the shallows along both banks](.github/assets/games/v37/reedy-bank.jpg)
+
+- **Reeds along a river.** A river that was not a creek met its bank on a clean line, grass on one side and water on the other. In green outdoor games reeds now stand in the shallows and on the wet margin, thick in stretches and gone in others, and small scanned stones lie on the shore above them. Both keep off the way down to the water, decks and bridges, the goal, the people and what is to be found. A creek keeps its own reeds; a sea, a beach, a pond, a canal and a swamp are left as they were.
+- Seen and left: the reeds do not move in the wind and cast no shadow; in strong sun their tips are pale; the shore stones are small and mostly hidden in the grass.
+- **Checked.** "A fox crosses a river to collect five acorns in an autumn forest" (855 reed clumps) and "A fisherman walks a green riverbank to find three lost lures" (836) were each played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 49 fps, the night race 37 and the pixel-art knight 57, the rest 59 or 60.
+
 ### A body leans (2026-12-25)
 
 ![A knight setting off across a prairie, leaning into the run](.github/assets/games/v36/knight-leans.jpg)
