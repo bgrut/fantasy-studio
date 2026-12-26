@@ -3473,7 +3473,7 @@ async function main() {
   let _ldust, _ldQ = 0, _legLead = 0, _LEG_FWD = 1, _stepD = 0, _stepF = 0;   // (2026-12-27) the dust of a landing and a skid; which leg leads a jump
   let _leg2;   // (2026-12-27) the legs of a jump and a landing: thighs, shins, feet and the hips that sink between them
   let _arm2, _airK = 0, _ARM_SGN = -1;   // measured at the hands: this way they part   // (2026-12-26) the arms in the air: the two upper arms, and how far off the ground the body is
-  let _wst, _wstOn = false, _foldT = 0, _fold = 0;   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
+  let _wst, _wstOn = false, _foldT = 0, _fold = 0, _slP = 0;   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
   let _lnV = 0, _lnH = 0, _lnW = 0, _lnA = 0;   // (2026-12-25) the lean: last speed and heading, the turn rate and the push, smoothed
   let _coyote = 0, _jumpBuf = 0, _spaceWas = false, _skidT = 0;   // (2026-12-11) the jump's grace and the turn-about's skid
   let _lavaSafe = null;             // the last ground clear of the lava (a volcano world)
@@ -36715,7 +36715,9 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         (keys['KeyD'] || keys['ArrowRight'] ? -0.42 : 0), 8, dt);
     }
     dustT -= dt;
-    if ((window.__pSpeed || 0) > 3 && dustT <= 0 && typeof playerObj !== 'undefined') {
+    // (2026-12-27) retired: two older step-dust effects each put a pale blob under a runner every fifth of a second, on any
+    // ground, grass and floors included, on top of each other. FOOTFALLS (below, by the foot and the ground) is the one now.
+    if (false && (window.__pSpeed || 0) > 3 && dustT <= 0 && typeof playerObj !== 'undefined') {
       dustT = 0.22;                            // one puff per running stride-ish
       const d0 = dusts[dustIdx++ % dusts.length];
       d0.t = 0;
@@ -37592,7 +37594,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     // animation state machine
     window.__pSpeed = speed;   // Phase 66: prey hearing keys off player loudness
     _dustT -= dt;
-    if (speed > 3.2 && kcc.computedGrounded() && _dustT <= 0) {   // running on the ground
+    if (false && speed > 3.2 && kcc.computedGrounded() && _dustT <= 0) {   // running on the ground (retired 2026-12-27: FOOTFALLS)
       puffDust(nt.x, hAt(nt.x, nt.z), nt.z);
       _dustT = 0.22;
     }
@@ -37701,7 +37703,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       // FOOTFALLS (2026-12-27). A run over bare dry ground left no mark between a takeoff and a landing. Each step of a
       // run now kicks a small puff back from the foot that is down; not out of grass. And where there is no air (the
       // moon, an asteroid) dust does not billow: every grain flies its own arc under the low gravity and falls back.
-      if ((window.__pSpeed || 0) > 3.4 && _gaitW.run > 0.5 && !SPEC.world.grass && (kcc.computedGrounded() || window.__onDeck)) { _stepD += window.__pSpeed * dt; if (_stepD > 1.25) { _stepD = 0; _stepF = 1; } } else _stepD = 0.6;
+      if ((window.__pSpeed || 0) > 3.4 && _gaitW.run > 0.5 && (kcc.computedGrounded() || window.__onDeck)) { _stepD += window.__pSpeed * dt; if (_stepD > 1.25) { _stepD = 0; _stepF = 1; } } else _stepD = 0.6;
       if (_ldQ > 0 || _stepF) {
         const _step = !(_ldQ > 0), q = _step ? 0.1 : _ldQ, pp = playerObj.position; _ldQ = 0; _stepF = 0;
         const _wet = typeof WATER_Y !== 'undefined' && WATER_Y !== null && hAt(pp.x, pp.z) < WATER_Y + 0.06;
@@ -37710,13 +37712,13 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
             const gr = x2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
             x2.fillStyle = gr; x2.fillRect(0, 0, 64, 64); const tx = new THREE.CanvasTexture(c);
             const _w = [SPEC.world.name, SPEC.world.setting, SPEC.title, SPEC.prompt].filter(Boolean).join(' ').toLowerCase();
-            const col = /\b(snow\w*|ice|icy|arctic|tundra|glacier|winter|frozen)\b/.test(_w) ? 0xf2f5f8 : /\b(moon|lunar|asteroid)\b/.test(_w) ? 0xb4b4b0 : /\b(mars|martian)\b/.test(_w) ? 0xc0774a : /\b(desert|canyon|dune\w*|mesa|sahara|sand\w*)\b/.test(_w) ? 0xf0dfbe : 0xb8aa8c;
-            _ldust = { p: [], n: 0, vac: /\b(moon|lunar|asteroid)\b/.test(_w), v: new THREE.Vector3(), u: new THREE.Vector3() };
+            const col = /\b(snow\w*|ice|icy|arctic|tundra|glacier|winter|frozen)\b/.test(_w) ? 0xf2f5f8 : /\b(moon|lunar|asteroid)\b/.test(_w) ? 0xb4b4b0 : /\b(mars|martian)\b/.test(_w) ? 0xc0774a : /\b(desert|canyon|dune\w*|mesa|sahara|sand\w*)\b/.test(_w) ? 0xf0dfbe : (Array.isArray(SPEC.world.ground_color) ? new THREE.Color(...SPEC.world.ground_color).multiplyScalar(0.7).getHex() : 0x4a3a2a);   // (2026-12-27) earth's dust is the brown of the earth: the pale tan stood on a forest floor as grey blobs
+            _ldust = { p: [], n: 0, pale: col === 0xf0dfbe || col === 0xf2f5f8, vac: /\b(moon|lunar|asteroid)\b/.test(_w), v: new THREE.Vector3(), u: new THREE.Vector3() };
             for (let k = 0; k < 24; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: col, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; sp.renderOrder = 3; scene.add(sp); _ldust.p.push({ sp, t: 1, vx: 0, vz: 0, vy: 0, y0: 0, r: 1.35, s: 1, o: 0 }); } }
           const D = _ldust, n = _step ? 2 : 4 + Math.round(q * 8), a0 = Math.random() * 6.283; let fx = pp.x, fy = pp.y, fz = pp.z;
           if (_step && _leg2) { _leg2.b[2].getWorldPosition(D.v); _leg2.b[5].getWorldPosition(D.u); const f = D.v.y < D.u.y ? D.v : D.u; fx = f.x; fz = f.z; }
           for (let k = 0; k < n; k++) { const d = D.p[D.n++ % 24], a = _step ? modelYaw + Math.PI + (Math.random() - 0.5) * 1.3 : a0 + k / n * 6.283 + (Math.random() - 0.5) * 0.5, v = _step ? 0.5 + Math.random() * 0.5 : 0.7 + q * 1.6 + Math.random() * 0.5;
-            d.t = 0; d.vx = (_step ? Math.sin(a) : Math.cos(a)) * v; d.vz = (_step ? Math.cos(a) : Math.sin(a)) * v; d.vy = D.vac ? 0.5 + q * 1.5 + Math.random() * 0.5 : 0.35; d.r = D.vac ? 0.62 : _step ? 1.25 : 1.35; d.s = _step ? (D.vac ? 0.3 : 0.5) + Math.random() * 0.12 : 0.3 + q * 0.5 + Math.random() * 0.2; d.o = (_step ? 0.36 : 0.2 + q * 0.28) * (SPEC.world.grass ? 0.5 : 1) * (D.vac ? 1 : 1.6);   // against pale sand or snow it wants more body than against the moon's black sky   // little of it out of a meadow
+            d.t = 0; d.vx = (_step ? Math.sin(a) : Math.cos(a)) * v; d.vz = (_step ? Math.cos(a) : Math.sin(a)) * v; d.vy = D.vac ? 0.5 + q * 1.5 + Math.random() * 0.5 : 0.35; d.r = D.vac ? 0.62 : _step ? 1.25 : 1.35; d.s = _step ? (D.vac ? 0.3 : 0.5) + Math.random() * 0.12 : 0.3 + q * 0.5 + Math.random() * 0.2; d.o = (_step ? 0.36 : 0.2 + q * 0.28) * (SPEC.world.grass ? 0.5 : 1) * (D.pale ? 1.6 : 1) * (_step && !D.pale && !D.vac ? 0.7 : 1);   // against pale sand or snow it wants more body than against the moon's black sky   // little of it out of a meadow
             d.y0 = fy + 0.08; if (_step) d.sp.position.set(fx, fy + (D.vac ? 0.1 : 0.2), fz); else d.sp.position.set(pp.x + Math.cos(a) * 0.2, pp.y + 0.12, pp.z + Math.sin(a) * 0.2); d.sp.visible = true; }
           if (_step) window.__stepDust = (window.__stepDust || 0) + n; else window.__landDust = (window.__landDust || 0) + n;
         }
@@ -37738,8 +37740,16 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], e: new THREE.Euler(0, 0, 0, 'YXZ'), one: new THREE.Quaternion() }; }
       _foldT *= Math.exp(-dt * 5.5); _fold = THREE.MathUtils.damp(_fold, _foldT, 22, dt);
       _wstOn = !!_wst && !(VIEW === 'side' || (SPEC.world && SPEC.world.platforms)) && !(DRIVE || DRIVING) && !SWIM && !FLY;
+      // THE HILL (2026-12-27). A body went up a dune and down it as upright as on the flat. Moving on a slope the trunk
+      // now leans into the hill on the way up and sits back a little on the way down, by how steep the ground is along
+      // the way it is going and how fast; standing still it is upright. Read from the ground a pace ahead and behind.
+      { let _t = 0; const _sp = window.__pSpeed || 0;
+        if (_wstOn && _sp > 0.4 && !INTERIOR && !window.__onDeck && kcc.computedGrounded()) { const pp = playerObj.position, sx = Math.sin(modelYaw) * 0.6, sz = Math.cos(modelYaw) * 0.6;
+          const g = THREE.MathUtils.clamp((hAt(pp.x + sx, pp.z + sz) - hAt(pp.x - sx, pp.z - sz)) / 1.2, -0.6, 0.6);
+          _t = (g > 0 ? g * 0.55 : g * 0.3) * Math.min(1, _sp / 3); }
+        _slP = THREE.MathUtils.damp(_slP, _t, 5, dt); window.__slopeLean = _slP; }
       if (_wstOn) {
-        const W = _wst, _p = leanP * 1.25 + _fold, _r = leanR * 0.9;
+        const W = _wst, _p = leanP * 1.25 + _fold + _slP, _r = leanR * 0.9;
         for (let i = 0; i < 2; i++) if (Math.abs(W.b[i].quaternion.dot(W.last[i])) > 0.9999995) W.b[i].quaternion.copy(W.base[i]);
         if (Math.abs(_p) > 1e-4 || Math.abs(_r) > 1e-4) {
           const hq = holder.getWorldQuaternion(W.q[0]);

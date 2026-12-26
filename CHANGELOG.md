@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### The hill (2026-12-27)
+
+![A samurai running up a wooded hillside, the trunk leaning into the slope](.github/assets/games/v44/samurai-uphill.jpg)
+
+- **A body leans into a hill.** The hero went up a slope and down it as upright as on the flat. Moving on a slope the trunk now leans into the hill on the way up and sits back a little on the way down, by how steep the ground is along the way they are going and how fast; standing still they are upright. On a rig with a spine, out of doors, on foot.
+- **One step dust, not three.** The footfalls of the round before were laid on top of two older step-dust effects I had missed: each put a pale blob under a runner every fifth of a second on any ground, grass and floors included, and on a forest floor they stood out as grey blobs. Both are retired. The one that is left kicks back from the foot that is down, takes its colour from the ground (darkened), is thin over grass, and is not raised indoors or in water.
+- Seen and left: the feet do not tilt to the slope and the stride is the same length uphill as down; four-legged heroes and people other than the hero do not lean; on earth and grass the step dust is now so thin it is hard to see at all; one screenshot of the prairie knight from a camera pinned beside them came out black with only the HUD drawn, as one did two rounds ago, and 42 more frames did not (the pinned camera may have been inside a rock; not confirmed).
+- **Checked.** In "A samurai climbs a rocky hill to a shrine and fights three bandits" the trunk leaned 0.30 rad into the hill on a run up it and 0.12 rad back on the way down, and came upright within half a second of stopping (the picture); in "A nomad runs across desert dunes to find four water jars" the same, smaller, on the dunes. Those two, the prairie knight, the moon astronaut, the autumn fox and a haunted-manor detective were each played to a win by the benchmark's runner at 60 fps with the older dust retired. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 52 fps, the night race 34 and the pixel-art knight 57, the rest 59 or 60.
+
 ### Footfalls (2026-12-27)
 
 ![An astronaut running on the moon past the lander, small grey puffs of dust left behind each step](.github/assets/games/v43/moon-footfalls.jpg)
