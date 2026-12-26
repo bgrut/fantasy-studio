@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A body leans (2026-12-25)
+
+![A knight setting off across a prairie, leaning into the run](.github/assets/games/v36/knight-leans.jpg)
+
+- **The hero's trunk moves with the push.** The legs ran and the trunk rode above them like a post, through a start, a stop and a turn alike. On foot the body now leans into a start and into a run, sits back against a stop and a skid, and banks into a turn by how fast it is going and how tight the turn is. Sneaking it leans a third as much; an animal on four legs banks the same and pitches less (it already stood along the slope under it). A side-view and a platform game keep the old upright body.
+- **Measured at the head** on "A knight crosses an open prairie at sunset to reach a watchtower": the head is 2 cm behind the feet standing, 24 cm ahead setting off, 15 cm ahead at a steady run and 11 cm behind coming to a stop. The bank's direction is from the axes, not measured: the body's turning lag swamped it at the head, and the one picture from behind is too small to tell.
+- Seen and left: the lean turns the whole body from the feet, not the spine, so a hard lean lifts the heels a little; people other than the hero do not lean.
+- **Checked.** The knight and "A fox crosses a river to collect five acorns in an autumn forest" were each played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 54 fps and the night race 33, the rest 59 or 60.
+
 ### A stone stands in the open, and ferns grow beside it (2026-12-25)
 
 ![Scanned boulders beside a river in an autumn forest, short grass round them and ferns at their feet](.github/assets/games/v35/boulders-in-the-open.jpg)

@@ -3470,6 +3470,7 @@ async function main() {
   let DRIVING = false;
   // MOVEMENT FEEL (2026-09-22): the walk ramps, a landing dips, a slide leaves marks
   let walkV = 0, landDipA = 0, landDipPeak = 0, _wasG = true, runK = 0, driveFovK = 0;
+  let _lnV = 0, _lnH = 0, _lnW = 0, _lnA = 0;   // (2026-12-25) the lean: last speed and heading, the turn rate and the push, smoothed
   let _coyote = 0, _jumpBuf = 0, _spaceWas = false, _skidT = 0;   // (2026-12-11) the jump's grace and the turn-about's skid
   let _lavaSafe = null;             // the last ground clear of the lava (a volcano world)
   const _wdir = new THREE.Vector3(0, 0, 1);
@@ -36944,7 +36945,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       // the cheap half of jump articulation until the jump clip lands
       const airTilt = kcc.computedGrounded() ? 0
         : THREE.MathUtils.clamp(-vy * 0.035, -0.22, 0.3);
-      leanP = THREE.MathUtils.damp(leanP, airTilt, 7, dt);
+      if (!_gr0 || _PF) leanP = THREE.MathUtils.damp(leanP, airTilt, 7, dt);
       holder.rotation.x = leanP;
       // aiming is a walk, not a sprint — the price of the reticle
       const _aimK = 1 - aimT * 0.62;
@@ -36995,6 +36996,25 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         if (walkV < 0.02 && wantV === 0) walkV = 0;
       }
       speed = walkV;
+      // A BODY LEANS (2026-12-25). The hero ran bolt upright: the legs ran and the trunk rode above them like
+      // a post, through a start, a stop, a turn and a hillside alike. A body puts its weight where the push is:
+      //   - it leans into a start and into a run, and sits back against a stop and a skid
+      //   - it banks into a turn, by how fast it is going and how tight the turn is
+      //   - an animal on four legs banks the same way and pitches less (it already stands along the slope under it)
+      // (the holder turns yaw first; a four-legged model is set in it the other way round, so the signs turn with it: measured at the head)
+      { const _idt = 1 / Math.max(dt, 1e-3), _hd = Math.atan2(_wdir.x, _wdir.z);
+        const _dh = Math.atan2(Math.sin(_hd - _lnH), Math.cos(_hd - _lnH)); _lnH = _hd;
+        _lnA = THREE.MathUtils.damp(_lnA, THREE.MathUtils.clamp((walkV - _lnV) * _idt, -30, 30), 6, dt); _lnV = walkV;
+        _lnW = THREE.MathUtils.damp(_lnW, walkV > 0.6 ? THREE.MathUtils.clamp(_dh * _idt, -8, 8) : 0, 8, dt);
+        if (_gr0 && !_PF) {
+          const _fs = _quadHero ? -1 : 1, _k = window.__sneak ? 0.3 : 1;
+          const _over = Math.min(1, Math.max(0, walkV - P.walk_speed) / Math.max(0.5, P.run_speed - P.walk_speed));
+          const _lp = (THREE.MathUtils.clamp(_lnA * 0.016, -0.13, 0.12) + 0.07 * _over - (_skidT > 0 ? 0.1 : 0)) * _k * _fs * (_quadHero ? 0.4 : 1);
+          const _lr = THREE.MathUtils.clamp(-_lnW * walkV * 0.011, -0.2, 0.2) * _k * _fs;
+          leanP = THREE.MathUtils.damp(leanP, _lp, 6, dt); leanR = THREE.MathUtils.damp(leanR, _lr, 6, dt);
+        } else leanR = THREE.MathUtils.damp(leanR, 0, 5, dt);
+        holder.rotation.x = leanP; holder.rotation.z = leanR;
+        window.__lean = [+leanP.toFixed(3), +leanR.toFixed(3)]; }
       var desired = { x: _wdir.x * walkV * dt, y: vy * dt,
                       z: _wdir.z * walkV * dt };
       // THE DODGE (R / pad B, 2026-10-01): a quick burst along the stick, or
