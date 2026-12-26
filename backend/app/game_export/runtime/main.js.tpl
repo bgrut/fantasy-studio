@@ -3470,6 +3470,7 @@ async function main() {
   let DRIVING = false;
   // MOVEMENT FEEL (2026-09-22): the walk ramps, a landing dips, a slide leaves marks
   let walkV = 0, landDipA = 0, landDipPeak = 0, _wasG = true, runK = 0, driveFovK = 0;
+  let _ldust, _ldQ = 0, _legLead = 0, _LEG_FWD = 1;   // (2026-12-27) the dust of a landing and a skid; which leg leads a jump
   let _leg2;   // (2026-12-27) the legs of a jump and a landing: thighs, shins, feet and the hips that sink between them
   let _arm2, _airK = 0, _ARM_SGN = -1;   // measured at the hands: this way they part   // (2026-12-26) the arms in the air: the two upper arms, and how far off the ground the body is
   let _wst, _wstOn = false, _foldT = 0, _fold = 0;   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
@@ -31244,6 +31245,7 @@ async function main() {
     const rs = (window.__pSpeed || 0) > 0.3 ? (_gaitW.run > 0.5 ? 2 : 1) : 0, now = performance.now();
     if (rs !== _rideState) { _rideState = rs; _rideHold = now + 500; _ride.n = 0; _ride.i = 0; }
     if (now < _rideHold) return;
+    if (_fold > 0.001 || _airK > 0.05) return;   // a landing's crouch and a jump's tuck are not the gait's ride (2026-12-26: a late landing inside the walk read 0.12 m)
     _ride.buf[_ride.i] = _hipsBone.position.y; _ride.i = (_ride.i + 1) % _ride.buf.length; if (_ride.n < _ride.buf.length) _ride.n++;
   }
   function rideSpan() {
@@ -37017,7 +37019,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         const _dot = _wdir.x * dir.x + _wdir.z * dir.z;
         if (_PF || walkV < 0.4) { _wdir.copy(dir); _skidT = 0; }
         else if (_airb) { _wdir.lerp(dir, 1 - Math.exp(-1.6 * dt)).normalize(); }
-        else if (_dot < -0.35 && walkV > Math.max(1.6, P.walk_speed * 0.9)) { _skidT = 0.25; _wantScale = 0; }      // the skid: brake first
+        else if (_dot < -0.35 && walkV > Math.max(1.6, P.walk_speed * 0.9)) { _skidT = 0.25; _wantScale = 0; _ldQ = Math.max(_ldQ, 0.3); }      // the skid: brake first
         else if (_skidT > 0 && walkV > 1.0) { _skidT -= dt; _wantScale = 0; }
         else { _skidT = 0; const _tk = 16 / (1 + Math.max(0, walkV - P.walk_speed) * 0.22);                        // the faster, the wider the arc
           if (_dot < -0.9) _wdir.copy(dir); else _wdir.lerp(dir, 1 - Math.exp(-_tk * dt)).normalize(); }
@@ -37335,7 +37337,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     const cm = kcc.computedMovement();
     {   // a hard landing has weight: the camera dips by how hard, and springs back
       const _gNow = kcc.computedGrounded();
-      if (_gNow && !_wasG && vy < -4.0) { _foldT = Math.min(0.5, -vy * 0.04); landDipA = Math.min(0.30, -vy * 0.028); landDipPeak = Math.max(landDipPeak, landDipA); }
+      if (_gNow && !_wasG && vy < -4.0) { _ldQ = Math.max(_ldQ, Math.min(1, -vy / 13)); _foldT = Math.min(0.5, -vy * 0.04); landDipA = Math.min(0.30, -vy * 0.028); landDipPeak = Math.max(landDipPeak, landDipA); }
       // (2026-12-11) and a long drop is landed on bent knees: it takes most of the run out of the legs
       if (_gNow && !_wasG && vy < -11) { const _k = Math.max(0.35, 1 - (-vy - 11) * 0.06); walkV *= _k; try { _mmV.multiplyScalar(_k); } catch (e) {} }
       _wasG = _gNow;
@@ -37693,6 +37695,31 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
                           noLean: _mmDrive });       // captured motion already leans into speed and turns
         } catch (e) { console.warn('[game] gait post: ' + e.message); GAIT = null; }
       }
+      // DUST (2026-12-27). A hard landing and a skid left the ground as they found it. Out of doors, on dry ground,
+      // they now raise a low ring of dust round the feet that drifts out, rises a little and is gone in under a
+      // second: more of it the harder the landing; pale on snow, grey on the moon. Not in water, on a deck, indoors.
+      if (_ldQ > 0) {
+        const q = _ldQ, pp = playerObj.position; _ldQ = 0;
+        const _wet = typeof WATER_Y !== 'undefined' && WATER_Y !== null && hAt(pp.x, pp.z) < WATER_Y + 0.06;
+        if (!INTERIOR && !_wet && !window.__onDeck && !SWIM && !FLY && !(DRIVE || DRIVING) && Math.abs(pp.y - hAt(pp.x, pp.z)) < 0.6) {
+          if (!_ldust) { const c = document.createElement('canvas'); c.width = c.height = 64; const x2 = c.getContext('2d');
+            const gr = x2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            x2.fillStyle = gr; x2.fillRect(0, 0, 64, 64); const tx = new THREE.CanvasTexture(c);
+            const _w = [SPEC.world.name, SPEC.world.setting, SPEC.title, SPEC.prompt].filter(Boolean).join(' ').toLowerCase();
+            const col = /\b(snow\w*|ice|icy|arctic|tundra|glacier|winter|frozen)\b/.test(_w) ? 0xf2f5f8 : /\b(moon|lunar|asteroid)\b/.test(_w) ? 0xb4b4b0 : /\b(mars|martian|desert|canyon|dune\w*|mesa)\b/.test(_w) ? 0xc79a6a : 0xb8aa8c;
+            _ldust = { p: [], n: 0 };
+            for (let k = 0; k < 14; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: col, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; sp.renderOrder = 3; scene.add(sp); _ldust.p.push({ sp, t: 1, vx: 0, vz: 0, s: 1, o: 0 }); } }
+          const n = 4 + Math.round(q * 8), a0 = Math.random() * 6.283;
+          for (let k = 0; k < n; k++) { const d = _ldust.p[_ldust.n++ % 14], a = a0 + k / n * 6.283 + (Math.random() - 0.5) * 0.5, v = 0.7 + q * 1.6 + Math.random() * 0.5;
+            d.t = 0; d.vx = Math.cos(a) * v; d.vz = Math.sin(a) * v; d.s = 0.3 + q * 0.5 + Math.random() * 0.2; d.o = (0.2 + q * 0.28) * (SPEC.world.grass ? 0.5 : 1);   // little of it out of a meadow
+            d.sp.position.set(pp.x + Math.cos(a) * 0.2, pp.y + 0.12, pp.z + Math.sin(a) * 0.2); d.sp.visible = true; }
+          window.__landDust = (window.__landDust || 0) + n;
+        }
+      }
+      if (_ldust) for (const d of _ldust.p) { if (d.t >= 1) continue; d.t += dt * 1.35;
+        if (d.t >= 1) { d.sp.visible = false; d.sp.material.opacity = 0; continue; }
+        const e = Math.exp(-d.t * 3.2); d.sp.position.x += d.vx * e * dt; d.sp.position.z += d.vz * e * dt; d.sp.position.y += 0.35 * dt;
+        d.sp.scale.setScalar(d.s * (0.6 + d.t * 1.9)); d.sp.material.opacity = d.o * Math.sin(Math.min(1, d.t * 6) * 1.5708) * (1 - d.t); }
       // FROM THE WAIST (2026-12-26). The lean turned the whole body about its feet, like a plank: the heels came
       // off the ground in a start and the soles tipped in a turn. A body leans from the waist. On a rig with a
       // spine and a chest the trunk takes most of the lean, half in each bone, and the legs stay under it; and a
@@ -37754,7 +37781,11 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
             _leg2 = { b: _bs, h: _h, len: _a.distanceTo(_b) + _b.distanceTo(_c), base: _bs.map(() => new THREE.Quaternion()), last: _bs.map(() => new THREE.Quaternion()),
               hb: new THREE.Vector3(), hl: new THREE.Vector3(1e9, 0, 0), q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], r: new THREE.Vector3(), v: new THREE.Vector3(), s: new THREE.Vector3() }; } } }
       if (_leg2 && _wstOn) {
-        const L = _leg2, _th = Math.min(0.75, _fold * 2.6), _ak = _airK * (window.__onDeck ? 0 : 1);
+        const L = _leg2, _th = Math.min(0.75, _fold * 2.6), _g8 = kcc.computedGrounded() || window.__onDeck;
+        // (2026-12-27) the leg that was forward when the ground was left leads the tuck; the legs are long on the way up and
+        // on a fast way down, and drawn up most over the top
+        if (!_g8 && _airK < 0.12) { L.b[2].getWorldPosition(L.v); L.b[5].getWorldPosition(L.s); _legLead = ((L.s.x - L.v.x) * Math.sin(modelYaw) + (L.s.z - L.v.z) * Math.cos(modelYaw)) * _LEG_FWD > 0 ? 1 : 0; }
+        const _ak = _airK * (window.__onDeck ? 0 : 1) * (0.4 + 0.6 * THREE.MathUtils.clamp(1 - Math.abs(vy) / 9, 0, 1));
         for (let i = 0; i < 6; i++) if (Math.abs(L.b[i].quaternion.dot(L.last[i])) > 0.9999995) L.b[i].quaternion.copy(L.base[i]);
         if (L.h.position.distanceToSquared(L.hl) < 1e-12) L.h.position.copy(L.hb);
         if ((_th > 2e-3 || _ak > 2e-3) && performance.now() >= attackUntil) {
@@ -37765,7 +37796,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
             L.h.position.add(L.v); L.hl.copy(L.h.position);
           }
           L.r.set(1, 0, 0).applyQuaternion(holder.getWorldQuaternion(L.q[0]));
-          for (let i = 0; i < 6; i++) { const b = L.b[i], lead = i < 3, part = i % 3;
+          for (let i = 0; i < 6; i++) { const b = L.b[i], lead = (i < 3) === (_legLead === 0), part = i % 3;
             const ang = part === 0 ? -(_th + (lead ? 0.9 : 0.25) * _ak) : part === 1 ? 2 * _th + (lead ? 1.6 : 0.8) * _ak : -_th;
             L.base[i].copy(b.quaternion);
             if (Math.abs(ang) > 1e-4) { L.q[1].setFromAxisAngle(L.r, -ang);   // seen from the side: this way the knee goes forward

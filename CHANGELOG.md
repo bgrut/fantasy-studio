@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Dust (2026-12-27)
+
+![An astronaut running on the moon beside the lander, a low grey cloud of dust hanging where they came down from a jump](.github/assets/games/v42/moon-landing-dust.jpg)
+
+- **A landing raises dust.** A hard landing and a skid left the ground as they found it. Out of doors on dry ground they now raise a low ring of dust round the feet that drifts out, rises a little and is gone in under a second: more of it the harder the landing, pale on snow, grey on the moon, sandy in a desert, and only a little out of a meadow. Not in water, on a deck or indoors.
+- **The forward leg leads a jump.** The tuck always led with the left leg and was the same all the way through. The leg that was forward when the ground was left now leads; the legs are long on the way up and on a fast way down, and drawn up most over the top.
+- Seen and left: in tall grass the dust is hidden by the blades; it is the same dust on rock, mud and sand; people other than the hero raise none.
+- **Checked.** In "A knight crosses an open prairie to reach a stone tower" four running jumps led twice with each leg. In "An astronaut collects four rock samples on the moon" a running jump left a grey cloud where it came down (the picture). Those two and "A fox crosses a river to collect five acorns in an autumn forest" were each played to a win by the benchmark's runner at 60 fps. The gate passed all 100; the building check failed once inside the full run and passed alone. Its hip-ride reading (how far the hips bob in a walk) had caught a late landing's crouch and read 0.12 m against a limit of 0.09; the reading now leaves out a landing's crouch and a jump's tuck, and on a rebuilt manor the check passed three times running at 0.03 to 0.04 m. The rest of the gate was not run again after that one-line change. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 48 fps, the night race 33 and the pixel-art knight 57, the rest 59 or 60.
+
 ### Knees (2026-12-27)
 
 ![Two frames of a knight in plate over prairie grass: in the air with the leading knee drawn up, and landing in a crouch on bent knees](.github/assets/games/v41/knight-tuck-and-crouch.jpg)
