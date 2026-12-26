@@ -156,6 +156,17 @@ def export_web_game(spec: GameSpec, out_dir: str | Path, verbose: bool = True) -
             if f.is_file() and f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
                 shutil.copy2(f, tex_dst / f.name)
 
+    # SCANNED STONE AND DEADWOOD (2026-12-25): the mossed boulders, stumps and bough the runtime sets
+    # beside the way in green country (Poly Haven scans, CC0, assets/scans). Not for a factory or a room
+    _scan_src = RUNTIME.parent.parent.parent / "assets" / "scans"
+    _lvl0 = (spec.world.level or {}) if getattr(spec.world, "level", None) else {}
+    if _scan_src.is_dir() and not _factory and not _lvl0.get("interior"):
+        _sdst = dist / "scans"
+        _sdst.mkdir(parents=True, exist_ok=True)
+        for f in sorted(_scan_src.iterdir()):
+            if f.is_file() and f.suffix.lower() == ".glb":
+                shutil.copy2(f, _sdst / f.name)
+
     # ── interior furniture props (Phase 95): rooms load props/<name>.glb ────
     lvl_d = (spec.world.level or {}) if getattr(spec.world, "level", None) else {}
     interior = lvl_d.get("interior")

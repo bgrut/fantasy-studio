@@ -14190,6 +14190,81 @@ async function main() {
                                    flowerCols: flowerCols.map(h => new THREE.Color(h)),
                                    radius: QUALITY === 'performance' ? 16 : 24 });
         window.__clutter = CLUTTER.facts;
+        // SCANNED STONE AND DEADWOOD (2026-12-25): every stone in a wood was a shape grown in code wearing a
+        // photograph. Beside the way through green country now lie stones, stumps and fallen wood that were
+        // photographed whole, in the round (Poly Haven's scans, CC0; scans/*.glb): mossed boulders in twos and
+        // threes, a stump, a dead bough. They are set down once the game is built, clear of
+        // the way, the water, the hero, the people and everything the mission needs. ?scans=0 is without
+        if (green && !SNOW_GROUND && !MOON && !_caveLvl && !SANDSEA && !window.__alien && !(LVL && LVL.berg) && !ROOFTOP && !GIANTROOM
+            && !/desert|dune|canyon|mesa|mars|moon|beach|sand|wasteland|savanna|arctic|tundra|volcano|lawn|garden|farm|field|pitch|stadium|golf|park\b/.test(_words)
+            && new URLSearchParams(location.search).get('scans') !== '0') {
+          (async () => {
+            try {
+              for (let k = 0; k < 300 && !(window.__game && window.__game.ready); k++) await new Promise(r => setTimeout(r, 100));
+              if (!(window.__game && window.__game.ready)) return;
+              const names = ['rock_moss_set_01', 'rock_moss_set_02', 'tree_stump_01', 'tree_stump_02', 'dead_tree_trunk'];
+              const gl = await Promise.all(names.map(n => loader.loadAsync('scans/' + n + '.glb').catch(() => null)));
+              if (gl.some(g => !g)) return;
+              const parts = (g) => { const out = []; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return;
+                const geo = o.geometry.clone(), s = o.scale.x || 1; if (s !== 1) geo.scale(s, s, s); geo.computeBoundingBox();
+                o.material.userData.noAutoTex = true; out.push({ geo, mat: o.material, bb: geo.boundingBox }); }); return out; };
+              const rocks = parts(gl[0]).concat(parts(gl[1])), stumps = parts(gl[2]).concat(parts(gl[3])), boughs = parts(gl[4]), ferns = [];   // (the fern scan's leaves come on black cards with no cut-out in this format: left out)
+              const rS = mulberry32((SPEC.seed || 1) * 977 + 5), lim = gsize / 2 - 6;
+              const P = (LVL && LVL.path && LVL.path.length > 1) ? LVL.path : [[0, 0], (LVL && LVL.goal) || [0, 40]];
+              // what must stay clear: the hero, the goal, what is to be gathered or mended, the people
+              const clear = [], G = window.__game, pp = G.pos(); clear.push([pp[0], pp[2], 6]);
+              try { const ga = G.goalAt(); if (ga) clear.push([ga[0], ga[2], 7]); } catch (e) {}
+              if (LVL && LVL.goal) clear.push([LVL.goal[0], LVL.goal[1], 7]);
+              try { for (const q of (G.objectives().left || [])) clear.push([q[0], q[2], 3.5]); } catch (e) {}
+              try { for (const n of G.npcs()) clear.push([n.pos[0], n.pos[2], 4]); } catch (e) {}
+              try { for (const q of (window.__repairSpots ? window.__repairSpots() : [])) clear.push([q[0], q.length > 2 ? q[2] : q[1], 4]); } catch (e) {}
+              const placed = [];
+              const free = (x, z, rad, off) => {
+                if (Math.abs(x) > lim || Math.abs(z) > lim || pathDist(x, z) < off) return false;
+                if (keepOut(x, z, 'twig')) return false;
+                const h = hAt(x, z); if (Math.abs(hAt(x + 1, z) - h) > 0.55 || Math.abs(hAt(x, z + 1) - h) > 0.55) return false;
+                if (WATER_Y !== null && h < WATER_Y + 0.2) return false;
+                if (clear.some(c => Math.hypot(c[0] - x, c[1] - z) < c[2] + rad)) return false;
+                if (placed.some(c => Math.hypot(c[0] - x, c[1] - z) < c[2] + rad + 0.3)) return false;
+                return true; };
+              const spot = (minOff, maxOff, rad) => { for (let t = 0; t < 40; t++) {
+                const k = Math.floor(rS() * (P.length - 1)), u = rS(), ax = P[k][0], az = P[k][1], bx = P[k + 1][0], bz = P[k + 1][1], L = Math.hypot(bx - ax, bz - az) || 1;
+                const sd = rS() < 0.5 ? -1 : 1, off = minOff + rS() * (maxOff - minOff), x = ax + (bx - ax) * u - (bz - az) / L * sd * off, z = az + (bz - az) * u + (bx - ax) / L * sd * off;
+                if (free(x, z, rad, minOff * 0.9)) return [x, z]; } return null; };
+              const sets = new Map(), d9 = new THREE.Object3D();
+              const put = (part, x, z, s, yaw, solid, sink) => {
+                let e = sets.get(part); if (!e) { e = { part, m: [] }; sets.set(part, e); }
+                const y = hAt(x, z) - (sink || 0);
+                d9.position.set(x, y, z); d9.rotation.set(0, yaw, 0); d9.scale.setScalar(s); d9.updateMatrix(); e.m.push(d9.matrix.clone());
+                const bb = part.bb, rad = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.5 * s; placed.push([x, z, rad * 0.8]);
+                if (solid) { const hy = Math.max(0.1, bb.max.y * s * 0.5);
+                  world.createCollider(RAPIER.ColliderDesc.cuboid((bb.max.x - bb.min.x) * 0.4 * s, hy, (bb.max.z - bb.min.z) * 0.4 * s)
+                    .setTranslation(x + (bb.max.x + bb.min.x) * 0.5 * s * Math.cos(yaw), y + hy, z - (bb.max.x + bb.min.x) * 0.5 * s * Math.sin(yaw))
+                    .setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) })); }
+                return rad; };
+              const fernBy = (x, z, r, n) => { if (!ferns.length) return; for (let i = 0; i < n; i++) { const a = rS() * 6.283, d = r + 0.15 + rS() * 0.9, fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d;
+                if (free(fx, fz, 0.3, CORR * 0.3)) { put(ferns[Math.floor(rS() * ferns.length)], fx, fz, 1.5 + rS() * 0.9, rS() * 6.283, false, 0.02); nF++; } } };
+              let nR = 0, nS = 0, nB = 0, nF = 0;
+              const offR = CORR * 0.5 + 2.2;
+              for (let i = 0; i < 14; i++) { const p = spot(offR, 26, 2.6); if (!p) continue;      // boulders, in twos and threes
+                const s = 0.8 + rS() * 0.6, r0 = put(rocks[Math.floor(rS() * rocks.length)], p[0], p[1], s, rS() * 6.283, true, 0.04); nR++;
+                const more = Math.floor(rS() * 3);
+                for (let j = 0; j < more; j++) { const a = rS() * 6.283, d = r0 + 0.5 + rS() * 0.8, x = p[0] + Math.cos(a) * d, z = p[1] + Math.sin(a) * d;
+                  if (free(x, z, 0.8, offR * 0.9)) { put(rocks[Math.floor(rS() * rocks.length)], x, z, 0.3 + rS() * 0.3, rS() * 6.283, true, 0.03); nR++; } }
+                fernBy(p[0], p[1], r0, 2 + Math.floor(rS() * 3)); }
+              for (let i = 0; i < 6; i++) { const p = spot(CORR * 0.5 + 1.5, 26, 1.2); if (!p) continue;
+                const r0 = put(stumps[Math.floor(rS() * stumps.length)], p[0], p[1], 1.3 + rS() * 0.6, rS() * 6.283, true, 0.02); nS++; fernBy(p[0], p[1], r0 * 0.7, 1 + Math.floor(rS() * 3)); }
+              for (let i = 0; i < 5; i++) { const p = spot(CORR * 0.5 + 2, 28, 2.4); if (!p) continue;
+                put(boughs[0], p[0], p[1], 1.6 + rS() * 0.8, rS() * 6.283, false, 0.03); nB++; fernBy(p[0], p[1], 0.6, 1 + Math.floor(rS() * 2)); }
+              for (let i = 0; i < 16; i++) { const p = spot(CORR * 0.5 + 0.5, 22, 0.5); if (!p) continue; fernBy(p[0], p[1], 0, 2 + Math.floor(rS() * 3)); }
+              for (const e of sets.values()) { const im = new THREE.InstancedMesh(e.part.geo, e.part.mat, e.m.length);
+                e.m.forEach((m4, i) => im.setMatrixAt(i, m4)); im.instanceMatrix.needsUpdate = true; if (im.computeBoundingSphere) im.computeBoundingSphere();
+                im.castShadow = !ferns.includes(e.part); im.receiveShadow = true; im.name = 'scan'; scene.add(im); }
+              if (window.__csmPatch) window.__csmPatch();
+              window.__scans = { rocks: nR, stumps: nS, boughs: nB, ferns: nF, at: placed.slice(0, 12).map(c => [+c[0].toFixed(1), +c[1].toFixed(1)]) };
+            } catch (e) { console.warn('[game] scanned stones skipped: ' + e.message); }
+          })();
+        }
       } catch (e) { console.warn('[game] ground clutter skipped: ' + e.message); CLUTTER = null; }
     }
   }
@@ -34413,6 +34488,8 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         q = q * 0.014 + vec2(0.8, 0.45) * uT * 0.045;
         float n = n2(q) * 0.55 + n2(q * 2.1 + 11.0) * 0.3 + n2(q * 4.3 + 37.0) * 0.15;
         float sh = smoothstep(0.48, 0.66, n) * uStr * (1.0 - smoothstep(700.0, 1400.0, far));
+        // what stands in a tree's shade already has lost the sun: a cloud takes little more from it
+        sh *= 0.3 + 0.7 * smoothstep(0.04, 0.4, dot(c.rgb, vec3(0.299, 0.587, 0.114)));
         c.rgb *= mix(vec3(1.0), vec3(0.6, 0.65, 0.76), sh);
         gl_FragColor = c;
       }`,
