@@ -10724,6 +10724,7 @@ async function main() {
           const [hh, rr] = SOLID[kk] || [1.6, 0.32];
           world.createCollider(RAPIER.ColliderDesc.cylinder(hh * s, rr * s).setTranslation(x, y + hh * s, z));
         }
+        window.__floraT = T;   // where every tree and bush stands (x, y, z, scale, turn, kind), for what is set down after them
         window.__flora = Object.assign(window.__flora || {}, {
           inner: _floraInner, outer: outerN, total: FLORA_LIVE.count, kinds: kinds.map(k => k.kind),
           variants: FLORA_LIVE.variants, tris: FLORA_LIVE.tris,
@@ -14202,13 +14203,17 @@ async function main() {
             try {
               for (let k = 0; k < 300 && !(window.__game && window.__game.ready); k++) await new Promise(r => setTimeout(r, 100));
               if (!(window.__game && window.__game.ready)) return;
-              const names = ['rock_moss_set_01', 'rock_moss_set_02', 'tree_stump_01', 'tree_stump_02', 'dead_tree_trunk'];
+              const names = ['rock_moss_set_01', 'rock_moss_set_02', 'tree_stump_01', 'tree_stump_02', 'dead_tree_trunk', 'fern_02'];
               const gl = await Promise.all(names.map(n => loader.loadAsync('scans/' + n + '.glb').catch(() => null)));
               if (gl.some(g => !g)) return;
               const parts = (g) => { const out = []; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return;
                 const geo = o.geometry.clone(), s = o.scale.x || 1; if (s !== 1) geo.scale(s, s, s); geo.computeBoundingBox();
                 o.material.userData.noAutoTex = true; out.push({ geo, mat: o.material, bb: geo.boundingBox }); }); return out; };
-              const rocks = parts(gl[0]).concat(parts(gl[1])), stumps = parts(gl[2]).concat(parts(gl[3])), boughs = parts(gl[4]), ferns = [];   // (the fern scan's leaves come on black cards with no cut-out in this format: left out)
+              const rocks = parts(gl[0]).concat(parts(gl[1])), stumps = parts(gl[2]).concat(parts(gl[3])), boughs = parts(gl[4]), ferns = parts(gl[5]);   // (2026-12-25, later) the fern's leaves are cut out by the scan's own alpha map, baked into its colour
+              for (const f of ferns) { f.mat.alphaTest = 0.4; f.mat.transparent = false; f.mat.side = THREE.DoubleSide; }
+              // A STONE STANDS IN THE OPEN (2026-12-25, later): most of the boulders stood half inside a bush or under
+              // grass to their shoulders. They keep clear of what was planted, the grass is short round them, and more of them lie near the way
+              const FT = window.__floraT || [], grown = (x, z, rad) => { for (let i = 0; i < FT.length; i += 6) { const dx = FT[i] - x, dz = FT[i + 2] - z, rr = rad + Math.min(2.6, 1.3 * FT[i + 3]); if (dx * dx + dz * dz < rr * rr) return true; } return false; };
               const rS = mulberry32((SPEC.seed || 1) * 977 + 5), lim = gsize / 2 - 6;
               const P = (LVL && LVL.path && LVL.path.length > 1) ? LVL.path : [[0, 0], (LVL && LVL.goal) || [0, 40]];
               // what must stay clear: the hero, the goal, what is to be gathered or mended, the people
@@ -14222,6 +14227,7 @@ async function main() {
               const free = (x, z, rad, off) => {
                 if (Math.abs(x) > lim || Math.abs(z) > lim || pathDist(x, z) < off) return false;
                 if (keepOut(x, z, 'twig')) return false;
+                if (rad > 0.6 && grown(x, z, rad)) return false;
                 const h = hAt(x, z); if (Math.abs(hAt(x + 1, z) - h) > 0.55 || Math.abs(hAt(x, z + 1) - h) > 0.55) return false;
                 if (WATER_Y !== null && h < WATER_Y + 0.2) return false;
                 if (clear.some(c => Math.hypot(c[0] - x, c[1] - z) < c[2] + rad)) return false;
@@ -14229,7 +14235,7 @@ async function main() {
                 return true; };
               const spot = (minOff, maxOff, rad) => { for (let t = 0; t < 40; t++) {
                 const k = Math.floor(rS() * (P.length - 1)), u = rS(), ax = P[k][0], az = P[k][1], bx = P[k + 1][0], bz = P[k + 1][1], L = Math.hypot(bx - ax, bz - az) || 1;
-                const sd = rS() < 0.5 ? -1 : 1, off = minOff + rS() * (maxOff - minOff), x = ax + (bx - ax) * u - (bz - az) / L * sd * off, z = az + (bz - az) * u + (bx - ax) / L * sd * off;
+                const sd = rS() < 0.5 ? -1 : 1, off = minOff + rS() * rS() * (maxOff - minOff), x = ax + (bx - ax) * u - (bz - az) / L * sd * off, z = az + (bz - az) * u + (bx - ax) / L * sd * off;
                 if (free(x, z, rad, minOff * 0.9)) return [x, z]; } return null; };
               const sets = new Map(), d9 = new THREE.Object3D();
               const put = (part, x, z, s, yaw, solid, sink) => {
@@ -14237,6 +14243,7 @@ async function main() {
                 const y = hAt(x, z) - (sink || 0);
                 d9.position.set(x, y, z); d9.rotation.set(0, yaw, 0); d9.scale.setScalar(s); d9.updateMatrix(); e.m.push(d9.matrix.clone());
                 const bb = part.bb, rad = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.5 * s; placed.push([x, z, rad * 0.8]);
+                if (!ferns.includes(part)) (window.__grassShort = window.__grassShort || []).push([x, z, rad + 0.8]);
                 if (solid) { const hy = Math.max(0.1, bb.max.y * s * 0.5);
                   world.createCollider(RAPIER.ColliderDesc.cuboid((bb.max.x - bb.min.x) * 0.4 * s, hy, (bb.max.z - bb.min.z) * 0.4 * s)
                     .setTranslation(x + (bb.max.x + bb.min.x) * 0.5 * s * Math.cos(yaw), y + hy, z - (bb.max.x + bb.min.x) * 0.5 * s * Math.sin(yaw))
@@ -14261,6 +14268,7 @@ async function main() {
                 e.m.forEach((m4, i) => im.setMatrixAt(i, m4)); im.instanceMatrix.needsUpdate = true; if (im.computeBoundingSphere) im.computeBoundingSphere();
                 im.castShadow = !ferns.includes(e.part); im.receiveShadow = true; im.name = 'scan'; scene.add(im); }
               if (window.__csmPatch) window.__csmPatch();
+              if (window.__grassRemask) window.__grassRemask();
               window.__scans = { rocks: nR, stumps: nS, boughs: nB, ferns: nF, at: placed.slice(0, 12).map(c => [+c[0].toFixed(1), +c[1].toFixed(1)]) };
             } catch (e) { console.warn('[game] scanned stones skipped: ' + e.message); }
           })();

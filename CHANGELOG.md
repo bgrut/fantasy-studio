@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A stone stands in the open, and ferns grow beside it (2026-12-25)
+
+![Scanned boulders beside a river in an autumn forest, short grass round them and ferns at their feet](.github/assets/games/v35/boulders-in-the-open.jpg)
+
+- **The scanned boulders can be seen.** The round before set them down wherever the ground was free, and most stood half inside a bush or in grass to their shoulders. They and the stumps now keep clear of every tree and bush that was planted, the grass is short round each of them and round the fallen boughs, and more of them lie near the way than far from it.
+- **Ferns.** The fern scan left out of the round before is in: its leaves are cut out by the scan's own alpha map (Poly Haven, CC0, one more 115 KB download), baked into the colour picture. Two to four grow at the foot of a boulder, a few by each stump and bough, and some along the way; about 45 in a game. They are not solid and cast no shadow.
+- Seen and left: the ferns are small and dark beside the grass, and some of their stems read as black lines; the boulders are still the scan's own brown and grey.
+- **Checked.** "A fox crosses a river to collect five acorns in an autumn forest" (19 boulders, 6 stumps, 5 boughs, 47 ferns) and "A ranger hikes a mossy forest trail to find four lost hikers" (12, 6, 4, 44) were each played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the lowest two games drew 51 and 53 fps, the rest 59 or 60.
+
 ### Scanned stone and deadwood (2026-12-25)
 
 - **Stones photographed in the round.** Every stone in a wood was a shape grown in code wearing a photograph. Beside the way through green country now lie boulders, stumps and fallen boughs that were scanned whole: thirteen mossed boulders in twos and threes, two stumps, a dead bough (Poly Haven, CC0; `backend/assets/scans`, 5 MB, listed in its `ATTRIBUTION.md`). They are set down once the game is built, clear of the way, the water, the hero, the people and everything the mission needs; boulders and stumps are solid. Not in snow, sand, desert, a farm, a park, a city, indoors or in a drawn style. `?scans=0` is without. ![a scanned boulder on a river bank](.github/assets/games/v34/scanned-rock.jpg)
