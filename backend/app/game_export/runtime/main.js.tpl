@@ -3470,6 +3470,7 @@ async function main() {
   let DRIVING = false;
   // MOVEMENT FEEL (2026-09-22): the walk ramps, a landing dips, a slide leaves marks
   let walkV = 0, landDipA = 0, landDipPeak = 0, _wasG = true, runK = 0, driveFovK = 0;
+  let _leg2;   // (2026-12-27) the legs of a jump and a landing: thighs, shins, feet and the hips that sink between them
   let _arm2, _airK = 0, _ARM_SGN = -1;   // measured at the hands: this way they part   // (2026-12-26) the arms in the air: the two upper arms, and how far off the ground the body is
   let _wst, _wstOn = false, _foldT = 0, _fold = 0;   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
   let _lnV = 0, _lnH = 0, _lnW = 0, _lnA = 0;   // (2026-12-25) the lean: last speed and heading, the turn rate and the push, smoothed
@@ -37727,7 +37728,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
             q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], f: new THREE.Vector3() }; } }
       if (_arm2 && _wstOn) {
         const A = _arm2, _g9 = kcc.computedGrounded() || window.__onDeck;
-        _airK = THREE.MathUtils.damp(_airK, _g9 ? 0 : 1, _g9 ? 9 : 4.5, dt);
+        _airK = THREE.MathUtils.damp(_airK, _g9 ? 0 : 1, _g9 ? 18 : 4.5, dt);   // (2026-12-27) down at once on the ground: the tucked leg has to be under the body when it lands
         const _ab = (0.42 * _airK + 0.7 * _fold) * (window.__carried ? 0 : 1);
         for (let i = 0; i < 2; i++) if (Math.abs(A.b[i].quaternion.dot(A.last[i])) > 0.9999995) A.b[i].quaternion.copy(A.base[i]);
         if (_ab > 1e-3 && performance.now() >= attackUntil) {
@@ -37738,6 +37739,41 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
             b.quaternion.premultiply(A.q[0].copy(pq).invert().multiply(A.q[1]).multiply(pq)); A.last[i].copy(b.quaternion); }
         }
         window.__armsOut = +_ab.toFixed(3);
+      }
+      // KNEES (2026-12-27). In the air the legs kept the stride they left the ground with, and a landing was taken
+      // on straight legs: only the trunk folded. Off the ground the legs now tuck, the leading one more than the
+      // other; and a landing is taken on bent knees: the thighs go forward and the shins back by the same angle,
+      // so the feet stay where they are and flat, and the hips sink between them by what that takes. Turned about
+      // the body's own right in world space; taken off again first if no clip overwrote it.
+      if (_leg2 === undefined && _arm2 !== undefined) { _leg2 = null;
+        if (_wst && pg && pg.scene) { const _n = {}; let _h = null;
+          pg.scene.traverse(o => { if (!o.isBone) return; const m = /^(upleg|lowleg|foot)_([LR])$/i.exec(o.name); if (m && !_n[m[1].toLowerCase() + m[2].toUpperCase()]) _n[m[1].toLowerCase() + m[2].toUpperCase()] = o; if (!_h && /^hips$/i.test(o.name)) _h = o; });
+          const _bs = ['uplegL', 'lowlegL', 'footL', 'uplegR', 'lowlegR', 'footR'].map(k => _n[k]);
+          if (_h && _bs.every(Boolean)) { const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
+            _bs[0].getWorldPosition(_a); _bs[1].getWorldPosition(_b); _bs[2].getWorldPosition(_c);
+            _leg2 = { b: _bs, h: _h, len: _a.distanceTo(_b) + _b.distanceTo(_c), base: _bs.map(() => new THREE.Quaternion()), last: _bs.map(() => new THREE.Quaternion()),
+              hb: new THREE.Vector3(), hl: new THREE.Vector3(1e9, 0, 0), q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], r: new THREE.Vector3(), v: new THREE.Vector3(), s: new THREE.Vector3() }; } } }
+      if (_leg2 && _wstOn) {
+        const L = _leg2, _th = Math.min(0.75, _fold * 2.6), _ak = _airK * (window.__onDeck ? 0 : 1);
+        for (let i = 0; i < 6; i++) if (Math.abs(L.b[i].quaternion.dot(L.last[i])) > 0.9999995) L.b[i].quaternion.copy(L.base[i]);
+        if (L.h.position.distanceToSquared(L.hl) < 1e-12) L.h.position.copy(L.hb);
+        if ((_th > 2e-3 || _ak > 2e-3) && performance.now() >= attackUntil) {
+          if (_th > 2e-3) {                                   // the hips sink first, so the legs under them are turned from where they then are
+            L.hb.copy(L.h.position);
+            const pq = L.h.parent.getWorldQuaternion(L.q[2]); L.h.parent.getWorldScale(L.s);
+            L.v.set(0, -L.len * (1 - Math.cos(_th)), 0).applyQuaternion(pq.invert()).divide(L.s);
+            L.h.position.add(L.v); L.hl.copy(L.h.position);
+          }
+          L.r.set(1, 0, 0).applyQuaternion(holder.getWorldQuaternion(L.q[0]));
+          for (let i = 0; i < 6; i++) { const b = L.b[i], lead = i < 3, part = i % 3;
+            const ang = part === 0 ? -(_th + (lead ? 0.9 : 0.25) * _ak) : part === 1 ? 2 * _th + (lead ? 1.6 : 0.8) * _ak : -_th;
+            L.base[i].copy(b.quaternion);
+            if (Math.abs(ang) > 1e-4) { L.q[1].setFromAxisAngle(L.r, -ang);   // seen from the side: this way the knee goes forward
+              const pq = b.parent.getWorldQuaternion(L.q[2]);
+              b.quaternion.premultiply(L.q[0].copy(pq).invert().multiply(L.q[1]).multiply(pq)); }
+            L.last[i].copy(b.quaternion); }
+        }
+        window.__knees = [+_th.toFixed(3), +_ak.toFixed(3)];
       }
       if (window.__heroFlinch) window.__heroFlinch.apply(dt);   // a blow lands on the pose
       // HOLDING IT (2026-10-04): the arms come up in front of the chest while a

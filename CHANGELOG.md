@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Knees (2026-12-27)
+
+![Two frames of a knight in plate over prairie grass: in the air with the leading knee drawn up, and landing in a crouch on bent knees](.github/assets/games/v41/knight-tuck-and-crouch.jpg)
+
+- **Legs tuck in the air.** In a jump the legs kept the stride they had left the ground with. They now tuck, the leading knee drawn up more than the other, and come down again as the ground arrives.
+- **A landing on bent knees.** A landing was taken on straight legs with only the trunk folding. The thighs now go forward and the shins back by the same angle, so the feet stay where they are and flat, and the hips sink between them, deeper the harder the landing. Four-legged heroes, riders, platformers, swimmers and flyers are as they were.
+- Seen and left: the tuck is the same in every jump and always leads with the left leg; people other than the hero do none of this; one landing picture in testing came out black and did not happen again in four more runs.
+- **Checked.** In "A knight crosses an open prairie to reach a stone tower" a standing jump lifted the leading foot 0.26 m above the other at the top, and on landing the hips sank 0.06 m and came back within half a second with both feet on the ground; "A samurai climbs a rocky hill to a shrine and fights three bandits" did the same (0.27 m and 0.06 m). Both were played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 50 fps, the night race 37 and the pixel-art knight 58, the rest 59 or 60.
+
 ### Arms in the air (2026-12-26)
 
 ![A knight in plate in mid-jump over prairie grass, both arms held out from the body](.github/assets/games/v40/knight-jumps.jpg)
