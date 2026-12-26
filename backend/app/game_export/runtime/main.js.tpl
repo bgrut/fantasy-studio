@@ -3470,7 +3470,7 @@ async function main() {
   let DRIVING = false;
   // MOVEMENT FEEL (2026-09-22): the walk ramps, a landing dips, a slide leaves marks
   let walkV = 0, landDipA = 0, landDipPeak = 0, _wasG = true, runK = 0, driveFovK = 0;
-  let _ldust, _ldQ = 0, _legLead = 0, _LEG_FWD = 1;   // (2026-12-27) the dust of a landing and a skid; which leg leads a jump
+  let _ldust, _ldQ = 0, _legLead = 0, _LEG_FWD = 1, _stepD = 0, _stepF = 0;   // (2026-12-27) the dust of a landing and a skid; which leg leads a jump
   let _leg2;   // (2026-12-27) the legs of a jump and a landing: thighs, shins, feet and the hips that sink between them
   let _arm2, _airK = 0, _ARM_SGN = -1;   // measured at the hands: this way they part   // (2026-12-26) the arms in the air: the two upper arms, and how far off the ground the body is
   let _wst, _wstOn = false, _foldT = 0, _fold = 0;   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
@@ -37698,28 +37698,34 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       // DUST (2026-12-27). A hard landing and a skid left the ground as they found it. Out of doors, on dry ground,
       // they now raise a low ring of dust round the feet that drifts out, rises a little and is gone in under a
       // second: more of it the harder the landing; pale on snow, grey on the moon. Not in water, on a deck, indoors.
-      if (_ldQ > 0) {
-        const q = _ldQ, pp = playerObj.position; _ldQ = 0;
+      // FOOTFALLS (2026-12-27). A run over bare dry ground left no mark between a takeoff and a landing. Each step of a
+      // run now kicks a small puff back from the foot that is down; not out of grass. And where there is no air (the
+      // moon, an asteroid) dust does not billow: every grain flies its own arc under the low gravity and falls back.
+      if ((window.__pSpeed || 0) > 3.4 && _gaitW.run > 0.5 && !SPEC.world.grass && (kcc.computedGrounded() || window.__onDeck)) { _stepD += window.__pSpeed * dt; if (_stepD > 1.25) { _stepD = 0; _stepF = 1; } } else _stepD = 0.6;
+      if (_ldQ > 0 || _stepF) {
+        const _step = !(_ldQ > 0), q = _step ? 0.1 : _ldQ, pp = playerObj.position; _ldQ = 0; _stepF = 0;
         const _wet = typeof WATER_Y !== 'undefined' && WATER_Y !== null && hAt(pp.x, pp.z) < WATER_Y + 0.06;
         if (!INTERIOR && !_wet && !window.__onDeck && !SWIM && !FLY && !(DRIVE || DRIVING) && Math.abs(pp.y - hAt(pp.x, pp.z)) < 0.6) {
           if (!_ldust) { const c = document.createElement('canvas'); c.width = c.height = 64; const x2 = c.getContext('2d');
             const gr = x2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
             x2.fillStyle = gr; x2.fillRect(0, 0, 64, 64); const tx = new THREE.CanvasTexture(c);
             const _w = [SPEC.world.name, SPEC.world.setting, SPEC.title, SPEC.prompt].filter(Boolean).join(' ').toLowerCase();
-            const col = /\b(snow\w*|ice|icy|arctic|tundra|glacier|winter|frozen)\b/.test(_w) ? 0xf2f5f8 : /\b(moon|lunar|asteroid)\b/.test(_w) ? 0xb4b4b0 : /\b(mars|martian|desert|canyon|dune\w*|mesa)\b/.test(_w) ? 0xc79a6a : 0xb8aa8c;
-            _ldust = { p: [], n: 0 };
-            for (let k = 0; k < 14; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: col, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; sp.renderOrder = 3; scene.add(sp); _ldust.p.push({ sp, t: 1, vx: 0, vz: 0, s: 1, o: 0 }); } }
-          const n = 4 + Math.round(q * 8), a0 = Math.random() * 6.283;
-          for (let k = 0; k < n; k++) { const d = _ldust.p[_ldust.n++ % 14], a = a0 + k / n * 6.283 + (Math.random() - 0.5) * 0.5, v = 0.7 + q * 1.6 + Math.random() * 0.5;
-            d.t = 0; d.vx = Math.cos(a) * v; d.vz = Math.sin(a) * v; d.s = 0.3 + q * 0.5 + Math.random() * 0.2; d.o = (0.2 + q * 0.28) * (SPEC.world.grass ? 0.5 : 1);   // little of it out of a meadow
-            d.sp.position.set(pp.x + Math.cos(a) * 0.2, pp.y + 0.12, pp.z + Math.sin(a) * 0.2); d.sp.visible = true; }
-          window.__landDust = (window.__landDust || 0) + n;
+            const col = /\b(snow\w*|ice|icy|arctic|tundra|glacier|winter|frozen)\b/.test(_w) ? 0xf2f5f8 : /\b(moon|lunar|asteroid)\b/.test(_w) ? 0xb4b4b0 : /\b(mars|martian)\b/.test(_w) ? 0xc0774a : /\b(desert|canyon|dune\w*|mesa|sahara|sand\w*)\b/.test(_w) ? 0xf0dfbe : 0xb8aa8c;
+            _ldust = { p: [], n: 0, vac: /\b(moon|lunar|asteroid)\b/.test(_w), v: new THREE.Vector3(), u: new THREE.Vector3() };
+            for (let k = 0; k < 24; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: col, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; sp.renderOrder = 3; scene.add(sp); _ldust.p.push({ sp, t: 1, vx: 0, vz: 0, vy: 0, y0: 0, r: 1.35, s: 1, o: 0 }); } }
+          const D = _ldust, n = _step ? 2 : 4 + Math.round(q * 8), a0 = Math.random() * 6.283; let fx = pp.x, fy = pp.y, fz = pp.z;
+          if (_step && _leg2) { _leg2.b[2].getWorldPosition(D.v); _leg2.b[5].getWorldPosition(D.u); const f = D.v.y < D.u.y ? D.v : D.u; fx = f.x; fz = f.z; }
+          for (let k = 0; k < n; k++) { const d = D.p[D.n++ % 24], a = _step ? modelYaw + Math.PI + (Math.random() - 0.5) * 1.3 : a0 + k / n * 6.283 + (Math.random() - 0.5) * 0.5, v = _step ? 0.5 + Math.random() * 0.5 : 0.7 + q * 1.6 + Math.random() * 0.5;
+            d.t = 0; d.vx = (_step ? Math.sin(a) : Math.cos(a)) * v; d.vz = (_step ? Math.cos(a) : Math.sin(a)) * v; d.vy = D.vac ? 0.5 + q * 1.5 + Math.random() * 0.5 : 0.35; d.r = D.vac ? 0.62 : _step ? 1.25 : 1.35; d.s = _step ? (D.vac ? 0.3 : 0.5) + Math.random() * 0.12 : 0.3 + q * 0.5 + Math.random() * 0.2; d.o = (_step ? 0.36 : 0.2 + q * 0.28) * (SPEC.world.grass ? 0.5 : 1) * (D.vac ? 1 : 1.6);   // against pale sand or snow it wants more body than against the moon's black sky   // little of it out of a meadow
+            d.y0 = fy + 0.08; if (_step) d.sp.position.set(fx, fy + (D.vac ? 0.1 : 0.2), fz); else d.sp.position.set(pp.x + Math.cos(a) * 0.2, pp.y + 0.12, pp.z + Math.sin(a) * 0.2); d.sp.visible = true; }
+          if (_step) window.__stepDust = (window.__stepDust || 0) + n; else window.__landDust = (window.__landDust || 0) + n;
         }
       }
-      if (_ldust) for (const d of _ldust.p) { if (d.t >= 1) continue; d.t += dt * 1.35;
+      if (_ldust) for (const d of _ldust.p) { if (d.t >= 1) continue; d.t += dt * d.r;
         if (d.t >= 1) { d.sp.visible = false; d.sp.material.opacity = 0; continue; }
-        const e = Math.exp(-d.t * 3.2); d.sp.position.x += d.vx * e * dt; d.sp.position.z += d.vz * e * dt; d.sp.position.y += 0.35 * dt;
-        d.sp.scale.setScalar(d.s * (0.6 + d.t * 1.9)); d.sp.material.opacity = d.o * Math.sin(Math.min(1, d.t * 6) * 1.5708) * (1 - d.t); }
+        const _v = _ldust.vac, e = _v ? 1 : Math.exp(-d.t * 3.2); d.sp.position.x += d.vx * e * dt; d.sp.position.z += d.vz * e * dt;
+        if (_v) { d.vy -= 1.62 * dt; d.sp.position.y += d.vy * dt; if (d.sp.position.y < d.y0) { d.sp.position.y = d.y0; d.vx = d.vz = d.vy = 0; } } else d.sp.position.y += d.vy * dt;
+        d.sp.scale.setScalar(d.s * (_v ? 0.55 : 0.6 + d.t * 1.9)); d.sp.material.opacity = d.o * Math.sin(Math.min(1, d.t * 6) * 1.5708) * (1 - d.t); }
       // FROM THE WAIST (2026-12-26). The lean turned the whole body about its feet, like a plank: the heels came
       // off the ground in a start and the soles tipped in a turn. A body leans from the waist. On a rig with a
       // spine and a chest the trunk takes most of the lean, half in each bone, and the legs stay under it; and a

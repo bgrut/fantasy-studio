@@ -12,6 +12,16 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Footfalls (2026-12-27)
+
+![An astronaut running on the moon past the lander, small grey puffs of dust left behind each step](.github/assets/games/v43/moon-footfalls.jpg)
+
+- **A run kicks up dust.** A run over bare dry ground left no mark between a takeoff and a landing. Each step of a run now kicks a small puff back from the foot that is down: grey on the moon, pale on sand and snow, rust on Mars. None out of grass, in water, on a deck or indoors, and none at a walk.
+- **No air, no cloud.** On the moon or an asteroid dust does not billow, because there is no air to carry it: every grain now flies its own arc under the low gravity and falls back to the ground, from a step and from a landing alike.
+- **Sand and Mars are different dust.** Desert dust was a darker tan than the sand it came from and could not be seen against it; it is now the pale colour of dry sand, and Mars has its own rust.
+- Seen and left: on sunlit sand the puffs are a faint haze and easy to miss; snow puffs were not picked out in a picture; people other than the hero raise none; mud and wet ground are not told apart from dry.
+- **Checked.** In "An astronaut collects four rock samples on the moon" a run left a trail of grey puffs that fell back to the ground (the picture); in "A nomad runs across desert dunes to find four water jars" a run raised a faint pale haze behind the back foot. Those two, "A climber crosses a snowy mountain pass to light three beacons" and "A knight crosses an open prairie to reach a stone tower" (grass: no puffs) were each played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 52 fps, the night race 34, the pixel-art knight 55 and the dragon game 58, the rest 59 or 60.
+
 ### Dust (2026-12-27)
 
 ![An astronaut running on the moon beside the lander, a low grey cloud of dust hanging where they came down from a jump](.github/assets/games/v42/moon-landing-dust.jpg)
