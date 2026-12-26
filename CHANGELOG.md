@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Arms in the air (2026-12-26)
+
+![A knight in plate in mid-jump over prairie grass, both arms held out from the body](.github/assets/games/v40/knight-jumps.jpg)
+
+- **Arms come away in a jump.** A jump and a fall were made with the arms where the walk had left them. Off the ground the upper arms now come away from the sides for balance, a hard landing throws them out a little further as the trunk folds, and they settle with it. Not while something is carried or a blow is being struck; four-legged heroes, riders, platformers, swimmers and flyers are as they were.
+- Seen and left: the legs keep the walk's pose in the air and the knees do not bend deeper on a landing; people other than the hero do none of this.
+- **Checked.** In "A knight crosses an open prairie to reach a stone tower" the hands stood 0.50 m apart at rest, 0.88 m at the top of a standing jump and 0.51 m again a second after; in "A samurai climbs a rocky hill to a shrine and fights three bandits" 0.70, 1.09 and 0.70. Both were played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 51 fps, the night race 34 and the pixel-art knight 58, the rest 59 or 60.
+
 ### Bulrushes in the wind (2026-12-26)
 
 ![A river bank in pine forest: reeds bent one way by the wind, brown bulrush heads on some stems](.github/assets/games/v39/bulrushes.jpg)

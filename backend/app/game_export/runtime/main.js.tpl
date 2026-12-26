@@ -3470,6 +3470,7 @@ async function main() {
   let DRIVING = false;
   // MOVEMENT FEEL (2026-09-22): the walk ramps, a landing dips, a slide leaves marks
   let walkV = 0, landDipA = 0, landDipPeak = 0, _wasG = true, runK = 0, driveFovK = 0;
+  let _arm2, _airK = 0, _ARM_SGN = -1;   // measured at the hands: this way they part   // (2026-12-26) the arms in the air: the two upper arms, and how far off the ground the body is
   let _wst, _wstOn = false, _foldT = 0, _fold = 0;   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
   let _lnV = 0, _lnH = 0, _lnW = 0, _lnA = 0;   // (2026-12-25) the lean: last speed and heading, the turn rate and the push, smoothed
   let _coyote = 0, _jumpBuf = 0, _spaceWas = false, _skidT = 0;   // (2026-12-11) the jump's grace and the turn-about's skid
@@ -37715,6 +37716,28 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
             b.quaternion.premultiply(W.q[3].copy(pq).invert().multiply(W.q[1]).multiply(pq)); W.last[i].copy(b.quaternion); }
         }
         window.__waist = [+_p.toFixed(3), +_r.toFixed(3), +_fold.toFixed(3)];
+      }
+      // ARMS IN THE AIR (2026-12-26). A jump and a fall were made with the arms where the walk had left them. Off
+      // the ground the arms come away from the sides for balance, and a hard landing throws them out a little
+      // further as the trunk folds, and they settle with it. Turned about the body's own forward in world space.
+      if (_arm2 === undefined && _wst !== undefined) { _arm2 = null;
+        if (_wst && pg && pg.scene) { let _l = null, _r = null;
+          pg.scene.traverse(o => { if (!o.isBone) return; if (!_l && /^uparm_L$/i.test(o.name)) _l = o; if (!_r && /^uparm_R$/i.test(o.name)) _r = o; });
+          if (_l && _r) _arm2 = { b: [_l, _r], base: [new THREE.Quaternion(), new THREE.Quaternion()], last: [new THREE.Quaternion(), new THREE.Quaternion()],
+            q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], f: new THREE.Vector3() }; } }
+      if (_arm2 && _wstOn) {
+        const A = _arm2, _g9 = kcc.computedGrounded() || window.__onDeck;
+        _airK = THREE.MathUtils.damp(_airK, _g9 ? 0 : 1, _g9 ? 9 : 4.5, dt);
+        const _ab = (0.42 * _airK + 0.7 * _fold) * (window.__carried ? 0 : 1);
+        for (let i = 0; i < 2; i++) if (Math.abs(A.b[i].quaternion.dot(A.last[i])) > 0.9999995) A.b[i].quaternion.copy(A.base[i]);
+        if (_ab > 1e-3 && performance.now() >= attackUntil) {
+          A.f.set(0, 0, 1).applyQuaternion(holder.getWorldQuaternion(A.q[0]));
+          for (let i = 0; i < 2; i++) { const b = A.b[i]; A.base[i].copy(b.quaternion);
+            A.q[1].setFromAxisAngle(A.f, (i ? -1 : 1) * _ab * _ARM_SGN);
+            const pq = b.parent.getWorldQuaternion(A.q[2]);
+            b.quaternion.premultiply(A.q[0].copy(pq).invert().multiply(A.q[1]).multiply(pq)); A.last[i].copy(b.quaternion); }
+        }
+        window.__armsOut = +_ab.toFixed(3);
       }
       if (window.__heroFlinch) window.__heroFlinch.apply(dt);   // a blow lands on the pose
       // HOLDING IT (2026-10-04): the arms come up in front of the chest while a
