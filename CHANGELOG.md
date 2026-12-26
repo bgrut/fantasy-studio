@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Bulrushes in the wind (2026-12-26)
+
+![A river bank in pine forest: reeds bent one way by the wind, brown bulrush heads on some stems](.github/assets/games/v39/bulrushes.jpg)
+
+- **Reeds bend in the wind.** The reeds of a river bank stood still while the grass beside them moved. They now bend from the root, more toward the tip, all one way, and harder as a gust crosses them.
+- **Bulrush heads.** Three stems in nine carry a brown seed head near the top, and the tips of the leaves are darker, so they no longer go pale in strong sun.
+- Seen and left: the reeds still cast no shadow; a seed head is two crossed cards and reads flat from close by.
+- **Checked.** "A fisherman walks a green riverbank to find three lost lures" (836 reed clumps) and "A fox crosses a river to collect five acorns in an autumn forest" were each played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 50 fps, the night race 37 and the pixel-art knight 56, the rest 59 or 60.
+
 ### From the waist (2026-12-26)
 
 ![A knight in plate landing from a running jump in tall prairie grass, trunk folded forward over bent legs](.github/assets/games/v38/knight-lands.jpg)

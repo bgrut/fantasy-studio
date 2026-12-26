@@ -14290,13 +14290,27 @@ async function main() {
                 }
                 if (rm.length) { const pos = [], col = [], nor = [], idx = [], rr = mulberry32(77);
                   for (let b = 0; b < 9; b++) { const a = rr() * 6.283, r0 = rr() * 0.16, ht = 0.7 + rr() * 0.7, w = 0.02 + rr() * 0.014, ln = (rr() - 0.3) * 0.35, ca = Math.cos(a), sa = Math.sin(a), base = pos.length / 3;
-                    for (let q = 0; q <= 3; q++) { const t = q / 3, off = r0 + ln * t * t * ht, hw = w * (1 - 0.9 * t), c = 0.38 + 0.4 * t;
+                    for (let q = 0; q <= 3; q++) { const t = q / 3, off = r0 + ln * t * t * ht, hw = w * (1 - 0.9 * t), c = 0.36 + 0.24 * t;
                       pos.push(ca * off + sa * hw, ht * t, sa * off - ca * hw, ca * off - sa * hw, ht * t, sa * off + ca * hw);
                       col.push(c * 0.4, c * 0.52, c * 0.2, c * 0.4, c * 0.52, c * 0.2); nor.push(0, 1, 0, 0, 1, 0); }
-                    for (let q = 0; q < 3; q++) { const i = base + q * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); } }
+                    for (let q = 0; q < 3; q++) { const i = base + q * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); }
+                    // (2026-12-26) a bulrush carries its head: on three stems of the nine a brown seed head near the top, two crossed cards
+                    if (b % 3 === 0) { const t0 = 0.74, t1 = 0.93, hw2 = 0.017;
+                      for (let k = 0; k < 2; k++) { const ex = k ? ca : sa, ez = k ? sa : -ca, b2 = pos.length / 3;
+                        for (const t of [t0, t1]) { const off = r0 + ln * t * t * ht;
+                          pos.push(ca * off + ex * hw2, ht * t, sa * off + ez * hw2, ca * off - ex * hw2, ht * t, sa * off - ez * hw2);
+                          col.push(0.2, 0.12, 0.06, 0.2, 0.12, 0.06); nor.push(0, 1, 0, 0, 1, 0); }
+                        idx.push(b2, b2 + 1, b2 + 2, b2 + 1, b2 + 3, b2 + 2); } } }
                   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
                   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
                   const mt = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }); mt.userData.noAutoTex = true;
+                  // (2026-12-26) reeds bend in the wind: from the root, more toward the tip, all one way with the gust that crosses them
+                  mt.onBeforeCompile = sh => { sh.uniforms.uWind = WIND_U;
+                    sh.vertexShader = 'uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', ['#include <begin_vertex>',
+                      'vec4 wpR = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);',
+                      'float gR = 0.55 + 0.45 * sin(uWind * 0.5 + wpR.x * 0.07 + wpR.z * 0.05);',
+                      'float sR = (0.45 + sin(uWind * 1.3 + wpR.x * 0.4 + wpR.z * 0.3) * 0.75 + sin(uWind * 2.9 + wpR.x * 1.1) * 0.2) * gR * 0.085 * position.y * position.y;',
+                      'transformed += (transpose(mat3(instanceMatrix)) * vec3(sR, 0.0, sR * 0.6)) / dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz);'].join('\n')); };
                   const im = new THREE.InstancedMesh(g, mt, rm.length); rm.forEach((m4, i) => im.setMatrixAt(i, m4)); im.instanceMatrix.needsUpdate = true; if (im.computeBoundingSphere) im.computeBoundingSphere();
                   im.receiveShadow = true; im.name = 'bank-reeds'; scene.add(im); nReed = rm.length; }
               }
