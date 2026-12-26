@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### From the waist (2026-12-26)
+
+![A knight in plate landing from a running jump in tall prairie grass, trunk folded forward over bent legs](.github/assets/games/v38/knight-lands.jpg)
+
+- **A body leans from the waist.** The lean of the last round turned the whole body about its feet, like a plank: the heels lifted in a start and the soles tipped in a turn. On a hero with a spine and a chest the trunk now takes most of the lean, half in each bone, and the legs stay under it. Four-legged heroes, riders, platformers, swimmers and flyers are as they were.
+- **A landing folds the trunk.** Coming down from a jump or a drop the trunk folds forward over the knees by how hard the landing was, and comes up again in about a third of a second.
+- Seen and left: the knees do not bend deeper on a landing and the arms do not swing out; people other than the hero neither lean nor fold; the lean on a steady run is slight.
+- **Checked.** In "A knight crosses an open prairie to reach a stone tower" the head led the hips by 0.11 m in a start and sat 0.05 m behind them in a stop, with the standing foot on the ground, and an ordinary jump folded the trunk 0.13 rad on landing; "A samurai climbs a rocky hill to a shrine and fights three bandits" leaned the same way, and the fox, on four legs, was unchanged. All three were played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 52 fps, the night race 50 and the pixel-art knight 56, the rest 59 or 60.
+
 ### The water's edge (2026-12-26)
 
 ![A river through pine forest, reeds standing in the shallows along both banks](.github/assets/games/v37/reedy-bank.jpg)

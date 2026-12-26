@@ -3470,6 +3470,7 @@ async function main() {
   let DRIVING = false;
   // MOVEMENT FEEL (2026-09-22): the walk ramps, a landing dips, a slide leaves marks
   let walkV = 0, landDipA = 0, landDipPeak = 0, _wasG = true, runK = 0, driveFovK = 0;
+  let _wst, _wstOn = false, _foldT = 0, _fold = 0;   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
   let _lnV = 0, _lnH = 0, _lnW = 0, _lnA = 0;   // (2026-12-25) the lean: last speed and heading, the turn rate and the push, smoothed
   let _coyote = 0, _jumpBuf = 0, _spaceWas = false, _skidT = 0;   // (2026-12-11) the jump's grace and the turn-about's skid
   let _lavaSafe = null;             // the last ground clear of the lava (a volcano world)
@@ -37047,7 +37048,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           const _lr = THREE.MathUtils.clamp(-_lnW * walkV * 0.011, -0.2, 0.2) * _k * _fs;
           leanP = THREE.MathUtils.damp(leanP, _lp, 6, dt); leanR = THREE.MathUtils.damp(leanR, _lr, 6, dt);
         } else leanR = THREE.MathUtils.damp(leanR, 0, 5, dt);
-        holder.rotation.x = leanP; holder.rotation.z = leanR;
+        { const _ws = _wstOn ? 0.3 : 1; holder.rotation.x = leanP * _ws; holder.rotation.z = leanR * _ws; }   // a body with a waist leans mostly from it (see FROM THE WAIST)
         window.__lean = [+leanP.toFixed(3), +leanR.toFixed(3)]; }
       var desired = { x: _wdir.x * walkV * dt, y: vy * dt,
                       z: _wdir.z * walkV * dt };
@@ -37318,7 +37319,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     const cm = kcc.computedMovement();
     {   // a hard landing has weight: the camera dips by how hard, and springs back
       const _gNow = kcc.computedGrounded();
-      if (_gNow && !_wasG && vy < -4.0) { landDipA = Math.min(0.30, -vy * 0.028); landDipPeak = Math.max(landDipPeak, landDipA); }
+      if (_gNow && !_wasG && vy < -4.0) { _foldT = Math.min(0.5, -vy * 0.04); landDipA = Math.min(0.30, -vy * 0.028); landDipPeak = Math.max(landDipPeak, landDipA); }
       // (2026-12-11) and a long drop is landed on bent knees: it takes most of the run out of the legs
       if (_gNow && !_wasG && vy < -11) { const _k = Math.max(0.35, 1 - (-vy - 11) * 0.06); walkV *= _k; try { _mmV.multiplyScalar(_k); } catch (e) {} }
       _wasG = _gNow;
@@ -37675,6 +37676,31 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
                           moving: 1 - _gaitW.idle, grounded: kcc.computedGrounded(), accel: _acc,
                           noLean: _mmDrive });       // captured motion already leans into speed and turns
         } catch (e) { console.warn('[game] gait post: ' + e.message); GAIT = null; }
+      }
+      // FROM THE WAIST (2026-12-26). The lean turned the whole body about its feet, like a plank: the heels came
+      // off the ground in a start and the soles tipped in a turn. A body leans from the waist. On a rig with a
+      // spine and a chest the trunk takes most of the lean, half in each bone, and the legs stay under it; and a
+      // landing folds the trunk forward over the knees by how hard it was, and it comes up again in a third of a
+      // second. Turned about the body's own right and forward in world space, so the rig's bone axes do not matter;
+      // what was written last frame is taken off first if no clip overwrote it, so it never winds up.
+      if (_wst === undefined && pg && pg.scene) { _wst = null; let _s = null, _c = null;
+        pg.scene.traverse(o => { if (!o.isBone) return; if (!_s && /^spine$/i.test(o.name)) _s = o; if (!_c && /^chest$/i.test(o.name)) _c = o; });
+        if (_s && _c && !_quadHero && !(window.__rider && window.__rider.root)) _wst = { b: [_s, _c], base: [new THREE.Quaternion(), new THREE.Quaternion()], last: [new THREE.Quaternion(), new THREE.Quaternion()],
+          q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], e: new THREE.Euler(0, 0, 0, 'YXZ'), one: new THREE.Quaternion() }; }
+      _foldT *= Math.exp(-dt * 5.5); _fold = THREE.MathUtils.damp(_fold, _foldT, 22, dt);
+      _wstOn = !!_wst && !(VIEW === 'side' || (SPEC.world && SPEC.world.platforms)) && !(DRIVE || DRIVING) && !SWIM && !FLY;
+      if (_wstOn) {
+        const W = _wst, _p = leanP * 1.25 + _fold, _r = leanR * 0.9;
+        for (let i = 0; i < 2; i++) if (Math.abs(W.b[i].quaternion.dot(W.last[i])) > 0.9999995) W.b[i].quaternion.copy(W.base[i]);
+        if (Math.abs(_p) > 1e-4 || Math.abs(_r) > 1e-4) {
+          const hq = holder.getWorldQuaternion(W.q[0]);
+          W.q[1].setFromEuler(W.e.set(_p, 0, _r)).premultiply(hq).multiply(W.q[2].copy(hq).invert());   // the lean, in the world
+          W.q[1].slerp(W.one, 0.5);                                                                    // half to each bone
+          for (let i = 0; i < 2; i++) { const b = W.b[i]; W.base[i].copy(b.quaternion);
+            const pq = b.parent.getWorldQuaternion(W.q[2]);
+            b.quaternion.premultiply(W.q[3].copy(pq).invert().multiply(W.q[1]).multiply(pq)); W.last[i].copy(b.quaternion); }
+        }
+        window.__waist = [+_p.toFixed(3), +_r.toFixed(3), +_fold.toFixed(3)];
       }
       if (window.__heroFlinch) window.__heroFlinch.apply(dt);   // a blow lands on the pose
       // HOLDING IT (2026-10-04): the arms come up in front of the chest while a
