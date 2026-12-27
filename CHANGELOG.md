@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Far cars (2026-12-27)
+
+![A night street race seen from behind the hero's car, other cars down the street](.github/assets/games/v47/night-race-far-cars.jpg)
+
+- **A car a block away drops what cannot be seen from there.** A street of forty cars drew every brake disc, grille slat, mirror, plate and lamp lens of every one of them to the end of the street, about a thousand draws a frame, and the night race was the slowest game in the benchmark. Past about 45 m a car now keeps its body, glass, wheels and lights and drops those small parts; past about 80 m it also drops its trim and rims and casts no shadow. The hero's own car and any car near the camera are whole.
+- **A correction to earlier rounds.** Their notes said people other than the hero do not lean. They do, and have since September: they bank into a turn, pitch with a start and a stop, and follow a slope. What they lack is the landing fold, the tuck in the air, the dust and the breath.
+- **Seen and left.** The parts go and come back in one frame, not faded; on the night street this was not visible in pictures. Other heavy props (street furniture, trees) have no such levels.
+- **Checked.** In "a tokyo drift racing game through neon streets at night", on a quiet machine, the frame rate standing at the start went from 46 to 53 and on a drive down the street from 53 to 55 up to 60, with draws per frame down from about 760 to about 590; 28 of the 37 cars were at the far level and 5 at the middle one (the picture). The benchmark does not show the gain clearly: its night race drew 41 fps this run against 34, 34 and 45 in the last three, which is inside the spread, and the short play test draws 60 on a quiet machine both before and after, so the measured gain is the standing and driving probe above and nothing more. Five games (the night race, a desert tank fight, a taxi in a busy city, a detective in a haunted manor, a knight on a prairie) each played to a win; the last four drew 60 fps and the night race 38 while other work was running. The full gate passed 100 of 100 with no reruns. Benchmark: 30 of 30 built, 86 of 87 named things, same twice 30 of 30, moves 28 of 28, falls 19 of 19, closes 25 of 25; the tank game drew 49 fps and the pixel-art knight 58, the rest 59 or 60.
+
 ### Out of breath (2026-12-27)
 
 ![A knight standing a little bent in prairie grass just after a long run](.github/assets/games/v46/knight-out-of-breath.jpg)

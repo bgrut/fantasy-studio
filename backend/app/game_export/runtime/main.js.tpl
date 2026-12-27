@@ -3471,6 +3471,7 @@ async function main() {
   // MOVEMENT FEEL (2026-09-22): the walk ramps, a landing dips, a slide leaves marks
   let walkV = 0, landDipA = 0, landDipPeak = 0, _wasG = true, runK = 0, driveFovK = 0;
   let _ldust, _ldQ = 0, _legLead = 0, _LEG_FWD = 1, _stepD = 0, _stepF = 0;   // (2026-12-27) the dust of a landing and a skid; which leg leads a jump
+  let _carLod = null, _carLodT = 0, _carLodScan = 0;   // (2026-12-27) far cars: the list of cars in the world, and when it is next looked at
   let _leg2;   // (2026-12-27) the legs of a jump and a landing: thighs, shins, feet and the hips that sink between them
   let _arm2, _airK = 0, _ARM_SGN = -1;   // measured at the hands: this way they part   // (2026-12-26) the arms in the air: the two upper arms, and how far off the ground the body is
   let _wst, _wstOn = false, _foldT = 0, _fold = 0, _slP = 0, _ftP = 0, _ftR = 0, _ex = 0, _brPh = 0, _br = 0, _FT_R = -1;   // measured against the ground's normal: this way the sole lies along it   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
@@ -37593,6 +37594,21 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
 
     // animation state machine
     window.__pSpeed = speed;   // Phase 66: prey hearing keys off player loudness
+    // FAR CARS (2026-12-27). A street of forty cars drew every brake disc, grille slat, mirror and lamp lens of every
+    // one of them, and their shadows, to the end of the street: a thousand draws a frame, and a night race at 34 to
+    // 50 frames a second. A car a block away now keeps its body, glass, wheels and lights and drops the parts too
+    // small to see from there; two blocks away it drops its trim and casts no shadow. Looked at four times a second.
+    if ((_carLodT -= dt) <= 0) { _carLodT = 0.25;
+      if (!_carLod || (_carLodScan -= 0.25) <= 0) { _carLodScan = 4; const old = _carLod || []; _carLod = [];
+        scene.traverse(o => { if (!o.isMesh || o.name !== 'body' || !o.parent) return; const g = o.parent, was = old.find(c => c.g === g); if (was) { _carLod.push(was); return; }
+          const near = [], mid = [], sh = []; g.traverse(c => { if (!c.isMesh) return; if (/^(grilleSlats|lampLenses|brakes|mirrors|plates|repeaters)$/.test(c.name)) near.push(c); else if (/^(trim|rims)$/.test(c.name)) mid.push(c); if (c.castShadow) sh.push(c); });
+          if (near.length) _carLod.push({ g, near, mid, sh, lv: 0, p: new THREE.Vector3() }); }); }
+      let n1 = 0, n2 = 0;
+      for (const c of _carLod) { const d = c.g.getWorldPosition(c.p).distanceTo(camera.position);
+        const lv = d > (c.lv === 2 ? 72 : 80) ? 2 : d > (c.lv >= 1 ? 40 : 46) ? 1 : 0;   // a little slack each way, so a car on the line does not flicker
+        if (lv !== c.lv) { c.lv = lv; for (const m of c.near) m.visible = lv < 1; for (const m of c.mid) m.visible = lv < 2; for (const m of c.sh) m.castShadow = lv < 2; }
+        if (lv === 1) n1++; else if (lv === 2) n2++; }
+      window.__carLod = [_carLod.length, n1, n2]; }
     _dustT -= dt;
     if (false && speed > 3.2 && kcc.computedGrounded() && _dustT <= 0) {   // running on the ground (retired 2026-12-27: FOOTFALLS)
       puffDust(nt.x, hAt(nt.x, nt.z), nt.z);
