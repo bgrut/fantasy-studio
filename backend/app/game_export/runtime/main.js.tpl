@@ -37338,6 +37338,15 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (dk !== null && vy <= 0.5) { const want = dk + capHalf + capR + 0.01; if (t0.y + desired.y <= want + 0.04) { desired.y = want - t0.y; vy = 0; window.__onDeck = true; } } }
     kcc.computeColliderMovement(collider, desired);
     const cm = kcc.computedMovement();
+    // AGAINST THE WALL (2026-12-28). A body held against a wall ran on the spot at full stride: the legs took the speed
+    // that was asked for, not the speed the wall allowed. What the wall takes now comes out of the stride: square on,
+    // the run drops to a slow push; along a wall at a slant, to the pace the body really makes.
+    { let _r = 1;
+      if (dt > 0 && walkV > 0.5 && kcc.computedGrounded() && !(DRIVE || DRIVING) && !SWIM && !FLY && !(VIEW === 'side' || (SPEC.world && SPEC.world.platforms))) {
+        const _vd = Math.hypot(desired.x, desired.z), _va = Math.hypot(cm.x, cm.z);
+        if (_vd > walkV * dt * 0.5 && _vd < walkV * dt * 1.5) { _r = Math.min(1, _va / _vd);
+          if (_r < 0.7) { const _f = Math.exp(-dt * 30 * (0.7 - _r) / 0.7); walkV *= _f; try { _mmV.multiplyScalar(_f); } catch (e) {} } } }
+      window.__blocked = +_r.toFixed(2); }
     {   // a hard landing has weight: the camera dips by how hard, and springs back
       const _gNow = kcc.computedGrounded();
       if (_gNow && !_wasG && vy < -4.0) { _ldQ = Math.max(_ldQ, Math.min(1, -vy / 13)); _foldT = Math.min(0.5, -vy * 0.04); landDipA = Math.min(0.30, -vy * 0.028); landDipPeak = Math.max(landDipPeak, landDipA); }

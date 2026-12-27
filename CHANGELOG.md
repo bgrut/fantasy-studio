@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Against the wall (2026-12-28)
+
+![A walker held against a building in the city, pushing at a slow pace instead of running on the spot](.github/assets/games/v49/city-against-the-wall.jpg)
+
+- **Against the wall.** A hero held against a wall ran on the spot at full stride: the legs took the speed that was asked for, not the speed the wall allowed. What the wall takes now comes out of the stride. Square on, a run drops to a slow push; along a wall at a slant, to about the pace the body really makes; and the run comes back as soon as the way is clear.
+- **Seen and left.** The push is the walk slowed down, not a pose of its own: the hands do not go to the wall. The stride held against a wall wavers between about 1.5 and 2.3 m/s. Only the hero on foot: characters other than the hero, riders and vehicles are as they were. The tank game's frame rate was profiled and left: standing it draws 57 fps, and neither its shadows nor its 248 small tank parts account for more than a frame or two.
+- **Checked.** In "a taxi driver picks up three passengers in a busy city", run into a building: before, the stride read 6 m/s while the body moved 1.2; now the stride reads about 1.8 while the body moves 0.4, and in the open the same run reads 6 as before (the picture). In "a knight crosses an open prairie to reach a stone tower" the run over the hills was never slowed except where it struck something. Six games (a detective at a haunted manor, the prairie knight, the city taxi driver, a samurai on a mountain path, an astronaut on the moon, a fox in an autumn forest) each played to a win at 60 fps. The full gate passed 100 of 100 with no reruns. The benchmark did not finish cleanly, and not because of this change: the test machine's disk filled during it. The first 24 sentences built, matched themselves and played as before (the tank game at 53 fps, the night race at 40, the rest 59 or 60); the 25th built once with its skeleton missing, and the last five stopped with "not enough space on the disk". The benchmark figures in the repository are left as the last full run, and this round's benchmark is owed once there is room.
+
 ### The spring (2026-12-27)
 
 ![A knight a moment after takeoff, chest thrown up and back, arms coming away from the sides](.github/assets/games/v48/knight-takeoff.jpg)
