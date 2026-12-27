@@ -17096,6 +17096,25 @@ async function main() {
         }
         n.anim.mixer.update(dt);
         if (n._flinch) n._flinch.apply(dt);
+        // THE CHIN COMES DOWN (2026-12-28). A townsperson walked with the head tipped back thirteen degrees and the
+        // neck five, looking at the sky: the walk clip, on this skeleton, throws the head back, where the same body
+        // standing holds it level. The head's upright is taken from the skeleton's rest pose; a head tipped back more
+        // than three degrees while walking is brought forward by the rest, about the body's right.
+        if (n._hd === undefined) { n._hd = null;
+          if (!n.quad && !n.fly && n.body) { let sk = null; n.body.traverse(o => { if (o.isSkinnedMesh && !sk) sk = o; });
+            const i = sk ? sk.skeleton.bones.findIndex(b => /^head$/i.test(b.name)) : -1;
+            if (i >= 0 && sk.skeleton.bones[i].parent) n._hd = { b: sk.skeleton.bones[i], up: new THREE.Vector3(0, 1, 0).transformDirection(sk.skeleton.boneInverses[i]), ck: 0,
+              base: new THREE.Quaternion(), last: new THREE.Quaternion(), q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], v: [new THREE.Vector3(), new THREE.Vector3()] }; } }
+        if (n._hd && !window.__noChin && !n.dead) { const H = n._hd, b = H.b, pp = playerObj.position;
+          if (Math.abs(b.quaternion.dot(H.last)) > 0.9999995) b.quaternion.copy(H.base);
+          if (Math.abs(n.obj.position.x - pp.x) + Math.abs(n.obj.position.z - pp.z) < 60) {
+            const ry = n.obj.rotation.y, u = H.v[0].copy(H.up).applyQuaternion(b.getWorldQuaternion(H.q[0]));
+            const t = Math.atan2(u.x * Math.sin(ry) + u.z * Math.cos(ry), u.y);
+            H.ck = THREE.MathUtils.damp(H.ck, Math.max(0, Math.min(0.6, -0.05 - t)), 14, dt);
+            if (H.ck > 2e-3) { H.base.copy(b.quaternion);
+              H.q[1].setFromAxisAngle(H.v[1].set(Math.cos(ry), 0, -Math.sin(ry)), H.ck);
+              const pq = b.parent.getWorldQuaternion(H.q[0]);
+              b.quaternion.premultiply(H.q[2].copy(pq).invert().multiply(H.q[1]).multiply(pq)); H.last.copy(b.quaternion); } } }
       }
       // INDOORS A WALL STOPS THEM (2026-10-17): NPCs step kinematically and
       // the room walls' colliders never met them, so a dungeon's skeletons

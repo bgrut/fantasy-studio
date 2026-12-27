@@ -12,6 +12,16 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### The chin comes down (2026-12-28)
+
+![Left, before: a villager walking with the head tipped back, looking at the sky. Right, after: the same villager at the same moment, head level](.github/assets/games/v51/villager-chin-before-after.jpg)
+
+The round before fixed the hero's walk and left the other characters unphotographed. A walking villager, taken from the side and measured bone by bone against the skeleton's rest pose.
+
+- **The chin comes down.** A townsperson walked with the head tipped back thirteen degrees and the neck five, looking at the sky; the same body standing holds the head level. The walk clip, on this skeleton, throws the head back. A walking head tipped back more than three degrees is now brought forward by the rest, about the body's right. Two-legged characters within sixty metres of the hero only.
+- **Seen and left.** The trunk of a walking villager is upright (hips to chest within four degrees) and was left alone. The legs were hidden by fences and grass in most frames and were not measured; other characters play plain walk and run clips with no leg solver, so the hero's faults of the round before do not apply to them, but their feet were not checked for sliding. Running enemies and four-legged animals were not photographed.
+- **Checked.** Two walking villagers, head tilt from rest, lowest, mean and highest over two and a half seconds: -16, -13, -9 and -15, -12, -6 before; -5, -3, -1 and -4, -3, -1 after. The standing gardener, -2, 0, 1 before and -2, -1, 0 after. The manor's three wandering ghosts, 43 to 73 m from the hero, measured -13, -10, -7 before and the same after: they were outside the sixty metres, so a far walker seen through a long lens still looks up. Four games played through and won at 60 frames a second (village, manor, astronaut, fox). Gate 100 of 100, no reruns. Benchmark headline unchanged: built 30 of 30, named things 86 of 87, same world twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; below 59 frames a second only the tank (52), the race (38) and the pixel game (58), as before.
+
 ### How a person walks (2026-12-28)
 
 ![Four rows of four frames from the side: the walk before (both knees bent, short step in front) and after (front leg straight at heel strike); the run before (chest arched back, chin up) and after (a slight forward lean, head level)](.github/assets/games/v50/walk-run-before-after.jpg)
