@@ -3476,7 +3476,7 @@ async function main() {
   let _arm2, _airK = 0, _ARM_SGN = -1;   // measured at the hands: this way they part   // (2026-12-26) the arms in the air: the two upper arms, and how far off the ground the body is
   let _wst, _wstOn = false, _foldT = 0, _fold = 0, _slP = 0, _ftP = 0, _ftR = 0, _ex = 0, _brPh = 0, _br = 0, _FT_R = -1;   // measured against the ground's normal: this way the sole lies along it   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
   let _lnV = 0, _lnH = 0, _lnW = 0, _lnA = 0;   // (2026-12-25) the lean: last speed and heading, the turn rate and the push, smoothed
-  let _coyote = 0, _jumpBuf = 0, _spaceWas = false, _skidT = 0;   // (2026-12-11) the jump's grace and the turn-about's skid
+  let _coyote = 0, _jumpBuf = 0, _spaceWas = false, _skidT = 0, _sprT = 0, _spr = 0, _brA = 0;   // (2026-12-11) the jump's grace and the turn-about's skid
   let _lavaSafe = null;             // the last ground clear of the lava (a volcano world)
   const _wdir = new THREE.Vector3(0, 0, 1);
   window.__slip = 0; window.__handbrake = false;
@@ -36994,7 +36994,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       const _PF = VIEW === 'side' || !!(SPEC.world && SPEC.world.platforms);
       _coyote = _gr0 ? 0.12 : Math.max(0, _coyote - dt);
       _jumpBuf = _spEdge ? 0.14 : Math.max(0, _jumpBuf - dt);
-      if (gameStarted && downT <= 0 && (_PF ? (_spNow && _gr0) : (_jumpBuf > 0 && _coyote > 0 && vy <= 0.5))) { vy = _PF ? 7.2 : 6.5; _jumpBuf = 0; _coyote = 0; sfx('step'); }
+      if (gameStarted && downT <= 0 && (_PF ? (_spNow && _gr0) : (_jumpBuf > 0 && _coyote > 0 && vy <= 0.5))) { vy = _PF ? 7.2 : 6.5; _jumpBuf = 0; _coyote = 0; _sprT = 1; sfx('step'); }
       { let _g = 9.81; if (!_gr0 && !_PF) { if (vy > 0 && !_spNow) _g *= 2.6; else if (vy <= 0) _g *= 1.65; }
         vy = Math.max(vy - _g * dt, -28); }
       // airborne body language: tilt back on the rise, forward into the fall —
@@ -37755,6 +37755,9 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         if (_s && _c && !_quadHero && !(window.__rider && window.__rider.root)) _wst = { b: [_s, _c], base: [new THREE.Quaternion(), new THREE.Quaternion()], last: [new THREE.Quaternion(), new THREE.Quaternion()],
           q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], e: new THREE.Euler(0, 0, 0, 'YXZ'), one: new THREE.Quaternion() }; }
       _foldT *= Math.exp(-dt * 5.5); _fold = THREE.MathUtils.damp(_fold, _foldT, 22, dt);
+      // THE SPRING (2026-12-27). A jump left the ground with the trunk as it stood. The push now throws the chest up
+      // and back and the arms out for a moment, and both settle within a third of a second.
+      _sprT *= Math.exp(-dt * 7); _spr = THREE.MathUtils.damp(_spr, _sprT, 25, dt); window.__spring = +_spr.toFixed(3);
       _wstOn = !!_wst && !(VIEW === 'side' || (SPEC.world && SPEC.world.platforms)) && !(DRIVE || DRIVING) && !SWIM && !FLY;
       // THE HILL (2026-12-27). A body went up a dune and down it as upright as on the flat. Moving on a slope the trunk
       // now leans into the hill on the way up and sits back a little on the way down, by how steep the ground is along
@@ -37771,9 +37774,10 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         _ex = THREE.MathUtils.clamp(_ex + dt * (_run ? 0.2 : -0.12), 0, 1);
         const _k = _wstOn ? _ex * THREE.MathUtils.clamp(1 - _sp / 2, 0, 1) : 0;
         _brPh += dt * Math.PI * 2 * (0.75 + 1.1 * _ex);
-        _br = THREE.MathUtils.damp(_br, _k * (0.07 + 0.055 * Math.sin(_brPh)), 12, dt); window.__breath = [+_ex.toFixed(3), +_br.toFixed(4)]; }
+        _br = THREE.MathUtils.damp(_br, _k * (0.07 + 0.055 * Math.sin(_brPh)), 12, dt); _brA = THREE.MathUtils.damp(_brA, _k * (0.05 - 0.045 * Math.sin(_brPh)), 12, dt);   // the shoulders: the arms come away from the sides as the chest fills, against the trunk's bend
+        window.__breath = [+_ex.toFixed(3), +_br.toFixed(4), +_brA.toFixed(4)]; }
       if (_wstOn) {
-        const W = _wst, _p = leanP * 1.25 + _fold + _slP + _br, _r = leanR * 0.9;
+        const W = _wst, _p = leanP * 1.25 + _fold + _slP + _br - 0.16 * _spr, _r = leanR * 0.9;
         for (let i = 0; i < 2; i++) if (Math.abs(W.b[i].quaternion.dot(W.last[i])) > 0.9999995) W.b[i].quaternion.copy(W.base[i]);
         if (Math.abs(_p) > 1e-4 || Math.abs(_r) > 1e-4) {
           const hq = holder.getWorldQuaternion(W.q[0]);
@@ -37796,7 +37800,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (_arm2 && _wstOn) {
         const A = _arm2, _g9 = kcc.computedGrounded() || window.__onDeck;
         _airK = THREE.MathUtils.damp(_airK, _g9 ? 0 : 1, _g9 ? 18 : 4.5, dt);   // (2026-12-27) down at once on the ground: the tucked leg has to be under the body when it lands
-        const _ab = (0.42 * _airK + 0.7 * _fold) * (window.__carried ? 0 : 1);
+        const _ab = (0.42 * _airK + 0.7 * _fold + 0.2 * _spr + _brA) * (window.__carried ? 0 : 1);
         for (let i = 0; i < 2; i++) if (Math.abs(A.b[i].quaternion.dot(A.last[i])) > 0.9999995) A.b[i].quaternion.copy(A.base[i]);
         if (_ab > 1e-3 && performance.now() >= attackUntil) {
           A.f.set(0, 0, 1).applyQuaternion(holder.getWorldQuaternion(A.q[0]));

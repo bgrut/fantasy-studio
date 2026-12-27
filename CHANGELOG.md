@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### The spring (2026-12-27)
+
+![A knight a moment after takeoff, chest thrown up and back, arms coming away from the sides](.github/assets/games/v48/knight-takeoff.jpg)
+
+- **The spring.** A jump left the ground with the trunk exactly as it stood. The push now throws the chest up and back (about 0.15 rad at its most) and the arms a little out, and both settle within a third of a second, before the tuck in the air takes over.
+- **Shoulders that heave.** A winded hero bent and straightened at the waist only. The arms now come away from the sides as the chest fills and fall back as the trunk bends, against the bend, so the breath shows in the shoulders as well.
+- **Seen and left.** The spring is small and easy to miss from the chase camera. The jump still leaves the ground on the frame the key is pressed: there is no crouch before it, on purpose, since a delay would be felt in the hands. Characters other than the hero get neither. Four-legged heroes get neither.
+- **Checked.** In "a knight crosses an open prairie to reach a stone tower": at takeoff the spring read 0.45, the trunk went back 0.14 rad and was upright again in under 0.3 s (the picture); after a seven second run the arms swung out between 0.01 and 0.07 rad, largest when the trunk's bend was smallest. Six games (the prairie knight, a samurai on a mountain path, a nomad in the dunes, an astronaut on the moon, a detective in a haunted manor, a fox in an autumn forest) each played to a win at 60 fps. The full gate passed 100 of 100 with no reruns. Benchmark: 30 of 30 built, 86 of 87 named things, same twice 30 of 30, moves 28 of 28, falls 19 of 19, closes 25 of 25; the tank game drew 52 fps, the night race 52 (its best in a benchmark run so far, after the far-cars round: 34, 34, 45 and 41 before) and the pixel-art knight 56, the rest 59 or 60.
+
 ### Far cars (2026-12-27)
 
 ![A night street race seen from behind the hero's car, other cars down the street](.github/assets/games/v47/night-race-far-cars.jpg)
