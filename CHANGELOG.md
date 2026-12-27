@@ -12,12 +12,21 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Out of breath (2026-12-27)
+
+![A knight standing a little bent in prairie grass just after a long run](.github/assets/games/v46/knight-out-of-breath.jpg)
+
+- **A run winds the hero.** A body stopped after a long run as fresh as it started. After about five seconds flat out, a hero that stops now stands a little bent and the trunk heaves, fast at first, then slower and shallower as the breath comes back. A short dash does little; walking does nothing.
+- **A correction to the round below.** Its note said the feet still sink and float on a steep slope because the legs do not reach. That was wrong: the gait engine has bent the legs and lowered the hips to the ground under each foot since October. A second leg-reach written this round fought it, measured worse, and was thrown away.
+- **Seen and left.** Only the trunk moves: the shoulders do not rise and the hands do not go to the knees. The hero is winded the same on the moon in a suit. People other than the hero are never winded.
+- **Checked.** In "A knight crosses an open prairie to reach a stone tower", after a seven-second run the trunk's forward bend swung between 0.01 and 0.09 rad for six and a half seconds after stopping and was still from then on (the picture is one frame of it; a still cannot show the heave). That game, the samurai, the desert nomad, the moon astronaut, a haunted-manor detective and an autumn fox were each played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 50 fps, the night race 45 and the pixel-art knight 58, the rest 59 or 60.
+
 ### Feet on the slope (2026-12-27)
 
 ![A samurai standing on a hillside, both feet lying along the slope](.github/assets/games/v45/samurai-feet-on-slope.jpg)
 
 - **The soles lie along the ground.** On a hillside the hero's feet stayed level, so the toes dug in going up and hung in the air going down. A foot that is down now takes the ground's tilt, along the way the body faces and across it; a foot in the swing of a stride keeps the clip's. Standing still on a slope the feet stay tilted. Not indoors, on a deck or in the air.
-- **Seen and left.** The feet are tilted but not moved: on a steep slope the uphill foot still sinks a little and the downhill one still floats a little, because the legs are not yet bent to reach the ground under each foot. Four-legged heroes and people other than the hero do not do it.
+- **Seen and left.** Four-legged heroes and people other than the hero do not do it.
 - **Checked.** In "A samurai climbs a rocky hill to a shrine and fights three bandits" the tilt was measured against the ground's own normal on runs in four directions over slopes of 0.34 to 0.89 rad: the sole came within 0.08 rad of the ground on three and 0.16 on the steepest (the picture). That game, the desert nomad, the prairie knight, the moon astronaut, a haunted-manor detective and a snow-pass climber were each played to a win by the benchmark's runner at 60 fps. The gate passed all 100 with no reruns. The benchmark built 30 of 30, 86 of 87 named things, the same twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; inside the run the tank game drew 53 fps, the night race 34 and the pixel-art knight 58, the rest 59 or 60.
 
 ### The hill (2026-12-27)

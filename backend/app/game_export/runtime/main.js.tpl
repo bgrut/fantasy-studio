@@ -3473,7 +3473,7 @@ async function main() {
   let _ldust, _ldQ = 0, _legLead = 0, _LEG_FWD = 1, _stepD = 0, _stepF = 0;   // (2026-12-27) the dust of a landing and a skid; which leg leads a jump
   let _leg2;   // (2026-12-27) the legs of a jump and a landing: thighs, shins, feet and the hips that sink between them
   let _arm2, _airK = 0, _ARM_SGN = -1;   // measured at the hands: this way they part   // (2026-12-26) the arms in the air: the two upper arms, and how far off the ground the body is
-  let _wst, _wstOn = false, _foldT = 0, _fold = 0, _slP = 0, _ftP = 0, _ftR = 0, _FT_R = -1;   // measured against the ground's normal: this way the sole lies along it   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
+  let _wst, _wstOn = false, _foldT = 0, _fold = 0, _slP = 0, _ftP = 0, _ftR = 0, _ex = 0, _brPh = 0, _br = 0, _FT_R = -1;   // measured against the ground's normal: this way the sole lies along it   // (2026-12-26) the waist: the trunk's two bones, whether they took the lean this frame, and the fold of a landing
   let _lnV = 0, _lnH = 0, _lnW = 0, _lnA = 0;   // (2026-12-25) the lean: last speed and heading, the turn rate and the push, smoothed
   let _coyote = 0, _jumpBuf = 0, _spaceWas = false, _skidT = 0;   // (2026-12-11) the jump's grace and the turn-about's skid
   let _lavaSafe = null;             // the last ground clear of the lava (a volcano world)
@@ -37748,8 +37748,16 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
           const g = THREE.MathUtils.clamp((hAt(pp.x + sx, pp.z + sz) - hAt(pp.x - sx, pp.z - sz)) / 1.2, -0.6, 0.6);
           _t = (g > 0 ? g * 0.55 : g * 0.3) * Math.min(1, _sp / 3); }
         _slP = THREE.MathUtils.damp(_slP, _t, 5, dt); window.__slopeLean = _slP; }
+      // OUT OF BREATH (2026-12-27). A body stopped after a long run as fresh as it started. A run now winds it: after
+      // a few seconds flat out, a body that stops stands a little bent and its trunk heaves, fast at first, slower and
+      // shallower as the breath comes back over some eight seconds.
+      { const _sp = window.__pSpeed || 0, _run = _wstOn && _sp > 3.4 && _gaitW.run > 0.5;
+        _ex = THREE.MathUtils.clamp(_ex + dt * (_run ? 0.2 : -0.12), 0, 1);
+        const _k = _wstOn ? _ex * THREE.MathUtils.clamp(1 - _sp / 2, 0, 1) : 0;
+        _brPh += dt * Math.PI * 2 * (0.75 + 1.1 * _ex);
+        _br = THREE.MathUtils.damp(_br, _k * (0.07 + 0.055 * Math.sin(_brPh)), 12, dt); window.__breath = [+_ex.toFixed(3), +_br.toFixed(4)]; }
       if (_wstOn) {
-        const W = _wst, _p = leanP * 1.25 + _fold + _slP, _r = leanR * 0.9;
+        const W = _wst, _p = leanP * 1.25 + _fold + _slP + _br, _r = leanR * 0.9;
         for (let i = 0; i < 2; i++) if (Math.abs(W.b[i].quaternion.dot(W.last[i])) > 0.9999995) W.b[i].quaternion.copy(W.base[i]);
         if (Math.abs(_p) > 1e-4 || Math.abs(_r) > 1e-4) {
           const hq = holder.getWorldQuaternion(W.q[0]);
