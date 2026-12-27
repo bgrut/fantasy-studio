@@ -273,7 +273,7 @@ export function createGait({ root, actions, mixer, rates }) {
   // ── the biomechanics, after the mixer has posed the clip ────────────────
   const _fw = new THREE.Vector3(), _lat = new THREE.Vector3();
   const _H = new THREE.Vector3(), _K = new THREE.Vector3(), _A = new THREE.Vector3(), _T = new THREE.Vector3();
-  const _p = new THREE.Vector3(), _u = new THREE.Vector3(), _Kn = new THREE.Vector3(), _fq = new THREE.Quaternion();
+  const _p = new THREE.Vector3(), _u = new THREE.Vector3(), _Kn = new THREE.Vector3(), _kf = new THREE.Vector3(), _fq = new THREE.Quaternion();
   function legIK(s, target) {
     const up = B['upleg_' + s], lo = B['lowleg_' + s], ft = B['foot_' + s];
     ft.getWorldQuaternion(_fq);                          // the foot keeps its own angle
@@ -285,6 +285,18 @@ export function createGait({ root, actions, mixer, rates }) {
     // the knee bends in the plane it already bends in
     _p.copy(_K).sub(_H); _p.addScaledVector(_u, -_p.dot(_u));
     if (_p.lengthSq() < 1e-8) _p.copy(_fw); _p.normalize();
+    // A KNEE BENDS FORWARD (2026-12-28). The plane was taken from the clip's own knee, measured off the line from hip
+    // to where the foot is being put. A foot held somewhere the clip never had it (pinned to the ground while the body
+    // is stopped by a wall, or reached far along a stride) swings that line past the clip's knee, and the knee came out
+    // on the wrong side of it: a leg bent backwards like a bird's. The knee is now kept on the pelvis's own front side
+    // of the line, by a margin, and comes there smoothly.
+    if (!((typeof window !== 'undefined' && window.__gaitOff) || {}).knee) {
+      const ol = B['upleg_' + (s === 'l' ? 'r' : 'l')];
+      if (ol) { wp(ol, _kf); _kf.sub(_H); if (s === 'l') _kf.negate();        // the body's left, from hip to hip
+        _kf.setY(0); if (_kf.lengthSq() > 1e-8) { _kf.normalize().cross(UP);   // left x up: the pelvis's front
+          _kf.addScaledVector(_u, -_kf.dot(_u));
+          if (_kf.lengthSq() > 1e-6) { _kf.normalize(); const m = _p.dot(_kf); if (m < 0.35) { _p.addScaledVector(_kf, 0.35 - m); _p.addScaledVector(_u, -_p.dot(_u)).normalize(); } } } }
+    }
     const ca = THREE.MathUtils.clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1);
     _Kn.copy(_H).addScaledVector(_u, L1 * ca).addScaledVector(_p, L1 * Math.sqrt(1 - ca * ca));
     aimSegment(up, lo, _v1.copy(_Kn).sub(_H));
@@ -349,7 +361,7 @@ export function createGait({ root, actions, mixer, rates }) {
     //                    wants it releases and takes a small lifted step
     //                    (stops and turns no longer slide or twist the feet)
     if (!OFF.ik && o.grounded !== false) {
-      const w = 1 + (st.warp - 1) * mvK;
+      const w = OFF.warp ? 1 : 1 + (st.warp - 1) * mvK;
       const g0 = o.groundY !== undefined ? o.groundY : 0;
       const ga = (typeof o.groundAt === 'function') ? o.groundAt : null;
       // the terrain is only trusted where the body stands on it (not a floor,
@@ -397,7 +409,8 @@ export function createGait({ root, actions, mixer, rates }) {
         }
         if (mn < 1e8) st.sole = THREE.MathUtils.damp(st.sole || 0, THREE.MathUtils.clamp(-mn + 0.015, -0.2, 0.15), 3, dt);   // a sole rests on the ground, a hair above it
       }
-      const soleK = st.sole || 0;
+      const soleK = OFF.sole ? 0 : (st.sole || 0);
+      if (typeof window !== 'undefined') window.__gaitSt = st;
       for (const s of ['l', 'r']) {
         T[s].y += soleK;
         // and a foot on the ground puts its sole on it, exactly: what the body's
@@ -438,10 +451,16 @@ export function createGait({ root, actions, mixer, rates }) {
       for (const s of ['l', 'r']) {
         const L = st['lock_' + s] || (st['lock_' + s] = { pos: null, w: 0, rel: false });
         const t = T[s];
-        if (stance[s] && !L.pos && !L.rel) { L.pos = t.clone(); L.w = 0; }
+        // A WALK IS NOT PINNED (2026-12-28). A foot was pinned where it landed while the body walked on, to stop it
+        // sliding. The captured stride never matches the body's pace exactly, so the pin caught each foot early and
+        // held it late: the step in front shrank from 33 cm to 20, the leg behind was dragged out to 51, and both
+        // knees stayed bent: a crouched shuffle. Moving, the legs are now the captured stride's own; a foot is pinned
+        // only standing or turning on the spot, where it stops the feet twisting.
+        const pin = still || OFF.walkpin;
+        if (stance[s] && !L.pos && !L.rel && !OFF.lock && pin) { L.pos = t.clone(); L.w = 0; }
         if (L.pos) {
           const d = Math.hypot(t.x - L.pos.x, t.z - L.pos.z);
-          if (!L.rel && (!stance[s] || d > (still ? 0.13 : 0.45))) L.rel = true;
+          if (!L.rel && (!stance[s] || !pin || d > (still ? 0.13 : 0.45))) L.rel = true;
           L.w = THREE.MathUtils.damp(L.w, L.rel ? 0 : 1, L.rel ? (still ? 9 : 16) : 28, dt);
           t.x = THREE.MathUtils.lerp(t.x, L.pos.x, L.w);
           t.z = THREE.MathUtils.lerp(t.z, L.pos.z, L.w);

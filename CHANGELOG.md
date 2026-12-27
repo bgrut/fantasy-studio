@@ -12,6 +12,21 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### How a person walks (2026-12-28)
+
+![Four rows of four frames from the side: the walk before (both knees bent, short step in front) and after (front leg straight at heel strike); the run before (chest arched back, chin up) and after (a slight forward lean, head level)](.github/assets/games/v50/walk-run-before-after.jpg)
+
+![Left, before: a walker held against a building, the trailing leg bent backwards at the knee. Right, after: standing nearly upright at the wall](.github/assets/games/v50/knee-before-after.jpg)
+
+Brandon, on the last pictures: the knees looked inverted, and then, after the first fix, "the leg is still super weird, it's not right like how real humans walk". Both were true. Four faults, found by photographing the hero from the side and measuring the legs and trunk.
+
+- **A knee bends forward.** The leg solver took the knee's side from the clip's own knee, measured off the line from the hip to where the foot was being put. A foot held where the clip never had it swung that line past the knee, and the knee came out behind it: a leg bent backwards like a bird's, by up to 31 cm at a wall. The knee is now kept on the pelvis's own front side of that line.
+- **A walk is not pinned.** A second pass pinned each planted foot to the ground while the body walked on, to stop it sliding. The captured stride never matches the body's pace exactly, so the pin caught each foot early and held it late: the step in front shrank from 33 cm to 20, the leg behind was dragged out to 51, and both knees stayed bent the whole stride: a crouched shuffle. Moving, the legs are now the captured stride's own; a foot is pinned only standing or turning on the spot.
+- **The chest over the hips.** In a run the hips and low spine leaned forward nine degrees and the chest bent back against them, eight degrees on the knight and twenty-one on the city walker, which arched the upper body and threw the chin up. A chest tilted back more than five degrees behind the spine under it is now brought forward by the difference.
+- **Stopped by a wall, not marching at it.** Yesterday's round left a body held against a wall stepping at about 1.8 m/s in a squat, because the motion matcher was still being asked for a sprint. Held hard against a wall the stride is now the pace the body really makes and a little over, and the matcher is asked for that pace.
+- **Seen and left.** With the pin gone a planted foot can slide a little where the body's pace and the captured stride differ, most at a 6 m/s run, which no captured run reaches; the slide was not measured (the attempt to measure it gave noise). The hero still shuffles at the wall rather than standing dead still, and the hands do not go to it. All of this is the hero on two legs: other characters use a different leg path that has not been photographed this way, and four-legged heroes are untouched. The chest guard acts on the chest bone only: neck and head follow it.
+- **Checked.** City walker and prairie knight, before then after. The foot's reach from the hip along the way it is going, walking: 51 cm behind and 20 in front, then 40 and 33. Chest tilt from the standing pose in a run: -21 and -8 degrees, then +4 and +6 (hips +9 throughout). The knee's distance in front of the hip-to-ankle line, lowest seen: at the wall -0.31 m, then +0.02; through idle, walk, run, jump, stop, backing up and sidestepping -0.03, then +0.01; samurai on mountain slopes -0.06, then +0.01. Six games played through and won (city, knight, samurai, manor, astronaut, fox), five at 60 frames a second and one at 56. Gate 100 of 100, no reruns. Benchmark headline unchanged: built 30 of 30, named things 86 of 87, same world twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; below 59 frames a second only the tank (50), the race (41) and the pixel game (57), as before. This is also the full benchmark the round before could not finish.
+
 ### Against the wall (2026-12-28)
 
 ![A walker held against a building in the city, pushing at a slow pace instead of running on the spot](.github/assets/games/v49/city-against-the-wall.jpg)

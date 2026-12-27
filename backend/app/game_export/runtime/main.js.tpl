@@ -37345,7 +37345,10 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (dt > 0 && walkV > 0.5 && kcc.computedGrounded() && !(DRIVE || DRIVING) && !SWIM && !FLY && !(VIEW === 'side' || (SPEC.world && SPEC.world.platforms))) {
         const _vd = Math.hypot(desired.x, desired.z), _va = Math.hypot(cm.x, cm.z);
         if (_vd > walkV * dt * 0.5 && _vd < walkV * dt * 1.5) { _r = Math.min(1, _va / _vd);
-          if (_r < 0.7) { const _f = Math.exp(-dt * 30 * (0.7 - _r) / 0.7); walkV *= _f; try { _mmV.multiplyScalar(_f); } catch (e) {} } } }
+          // (2026-12-28) held hard against it, the stride is the pace the body really makes and a little over: square on,
+          // close to a stand
+          if (_r < 0.5 && !window.__noWall) { const _cap = _va / dt + 0.3; if (walkV > _cap) { const _f = _cap / walkV; walkV = _cap; try { _mmV.multiplyScalar(_f); } catch (e) {} }
+            try { if (_mmWant.length() > _cap) _mmWant.setLength(_cap); } catch (e) {} } } }   // and the matcher is asked for that pace, not for the sprint the key wants
       window.__blocked = +_r.toFixed(2); }
     {   // a hard landing has weight: the camera dips by how hard, and springs back
       const _gNow = kcc.computedGrounded();
@@ -37767,7 +37770,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       // THE SPRING (2026-12-27). A jump left the ground with the trunk as it stood. The push now throws the chest up
       // and back and the arms out for a moment, and both settle within a third of a second.
       _sprT *= Math.exp(-dt * 7); _spr = THREE.MathUtils.damp(_spr, _sprT, 25, dt); window.__spring = +_spr.toFixed(3);
-      _wstOn = !!_wst && !(VIEW === 'side' || (SPEC.world && SPEC.world.platforms)) && !(DRIVE || DRIVING) && !SWIM && !FLY;
+      _wstOn = !!_wst && !window.__noWaist && !(VIEW === 'side' || (SPEC.world && SPEC.world.platforms)) && !(DRIVE || DRIVING) && !SWIM && !FLY;
       // THE HILL (2026-12-27). A body went up a dune and down it as upright as on the flat. Moving on a slope the trunk
       // now leans into the hill on the way up and sits back a little on the way down, by how steep the ground is along
       // the way it is going and how fast; standing still it is upright. Read from the ground a pace ahead and behind.
@@ -37788,7 +37791,8 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (_wstOn) {
         const W = _wst, _p = leanP * 1.25 + _fold + _slP + _br - 0.16 * _spr, _r = leanR * 0.9;
         for (let i = 0; i < 2; i++) if (Math.abs(W.b[i].quaternion.dot(W.last[i])) > 0.9999995) W.b[i].quaternion.copy(W.base[i]);
-        if (Math.abs(_p) > 1e-4 || Math.abs(_r) > 1e-4) {
+        let _wApplied = false;
+        if (Math.abs(_p) > 1e-4 || Math.abs(_r) > 1e-4) { _wApplied = true;
           const hq = holder.getWorldQuaternion(W.q[0]);
           W.q[1].setFromEuler(W.e.set(_p, 0, _r)).premultiply(hq).multiply(W.q[2].copy(hq).invert());   // the lean, in the world
           W.q[1].slerp(W.one, 0.5);                                                                    // half to each bone
@@ -37797,6 +37801,22 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
             b.quaternion.premultiply(W.q[3].copy(pq).invert().multiply(W.q[1]).multiply(pq)); W.last[i].copy(b.quaternion); }
         }
         window.__waist = [+_p.toFixed(3), +_r.toFixed(3), +_fold.toFixed(3)];
+        // THE CHEST OVER THE HIPS (2026-12-28). In a run the hips and the low spine leaned forward nine degrees and the
+        // chest bent back against them by twenty to thirty: the captured run, on this skeleton, arched the upper body and
+        // threw the head back. Each bone's upright is taken once from the standing pose; after that, a chest tilted back
+        // more than five degrees behind the spine under it is brought forward by the difference, about the body's right.
+        if (!W.up && (window.__pSpeed || 0) < 0.05 && _gaitW.idle > 0.95 && kcc.computedGrounded() && gameStarted)
+          W.up = W.b.map(b => new THREE.Vector3(0, 1, 0).applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()));
+        if (W.up && !window.__noChest) {
+          const hq = holder.getWorldQuaternion(W.q[0]); if (!W.v) W.v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+          const _f = W.v[0].set(Math.sin(modelYaw), 0, Math.cos(modelYaw)), _t = [0, 0];
+          for (let i = 0; i < 2; i++) { const u = W.v[2].copy(W.up[i]).applyQuaternion(W.b[i].getWorldQuaternion(W.q[2])); _t[i] = Math.atan2(u.dot(_f), u.y); }
+          W.ck = THREE.MathUtils.damp(W.ck || 0, Math.max(0, Math.min(0.7, _t[0] - 0.09 - _t[1])), 14, dt);
+          if (W.ck > 2e-3) { const b = W.b[1]; if (!_wApplied) W.base[1].copy(b.quaternion);
+            W.q[1].setFromAxisAngle(W.v[1].set(Math.cos(modelYaw), 0, -Math.sin(modelYaw)), W.ck);
+            const pq = b.parent.getWorldQuaternion(W.q[2]);
+            b.quaternion.premultiply(W.q[3].copy(pq).invert().multiply(W.q[1]).multiply(pq)); W.last[1].copy(b.quaternion); }
+          window.__chestFix = [+(W.ck || 0).toFixed(3), +_t[0].toFixed(3), +_t[1].toFixed(3)]; }
       }
       // ARMS IN THE AIR (2026-12-26). A jump and a fall were made with the arms where the walk had left them. Off
       // the ground the arms come away from the sides for balance, and a hard landing throws them out a little
