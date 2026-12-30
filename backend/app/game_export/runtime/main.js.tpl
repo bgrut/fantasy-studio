@@ -17159,11 +17159,56 @@ async function main() {
           // the ground actually covered last frame where there is one (a body
           // pushed by the fence, or slowed on a hill, steps slower)
           const vNow = n._va !== undefined && n._va > 0.05 ? n._va : _pace;
-          n.anim.cur.timeScale = Math.min(Math.max(vNow / base, 0.5), 2.0);
+          // THE LONGER STEP (2026-12-30): part of a hurry is taken as a longer step, not all of it as a quicker one
+          n._lgT = (n.anim.cur === n.anim.walk && n._lg && n._lg.near && !window.__noLongStep) ? Math.min(1.3, Math.pow(Math.max(1, vNow / base), 0.65)) : 1;
+          n.anim.cur.timeScale = Math.min(Math.max(vNow / base / n._lgT, 0.5), 2.0);
           n._slip = Math.max(0, vNow / base - 2.0) + Math.max(0, 0.5 - vNow / base);   // > 0: the feet cannot keep up
         }
         n.anim.mixer.update(dt);
         if (n._flinch) n._flinch.apply(dt);
+        // THE LONGER STEP (2026-12-30). A townsperson crossing the square at 1.4 m/s did it on a stroll that covers
+        // 1.0: the stroll was played 1.4 times faster, 143 short steps a minute, where a person at that pace takes
+        // about 115 longer ones. A hurried walk now swings each thigh further about the middle of its swing (up to
+        // 1.3 times) and is played that much slower; the hips ride lower by what the longer step costs in height,
+        // so the planted foot stays on the ground. Only the walk, only two-legged bodies near the player.
+        if (n._lg === undefined) { n._lg = null;
+          if (!n.quad && !n.fly && n.body) { const B = {}; n.body.traverse(o => { if (o.isBone) B[o.name.toLowerCase()] = o; });
+            if (B.hips && B.upleg_l && B.upleg_r && B.lowleg_l && B.lowleg_r && B.foot_l && B.foot_r && B.hips.parent)
+              n._lg = { hips: B.hips, up: [B.upleg_l, B.upleg_r], lo: [B.lowleg_l, B.lowleg_r], ft: [B.foot_l, B.foot_r], mid: [null, null], sw: [0, 0], aw: 0,
+                ar: (B.uparm_l && B.uparm_r && B.lowarm_l && B.lowarm_r && B.hand_l && B.hand_r) ? [[B.uparm_l, B.lowarm_l, B.hand_l], [B.uparm_r, B.lowarm_r, B.hand_r]] : null, k: 1, near: false, by: 0, ly: 1e9,
+                a: new THREE.Vector3(), b: new THREE.Vector3(), ax: new THREE.Vector3(), q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()] }; } }
+        if (n._lg) { const G = n._lg, pp = playerObj.position;
+          G.near = Math.abs(n.obj.position.x - pp.x) + Math.abs(n.obj.position.z - pp.z) < 90;
+          const walking = moving && n.anim.cur === n.anim.walk && G.near && !n.dead && !n._ragdoll;
+          G.k = THREE.MathUtils.damp(G.k, walking && !window.__noLongStep ? (n._lgT || 1) : 1, 5, dt);
+          G.aw = THREE.MathUtils.damp(G.aw, walking && G.ar && !window.__noArmSwing ? 1 : 0, 6, dt);
+          if (Math.abs(G.hips.position.y - G.ly) < 1e-7) G.hips.position.y = G.by;
+          if (walking || G.k > 1.004 || G.aw > 0.01) { const ry = n.obj.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry);
+            let y0 = 1e9; for (const f of G.ft) y0 = Math.min(y0, f.getWorldPosition(G.a).y);
+            G.ax.set(fz, 0, -fx);
+            for (let j = 0; j < 2; j++) { const u = G.up[j];
+              u.getWorldPosition(G.a); G.lo[j].getWorldPosition(G.b).sub(G.a);
+              const ph = Math.atan2(G.b.x * fx + G.b.z * fz, -G.b.y);
+              G.mid[j] = G.mid[j] === null ? ph : THREE.MathUtils.damp(G.mid[j], ph, 0.8, dt);
+              G.sw[j] = ph - G.mid[j];
+              const ex = (G.k - 1) * G.sw[j];
+              if (Math.abs(ex) > 1e-4) { G.q[1].setFromAxisAngle(G.ax, -ex);
+                const pq = u.parent.getWorldQuaternion(G.q[0]);
+                u.quaternion.premultiply(G.q[2].copy(pq).invert().multiply(G.q[1]).multiply(pq)); } }
+            let y1 = 1e9; for (const f of G.ft) y1 = Math.min(y1, f.getWorldPosition(G.a).y);
+            const sy = G.hips.parent.getWorldScale(G.b).y || 1;
+            G.by = G.hips.position.y; G.hips.position.y += Math.max(-0.12, Math.min(0.12, y0 - y1)) / sy; G.ly = G.hips.position.y;
+            // THE ARMS SWING (2026-12-30). The walk held both forearms out at the waist, still, as if carrying a
+            // tray. Each arm now hangs and swings against the leg on the other side: the upper arm goes forward
+            // as that thigh does, the elbow easy behind and bending as the hand comes forward.
+            if (G.ar && G.aw > 0.01) for (let j = 0; j < 2; j++) { const A = G.ar[j];
+              const tu = Math.max(-0.3, Math.min(0.32, 0.55 * G.sw[1 - j] + 0.02)), tf = tu + 0.14 + 0.7 * Math.max(0, tu);
+              for (let s2 = 0; s2 < 2; s2++) { const bn = A[s2];
+                bn.getWorldPosition(G.a); A[s2 + 1].getWorldPosition(G.b).sub(G.a);
+                const cur = Math.atan2(G.b.x * fx + G.b.z * fz, -G.b.y), dl = ((s2 ? tf : tu) - cur) * G.aw;
+                if (Math.abs(dl) > 1e-4) { G.q[1].setFromAxisAngle(G.ax, -dl);
+                  const pq = bn.parent.getWorldQuaternion(G.q[0]);
+                  bn.quaternion.premultiply(G.q[2].copy(pq).invert().multiply(G.q[1]).multiply(pq)); } } } } }
         // THE CHIN COMES DOWN (2026-12-28). A townsperson walked with the head tipped back thirteen degrees and the
         // neck five, looking at the sky: the walk clip, on this skeleton, throws the head back, where the same body
         // standing holds it level. The head's upright is taken from the skeleton's rest pose; a head tipped back more
@@ -33227,7 +33272,7 @@ async function main() {
         npc_weight: npcs.filter(n => n._v !== undefined && !n.dead && !n.dormant).map(n => ({ v: +n._v.toFixed(2), roll: +(n._roll || 0).toFixed(3), rate: n.anim && n.anim.cur ? +n.anim.cur.timeScale.toFixed(2) : null, quad: !!n.quad, ground: +(n._gP || 0).toFixed(3) })).slice(0, 12),
         // each body's clip speeds and how badly its feet slip (0: they keep up)
         gaits: npcs.filter(n => !n.dead && !n.dormant && n.gait).slice(0, 16).map(n => ({ name: n.name, walk: +n.gait.walk.toFixed(2), run: +n.gait.run.toFixed(2),
-          clip: n.anim && n.anim.cur ? n.anim.cur.getClip().name : null, slip: +(n._slip || 0).toFixed(2), rate: n.anim && n.anim.cur ? +n.anim.cur.timeScale.toFixed(2) : null, v: +(n._v || 0).toFixed(2), va: +(n._va || 0).toFixed(2), dur: n.anim && n.anim.cur ? +n.anim.cur.getClip().duration.toFixed(2) : null })),
+          clip: n.anim && n.anim.cur ? n.anim.cur.getClip().name : null, slip: +(n._slip || 0).toFixed(2), rate: n.anim && n.anim.cur ? +n.anim.cur.timeScale.toFixed(2) : null, v: +(n._v || 0).toFixed(2), va: +(n._va || 0).toFixed(2), step: +((n._lg && n._lg.k) || 1).toFixed(2), dur: n.anim && n.anim.cur ? +n.anim.cur.getClip().duration.toFixed(2) : null })),
         bodies: { quad: npcs.filter(n => n.quad && !n.dead).length, biped: npcs.filter(n => !n.quad && !n.dead).length, sloped: npcs.filter(n => Math.abs(n._gP || 0) > 0.02 || Math.abs(n._gR || 0) > 0.02).length },
         drive: (DRIVE || DRIVING) ? { speed: +Math.hypot(carVX, carVZ).toFixed(2), slip: +(window.__slip || 0).toFixed(3), drifting: !!window.__drifting, handbrake: !!window.__handbrake, steer_ease: +(window.__steerEase === undefined ? 1 : window.__steerEase).toFixed(3), top: +(P.run_speed || 0),
                                       skids: _skidLife ? Array.from(_skidLife).filter(v => v > 0).length : 0, smoke: _smoke ? _smoke.filter(x => x.visible).length : 0,

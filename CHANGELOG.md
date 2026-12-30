@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### The longer step, and arms that swing (2026-12-30)
+
+Brandon chose townspeople's quick short steps as the next thing, and then: "really needs to look realistic like major games before we can market". Eight frames of one villager's walk, taken side-on in a single run with everything in front of and behind the body clipped away, showed the short steps and a second fault beside them.
+
+- **The longer step.** A townsperson crossing the market at 1.4 m/s did it on a stroll that covers 1.0, so the stroll was played 1.4 times faster: 143 short steps a minute, where a person at that pace takes about 115 longer ones. A hurried walk now swings each thigh further about the middle of its swing (up to 1.3 times) and is played that much slower, and the hips ride lower by what the longer step costs in height, so the planted foot stays on the ground. At 1.4 m/s the stroll is played 1.12 to 1.24 times faster instead of 1.4. Only the walk, only two-legged bodies within 90 m of the player. Off: `window.__noLongStep`.
+- **Arms that swing.** The walk held both forearms out at the waist, still, as if carrying a tray. Each arm now hangs and swings against the leg on the other side: the upper arm goes forward as that thigh does (up to 18 degrees), and the elbow bends a little more as the hand comes forward. It fades in when a body starts to walk and out when it stops, so standing, running and fighting poses are untouched. Off: `window.__noArmSwing`.
+- **Seen and left.** The planted foot slides as much as before (0.27 to 0.55 m/s against 0.13 to 0.51): the step is longer, not better pinned. The swing is modest and the hand still sits a little forward of the hip. Townspeople in this market walk straight through tall grass and planting beds. A villager who only strolls (0.9 m/s) gets no longer step, as intended. The run is unchanged.
+- **Checked.** The same villager photographed over one walk cycle before and after ([picture](.github/assets/games/v55/villager-walk-before-after.jpg)). Four spot games (the market, manor, moon and fox) were won at 60 frames a second with no errors. The gate passed 100 of 100 with no reruns. The benchmark headline is unchanged (built 30 of 30, named things 86 of 87, same world twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25); the tank game ran at 57 and the race at 53.
+
 ### In its own colours (2026-12-29)
 
 The last round left a note that the bandit's model was "one flesh colour from hat to boots: an asset fault". It was not the model. Laid out flat, the bandit's colour sheet is a beige coat, a red bandana, red trousers and brown boots, front and back. The colour was being lost in the game.
