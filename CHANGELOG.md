@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### In its own colours (2026-12-29)
+
+The last round left a note that the bandit's model was "one flesh colour from hat to boots: an asset fault". It was not the model. Laid out flat, the bandit's colour sheet is a beige coat, a red bandana, red trousers and brown boots, front and back. The colour was being lost in the game.
+
+- **The enemy's glow was a flat red.** An enemy is lifted a little so it reads against the ground. By day that lift was one red-tinted glow, the same on every part of the body. In sun it was lost; in the shade of a wood it was most of the light there was, and the bandit stood pink from hat to boots. The lift now shines through the body's own colour sheet: in shade the coat is still beige and the trousers still red. Enemies with no colour sheet, and every enemy under a dim sky, are lit as before. Off: `window.__noOwnLift`.
+- **Seen and left.** A hit still flashes the body red, but through its own colours now, so dark clothes flash less than pale ones. The bandit's sheet is soft on the back and blotched where coat meets trouser; a tool to repaint backs from fronts was written, found unnecessary for this fault and not kept. Three heroes photographed from behind (knight, farmer, detective) are clean.
+- **Checked.** The bandit photographed from behind and from the side at 2.8 m in the forest camp, before and after ([picture](.github/assets/games/v54/bandit-shade-before-after.jpg)). Six spot games ran at 60 frames a second with no errors; the five with a mission the test driver can play were won (the rebuilt bandit camp among them), and the sixth is the sheep-herding meadow, which the driver does not play. The gate passed 100 of 100 with no reruns. The benchmark headline is unchanged (built 30 of 30, named things 86 of 87, same world twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25); the tank game ran at 53 and the race at 40, as before.
+
 ### A coat on every animal (2026-12-29)
 
 ![Top: a grey horse from two metres, before as smooth as porcelain and after with a grain of short hair. Bottom: a sheep, before with flat painted patches and after with a knobbly fleece](.github/assets/games/v53/animal-coats-before-after.jpg)

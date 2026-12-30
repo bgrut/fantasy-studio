@@ -15930,7 +15930,16 @@ async function main() {
               if (m.emissive !== undefined) {
                 if (dark && m.map && !_copNpc && !_procV) m.emissiveMap = m.map;
                 if (hostile && (_copNpc || _procV)) { m.userData.hostE = m.emissive.clone(); }   // its own paint and its own lamps
-                else if (hostile) { m.emissive.setRGB(dark ? 0.25 : 0.06, dark ? 0.232 : 0.02, dark ? 0.232 : 0.02); m.userData.hostE = m.emissive.clone(); }   // (2026-12-12) the same lift as anyone under a dim sky, a shade warmer: at 0.30/0.16 guards in polished armour were pink
+                else if (hostile) {
+                  // (2026-12-29) IN ITS OWN COLOURS. By day the lift was a flat red glow, the same on
+                  // every part of the body: in sun it was lost, and in the shade of a wood it was most
+                  // of the light there was, so a bandit in a beige coat and red trousers stood pink from
+                  // hat to boots. The lift now shines through the body's own colour sheet, so shade
+                  // keeps the coat a coat. Off: window.__noOwnLift
+                  if (dark) m.emissive.setRGB(0.25, 0.232, 0.232);
+                  else if (m.map && !window.__noOwnLift) { m.emissiveMap = m.map; m.emissive.setRGB(0.14, 0.10, 0.10); }
+                  else m.emissive.setRGB(0.06, 0.02, 0.02);
+                  m.userData.hostE = m.emissive.clone(); }   // (2026-12-12) the same lift as anyone under a dim sky, a shade warmer: at 0.30/0.16 guards in polished armour were pink
                 else if (dark && !_copNpc && !_procV) m.emissive.setScalar(0.24);
                 m.needsUpdate = true;
               }
