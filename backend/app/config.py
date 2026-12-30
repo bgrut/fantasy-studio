@@ -61,7 +61,10 @@ def _find_blender() -> str:
     for c in cands:
         if c.exists():
             return str(c)
-    return shutil.which("blender") or DEFAULT_BLENDER_EXE
+    # (2026-12-30) macOS keeps Blender inside /Applications/Blender.app and Linux in /usr/bin
+    # or a snap: osutil knows each system's places, and looks on PATH last as before
+    from .osutil import IS_WINDOWS, find_blender
+    return find_blender() or (DEFAULT_BLENDER_EXE if IS_WINDOWS else "blender")
 
 
 BLENDER_EXE = _find_blender()

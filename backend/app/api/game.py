@@ -6844,18 +6844,9 @@ def cancel_job(job_id: int):
         return {"ok": True, "already": job.get("status")}
     killed = 0
     try:
-        import subprocess as _sp
-        out = _sp.run(["wmic", "process", "where",
-                       "name like '%python%'", "get", "ProcessId,CommandLine"],
-                      capture_output=True, text=True, timeout=10).stdout
-        import re as _re
-        for line in out.splitlines():
-            if _re.search(r"trellis|triposg|inference_", line, _re.I):
-                m = _re.search(r"(\d+)\s*$", line.strip())
-                if m:
-                    _sp.run(["taskkill", "/PID", m.group(1), "/F"],
-                            capture_output=True, timeout=5)
-                    killed += 1
+        # (2026-12-30) wmic and taskkill on Windows as before, ps and a signal elsewhere
+        from app.osutil import kill_processes_matching
+        killed = kill_processes_matching(r"trellis|triposg|inference_")
     except Exception:
         pass
     job["status"] = "failed"
@@ -7007,7 +6998,8 @@ def imagine_splat(req: ImagineSplatRequest):
             generate_reference(slots, output_path=ref, style="photoreal", seed=42)
             unload_reference_pipeline()
             job["stage"] = "gaussians"
-            vpy = BACKEND_ROOT / "venv_trellis" / "Scripts" / "python.exe"
+            from app.osutil import venv_python as _venv_python
+            vpy = _venv_python(BACKEND_ROOT / "venv_trellis")
             r = subprocess.run(
                 [str(vpy), str(BACKEND_ROOT / "scripts" / "text_to_splat.py"),
                  str(ref), str(out)],

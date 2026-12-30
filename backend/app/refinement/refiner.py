@@ -206,7 +206,8 @@ def _controlnet_subprocess_paths():
     Img2Img class) so the depth-locked refiner never touches the main venv's
     pinned diffusers 0.20.2."""
     backend = Path(__file__).resolve().parents[2]
-    py = backend / "venv_triposg" / "Scripts" / "python.exe"
+    from app.osutil import venv_python
+    py = venv_python(backend / "venv_triposg")
     script = backend / "scripts" / "refine_subprocess.py"
     return (py, script) if (py.exists() and script.exists()) else None
 

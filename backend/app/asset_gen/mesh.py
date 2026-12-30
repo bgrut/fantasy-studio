@@ -27,6 +27,8 @@ import time
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from app.osutil import venv_python as _venv_python
+
 MESH_ENGINES = ("trellis2", "triposg", "triposr", "instantmesh")
 
 # ---------------------------------------------------------------------------
@@ -102,7 +104,7 @@ def is_mesh_gen_available(engine: str = "triposr") -> bool:
 # TEXTURED GLB (PBR baked from the reference) — much crisper hard-surface
 # geometry than TripoSG and kills the clay look natively.
 _TRELLIS2_DIR = _VENDOR_DIR / "TRELLIS.2"
-_TRELLIS2_VENV_PY = _BACKEND_ROOT / "venv_trellis" / "Scripts" / "python.exe"
+_TRELLIS2_VENV_PY = _venv_python(_BACKEND_ROOT / "venv_trellis")
 _TRELLIS2_SCRIPT = _BACKEND_ROOT / "scripts" / "inference_trellis2.py"
 
 
@@ -166,7 +168,7 @@ def _gen_trellis2(pil_image, output_path: Path, seed: int = 42) -> Path:
 # break SDXL + TripoSR in the main venv. We call it as a subprocess that takes
 # an image and returns a GLB.
 _TRIPOSG_DIR = _VENDOR_DIR / "TripoSG"
-_TRIPOSG_VENV_PY = _BACKEND_ROOT / "venv_triposg" / "Scripts" / "python.exe"
+_TRIPOSG_VENV_PY = _venv_python(_BACKEND_ROOT / "venv_triposg")
 
 
 def _is_triposg_available(verbose: bool = False) -> bool:

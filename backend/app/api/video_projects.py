@@ -260,7 +260,8 @@ def reveal_vproject(pid: int):
                   reverse=True) if (p and pdir.exists()) else []
     if not mp4s:
         raise HTTPException(status_code=404, detail="export the film first")
-    subprocess.Popen(["explorer", f"/select,{mp4s[0].resolve()}"])
+    from app.osutil import reveal_in_file_manager
+    reveal_in_file_manager(mp4s[0].resolve())
     return {"ok": True, "path": str(mp4s[0])}
 
 
