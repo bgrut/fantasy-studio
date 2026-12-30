@@ -12,6 +12,19 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### The ground a step covers (2026-12-29)
+
+No picture: skating does not show in a still. The numbers are below.
+
+The round before left the other characters' feet unchecked. Measured this time: where each foot is, frame by frame, against the ground and against the body.
+
+- **The ground a step covers.** A villager walking at about 1.25 m/s took one stride every 2.2 seconds, in slow motion, and its planted foot was carried forward over the ground at 0.97 m/s. Every two-legged character's walk was taken to cover 2.5 m/s and its run 5; on these bodies the captured walk covers about 1.0 m/s and the run about 1.9, so both were played at half speed and the body skated the rest. Each character's walk and run are now stepped through once when it is made, and the speed its planted foot moves back under the body is measured and used. How fast a body may move is unchanged.
+- **The stride follows the average.** The stride rate was set each frame from the ground covered that frame, which arrives in uneven lumps (0.8 to 3.4 m/s on a body moving at a steady 1.5), so the legs sped up and slowed down from frame to frame. It follows a short average now.
+- **A hurried walk before a slowed run.** A character changes from the walk to the run at 1.7 times the walk's own pace (it was 1.45 times a pace the walk never had). A walk played up to 1.7 times still reads as a walk; a run slowed to match reads as wading.
+- **The chin comes down, at any distance.** Yesterday's guard on a walker's tipped-back head reached sixty metres; it reaches the whole scene now. The manor's ghosts, 42 to 72 m away, went from ten degrees tipped back to three.
+- **Seen and left.** The slide is about halved, not gone: the measure counts any forward movement of the ankle while the foot is low, which includes the ankle rolling over a planted foot, and what is left of real sliding inside it was not separated out. Townspeople at their usual 1.5 m/s now take quick short steps (a stride in 0.9 to 1.0 s), because the captured walk is a slow stroll with a half-metre step; a longer-stepped walk clip would look better than a faster short one. The captured run is closer to a jog. Four-legged animals were not touched or measured.
+- **Checked.** Six villagers, before then after: one stride every 2.24 s, then 1.04; planted foot carried forward at 0.83 to 1.00 m/s, then 0.18 to 0.52. Five running bandits: one stride every 1.44 to 1.95 s, then 0.52 to 0.89; planted foot 1.11 to 2.19 m/s, then 0.28 to 0.64. Head tilt of walking villagers and running bandits, mean -3 degrees at 7 to 90 m. Five games played through and won at 60 frames a second (village, bandits, manor, astronaut, fox). Gate 100 of 100, no reruns. Benchmark headline unchanged: built 30 of 30, named things 86 of 87, same world twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25; below 59 frames a second the tank (51), the race (38) and the pixel game (58) as before, and the dragon game at 58, which was at 59 or above the round before.
+
 ### The chin comes down (2026-12-28)
 
 ![Left, before: a villager walking with the head tipped back, looking at the sky. Right, after: the same villager at the same moment, head level](.github/assets/games/v51/villager-chin-before-after.jpg)

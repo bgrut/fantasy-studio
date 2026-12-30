@@ -16357,6 +16357,31 @@ async function main() {
   // gallop three), so the ground a clip covers can be worked out from the
   // rig itself: a planted foot sweeps 2 L sin(AMP) in half a cycle, L the hip
   // height. A biped's clips are captured motion, scaled by the body's height.
+  function _clipGround(inst, anim) {
+    const out = { walk: 0, run: 0 };
+    const feet = []; inst.traverse(o => { if (o.isBone && /^foot_[lr]$/i.test(o.name)) feet.push(o); });
+    if (feet.length < 2 || !anim.mixer) return out;
+    const v = new THREE.Vector3(), N = 48, was = anim.cur;
+    for (const w of ['walk', 'run']) { const act = anim[w]; if (!act || act === anim.idle || !act.getClip()) continue;
+      const T = act.getClip().duration; if (!(T > 0.2)) continue;
+      anim.mixer.stopAllAction(); act.reset(); act.setEffectiveWeight(1); act.timeScale = 1; act.play();
+      const S = feet.map(() => []);
+      for (let i = 0; i <= N; i++) { anim.mixer.setTime(T * i / N); inst.updateMatrixWorld(true);
+        feet.forEach((f, j) => { f.getWorldPosition(v); S[j].push([v.x, v.y, v.z]); }); }
+      const sp = [];
+      for (const s of S) { let mx = 0, mz = 0; for (const q of s) { mx += q[0]; mz += q[2]; } mx /= s.length; mz /= s.length;
+        let cxx = 0, czz = 0, cxz = 0; for (const q of s) { cxx += (q[0] - mx) ** 2; czz += (q[2] - mz) ** 2; cxz += (q[0] - mx) * (q[2] - mz); }
+        const th = 0.5 * Math.atan2(2 * cxz, cxx - czz), ax = Math.cos(th), az = Math.sin(th);   // the line the foot swings along
+        let lo = 1e9, hi = -1e9; for (const q of s) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); }
+        const cut = lo + 0.25 * (hi - lo);
+        for (let i = 1; i < s.length; i++) if (s[i][1] <= cut && s[i - 1][1] <= cut)
+          sp.push(Math.abs((s[i][0] - s[i - 1][0]) * ax + (s[i][2] - s[i - 1][2]) * az) / (T / N)); }
+      sp.sort((p, q) => p - q); if (sp.length >= 4) out[w] = sp[sp.length >> 1];
+      act.stop(); }
+    anim.mixer.stopAllAction(); anim.mixer.setTime(0);
+    if (was) { was.reset(); was.setEffectiveWeight(1); was.play(); }
+    return out;
+  }
   function clipSpeeds(inst, anim, quad) {
     const out = { walk: 2.5, run: 5.0 };
     try {
@@ -16375,6 +16400,14 @@ async function main() {
       } else {
         const k = Math.sqrt(hgt / 1.75);                // a child's stride is shorter, a giant's longer
         out.walk = 2.5 * k; out.run = 5.0 * k;
+        // THE GROUND A STEP COVERS (2026-12-29). A villager walking at 1.26 m/s took one stride every 2.2 seconds
+        // and its planted foot slid forward at 0.97 m/s: the captured walk was taken to cover 2.5 m/s, where on
+        // this body it covers about half that, so it was played at half speed and the body skated the rest. Each
+        // clip is now stepped through once and the speed its planted foot moves back under the body is measured.
+        out.cap = out.run;                             // how fast the body may go is left as it was
+        if (!window.__noClipMeasure) { const m = _clipGround(inst, anim);
+          if (m.walk > 0.25 * k && m.walk < 4 * k) out.walk = m.walk;
+          if (m.run > out.walk * 1.2 && m.run < 9 * k) out.run = m.run; else if (m.walk > 0) out.run = Math.max(out.run * out.walk / (2.5 * k), out.walk * 1.6); }
       }
       out.walk = THREE.MathUtils.clamp(out.walk, 0.25, 4); out.run = THREE.MathUtils.clamp(out.run, out.walk * 1.4, 12);
     } catch (e) { /* keep the defaults */ }
@@ -16526,6 +16559,7 @@ async function main() {
       } else if (!(n.down > 0) && !n.spectral) { if (o.rotation.order !== 'YXZ') o.rotation.order = 'YXZ'; o.rotation.z = n._roll + n._gR; o.rotation.x = n._pitch + n._gP; }   // a knockdown owns the tilt; a ghost floats
       if (n.quad && !n.fly && !(n.down > 0)) plantQuad(n, dt);
       n._v = v;                                 // the clip rate follows it in the main pass (clipSpeeds)
+      n._va = THREE.MathUtils.damp(n._va === undefined ? v : n._va, v, 3, dt);   // (2026-12-29) frame to frame the move comes in uneven lumps; the stride follows the average
     }
     for (const n of npcs) {
       // a body six seconds dead is gone: its ragdoll's bodies are freed, and
@@ -17017,7 +17051,7 @@ async function main() {
         n.obj.rotation.y = n.yaw;
         // prey bolts; and no body outruns its own legs (its run clip played
         // at twice its natural pace is as fast as those legs go)
-        const sp = Math.min(n.speed * (n.vjit || 1) * (n._fleeing ? 1.9 : 1), n.gait && n.anim ? n.gait.run * 2.0 : 1e9) * dt;
+        const sp = Math.min(n.speed * (n.vjit || 1) * (n._fleeing ? 1.9 : 1), n.gait && n.anim ? (n.gait.cap || n.gait.run) * 2.0 : 1e9) * dt;
         n.obj.position.x += Math.sin(n.yaw) * sp;
         n.obj.position.z += Math.cos(n.yaw) * sp;
         n.obj.position.y = hAt(n.obj.position.x, n.obj.position.z)
@@ -17070,9 +17104,9 @@ async function main() {
       if (n.anim) {
         // the clip follows the PACE: past the point where this body's walk
         // would have to be played faster than it can step, it runs
-        const _pace = Math.min(n.speed * (n.vjit || 1) * (n._fleeing ? 1.9 : 1), n.gait ? n.gait.run * 2.0 : 1e9);
+        const _pace = Math.min(n.speed * (n.vjit || 1) * (n._fleeing ? 1.9 : 1), n.gait ? (n.gait.cap || n.gait.run) * 2.0 : 1e9);
         const _g = n.gait || { walk: 2.5, run: 5.0 };
-        const _runAbove = Math.min(_g.walk * 1.45, (_g.walk + _g.run) / 2);
+        const _runAbove = Math.min(_g.walk * 1.7, _g.run);   // (2026-12-29) a walk hurried by up to 1.7 still reads as a walk; a run slowed to match reads as wading
         // a rival on a board rides it, standing; legs that run on a snowboard read as a bug (2026-10-06)
         const want = (n.behavior === 'vehicle' && SPEC.player && SPEC.player.ride) ? n.anim.idle
                    : moving ? ((n.behavior === 'hostile' && n.speed > 2.2) || n._fleeing
@@ -17090,7 +17124,7 @@ async function main() {
           const base = n.anim.cur === n.anim.run ? _g.run : _g.walk;
           // the ground actually covered last frame where there is one (a body
           // pushed by the fence, or slowed on a hill, steps slower)
-          const vNow = n._v !== undefined && n._v > 0.05 ? n._v : _pace;
+          const vNow = n._va !== undefined && n._va > 0.05 ? n._va : _pace;
           n.anim.cur.timeScale = Math.min(Math.max(vNow / base, 0.5), 2.0);
           n._slip = Math.max(0, vNow / base - 2.0) + Math.max(0, 0.5 - vNow / base);   // > 0: the feet cannot keep up
         }
@@ -17107,7 +17141,7 @@ async function main() {
               base: new THREE.Quaternion(), last: new THREE.Quaternion(), q: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], v: [new THREE.Vector3(), new THREE.Vector3()] }; } }
         if (n._hd && !window.__noChin && !n.dead) { const H = n._hd, b = H.b, pp = playerObj.position;
           if (Math.abs(b.quaternion.dot(H.last)) > 0.9999995) b.quaternion.copy(H.base);
-          if (Math.abs(n.obj.position.x - pp.x) + Math.abs(n.obj.position.z - pp.z) < 60) {
+          if (Math.abs(n.obj.position.x - pp.x) + Math.abs(n.obj.position.z - pp.z) < 220) {   // (2026-12-29) was 60: a far walker in a long shot still looked up
             const ry = n.obj.rotation.y, u = H.v[0].copy(H.up).applyQuaternion(b.getWorldQuaternion(H.q[0]));
             const t = Math.atan2(u.x * Math.sin(ry) + u.z * Math.cos(ry), u.y);
             H.ck = THREE.MathUtils.damp(H.ck, Math.max(0, Math.min(0.6, -0.05 - t)), 14, dt);
@@ -33159,7 +33193,7 @@ async function main() {
         npc_weight: npcs.filter(n => n._v !== undefined && !n.dead && !n.dormant).map(n => ({ v: +n._v.toFixed(2), roll: +(n._roll || 0).toFixed(3), rate: n.anim && n.anim.cur ? +n.anim.cur.timeScale.toFixed(2) : null, quad: !!n.quad, ground: +(n._gP || 0).toFixed(3) })).slice(0, 12),
         // each body's clip speeds and how badly its feet slip (0: they keep up)
         gaits: npcs.filter(n => !n.dead && !n.dormant && n.gait).slice(0, 16).map(n => ({ name: n.name, walk: +n.gait.walk.toFixed(2), run: +n.gait.run.toFixed(2),
-          clip: n.anim && n.anim.cur ? n.anim.cur.getClip().name : null, slip: +(n._slip || 0).toFixed(2) })),
+          clip: n.anim && n.anim.cur ? n.anim.cur.getClip().name : null, slip: +(n._slip || 0).toFixed(2), rate: n.anim && n.anim.cur ? +n.anim.cur.timeScale.toFixed(2) : null, v: +(n._v || 0).toFixed(2), va: +(n._va || 0).toFixed(2), dur: n.anim && n.anim.cur ? +n.anim.cur.getClip().duration.toFixed(2) : null })),
         bodies: { quad: npcs.filter(n => n.quad && !n.dead).length, biped: npcs.filter(n => !n.quad && !n.dead).length, sloped: npcs.filter(n => Math.abs(n._gP || 0) > 0.02 || Math.abs(n._gR || 0) > 0.02).length },
         drive: (DRIVE || DRIVING) ? { speed: +Math.hypot(carVX, carVZ).toFixed(2), slip: +(window.__slip || 0).toFixed(3), drifting: !!window.__drifting, handbrake: !!window.__handbrake, steer_ease: +(window.__steerEase === undefined ? 1 : window.__steerEase).toFixed(3), top: +(P.run_speed || 0),
                                       skids: _skidLife ? Array.from(_skidLife).filter(v => v > 0).length : 0, smoke: _smoke ? _smoke.filter(x => x.visible).length : 0,
