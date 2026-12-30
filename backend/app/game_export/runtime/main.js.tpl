@@ -6041,7 +6041,15 @@ async function main() {
       return over > 0.5 ? 1.0 - abs(f.y) * 2.0 : 1.0 - abs(f.x) * 2.0;
     }
   `;
-  function vertexPBR(root) {
+  // A COAT ON EVERY ANIMAL (2026-12-29). The detail above went only onto bodies that carry their own
+  // metal-and-roughness values; the horse, the dog and the wolf carry none and were as smooth as porcelain
+  // from two metres, and the sheep, which did, wore faint streaks where its wool should be. Every four-legged
+  // furred animal now gets the coat, at full strength (its colour sheet holds no hair), and a woolly one gets
+  // wool: rounded tufts with dark between them in place of streaks.
+  const _HAIRY = /horse|pony|donkey|mule|dog|hound|wolf|fox|cat|kitten|puppy|deer|stag|elk|moose|bear|cow|bull|calf|goat|rabbit|hare|boar|lion|tiger|panther|leopard|cheetah|hyena|jackal|bison|buffalo|yak|camel|sheep|lamb|alpaca|llama|squirrel|badger|raccoon|monkey|zebra|giraffe|antelope|gazelle|lynx|cougar|puma|otter|beaver|weasel|skunk|kangaroo|mammoth/;
+  const _WOOLLY = /sheep|lamb|alpaca|llama|poodle/;
+  function vertexPBR(root, url) {
+    const _nm = String(url || '').split('/').pop().toLowerCase();
     // the rest shape's scale, so a thread is the same size on every body
     let H = 1, LONG = false;
     try {
@@ -6050,24 +6058,37 @@ async function main() {
     } catch (e) {}
     const dS = 1.8 / H;                 // a person's height in metres; an animal is near enough
     root.traverse(o => {
-      if (!o.isMesh || !o.geometry || !o.geometry.attributes._mr) return;
+      if (!o.isMesh || !o.geometry) return;
+      const hasMR = !!o.geometry.attributes._mr, coat = LONG && !window.__noCoat && _HAIRY.test(_nm) ? (_WOOLLY.test(_nm) ? 2 : 1) : 0;
+      if (!hasMR && !(coat && o.isSkinnedMesh)) return;
       for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
         if (!m || !m.isMeshStandardMaterial || m.userData.vpbr) continue;
+        _arm(m, hasMR, coat);
+      }
+    });
+    // THE COPY KEEPS IT (2026-12-29). Every character but the hero is given its own copy of its material, to be
+    // tinted and flashed on its own, and a copied material does not carry its shader hook: the detail, and the
+    // metal and roughness painted on the body, reached nobody but the hero. A copy is armed again as it is made.
+    function _arm(m, hasMR, coat) {
+      {
         m.userData.vpbr = true;
+        if (!window.__noDetailCopy) m.clone = function () { const c = THREE.Material.prototype.clone.call(this); _arm(c, hasMR, coat); return c; };
         const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
         m.onBeforeCompile = (sh, r) => {
           if (prev) prev.call(m, sh, r);
-          sh.uniforms.uFur = { value: LONG ? 1 : 0 };
+          sh.uniforms.uFur = { value: coat || (LONG ? 1 : 0) };
           // (2026-10-08) a body that wears its reference photo (scripts/_hd_front.py)
           // has real seams and weave of its own: the drawn-on cloth stays faint
-          const TEXK = m.map ? '0.35' : '1.0';
+          const TEXK = coat ? '1.0' : m.map ? '0.35' : '1.0';
           sh.vertexShader = sh.vertexShader
-            .replace('#include <common>', '#include <common>\nattribute vec3 _mr;\nvarying vec2 vMR;\nvarying vec3 vDP; varying vec3 vDN;')
-            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMR = _mr.xy;\nvDP = position * ' + dS.toFixed(5) + ';\nvDN = normal;');
+            .replace('#include <common>', '#include <common>\n' + (hasMR ? 'attribute vec3 _mr;\nvarying vec2 vMR;\n' : '') + 'varying vec3 vDP; varying vec3 vDN;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (hasMR ? 'vMR = _mr.xy;\n' : '') + 'vDP = position * ' + dS.toFixed(5) + ';\nvDN = normal;');
           sh.fragmentShader = sh.fragmentShader
-            .replace('#include <common>', '#include <common>\nvarying vec2 vMR;\n' + DETAIL_GLSL)
+            .replace('#include <common>', '#include <common>\n' + (hasMR ? 'varying vec2 vMR;\n' : '') + DETAIL_GLSL);
+          if (hasMR) sh.fragmentShader = sh.fragmentShader
             .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vMR.x;')
-            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(vMR.y, 0.06, 1.0);')
+            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(vMR.y, 0.06, 1.0);');
+          sh.fragmentShader = sh.fragmentShader
             .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
             {
               vec3 bw = pow(abs(normalize(vDN)), vec3(4.0)); bw /= (bw.x + bw.y + bw.z + 1e-5);
@@ -6086,23 +6107,27 @@ async function main() {
               // sub-millimetre grain that fades out before it is ever seen
               float fur = dNoise(vDP * vec3(9.0, 70.0, 70.0)) * 0.35 + dNoise(vDP * vec3(70.0, 70.0, 9.0)) * 0.35
                         + dNoise(vDP * 26.0) * 0.3;
+              // wool: rounded tufts, the hollows between them dark
+              float wn = abs(2.0 * dNoise(vDP * 17.0) - 1.0);
+              float wool = (1.0 - wn * wn) * 0.55 + (1.0 - abs(2.0 * dNoise(vDP * 44.0) - 1.0)) * 0.3 + dNoise(vDP * 5.0) * 0.15;
+              if (uFur > 1.5) fur = wool;
               float h = uFur > 0.5 ? fur : mix(cloth, pores, skin);
-              float str = (uFur > 0.5 ? 1.5 : mix(1.0, 0.35, skin)) * ${TEXK};
+              float str = (uFur > 1.5 ? 4.5 : uFur > 0.5 ? 1.5 : mix(1.0, 0.35, skin)) * ${TEXK};
               // gone before it is smaller than a pixel
-              float fade = 1.0 - smoothstep(0.25, 0.8, length(fwidth(vDP)) * (uFur > 0.5 ? 60.0 : 150.0));
+              float fade = 1.0 - smoothstep(0.25, 0.8, length(fwidth(vDP)) * (uFur > 1.5 ? 22.0 : uFur > 0.5 ? 60.0 : 150.0));
               vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition);
               float dhx = dFdx(h), dhy = dFdy(h);
               vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx);
               float det = dot(dpx, r1);
               vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
               normal = normalize(abs(det) * normal - grad * 0.0016 * str * fade / max(abs(det), 1e-8) * abs(det));
-              diffuseColor.rgb *= 1.0 + (h - 0.5) * (uFur > 0.5 ? 0.26 : mix(0.16, 0.07, skin)) * fade * ${TEXK};
+              diffuseColor.rgb *= 1.0 + (h - 0.5) * (uFur > 1.5 ? 0.6 : uFur > 0.5 ? 0.26 : mix(0.16, 0.07, skin)) * fade * ${TEXK};
             }`);
         };
-        m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|vpbr3' + (m.map ? 't' : '');
+        m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|vpbr4' + (m.map ? 't' : '') + (hasMR ? 'm' : '') + coat + '|' + dS.toFixed(3);   // the body's scale is written into the shader, so bodies of different sizes cannot share one
         m.needsUpdate = true;
       }
-    });
+    }
   }
   // KIT COLOURS ARE sRGB (2026-10-07). Kenney's models carry no textures,
   // only baseColorFactor, and Kenney writes those factors as the sRGB values
@@ -6130,7 +6155,7 @@ async function main() {
   const loadGLB = url => (typeof url === 'string' && url.startsWith('proc:') && __vehicleKind(url.slice(5)))
     ? Promise.resolve({ scene: __buildVehicle(__vehicleKind(url.slice(5)), { rider: false, upright: true, running: false, seed: SPEC.seed || 1 }), animations: [] })
     : new Promise((res, rej) =>
-    loader.load(url, g => { try { _kitSRGB(url, g.scene); vertexPBR(g.scene); _glbAniso(g.scene); } catch (e) { /* the model still loads */ } res(g); },
+    loader.load(url, g => { try { _kitSRGB(url, g.scene); vertexPBR(g.scene, url); _glbAniso(g.scene); } catch (e) { /* the model still loads */ } res(g); },
                 undefined, () => rej(new Error('failed to load ' + url))));
 
   // belt-and-suspenders vs "string" strips: any alpha-aware material gets a

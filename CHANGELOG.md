@@ -12,6 +12,19 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A coat on every animal (2026-12-29)
+
+![Top: a grey horse from two metres, before as smooth as porcelain and after with a grain of short hair. Bottom: a sheep, before with flat painted patches and after with a knobbly fleece](.github/assets/games/v53/animal-coats-before-after.jpg)
+
+Brandon asked for the animals to be looked at next ("think those are mainly good, humans were the main problem"). Photographed from the side, a walking sheep, a standing dog, a trotting horse and a running wolf move as they should, and nothing in how they move was changed. Up close their coats were the fault.
+
+- **The copy keeps it.** The close-up surface detail of October (thread on cloth, grain on skin, streaks of fur) and the metal and roughness painted onto each body are put on by a hook in the material's shader. Every character but the hero is given its own copy of its material, to be tinted and flashed on its own, and a copied material does not carry the hook: none of it had reached anybody but the hero. A copy is now armed again as it is made.
+- **A coat on every animal.** The detail went only onto bodies that carry their own metal and roughness values. The horse, the dog and the wolf carry none and had no coat at all; the sheep did, and wore faint streaks. Every four-legged furred animal, told by its model's name, now gets the coat at full strength, since its colour sheet holds no hair.
+- **Wool.** A sheep, a lamb, an alpaca or a llama gets wool in place of streaks: rounded tufts with the hollows between them dark, and a stronger relief.
+- **One shader per size of body.** The body's scale is written into the detail shader, and bodies of different sizes could be handed one another's; the scale is part of the shader's key now.
+- **Seen and left.** The fleece is a little blocky from very close, where its relief is steeper than the screen can slope smoothly. On a villager and a bandit the detail is in place but faint, as it was made to be on a body that wears a colour sheet, and the two look the same before and after. The bandit's model is one flesh colour from hat to boots: an asset fault, not touched. Scaled and feathered animals get no coat.
+- **Checked.** Horse, sheep and dog photographed from 1.3 to 1.7 m before and after; villager and bandit from 1.4 m before and after. No shader errors in the meadow game. Six spot games ran at 60 frames a second with no errors; the five with a mission the test driver can play were won, and the sixth is the sheep-herding meadow, which the driver does not play. The gate passed 100 of 100 with no reruns. The benchmark headline is unchanged (built 30 of 30, named things 86 of 87, same world twice 30 of 30, hero moves 28 of 28, falls 19 of 19, mission closes 25 of 25); the tank game ran at 53 and the race at 40, as before.
+
 ### The ground a step covers (2026-12-29)
 
 No picture: skating does not show in a still. The numbers are below.
