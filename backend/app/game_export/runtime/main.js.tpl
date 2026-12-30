@@ -36768,19 +36768,68 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
     const cv = document.createElement('canvas'); cv.width = 32; cv.height = 18;
     const cx = cv.getContext('2d', { willReadFrequently: true });
     const o = { on: !off, mul: 1, target: 1, n: 0, med: null };
+    const judge = d => { const L = [];
+      for (let i = 0; i < d.length; i += 4) L.push((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255);
+      L.sort((a, b) => a - b);
+      // judged on what the eye sees without the lift: the sampled frame already carries it
+      const med = L[L.length >> 1] / Math.max(o.mul, 1e-3) ** 0.85;
+      // how soon to look again: a steady, bright scene is looked at once in a second and a half, a changing
+      // or dim one five times a second as before. Even a read the card had ready costs a few hundredths of a
+      // second to collect, so it is not collected more often than the light is changing
+      const was = o.med; o.med = med;
+      o.target = Math.min(2.4, Math.max(1, Math.pow(0.11 / Math.max(med, 0.012), 0.75)));
+      o.reads = (o.reads || 0) + 1;
+      o.every = (o.reads < 4 || was === null || Math.abs(med - was) > 0.15 * Math.max(was, 0.02) || Math.abs(o.target - o.mul) > 0.04) ? 12 : 90; o.n = 0; };
+    // THE EYE DOES NOT STOP THE WORLD (2026-12-30). The sample was taken by drawing the game's canvas into a small
+    // 2D one and reading that: the browser can only do it by finishing the whole frame on the graphics card and
+    // copying it back, there and then. Every twelfth frame took 80 to 130 ms where the others take 16: a hitch
+    // three times a second, in every game, and a third of all the time in play. The frame is now shrunk to 32 by
+    // 18 on the card, its read is left with the card, and it is collected some frames later when the card says it
+    // is ready; nothing waits. Where that cannot be done the old read stays, once in two seconds. Old way: ?ae=sync
+    const gl = renderer.getContext(), G2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext
+      && new URLSearchParams(location.search).get('ae') !== 'sync';
+    let fbo = null, pbo = null, sync = null, age = 0, slow = !G2, full = null, fullRb = null, fw = 0, fh = 0;
+    const px = new Uint8Array(32 * 18 * 4);
+    const ask = () => {
+      const rf = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), df = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
+      if (!fbo) { const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, 32, 18); gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+        fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbo); gl.framebufferRenderbuffer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+        pbo = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, px.length, gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        while (gl.getError() !== gl.NO_ERROR) { /* start clean */ } }
+      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+      // a smoothed canvas can only be copied at its own size: once across as it is, then shrunk
+      if (!full || fw !== w || fh !== h) { if (!full) { full = gl.createFramebuffer(); fullRb = gl.createRenderbuffer(); }
+        gl.bindRenderbuffer(gl.RENDERBUFFER, fullRb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, w, h); gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, full); gl.framebufferRenderbuffer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, fullRb); fw = w; fh = h; }
+      const sc = gl.isEnabled(gl.SCISSOR_TEST); if (sc) gl.disable(gl.SCISSOR_TEST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, full);
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, full); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbo);
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, 32, 18, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+      if (sc) gl.enable(gl.SCISSOR_TEST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fbo); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo);
+      gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, rf); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, df);
+      if (!o.checked) { o.checked = true; const er = gl.getError(); if (er !== gl.NO_ERROR) { slow = true; o.err = er; return; } }
+      sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); age = 0; gl.flush();
+      requestAnimationFrame(collect);
+    };
+    // collected at the head of a later frame, before that frame's drawing is sent: asked for behind a frame's
+    // worth of drawing, even a finished read waits for all of it
+    const collect = () => { if (!sync) return;
+      try { const st = gl.clientWaitSync(sync, 0, 0);
+        if (st === gl.ALREADY_SIGNALED || st === gl.CONDITION_SATISFIED) { gl.deleteSync(sync); sync = null;
+          gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+          judge(px); }
+        else if (st === gl.WAIT_FAILED || ++age > 120) { gl.deleteSync(sync); sync = null; }
+        else requestAnimationFrame(collect);
+      } catch (e) { sync = null; slow = true; } };
     o.step = (dt) => {
-      if (++o.n % 12 === 0) {
-        try {
-          cx.drawImage(renderer.domElement, 0, 0, 32, 18);
-          const d = cx.getImageData(0, 0, 32, 18).data, L = [];
-          for (let i = 0; i < d.length; i += 4) L.push((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255);
-          L.sort((a, b) => a - b);
-          // judged on what the eye sees without the lift: the sampled frame already carries it
-          const med = L[L.length >> 1] / Math.max(o.mul, 1e-3) ** 0.85;
-          o.med = med;
-          o.target = Math.min(2.4, Math.max(1, Math.pow(0.11 / Math.max(med, 0.012), 0.75)));
-        } catch (e) { o.on = false; }
-      }
+      try {
+        if (slow) { if (++o.n >= Math.max(o.every || 12, 60)) { cx.drawImage(renderer.domElement, 0, 0, 32, 18); judge(cx.getImageData(0, 0, 32, 18).data); } }
+        else if (!sync && ++o.n >= (o.every || 12)) ask();
+      } catch (e) { o.on = false; }
       o.mul += (o.target - o.mul) * Math.min(1, dt * 0.9);
     };
     window.__ae = o;
