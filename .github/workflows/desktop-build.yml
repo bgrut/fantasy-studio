@@ -1,0 +1,122 @@
+# Builds the desktop app for macOS and Linux on GitHub's own machines, UNSIGNED,
+# and tries its first-run setup there (2026-12-30).
+#
+# Started by hand only (Actions tab -> "Desktop build (macOS, Linux)" -> Run
+# workflow). It uses no secrets and publishes nothing: the installers are kept
+# as downloadable artifacts of the run for 14 days. The Windows installer is
+# still built on a Windows PC with backend/tools/package_release.py.
+#
+# What a green run proves: the window shell compiles and bundles on that system,
+# the setup script installs Python and the engine into a fresh folder, and the
+# engine's backend starts and answers. It does not open the window: nobody can
+# see a hosted machine's screen.
+name: Desktop build (macOS, Linux)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macOS (Apple Silicon)
+            bundles: desktop/src-tauri/target/release/bundle/dmg/*.dmg
+          - os: ubuntu-22.04
+            name: Linux (x64)
+            bundles: |
+              desktop/src-tauri/target/release/bundle/deb/*.deb
+              desktop/src-tauri/target/release/bundle/appimage/*.AppImage
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      # (the 3D models stay as their small pointer files: nothing here needs them)
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Linux build libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf build-essential curl file libssl-dev libxdo-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      # ── the setup script and the engine, before the long build ──────────────
+      - name: First-run setup into a fresh folder
+        shell: bash
+        run: |
+          set -o pipefail
+          VERSION="$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
+          # the engine as the release packs it, without the built UI
+          git archive --format=zip HEAD backend -o "$RUNNER_TEMP/engine.zip"
+          mkdir -p "$RUNNER_TEMP/no-assets"
+          # a folder with a space in its name, like "Application Support" on a Mac
+          ENGINE="$RUNNER_TEMP/Fantasy Studio Test/engine"
+          echo "ENGINE=$ENGINE" >> "$GITHUB_ENV"
+          bash desktop/installer/engine-setup.sh \
+            --engine-dir "$ENGINE" --version "$VERSION" --skip-ollama \
+            --engine-zip "$RUNNER_TEMP/engine.zip" \
+            --assets-from "$RUNNER_TEMP/no-assets" | tee "$RUNNER_TEMP/setup.log"
+          grep -q '^@@DONE' "$RUNNER_TEMP/setup.log"
+          test -x "$ENGINE/app/backend/venv/bin/python"
+          cat "$ENGINE/installed.json"
+
+      - name: The engine's backend starts and answers
+        shell: bash
+        run: |
+          cd "$ENGINE/app/backend"
+          PYTHONUTF8=1 venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8789 > "$RUNNER_TEMP/backend.log" 2>&1 &
+          PID=$!
+          ok=0
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 3 http://127.0.0.1:8789/api/health; then ok=1; break; fi
+            sleep 2
+          done
+          echo
+          if [ "$ok" = 1 ]; then
+            venv/bin/python -c "from app import osutil, config; print('blender:', osutil.find_blender()); print('venv python:', osutil.venv_python('venv'))"
+          fi
+          kill "$PID" 2>/dev/null || true
+          echo "----- backend log (last 60 lines) -----"
+          tail -n 60 "$RUNNER_TEMP/backend.log"
+          [ "$ok" = 1 ]
+
+      # ── the app itself ──────────────────────────────────────────────────────
+      - name: Install the Tauri tool
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build the app (unsigned)
+        working-directory: desktop
+        run: npx tauri build
+
+      - name: What was built
+        shell: bash
+        run: find desktop/src-tauri/target/release/bundle -maxdepth 2 -type f -exec ls -lh {} \;
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fantasy-studio-unsigned-${{ runner.os }}
+          path: ${{ matrix.bundles }}
+          if-no-files-found: error
+          retention-days: 14
