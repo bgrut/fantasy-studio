@@ -42,7 +42,7 @@
   <div id="choose" class="hide">
     <label class="opt"><input type="radio" name="mode" value="game" checked>
       <div><b>Game mode (recommended)</b><span>Make and play games from a sentence. Works without a graphics card. About 10 GB, most of it the local AI model.</span></div></label>
-    <label class="opt"><input type="radio" name="mode" value="full">
+    <label class="opt" id="fullopt"><input type="radio" name="mode" value="full">
       <div><b>Full studio</b><span>Adds image and 3D character generation for brand-new heroes and props. Needs an NVIDIA graphics card. About 25 GB.</span></div></label>
     <label class="row"><input type="checkbox" id="ollama" checked> Install Ollama, the free local AI that reads your sentence (skip if you already have it)</label>
     <button id="go">Set up Fantasy Studio</button>
@@ -97,6 +97,8 @@
   (async () => {
     const s = await invoke('engine_status');
     $('where').textContent = s.engine_dir;
+    // image and 3D character generation needs an NVIDIA card and a Windows build: elsewhere it is not offered
+    if (s.platform && s.platform !== 'windows') $('fullopt').classList.add('hide');
     if (s.installed || s.running) return start();
     if (s.installed_version) $('sub').textContent = `Updating to Fantasy Studio ${s.version}. Your games and settings are kept.`;
     show('choose');

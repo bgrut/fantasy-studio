@@ -11,6 +11,12 @@
 // waits for it to answer, and the page moves to http://127.0.0.1:8789/, where
 // the backend serves the studio's own UI (FS_UI_DIR). The backend is stopped
 // when the app closes.
+//
+// macOS and Linux (2026-12-30): the same flow, with installer/engine-setup.sh in
+// place of the PowerShell script and the engine in the system's own place for
+// application data (~/Library/Application Support/FantasyStudio/engine on a Mac,
+// ~/.local/share/FantasyStudio/engine on Linux). Game mode only there: the image
+// and 3D generation engines need an NVIDIA card and a Windows build.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::io::{BufRead, BufReader};
@@ -29,9 +35,113 @@ const PORT: u16 = 8789;
 
 struct Engine(Mutex<Option<Child>>);
 
+#[cfg(windows)]
+fn data_base() -> PathBuf {
+    PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_else(|_| ".".into()))
+}
+
+#[cfg(target_os = "macos")]
+fn data_base() -> PathBuf {
+    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
+    PathBuf::from(home).join("Library").join("Application Support")
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+fn data_base() -> PathBuf {
+    if let Ok(x) = std::env::var("XDG_DATA_HOME") {
+        if !x.is_empty() {
+            return PathBuf::from(x);
+        }
+    }
+    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
+    PathBuf::from(home).join(".local").join("share")
+}
+
 fn engine_dir() -> PathBuf {
-    let base = std::env::var("LOCALAPPDATA").unwrap_or_else(|_| ".".into());
-    PathBuf::from(base).join("FantasyStudio").join("engine")
+    data_base().join("FantasyStudio").join("engine")
+}
+
+/// The Python of a virtual environment: Scripts\python.exe on Windows, bin/python elsewhere.
+fn venv_python(venv: PathBuf) -> PathBuf {
+    if cfg!(windows) {
+        venv.join("Scripts").join("python.exe")
+    } else {
+        venv.join("bin").join("python")
+    }
+}
+
+/// The command that runs the engine setup for this system, up to its own options.
+#[cfg(windows)]
+fn setup_command(app: &tauri::AppHandle, mode: &str, skip_ollama: bool) -> Result<Command, String> {
+    let script = app
+        .path()
+        .resolve("installer/engine-setup.ps1", tauri::path::BaseDirectory::Resource)
+        .map_err(|e| e.to_string())?;
+    let mut cmd = Command::new("powershell.exe");
+    cmd.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"])
+        .arg(&script)
+        .arg("-EngineDir")
+        .arg(engine_dir())
+        .arg("-Version")
+        .arg(app_version())
+        .arg("-Mode")
+        .arg(if mode == "full" { "full" } else { "game" });
+    if skip_ollama {
+        cmd.arg("-SkipOllama");
+    }
+    if let Ok(zip) = std::env::var("FS_ENGINE_ZIP") {
+        cmd.arg("-EngineZip").arg(zip);
+    }
+    Ok(cmd)
+}
+
+#[cfg(not(windows))]
+fn setup_command(app: &tauri::AppHandle, _mode: &str, skip_ollama: bool) -> Result<Command, String> {
+    let script = app
+        .path()
+        .resolve("installer/engine-setup.sh", tauri::path::BaseDirectory::Resource)
+        .map_err(|e| e.to_string())?;
+    let mut cmd = Command::new("/bin/bash");
+    cmd.arg(&script)
+        .arg("--engine-dir")
+        .arg(engine_dir())
+        .arg("--version")
+        .arg(app_version())
+        .arg("--mode")
+        .arg("game")
+        .env("PATH", wider_path());
+    if skip_ollama {
+        cmd.arg("--skip-ollama");
+    }
+    if let Ok(zip) = std::env::var("FS_ENGINE_ZIP") {
+        cmd.arg("--engine-zip").arg(zip);
+    }
+    Ok(cmd)
+}
+
+/// An app opened from the Finder or a desktop menu is given a bare PATH (/usr/bin:/bin...),
+/// without the places Homebrew and people's own installs put node, ffmpeg, Blender and
+/// Ollama. The engine looks those up by name, so they are added.
+#[cfg(not(windows))]
+fn wider_path() -> String {
+    let mut parts: Vec<String> = std::env::var("PATH")
+        .unwrap_or_default()
+        .split(':')
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+        .collect();
+    let home = std::env::var("HOME").unwrap_or_default();
+    for extra in [
+        "/opt/homebrew/bin".to_string(),
+        "/usr/local/bin".to_string(),
+        format!("{home}/.local/bin"),
+        "/snap/bin".to_string(),
+    ] {
+        if !parts.contains(&extra) {
+            parts.push(extra);
+        }
+    }
+    parts.join(":")
 }
 
 fn app_version() -> String {
@@ -45,6 +155,8 @@ struct Status {
     installed_version: Option<String>,
     engine_dir: String,
     running: bool,
+    /// "windows", "macos" or "linux": the setup page offers Full studio on Windows only
+    platform: String,
 }
 
 fn port_answers() -> bool {
@@ -61,13 +173,14 @@ fn engine_status() -> Status {
     let stamp = dir.join("app").join(".version");
     let installed_version = std::fs::read_to_string(&stamp).ok().map(|s| s.trim().to_string());
     let ready = dir.join("installed.json").exists()
-        && dir.join("app").join("backend").join("venv").join("Scripts").join("python.exe").exists();
+        && venv_python(dir.join("app").join("backend").join("venv")).exists();
     Status {
         installed: ready && installed_version.as_deref() == Some(app_version().as_str()),
         version: app_version(),
         installed_version,
         engine_dir: dir.display().to_string(),
         running: port_answers(),
+        platform: std::env::consts::OS.to_string(),
     }
 }
 
@@ -75,26 +188,7 @@ fn engine_status() -> Status {
 /// "setup-progress" events. Returns when it ends; Err carries the reason.
 #[tauri::command]
 async fn run_setup(app: tauri::AppHandle, mode: String, skip_ollama: bool) -> Result<(), String> {
-    let script = app
-        .path()
-        .resolve("installer/engine-setup.ps1", tauri::path::BaseDirectory::Resource)
-        .map_err(|e| e.to_string())?;
-    let dir = engine_dir();
-    let mut cmd = Command::new("powershell.exe");
-    cmd.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"])
-        .arg(&script)
-        .arg("-EngineDir")
-        .arg(&dir)
-        .arg("-Version")
-        .arg(app_version())
-        .arg("-Mode")
-        .arg(if mode == "full" { "full" } else { "game" });
-    if skip_ollama {
-        cmd.arg("-SkipOllama");
-    }
-    if let Ok(zip) = std::env::var("FS_ENGINE_ZIP") {
-        cmd.arg("-EngineZip").arg(zip);
-    }
+    let mut cmd = setup_command(&app, &mode, skip_ollama)?;
     cmd.stdout(Stdio::piped()).stderr(Stdio::null());
     #[cfg(windows)]
     cmd.creation_flags(CREATE_NO_WINDOW);
@@ -137,7 +231,7 @@ async fn start_engine(state: tauri::State<'_, Engine>) -> Result<String, String>
     }
     let dir = engine_dir().join("app");
     let backend = dir.join("backend");
-    let py = backend.join("venv").join("Scripts").join("python.exe");
+    let py = venv_python(backend.join("venv"));
     if !py.exists() {
         return Err("the engine is not installed".into());
     }
@@ -150,6 +244,8 @@ async fn start_engine(state: tauri::State<'_, Engine>) -> Result<String, String>
         .stderr(Stdio::null());
     #[cfg(windows)]
     cmd.creation_flags(CREATE_NO_WINDOW);
+    #[cfg(not(windows))]
+    cmd.env("PATH", wider_path());
     let child = cmd.spawn().map_err(|e| format!("could not start the engine: {e}"))?;
     *state.0.lock().unwrap() = Some(child);
     let t0 = Instant::now();

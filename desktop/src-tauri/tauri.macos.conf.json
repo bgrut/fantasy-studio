@@ -1,0 +1,13 @@
+{
+  "bundle": {
+    "targets": ["dmg"],
+    "icon": ["icons/icon.png"],
+    "resources": {
+      "../installer/engine-setup.ps1": null,
+      "../installer/engine-setup.sh": "installer/engine-setup.sh"
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  }
+}

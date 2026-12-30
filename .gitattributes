@@ -1,2 +1,4 @@
 backend/assets/library/*.glb filter=lfs diff=lfs merge=lfs -text
 backend/assets/mocap/mm/*.bin filter=lfs diff=lfs merge=lfs -text
+# shell scripts keep Unix line endings on every machine: bash does not run CRLF
+*.sh text eol=lf
