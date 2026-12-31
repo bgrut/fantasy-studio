@@ -893,17 +893,21 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     "dungeon", "mansion", "arena", "stadium", "village",
                     "mountain", "cave", "indoor", "outdoor", "outside",
                     "inside", "interior", "sky", "weather", "night", "day",
-                    "sunset", "snow", "rain", "storm", "fog")
+                    "sunset", "snow", "rain", "storm", "fog", "grass", "trees", "water", "river", "lake")
                 if not any(_re0.search(r"\b" + _re0.escape(w) + r"\b", _wl) for w in _world_words):
+                    # (2026-12-30) the base world used to be copied over field by field as raw dicts. With a spot
+                    # clicked that put plain dicts where the exporter expects typed scatter and died there; with
+                    # nothing clicked the copy helper was not even imported, the error was swallowed and the world
+                    # was not carried at all. The base world now goes through the world's own model.
                     _keep_items = spec.world.placed_items
-                    for k, v in (base_spec.get("world") or {}).items():
-                        if k == "placed_items":
-                            continue
-                        try:
-                            setattr(spec.world, k, _copy.deepcopy(v))
-                        except Exception:
-                            pass
-                    spec.world.placed_items = _keep_items
+                    try:
+                        _bw = dict(base_spec.get("world") or {})
+                        _bw.pop("placed_items", None)
+                        _nw = type(spec.world).model_validate({**spec.world.model_dump(), **_bw})
+                        _nw.placed_items = _keep_items
+                        spec.world = _nw
+                    except Exception as _e:
+                        print(f"[game] edit: base world not carried forward ({_e})")
                 try:
                     spec.seed = base_spec.get("seed", spec.seed) or spec.seed
                 except Exception:
@@ -4699,7 +4703,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # stops being an NPC.
         def _words(s: str) -> set:
             return {w.rstrip("s") for w in (s or "").lower().split() if w}
-        def _singular(s: str) -> str:
+        # (2026-12-30) was named _singular: a second function of that name inside this one hid the module's own
+        # from every line above it, and "place a campfire here" with a spot clicked died on an unbound name
+        def _singular_head(s: str) -> str:
             # (2026-10-25) only the head noun is plural, and "glass" is not: "glass shards" was made as "gla shard"
             ws = (s or "").lower().split()
             if not ws:
@@ -4746,7 +4752,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         for ob in spec.objectives:
             if ob.kind != "collect" or ob.asset:
                 continue
-            sing = _singular(ob.label)
+            sing = _singular_head(ob.label)
             if not sing or sing in _AMBIENT:
                 continue
             # (2026-12-14) gold is the runtime's own: a nugget is built in code, never made on the spot

@@ -1,0 +1,1006 @@
+{
+ "bases": {
+  "A": {
+   "prompt": "a knight defeats three skeletons in a graveyard at night",
+   "job": 13739,
+   "built": true,
+   "seconds": 27.2,
+   "snapshot": {
+    "hero": "knight",
+    "hero.asset": "knight_anim.glb",
+    "hero.mode": "walk",
+    "sky": "night",
+    "weather": "none",
+    "world.name": "graveyard",
+    "world.archetype": "plain",
+    "world.grass": true,
+    "world.size": 150.0,
+    "seed": 424242,
+    "style": "default",
+    "view": "3d",
+    "ent.skeleton": "hostile x3",
+    "ent.shepherd": "guide x1",
+    "obj.0": "defeat skeletons x3"
+   },
+   "live_error": null,
+   "picks": {
+    "sent": 700,
+    "answered": 663,
+    "no_answer": 37,
+    "picks": {
+     "ground:ground": 663
+    }
+   }
+  },
+  "B": {
+   "prompt": "a farmer collects six pumpkins on a farm with four chickens and a dog",
+   "job": 13740,
+   "built": true,
+   "seconds": 27.2,
+   "snapshot": {
+    "hero": "farmer",
+    "hero.asset": "farmer_anim.glb",
+    "hero.mode": "walk",
+    "sky": "day",
+    "weather": "none",
+    "world.name": "countryside",
+    "world.archetype": "plain",
+    "world.grass": true,
+    "world.size": 200.0,
+    "seed": 515151,
+    "style": "default",
+    "view": "3d",
+    "ent.chicken": "wander x4",
+    "ent.dog": "wander x1",
+    "ent.gardener": "guide x1",
+    "obj.0": "collect pumpkins x6"
+   },
+   "live_error": null,
+   "picks": {
+    "sent": 700,
+    "answered": 700,
+    "no_answer": 0,
+    "picks": {
+     "ground:ground": 692,
+     "collectible:pumpkins": 6,
+     "player:farmer": 2
+    }
+   }
+  }
+ },
+ "edits": [
+  {
+   "id": "campfire_here",
+   "kind": "place at a point",
+   "prompt": "place a campfire here",
+   "base": "A",
+   "supp": false,
+   "base_job": 13739,
+   "request": {
+    "prompt": "place a campfire here",
+    "base_job_id": 13739,
+    "at_x": 6,
+    "at_z": 5,
+    "at_target": "ground"
+   },
+   "job": 13741,
+   "seconds": 4.1,
+   "status": "complete",
+   "notes": [
+    "placed 'campfire' at (6.0, 5.0)",
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [
+     "campfire@6.0,5.0"
+    ],
+    "placed_n": 1
+   },
+   "worked": true
+  },
+  {
+   "id": "fence_line",
+   "kind": "a run along a line",
+   "prompt": "place a fence here",
+   "base": "A",
+   "supp": false,
+   "base_job": 13739,
+   "request": {
+    "prompt": "place a fence here",
+    "base_job_id": 13739,
+    "at_x": -8,
+    "at_z": 8,
+    "at_target": "ground",
+    "at_x2": 4,
+    "at_z2": 8
+   },
+   "job": 13742,
+   "seconds": 4.0,
+   "status": "complete",
+   "notes": [
+    "placed 6 \u00d7 'fence' along your line (12 m)",
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [
+     "fence@-7.0,8.0",
+     "fence@-5.0,8.0",
+     "fence@-3.0,8.0",
+     "fence@-1.0,8.0",
+     "fence@1.0,8.0",
+     "fence@3.0,8.0"
+    ],
+    "placed_n": 6
+   },
+   "worked": true
+  },
+  {
+   "id": "sign_with_words",
+   "kind": "place a readable thing",
+   "prompt": "place a sign here that says Beware of the crypt",
+   "base": "A",
+   "supp": false,
+   "base_job": 13739,
+   "request": {
+    "prompt": "place a sign here that says Beware of the crypt",
+    "base_job_id": 13739,
+    "at_x": -5,
+    "at_z": -4,
+    "at_target": "ground"
+   },
+   "job": 13743,
+   "seconds": 4.1,
+   "status": "complete",
+   "notes": [
+    "placed 'sign' at (-5.0, -4.0) with a readable hint",
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [
+     "sign@-5.0,-4.0"
+    ],
+    "placed_n": 1
+   },
+   "worked": true
+  },
+  {
+   "id": "time_sunset",
+   "kind": "time of day",
+   "prompt": "make it sunset",
+   "base": "A",
+   "supp": false,
+   "base_job": 13739,
+   "request": {
+    "prompt": "make it sunset",
+    "base_job_id": 13739
+   },
+   "job": 13744,
+   "seconds": 34.2,
+   "status": "complete",
+   "notes": [
+    "design: scatter layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "sunset",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": true
+  },
+  {
+   "id": "swap_enemies",
+   "kind": "swap a character",
+   "prompt": "replace the skeletons with zombies",
+   "base": "A",
+   "supp": false,
+   "base_job": 13739,
+   "request": {
+    "prompt": "replace the skeletons with zombies",
+    "base_job_id": 13739
+   },
+   "job": 13745,
+   "seconds": 34.3,
+   "status": "complete",
+   "notes": [
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "zombie hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat zombies x3"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": true
+  },
+  {
+   "id": "swap_hero",
+   "kind": "swap a character",
+   "prompt": "make the player a wizard instead of a knight",
+   "base": "A",
+   "supp": false,
+   "base_job": 13739,
+   "request": {
+    "prompt": "make the player a wizard instead of a knight",
+    "base_job_id": 13739
+   },
+   "job": 13746,
+   "seconds": 34.3,
+   "status": "complete",
+   "notes": [
+    "character check: the wizard scored 0.77, under the bar; it was painted again and the best kept",
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "wizard",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": true
+  },
+  {
+   "id": "remove_campfire",
+   "kind": "remove a named thing",
+   "prompt": "remove the campfire",
+   "base": "campfire_here",
+   "supp": false,
+   "base_job": 13741,
+   "request": {
+    "prompt": "remove the campfire",
+    "base_job_id": 13741,
+    "at_x": 6,
+    "at_z": 5,
+    "at_target": "campfire"
+   },
+   "job": 13747,
+   "seconds": 34.3,
+   "status": "complete",
+   "notes": [
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": true
+  },
+  {
+   "id": "fence_rule_chip",
+   "kind": "rule chip on a placed thing",
+   "prompt": "rule: blocks_enemies on",
+   "base": "fence_line",
+   "supp": false,
+   "base_job": 13742,
+   "request": {
+    "prompt": "rule: blocks_enemies on",
+    "base_job_id": 13742,
+    "rule_index": 0,
+    "rule_name": "blocks_enemies",
+    "rule_on": true
+   },
+   "job": 13748,
+   "seconds": 4.0,
+   "status": "complete",
+   "notes": [
+    "rule 'blocks_enemies' ON for 'fence'",
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
+   ],
+   "error": null,
+   "landed": true,
+   "live": null,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [
+     "fence@-7.0,8.0",
+     "fence@-5.0,8.0",
+     "fence@-3.0,8.0",
+     "fence@-1.0,8.0",
+     "fence@1.0,8.0",
+     "fence@3.0,8.0"
+    ],
+    "placed_n": 6
+   },
+   "worked": true
+  },
+  {
+   "id": "recolour_fence",
+   "kind": "recolour a named thing",
+   "prompt": "paint the fence red",
+   "base": "fence_line",
+   "supp": false,
+   "base_job": 13742,
+   "request": {
+    "prompt": "paint the fence red",
+    "base_job_id": 13742,
+    "at_x": -2,
+    "at_z": 8,
+    "at_target": "fence"
+   },
+   "job": 13749,
+   "seconds": 40.3,
+   "status": "complete",
+   "notes": [
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": false,
+   "live": null,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [
+     "fence@-7.0,8.0",
+     "fence@-5.0,8.0",
+     "fence@-3.0,8.0",
+     "fence@-1.0,8.0",
+     "fence@1.0,8.0",
+     "fence@3.0,8.0",
+     "fence@-2.9,8.0"
+    ],
+    "placed_n": 7
+   },
+   "worked": false
+  },
+  {
+   "id": "recolour_hero",
+   "kind": "recolour a named thing",
+   "prompt": "make the knight's armour gold",
+   "base": "A",
+   "supp": false,
+   "base_job": 13739,
+   "request": {
+    "prompt": "make the knight's armour gold",
+    "base_job_id": 13739
+   },
+   "job": 13750,
+   "seconds": 34.2,
+   "status": "complete",
+   "notes": [
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": false,
+   "live": null,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": false
+  },
+  {
+   "id": "weather_rain",
+   "kind": "weather",
+   "prompt": "make it rain",
+   "base": "B",
+   "supp": false,
+   "base_job": 13740,
+   "request": {
+    "prompt": "make it rain",
+    "base_job_id": 13740
+   },
+   "job": 13751,
+   "seconds": 32.3,
+   "status": "complete",
+   "notes": [
+    "the chickens are drawn by the runtime: 4 hens that scratch, peck and scatter",
+    "design: loop layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 125x125 (1.6m per polygon, was 4.2m)",
+    "the ground is wet: rain darkens it by a quarter and takes the dust out of the colour",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": true,
+   "live": null,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "farmer",
+    "sky": "day",
+    "weather": "rain",
+    "entities": [
+     "chicken wander x4",
+     "dog wander x1",
+     "gardener guide x1"
+    ],
+    "objectives": [
+     "collect pumpkins x6"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": true
+  },
+  {
+   "id": "add_wolves",
+   "kind": "add characters at a spot",
+   "prompt": "add two wolves as enemies here",
+   "base": "B",
+   "supp": false,
+   "base_job": 13740,
+   "request": {
+    "prompt": "add two wolves as enemies here",
+    "base_job_id": 13740,
+    "at_x": 10,
+    "at_z": -6,
+    "at_target": "ground"
+   },
+   "job": 13752,
+   "seconds": 32.3,
+   "status": "complete",
+   "notes": [
+    "the chickens are drawn by the runtime: 4 hens that scratch, peck and scatter",
+    "design: loop layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
+    "terrain 125x125 (1.6m per polygon, was 4.2m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": false,
+   "live": false,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "farmer",
+    "sky": "day",
+    "weather": "none",
+    "entities": [
+     "chicken wander x4",
+     "dog wander x1",
+     "gardener guide x1",
+     "wolf hostile x2",
+     "wolf hostile x2"
+    ],
+    "objectives": [
+     "collect pumpkins x6"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": false
+  },
+  {
+   "id": "remove_chickens",
+   "kind": "remove a named thing",
+   "prompt": "remove the chickens",
+   "base": "B",
+   "supp": false,
+   "base_job": 13740,
+   "request": {
+    "prompt": "remove the chickens",
+    "base_job_id": 13740
+   },
+   "job": 13753,
+   "seconds": 30.3,
+   "status": "complete",
+   "notes": [
+    "design: loop layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
+    "terrain 125x125 (1.6m per polygon, was 4.2m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "farmer",
+    "sky": "day",
+    "weather": "none",
+    "entities": [
+     "dog wander x1",
+     "gardener guide x1"
+    ],
+    "objectives": [
+     "collect pumpkins x6"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": true
+  },
+  {
+   "id": "goal_count",
+   "kind": "change the goal's count",
+   "prompt": "change the goal to collect ten pumpkins",
+   "base": "B",
+   "supp": false,
+   "base_job": 13740,
+   "request": {
+    "prompt": "change the goal to collect ten pumpkins",
+    "base_job_id": 13740
+   },
+   "job": 13754,
+   "seconds": 32.2,
+   "status": "complete",
+   "notes": [
+    "the chickens are drawn by the runtime: 4 hens that scratch, peck and scatter",
+    "design: loop layout, load mechanic, nightfall moment (the sentence was silent: the seed chose; mechanic: load)",
+    "terrain 125x125 (1.6m per polygon, was 4.2m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "farmer",
+    "sky": "day",
+    "weather": "none",
+    "entities": [
+     "chicken wander x4",
+     "dog wander x1",
+     "gardener guide x1"
+    ],
+    "objectives": [
+     "collect pumpkins x10"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": true
+  },
+  {
+   "id": "swap_clicked_dog",
+   "kind": "swap the character you clicked",
+   "prompt": "replace this with a cat",
+   "base": "B",
+   "supp": false,
+   "base_job": 13740,
+   "clicked_live_body": true,
+   "request": {
+    "prompt": "replace this with a cat",
+    "base_job_id": 13740,
+    "at_x": -11.1,
+    "at_z": 5.4,
+    "at_target": "dog"
+   },
+   "job": 13755,
+   "seconds": 30.3,
+   "status": "complete",
+   "notes": [
+    "a guide was added. They greet you and explain each objective",
+    "the chickens are drawn by the runtime: 4 hens that scratch, peck and scatter",
+    "design: loop layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
+    "terrain 125x125 (1.6m per polygon, was 4.2m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [
+    "placed.cat@-11,5: None -> '|blocks_enemies'"
+   ],
+   "runs": true,
+   "after": {
+    "hero": "farmer",
+    "sky": "day",
+    "weather": "none",
+    "entities": [
+     "chicken wander x4",
+     "cat wander x1",
+     "gardener guide x1"
+    ],
+    "objectives": [
+     "collect pumpkins x6"
+    ],
+    "placed": [
+     "cat@-11.1,5.4"
+    ],
+    "placed_n": 1
+   },
+   "worked": false
+  },
+  {
+   "id": "no_grass",
+   "kind": "grass and ground",
+   "prompt": "remove the grass from the ground",
+   "base": "B",
+   "supp": false,
+   "base_job": 13740,
+   "request": {
+    "prompt": "remove the grass from the ground",
+    "base_job_id": 13740
+   },
+   "job": 13756,
+   "seconds": 32.2,
+   "status": "complete",
+   "notes": [
+    "the chickens are drawn by the runtime: 4 hens that scratch, peck and scatter",
+    "design: loop layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
+    "terrain 125x125 (1.6m per polygon, was 4.2m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": false,
+   "live": null,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "farmer",
+    "sky": "day",
+    "weather": "none",
+    "entities": [
+     "chicken wander x4",
+     "dog wander x1",
+     "gardener guide x1"
+    ],
+    "objectives": [
+     "collect pumpkins x6"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": false
+  },
+  {
+   "id": "typed_campfire",
+   "kind": "place (typed, nothing clicked)",
+   "prompt": "add a campfire next to the knight",
+   "base": "A",
+   "supp": true,
+   "base_job": 13739,
+   "request": {
+    "prompt": "add a campfire next to the knight",
+    "base_job_id": 13739
+   },
+   "job": 13757,
+   "seconds": 34.2,
+   "status": "complete",
+   "notes": [
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [
+     "campfire@-75.0,-75.0"
+    ],
+    "placed_n": 1
+   },
+   "worked": true
+  },
+  {
+   "id": "typed_remove",
+   "kind": "remove a named thing (typed, nothing clicked)",
+   "prompt": "remove the campfire",
+   "base": "typed_campfire",
+   "supp": true,
+   "base_job": 13757,
+   "request": {
+    "prompt": "remove the campfire",
+    "base_job_id": 13757
+   },
+   "job": 13758,
+   "seconds": 34.3,
+   "status": "complete",
+   "notes": [
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": true,
+   "live": true,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [],
+    "placed_n": 0
+   },
+   "worked": true
+  },
+  {
+   "id": "typed_rule_chip",
+   "kind": "rule chip on a placed thing",
+   "prompt": "rule: safe_zone off",
+   "base": "typed_campfire",
+   "supp": true,
+   "base_job": 13757,
+   "request": {
+    "prompt": "rule: safe_zone off",
+    "base_job_id": 13757,
+    "rule_index": 0,
+    "rule_name": "safe_zone",
+    "rule_on": false
+   },
+   "job": 13759,
+   "seconds": 4.1,
+   "status": "complete",
+   "notes": [
+    "rule 'safe_zone' OFF for 'warm glow'",
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
+   ],
+   "error": null,
+   "landed": false,
+   "live": null,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [
+     "campfire@-75.0,-75.0"
+    ],
+    "placed_n": 1
+   },
+   "worked": false
+  },
+  {
+   "id": "typed_recolour",
+   "kind": "recolour a named thing (typed, nothing clicked)",
+   "prompt": "make the campfire's flames blue",
+   "base": "typed_campfire",
+   "supp": true,
+   "base_job": 13757,
+   "request": {
+    "prompt": "make the campfire's flames blue",
+    "base_job_id": 13757
+   },
+   "job": 13760,
+   "seconds": 36.2,
+   "status": "complete",
+   "notes": [
+    "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
+    "terrain 94x94 (1.6m per polygon, was 3.1m)",
+    "freed the GPU for play: unloaded gemma3:12b"
+   ],
+   "error": null,
+   "landed": false,
+   "live": null,
+   "lost": [],
+   "runs": true,
+   "after": {
+    "hero": "knight",
+    "sky": "night",
+    "weather": "none",
+    "entities": [
+     "skeleton hostile x3",
+     "shepherd guide x1"
+    ],
+    "objectives": [
+     "defeat skeletons x3"
+    ],
+    "placed": [
+     "campfire@-75.0,-75.0",
+     "campfire@-73.68,-73.64"
+    ],
+    "placed_n": 2
+   },
+   "worked": false
+  },
+  {
+   "id": "dial_fog",
+   "kind": "live dial (no rebuild)",
+   "prompt": "make the fog thicker",
+   "base": "B",
+   "supp": false,
+   "base_job": 13740,
+   "request": {
+    "prompt": "make the fog thicker",
+    "base_job_id": 13740
+   },
+   "response": {
+    "ok": true,
+    "hot": true,
+    "patch": {
+     "fog_density": 8.1
+    },
+    "job_id": 13740
+   },
+   "live_result": {
+    "error": "ERR Unexpected end of input"
+   },
+   "landed": null,
+   "lost": [],
+   "live": false,
+   "note": "live only: the patch is applied to the running game and is not written to the spec, so a later rebuild starts from the old value",
+   "worked": false
+  },
+  {
+   "id": "live_drop",
+   "kind": "drag and drop (live, no rebuild)",
+   "prompt": "drop a bench from the palette",
+   "base": "B",
+   "supp": false,
+   "base_job": 13740,
+   "request": {
+    "prompt": "drop a bench from the palette",
+    "base_job_id": 13740
+   },
+   "live_result": {
+    "before": 0,
+    "after": 1,
+    "ok": true,
+    "err": null
+   },
+   "landed": null,
+   "live": true,
+   "lost": [],
+   "note": "live only: it is in the running game until the page reloads; the studio stages 'place a bench here' for Apply edit to keep it",
+   "worked": true
+  }
+ ]
+}

@@ -1,0 +1,7299 @@
+[
+ {
+  "id": "graveyard_knight",
+  "genre": "dark fantasy",
+  "text": "Sir Aldric, a knight in a red cloak carrying a silver shield, walks through an old graveyard at night in thick fog.\nAmong the graves there are crooked tombstones, an iron fence, a stone crypt, two lanterns and a dead oak tree.\nFour skeletons patrol between the graves and attack him on sight, and a black cat follows the knight wherever he goes.\nHe must collect three silver keys and then reach the crypt.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "knight",
+    "d": "the hero is a knight"
+   },
+   {
+    "t": "look",
+    "re": "\\bred\\b|crimson",
+    "d": "the knight's cloak is red"
+   },
+   {
+    "t": "look",
+    "re": "shield",
+    "d": "he carries a silver shield"
+   },
+   {
+    "t": "place",
+    "re": "grave|cemet",
+    "d": "the place is a graveyard"
+   },
+   {
+    "t": "sky",
+    "re": "night",
+    "d": "it is night"
+   },
+   {
+    "t": "fog",
+    "d": "the fog is thick"
+   },
+   {
+    "t": "thing",
+    "re": "tomb|grave ?stone|headstone",
+    "d": "tombstones"
+   },
+   {
+    "t": "thing",
+    "re": "fence",
+    "d": "an iron fence"
+   },
+   {
+    "t": "thing",
+    "re": "crypt|mausoleum",
+    "d": "a stone crypt"
+   },
+   {
+    "t": "thing",
+    "re": "lantern",
+    "d": "lanterns"
+   },
+   {
+    "t": "thing",
+    "re": "\\boak|dead[_ ]?tree",
+    "d": "a dead oak tree"
+   },
+   {
+    "t": "cast",
+    "re": "skeleton",
+    "d": "skeletons"
+   },
+   {
+    "t": "cast_beh",
+    "re": "skeleton",
+    "beh": "hostile|guard",
+    "d": "the skeletons attack"
+   },
+   {
+    "t": "cast_n",
+    "re": "skeleton",
+    "n": 4,
+    "d": "four skeletons"
+   },
+   {
+    "t": "cast",
+    "re": "\\bcat\\b",
+    "d": "a cat"
+   },
+   {
+    "t": "cast_beh",
+    "re": "\\bcat\\b",
+    "beh": "follow",
+    "d": "the cat follows him"
+   },
+   {
+    "t": "goal",
+    "kind": "collect",
+    "label": "key",
+    "d": "a collect step for keys"
+   },
+   {
+    "t": "goal_n",
+    "kind": "collect",
+    "n": 3,
+    "label": "key",
+    "d": "three keys"
+   },
+   {
+    "t": "goal",
+    "kind": "reach",
+    "label": null,
+    "d": "then reach the crypt"
+   }
+  ],
+  "job": 13610,
+  "seed": 373621,
+  "built": true,
+  "seconds": 337.5,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "art direction: photoreal (the planner suggested horror, but the prompt did not ask for a look; pick a style in the studio to choose one)",
+   "walk speed 2.5 -> 1.9 m/s (anatomical ceiling for a 1.9m cast; the legs have to keep up)",
+   "a guide was added. They greet you and explain each objective",
+   "the guide is a blacksmith: they belong to the setting",
+   "design: loop layout, lantern mechanic, fog moment (a round that comes home; mechanic: lantern)",
+   "terrain 94x94 (1.6m per polygon, was 3.1m)",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "Aldric's Vigil",
+  "spec_summary": {
+   "hero": "knight",
+   "hero_asset": "knight_anim.glb",
+   "mode": "walk",
+   "world": {
+    "name": "graveyard",
+    "sky": "night",
+    "weather": "none",
+    "fog_density": 0.9,
+    "archetype": "plain",
+    "flora": "oak",
+    "water_level": null
+   },
+   "entities": [
+    {
+     "name": "skeleton",
+     "behavior": "hostile",
+     "role": null,
+     "count": 4,
+     "asset": "skeleton_anim.glb"
+    },
+    {
+     "name": "black cat",
+     "behavior": "follow",
+     "role": null,
+     "count": 1,
+     "asset": "black_cat_anim.glb"
+    },
+    {
+     "name": "blacksmith",
+     "behavior": "guide",
+     "role": null,
+     "count": 1,
+     "asset": "blacksmith_anim.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "collect",
+     "label": "silver keys",
+     "count": 3
+    },
+    {
+     "kind": "reach",
+     "label": "crypt",
+     "count": 5
+    }
+   ],
+   "placed_items": [],
+   "scatter": [
+    "gy_cross-wood.glb",
+    "gy_crypt-a.glb",
+    "gy_gravestone-broken.glb",
+    "gy_iron-fence-bar.glb",
+    "ph_boulder_01.glb",
+    "ph_dry_branches_medium_01.glb",
+    "ph_fern_02.glb",
+    "ph_flower_gazania.glb"
+   ],
+   "level_words": [
+    "camp",
+    "graveyard",
+    "loop",
+    "lumber",
+    "oak",
+    "plain"
+   ]
+  },
+  "live": {
+   "objects": 495,
+   "tags": {
+    "npc:skeleton": 4,
+    "npc:black cat": 1,
+    "npc:blacksmith": 1,
+    "pickup:health pack": 2,
+    "player:knight": 1,
+    "collectible:silver keys": 3
+   },
+   "names": {
+    "herofill": 1,
+    "outerland": 1,
+    "groundmist": 4,
+    "flora": 1,
+    "grassfield": 1,
+    "clutter_pebble": 4,
+    "clutter_twig": 3,
+    "clutter_leaf": 3,
+    "scene": 12,
+    "hero": 12,
+    "herorig": 7,
+    "fxprimer": 1,
+    "scan": 17
+   },
+   "npcs": [
+    {
+     "name": "skeleton",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": 37.8,
+     "z": 1.2
+    },
+    {
+     "name": "skeleton",
+     "behavior": "hostile",
+     "role": "brute",
+     "dead": false,
+     "dormant": false,
+     "x": -15.5,
+     "z": -35.8
+    },
+    {
+     "name": "skeleton",
+     "behavior": "hostile",
+     "role": "skirmisher",
+     "dead": false,
+     "dormant": false,
+     "x": -51.2,
+     "z": 1.7
+    },
+    {
+     "name": "Alpha skeleton",
+     "behavior": "hostile",
+     "role": "boss",
+     "dead": false,
+     "dormant": false,
+     "x": 24.9,
+     "z": -54.7
+    },
+    {
+     "name": "black cat",
+     "behavior": "follow",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -8.2,
+     "z": -6.2
+    },
+    {
+     "name": "blacksmith",
+     "behavior": "guide",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 2.6,
+     "z": 3.4
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 2,
+    "active": "Collect 3 silver keys",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "facts": {
+    "hero": "knight",
+    "mode": "walk",
+    "style": "default",
+    "archetype": "plain",
+    "light": {
+     "night": true,
+     "moon": 0.52,
+     "amb": 0.5,
+     "exposure": 1.08,
+     "hero_fill": 17
+    },
+    "water_kind": null,
+    "water_level": null,
+    "mist": 4,
+    "car": null,
+    "ground_tex": "grass.jpg",
+    "ground_color": "#b0c2a0",
+    "crowd": {
+     "near": 0,
+     "impostors": 0,
+     "total": 0
+    },
+    "cave": false,
+    "waterfall": false
+   }
+  },
+  "checks": [
+   {
+    "d": "the hero is a knight",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the knight's cloak is red",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "he carries a silver shield",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the place is a graveyard",
+    "t": "place",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is night",
+    "t": "sky",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the fog is thick",
+    "t": "fog",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "tombstones",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "an iron fence",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a stone crypt",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "lanterns",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a dead oak tree",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "skeletons",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the skeletons attack",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "hostile"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "four skeletons",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 4,
+    "got_live": 4,
+    "stand_in": null
+   },
+   {
+    "d": "a cat",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the cat follows him",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "follow"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a collect step for keys",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "silver keys",
+      3
+     ],
+     [
+      "reach",
+      "crypt",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "three keys",
+    "t": "goal_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "silver keys",
+      3
+     ],
+     [
+      "reach",
+      "crypt",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "then reach the crypt",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "silver keys",
+      3
+     ],
+     [
+      "reach",
+      "crypt",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 19,
+  "kept": 18,
+  "confirmed_live": 8,
+  "spec_only": 8,
+  "built_as": "adventure",
+  "confirmed_eye": 2
+ },
+ {
+  "id": "western_sheriff",
+  "genre": "western",
+  "text": "A sheriff in a white hat and a brown leather coat walks into a dusty desert town at high noon.\nOn the main street there is a saloon, a water tower, a wooden wagon, three barrels, a tall cactus and a hitching post.\nFive bandits dressed in black guard the bank and shoot when they see him, two horses stand tied outside the saloon, and a deputy follows the sheriff.\nDefeat all five bandits to free the town.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "sheriff",
+    "d": "the hero is a sheriff"
+   },
+   {
+    "t": "look",
+    "re": "white",
+    "d": "his hat is white"
+   },
+   {
+    "t": "look",
+    "re": "brown|leather",
+    "d": "his coat is brown leather"
+   },
+   {
+    "t": "place",
+    "re": "desert|western|town|frontier",
+    "d": "a desert town"
+   },
+   {
+    "t": "sky",
+    "re": "day",
+    "d": "it is noon"
+   },
+   {
+    "t": "thing",
+    "re": "saloon",
+    "d": "a saloon"
+   },
+   {
+    "t": "thing",
+    "re": "water[_ ]?tower",
+    "d": "a water tower"
+   },
+   {
+    "t": "thing",
+    "re": "wagon|cart",
+    "d": "a wooden wagon"
+   },
+   {
+    "t": "thing",
+    "re": "barrel",
+    "d": "barrels"
+   },
+   {
+    "t": "thing",
+    "re": "cact",
+    "d": "a cactus"
+   },
+   {
+    "t": "thing",
+    "re": "hitch",
+    "d": "a hitching post"
+   },
+   {
+    "t": "thing",
+    "re": "bank",
+    "d": "the bank"
+   },
+   {
+    "t": "cast",
+    "re": "bandit|outlaw",
+    "d": "bandits"
+   },
+   {
+    "t": "cast_beh",
+    "re": "bandit|outlaw",
+    "beh": "hostile|guard",
+    "d": "the bandits guard and shoot"
+   },
+   {
+    "t": "cast_n",
+    "re": "bandit|outlaw",
+    "n": 5,
+    "d": "five bandits"
+   },
+   {
+    "t": "cast",
+    "re": "horse",
+    "d": "horses"
+   },
+   {
+    "t": "cast_beh",
+    "re": "horse",
+    "beh": "static",
+    "d": "the horses stand tied"
+   },
+   {
+    "t": "cast_n",
+    "re": "horse",
+    "n": 2,
+    "d": "two horses"
+   },
+   {
+    "t": "cast",
+    "re": "deputy",
+    "d": "a deputy"
+   },
+   {
+    "t": "cast_beh",
+    "re": "deputy",
+    "beh": "follow",
+    "d": "the deputy follows him"
+   },
+   {
+    "t": "goal",
+    "kind": "defeat",
+    "label": null,
+    "d": "a defeat step"
+   },
+   {
+    "t": "goal_n",
+    "kind": "defeat",
+    "n": 5,
+    "label": null,
+    "d": "five to defeat"
+   }
+  ],
+  "job": 13612,
+  "seed": 32775,
+  "built": true,
+  "seconds": 24.2,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "frontier town: the sheriff, a six-shooter, a dirt main street",
+   "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
+   "character check: the sheriff scored 0.74, under the bar; it was painted again and the best kept",
+   "a guide was added. They greet you and explain each objective",
+   "'deputy' isn't in your library: played by its 'sheriff'",
+   "design: route layout, trouble mechanic, none moment (the sentence was silent: the seed chose; mechanic: trouble)",
+   "terrain 125x125 (1.6m per polygon, was 4.2m)",
+   "landform: mesa (from your prompt. The ground itself, not just its colour)",
+   "the saloon stands at its door (inn facade, house inside): step through the glow to go inside",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "High Noon Showdown",
+  "spec_summary": {
+   "hero": "sheriff",
+   "hero_asset": "sheriff_anim.glb",
+   "mode": "walk",
+   "world": {
+    "name": "frontier desert",
+    "sky": "day",
+    "weather": "none",
+    "fog_density": 0.3,
+    "archetype": "mesa",
+    "flora": "cactus",
+    "water_level": null
+   },
+   "entities": [
+    {
+     "name": "bandit",
+     "behavior": "hostile",
+     "role": null,
+     "count": 5,
+     "asset": "bandit_anim.glb"
+    },
+    {
+     "name": "horse",
+     "behavior": "static",
+     "role": null,
+     "count": 2,
+     "asset": "horse_anim.glb"
+    },
+    {
+     "name": "sheriff",
+     "behavior": "follow",
+     "role": null,
+     "count": 1,
+     "asset": "sheriff_anim.glb"
+    },
+    {
+     "name": "ranger",
+     "behavior": "guide",
+     "role": null,
+     "count": 1,
+     "asset": "ranger_anim.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "defeat",
+     "label": "bandits",
+     "count": 5
+    }
+   ],
+   "placed_items": [],
+   "scatter": [
+    "ph_dry_branches_medium_01.glb",
+    "ph_fern_02.glb",
+    "ph_flower_gazania.glb",
+    "ph_moon_rock_01.glb"
+   ],
+   "level_words": [
+    "cactus",
+    "desert",
+    "frontier",
+    "house",
+    "lumber",
+    "mesa",
+    "route",
+    "saloon",
+    "shrine",
+    "the"
+   ]
+  },
+  "live": {
+   "objects": 695,
+   "tags": {
+    "npc:bandit": 5,
+    "npc:horse": 2,
+    "npc:sheriff": 1,
+    "npc:ranger": 1,
+    "player:sheriff": 1
+   },
+   "names": {
+    "herofill": 1,
+    "outerland": 1,
+    "flora": 1,
+    "clutter_pebble": 4,
+    "clutter_twig": 3,
+    "scene": 27,
+    "hero": 12,
+    "cube": 15,
+    "cube001": 15,
+    "cube002": 15,
+    "cube003": 15,
+    "cube004": 10,
+    "cube005": 2,
+    "herorig": 10,
+    "fxprimer": 1,
+    "designtrouble": 1
+   },
+   "npcs": [
+    {
+     "name": "bandit",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": 3.3,
+     "z": 29.9
+    },
+    {
+     "name": "bandit",
+     "behavior": "hostile",
+     "role": "brute",
+     "dead": false,
+     "dormant": false,
+     "x": 3.4,
+     "z": 33
+    },
+    {
+     "name": "bandit",
+     "behavior": "hostile",
+     "role": "skirmisher",
+     "dead": false,
+     "dormant": false,
+     "x": -13.7,
+     "z": 46
+    },
+    {
+     "name": "bandit",
+     "behavior": "hostile",
+     "role": "spitter",
+     "dead": false,
+     "dormant": false,
+     "x": -1.6,
+     "z": 49.4
+    },
+    {
+     "name": "The bandit",
+     "behavior": "hostile",
+     "role": "boss",
+     "dead": false,
+     "dormant": false,
+     "x": -2.9,
+     "z": 55.2
+    },
+    {
+     "name": "horse",
+     "behavior": "static",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -5,
+     "z": -34.8
+    },
+    {
+     "name": "horse",
+     "behavior": "static",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -5,
+     "z": -21.3
+    },
+    {
+     "name": "sheriff",
+     "behavior": "follow",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -16.9,
+     "z": -17
+    },
+    {
+     "name": "ranger",
+     "behavior": "guide",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 2.6,
+     "z": 3.4
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 2,
+    "active": "Defeat 5 bandits",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "facts": {
+    "hero": "sheriff",
+    "mode": "walk",
+    "style": "default",
+    "archetype": "mesa",
+    "light": {
+     "night": false,
+     "moon": 3.2,
+     "amb": 0.55,
+     "exposure": 1.28,
+     "hero_fill": 0
+    },
+    "water_kind": null,
+    "water_level": null,
+    "mist": 0,
+    "car": null,
+    "ground_tex": "rock.jpg",
+    "ground_color": "#e3ceb7",
+    "crowd": {
+     "near": 0,
+     "impostors": 0,
+     "total": 0
+    },
+    "cave": false,
+    "waterfall": false
+   }
+  },
+  "checks": [
+   {
+    "d": "the hero is a sheriff",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "his hat is white",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "his coat is brown leather",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": false,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a desert town",
+    "t": "place",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is noon",
+    "t": "sky",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a saloon",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a water tower",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a wooden wagon",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "barrels",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a cactus",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a hitching post",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the bank",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "bandits",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the bandits guard and shoot",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "hostile"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "five bandits",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 5,
+    "got_live": 5,
+    "stand_in": null
+   },
+   {
+    "d": "horses",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the horses stand tied",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "static"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "two horses",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 2,
+    "got_live": 2,
+    "stand_in": null
+   },
+   {
+    "d": "a deputy",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": "sheriff"
+   },
+   {
+    "d": "the deputy follows him",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "follow"
+    ],
+    "got_live": null,
+    "stand_in": "sheriff"
+   },
+   {
+    "d": "a defeat step",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "defeat",
+      "bandits",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "five to defeat",
+    "t": "goal_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "defeat",
+      "bandits",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 22,
+  "kept": 18,
+  "confirmed_live": 10,
+  "spec_only": 5,
+  "built_as": "adventure",
+  "confirmed_eye": 3
+ },
+ {
+  "id": "mars_astronaut",
+  "genre": "science fiction",
+  "text": "An astronaut in an orange spacesuit explores the surface of Mars under a dusty red sky.\nAround the landing site there are a crashed rover, a satellite dish, a habitat dome, a row of solar panels, a flag and large red boulders.\nTwo hostile alien drones hover near the dome and attack, while a small robot follows the astronaut.\nRepair four broken solar panels, then reach the habitat dome.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "astronaut",
+    "d": "the hero is an astronaut"
+   },
+   {
+    "t": "look",
+    "re": "orange",
+    "d": "the spacesuit is orange"
+   },
+   {
+    "t": "place",
+    "re": "mars|crater|canyon|dunes|desert",
+    "d": "the place is Mars"
+   },
+   {
+    "t": "sky",
+    "re": "mars",
+    "d": "a Mars sky"
+   },
+   {
+    "t": "thing",
+    "re": "rover",
+    "d": "a crashed rover"
+   },
+   {
+    "t": "thing",
+    "re": "dish|antenna",
+    "d": "a satellite dish"
+   },
+   {
+    "t": "thing",
+    "re": "dome|habitat",
+    "d": "a habitat dome"
+   },
+   {
+    "t": "thing",
+    "re": "solar|panel",
+    "d": "solar panels"
+   },
+   {
+    "t": "thing",
+    "re": "flag",
+    "d": "a flag"
+   },
+   {
+    "t": "thing",
+    "re": "boulder|rock",
+    "d": "boulders"
+   },
+   {
+    "t": "cast",
+    "re": "drone|alien",
+    "d": "alien drones"
+   },
+   {
+    "t": "cast_beh",
+    "re": "drone|alien",
+    "beh": "hostile|guard",
+    "d": "the drones attack"
+   },
+   {
+    "t": "cast_n",
+    "re": "drone|alien",
+    "n": 2,
+    "d": "two drones"
+   },
+   {
+    "t": "cast",
+    "re": "robot",
+    "d": "a robot"
+   },
+   {
+    "t": "cast_beh",
+    "re": "robot",
+    "beh": "follow",
+    "d": "the robot follows"
+   },
+   {
+    "t": "goal",
+    "kind": "repair",
+    "label": null,
+    "d": "a repair step"
+   },
+   {
+    "t": "goal_n",
+    "kind": "repair",
+    "n": 4,
+    "label": null,
+    "d": "four panels to repair"
+   },
+   {
+    "t": "goal",
+    "kind": "reach",
+    "label": null,
+    "d": "then reach the dome"
+   }
+  ],
+  "job": 13613,
+  "seed": 650123,
+  "built": true,
+  "seconds": 39.2,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "repair: 4 broken solar panels to fix (hold E at each)",
+   "zero gravity: the hero floats (Space up, C down)",
+   "design: scatter layout, resonance mechanic, none moment (finding is looking; mechanic: resonance)",
+   "terrain 128x128 (2.7m per polygon, was 7.3m)",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "Mars Rescue",
+  "spec_summary": {
+   "hero": "astronaut",
+   "hero_asset": "astronaut_anim.glb",
+   "mode": "fly",
+   "world": {
+    "name": "mars",
+    "sky": "mars",
+    "weather": "none",
+    "fog_density": 0.3,
+    "archetype": "plain",
+    "flora": null,
+    "water_level": null
+   },
+   "entities": [
+    {
+     "name": "drone",
+     "behavior": "hostile",
+     "role": null,
+     "count": 2,
+     "asset": "drone.glb"
+    },
+    {
+     "name": "robot",
+     "behavior": "follow",
+     "role": null,
+     "count": 1,
+     "asset": "robot_anim.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "repair",
+     "label": "broken solar panels",
+     "count": 4
+    },
+    {
+     "kind": "reach",
+     "label": "habitat dome",
+     "count": 5
+    }
+   ],
+   "placed_items": [],
+   "scatter": [
+    "ph_boulder_01.glb",
+    "ph_moon_rock_02.glb"
+   ],
+   "level_words": [
+    "camp",
+    "mars",
+    "plain",
+    "ruin",
+    "scatter"
+   ]
+  },
+  "live": {
+   "objects": 469,
+   "tags": {
+    "npc:drone": 2,
+    "npc:robot": 1,
+    "pickup:health pack": 4,
+    "player:astronaut": 1,
+    "objective:broken solar panels": 4
+   },
+   "names": {
+    "herofill": 1,
+    "outerland": 1,
+    "flora": 1,
+    "clutter_pebble": 4,
+    "clutter_twig": 3,
+    "scene": 13,
+    "hero": 6,
+    "herorig": 2,
+    "fxprimer": 1,
+    "greenhousedome": 1,
+    "cylinder": 6,
+    "cube": 5,
+    "cylinder001": 2,
+    "cylinder002": 2,
+    "cube001": 1,
+    "cube002": 1,
+    "cube003": 1,
+    "cube004": 1
+   },
+   "npcs": [
+    {
+     "name": "drone",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": 50.1,
+     "z": -69.5
+    },
+    {
+     "name": "drone",
+     "behavior": "hostile",
+     "role": "brute",
+     "dead": false,
+     "dormant": false,
+     "x": -99.1,
+     "z": 22.6
+    },
+    {
+     "name": "robot",
+     "behavior": "follow",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -4.1,
+     "z": 13.6
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 2,
+    "active": "Fix 4 broken solar panels",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    0,
+    5.9,
+    0
+   ],
+   "facts": {
+    "hero": "astronaut",
+    "mode": "fly",
+    "style": "default",
+    "archetype": "plain",
+    "light": {
+     "night": false,
+     "moon": 2.6,
+     "amb": 0.45,
+     "exposure": 0.94,
+     "hero_fill": 0
+    },
+    "water_kind": null,
+    "water_level": null,
+    "mist": 0,
+    "car": null,
+    "ground_tex": "soil.jpg",
+    "ground_color": "#bea4cd",
+    "crowd": {
+     "near": 0,
+     "impostors": 0,
+     "total": 0
+    },
+    "cave": false,
+    "waterfall": false
+   }
+  },
+  "checks": [
+   {
+    "d": "the hero is an astronaut",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the spacesuit is orange",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": false,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the place is Mars",
+    "t": "place",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a Mars sky",
+    "t": "sky",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a crashed rover",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a satellite dish",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a habitat dome",
+    "t": "thing",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "solar panels",
+    "t": "thing",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a flag",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "boulders",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "alien drones",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the drones attack",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "hostile"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "two drones",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 2,
+    "got_live": 2,
+    "stand_in": null
+   },
+   {
+    "d": "a robot",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the robot follows",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "follow"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a repair step",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "repair",
+      "broken solar panels",
+      4
+     ],
+     [
+      "reach",
+      "habitat dome",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "four panels to repair",
+    "t": "goal_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "repair",
+      "broken solar panels",
+      4
+     ],
+     [
+      "reach",
+      "habitat dome",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "then reach the dome",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "repair",
+      "broken solar panels",
+      4
+     ],
+     [
+      "reach",
+      "habitat dome",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 18,
+  "kept": 14,
+  "confirmed_live": 9,
+  "spec_only": 5,
+  "built_as": "adventure",
+  "confirmed_eye": 0
+ },
+ {
+  "id": "pirate_island",
+  "genre": "pirate adventure",
+  "text": "A pirate captain in a red coat and a black tricorn hat lands on a tropical island at sunset.\nOn the beach there are palm trees, a wrecked rowboat, a treasure chest, a campfire, a cannon and a stack of wooden crates.\nSix crabs scuttle along the shore, three rival pirates guard the chest and fight, and a green parrot follows the captain.\nCollect eight gold coins, then defeat the three rival pirates.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "pirate|captain",
+    "d": "the hero is a pirate captain"
+   },
+   {
+    "t": "look",
+    "re": "\\bred\\b",
+    "d": "the coat is red"
+   },
+   {
+    "t": "look",
+    "re": "tricorn|hat",
+    "d": "a black tricorn hat"
+   },
+   {
+    "t": "place",
+    "re": "island|beach|tropic|archipel",
+    "d": "a tropical island"
+   },
+   {
+    "t": "sky",
+    "re": "sunset",
+    "d": "it is sunset"
+   },
+   {
+    "t": "thing",
+    "re": "palm",
+    "d": "palm trees"
+   },
+   {
+    "t": "thing",
+    "re": "rowboat|boat|wreck",
+    "d": "a wrecked rowboat"
+   },
+   {
+    "t": "thing",
+    "re": "chest",
+    "d": "a treasure chest"
+   },
+   {
+    "t": "thing",
+    "re": "campfire|camp|fire",
+    "d": "a campfire"
+   },
+   {
+    "t": "thing",
+    "re": "cannon",
+    "d": "a cannon"
+   },
+   {
+    "t": "thing",
+    "re": "crate",
+    "d": "wooden crates"
+   },
+   {
+    "t": "cast",
+    "re": "crab",
+    "d": "crabs"
+   },
+   {
+    "t": "cast_beh",
+    "re": "crab",
+    "beh": "wander|flee",
+    "d": "the crabs scuttle about"
+   },
+   {
+    "t": "cast_n",
+    "re": "crab",
+    "n": 6,
+    "d": "six crabs"
+   },
+   {
+    "t": "cast",
+    "re": "pirate",
+    "d": "rival pirates"
+   },
+   {
+    "t": "cast_beh",
+    "re": "pirate",
+    "beh": "hostile|guard",
+    "d": "the pirates guard and fight"
+   },
+   {
+    "t": "cast_n",
+    "re": "pirate",
+    "n": 3,
+    "d": "three rival pirates"
+   },
+   {
+    "t": "cast",
+    "re": "parrot",
+    "d": "a parrot"
+   },
+   {
+    "t": "cast_beh",
+    "re": "parrot",
+    "beh": "follow",
+    "d": "the parrot follows"
+   },
+   {
+    "t": "goal",
+    "kind": "collect",
+    "label": "coin",
+    "d": "a collect step for coins"
+   },
+   {
+    "t": "goal_n",
+    "kind": "collect",
+    "n": 8,
+    "label": "coin",
+    "d": "eight coins"
+   },
+   {
+    "t": "goal",
+    "kind": "defeat",
+    "label": null,
+    "d": "then a defeat step"
+   },
+   {
+    "t": "goal_n",
+    "kind": "defeat",
+    "n": 3,
+    "label": null,
+    "d": "three to defeat"
+   }
+  ],
+  "job": 13626,
+  "seed": 617320,
+  "built": true,
+  "seconds": 30.2,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "design doc written",
+   "hero: 'pirate captain', as the sentence names them",
+   "'pirate captain' rows a dory: W pulls, S backs water, A and D turn her",
+   "character check: the pirate captain scored 0.85 and passed (after a second painting)",
+   "the crab is built by the runtime: a shell, eight legs that step sideways, two claws",
+   "'rival pirate' isn't in your library: played by its 'pirate captain'",
+   "'gold coins': built in code by the runtime",
+   "design: route layout, none mechanic, nightfall moment (the shape belongs to another system)",
+   "terrain 125x125 (1.6m per polygon, was 4.2m)",
+   "landform: archipelago (from your prompt. The ground itself, not just its colour)",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "Pirate's Sunset",
+  "spec_summary": {
+   "hero": "pirate captain",
+   "hero_asset": "pirate_captain_anim.glb",
+   "mode": "drive",
+   "world": {
+    "name": "beach",
+    "sky": "sunset",
+    "weather": "none",
+    "fog_density": 0.3,
+    "archetype": "archipelago",
+    "flora": "palm",
+    "water_level": 0.0
+   },
+   "entities": [
+    {
+     "name": "crab",
+     "behavior": "wander",
+     "role": null,
+     "count": 6,
+     "asset": "proc:crab"
+    },
+    {
+     "name": "pirate captain",
+     "behavior": "hostile",
+     "role": null,
+     "count": 3,
+     "asset": "pirate_captain_anim.glb"
+    },
+    {
+     "name": "parrot",
+     "behavior": "follow",
+     "role": null,
+     "count": 1,
+     "asset": "parrot.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "collect",
+     "label": "gold coins",
+     "count": 8
+    },
+    {
+     "kind": "defeat",
+     "label": "rival pirates",
+     "count": 3
+    }
+   ],
+   "placed_items": [],
+   "scatter": [
+    "ph_boulder_01.glb",
+    "ph_dry_branches_medium_01.glb",
+    "ph_flower_gazania.glb",
+    "ph_grass_medium_01.glb"
+   ],
+   "level_words": [
+    "archipelago",
+    "beach",
+    "ocean",
+    "palm",
+    "route",
+    "ruin",
+    "sea",
+    "shrine",
+    "water"
+   ]
+  },
+  "live": {
+   "objects": 1400,
+   "tags": {
+    "npc:crab": 6,
+    "npc:pirate captain": 3,
+    "npc:parrot": 1,
+    "player:pirate captain": 1,
+    "collectible:gold coins": 8
+   },
+   "names": {
+    "herofill": 1,
+    "outerland": 1,
+    "flora": 1,
+    "clutter_pebble": 4,
+    "clutter_twig": 3,
+    "scene": 6,
+    "herorig": 4,
+    "hero": 5,
+    "fxprimer": 1,
+    "cube": 1,
+    "cube001": 1,
+    "cube002": 1,
+    "cube003": 1,
+    "cube004": 1
+   },
+   "npcs": [
+    {
+     "name": "crab",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 0.7,
+     "z": -5.7
+    },
+    {
+     "name": "crab",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 10.8,
+     "z": -13.6
+    },
+    {
+     "name": "crab",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 32.3,
+     "z": -33.2
+    },
+    {
+     "name": "crab",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 4.2,
+     "z": 7.1
+    },
+    {
+     "name": "crab",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -21.4,
+     "z": 13.8
+    },
+    {
+     "name": "crab",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -6.8,
+     "z": 9.8
+    },
+    {
+     "name": "The rival pirate captain",
+     "behavior": "hostile",
+     "role": "boss",
+     "dead": false,
+     "dormant": false,
+     "x": 39.3,
+     "z": 68.1
+    },
+    {
+     "name": "pirate captain",
+     "behavior": "hostile",
+     "role": "brute",
+     "dead": false,
+     "dormant": false,
+     "x": 34.5,
+     "z": 55.8
+    },
+    {
+     "name": "pirate captain",
+     "behavior": "hostile",
+     "role": "skirmisher",
+     "dead": false,
+     "dormant": false,
+     "x": -7.4,
+     "z": 77.3
+    },
+    {
+     "name": "parrot",
+     "behavior": "follow",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -19.1,
+     "z": -9.9
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 3,
+    "active": "Collect 8 gold coins",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    -21.5,
+    -0.3,
+    -10.6
+   ],
+   "facts": {
+    "hero": "pirate captain",
+    "mode": "drive",
+    "style": "default",
+    "archetype": "archipelago",
+    "light": {
+     "night": false,
+     "moon": 2.2,
+     "amb": 0.4,
+     "exposure": 0.86,
+     "hero_fill": 0
+    },
+    "water_kind": "sea",
+    "water_level": 0,
+    "mist": 0,
+    "car": {
+     "model": "library",
+     "file": "pirate_captain_anim.glb",
+     "paint": null
+    },
+    "ground_tex": "sand.jpg",
+    "ground_color": "#efe4ca",
+    "crowd": {
+     "near": 0,
+     "impostors": 0,
+     "total": 0
+    },
+    "cave": false,
+    "waterfall": false
+   }
+  },
+  "built_as": "adventure",
+  "checks": [
+   {
+    "d": "the hero is a pirate captain",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the coat is red",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a black tricorn hat",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a tropical island",
+    "t": "place",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is sunset",
+    "t": "sky",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "palm trees",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a wrecked rowboat",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a treasure chest",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a campfire",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a cannon",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "wooden crates",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "crabs",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the crabs scuttle about",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "wander"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "six crabs",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 6,
+    "got_live": 6,
+    "stand_in": null
+   },
+   {
+    "d": "rival pirates",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": "pirate captain"
+   },
+   {
+    "d": "the pirates guard and fight",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "hostile"
+    ],
+    "got_live": null,
+    "stand_in": "pirate captain"
+   },
+   {
+    "d": "three rival pirates",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 3,
+    "got_live": 3,
+    "stand_in": "pirate captain"
+   },
+   {
+    "d": "a parrot",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the parrot follows",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "follow"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a collect step for coins",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "gold coins",
+      8
+     ],
+     [
+      "defeat",
+      "rival pirates",
+      3
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "eight coins",
+    "t": "goal_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "gold coins",
+      8
+     ],
+     [
+      "defeat",
+      "rival pirates",
+      3
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "then a defeat step",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "gold coins",
+      8
+     ],
+     [
+      "defeat",
+      "rival pirates",
+      3
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "three to defeat",
+    "t": "goal_n",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "gold coins",
+      8
+     ],
+     [
+      "defeat",
+      "rival pirates",
+      3
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 23,
+  "kept": 16,
+  "confirmed_live": 10,
+  "confirmed_eye": 0,
+  "spec_only": 6
+ },
+ {
+  "id": "rainy_farm",
+  "genre": "cozy farm",
+  "text": "A farmer girl in blue overalls and a straw hat tends a small farm on a rainy morning.\nThe farm has a red barn, a windmill, a scarecrow, a stone well, hay bales and a wooden fence around the pumpkin patch.\nFour chickens wander the yard, two cows stand by the barn, and a sheepdog follows her everywhere.\nCollect six pumpkins before the storm arrives.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "farmer|girl",
+    "d": "the hero is a farmer"
+   },
+   {
+    "t": "look",
+    "re": "blue|overall",
+    "d": "blue overalls"
+   },
+   {
+    "t": "look",
+    "re": "straw|hat",
+    "d": "a straw hat"
+   },
+   {
+    "t": "place",
+    "re": "farm",
+    "d": "a farm"
+   },
+   {
+    "t": "sky",
+    "re": "day|overcast",
+    "d": "it is morning"
+   },
+   {
+    "t": "weather",
+    "re": "rain",
+    "d": "it is raining"
+   },
+   {
+    "t": "thing",
+    "re": "barn",
+    "d": "a red barn"
+   },
+   {
+    "t": "thing",
+    "re": "windmill|mill",
+    "d": "a windmill"
+   },
+   {
+    "t": "thing",
+    "re": "scarecrow",
+    "d": "a scarecrow"
+   },
+   {
+    "t": "thing",
+    "re": "\\bwell\\b",
+    "d": "a stone well"
+   },
+   {
+    "t": "thing",
+    "re": "hay|bale",
+    "d": "hay bales"
+   },
+   {
+    "t": "thing",
+    "re": "fence",
+    "d": "a wooden fence"
+   },
+   {
+    "t": "cast",
+    "re": "chicken|hen",
+    "d": "chickens"
+   },
+   {
+    "t": "cast_beh",
+    "re": "chicken|hen",
+    "beh": "wander|flee|herd",
+    "d": "the chickens wander"
+   },
+   {
+    "t": "cast_n",
+    "re": "chicken|hen",
+    "n": 4,
+    "d": "four chickens"
+   },
+   {
+    "t": "cast",
+    "re": "cow|cattle",
+    "d": "cows"
+   },
+   {
+    "t": "cast_beh",
+    "re": "cow|cattle",
+    "beh": "static|wander",
+    "d": "the cows stand by the barn"
+   },
+   {
+    "t": "cast_n",
+    "re": "cow|cattle",
+    "n": 2,
+    "d": "two cows"
+   },
+   {
+    "t": "cast",
+    "re": "dog",
+    "d": "a sheepdog"
+   },
+   {
+    "t": "cast_beh",
+    "re": "dog",
+    "beh": "follow",
+    "d": "the dog follows her"
+   },
+   {
+    "t": "goal",
+    "kind": "collect",
+    "label": "pumpkin",
+    "d": "a collect step for pumpkins"
+   },
+   {
+    "t": "goal_n",
+    "kind": "collect",
+    "n": 6,
+    "label": "pumpkin",
+    "d": "six pumpkins"
+   }
+  ],
+  "job": 13616,
+  "seed": 65066,
+  "built": true,
+  "seconds": 15.1,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "genre held to factory: the prompt names a production system",
+   "walk speed 2.5 -> 1.5 m/s (anatomical ceiling for a 1.5m cast; the legs have to keep up)",
+   "character check: the girl scored 0.72 and passed",
+   "the air is misty: the sentence says so",
+   "a guide was added. They greet you and explain each objective",
+   "the chickens are drawn by the runtime: 4 hens that scratch, peck and scatter",
+   "design: route layout, none mechanic, storm moment (the shape belongs to another system; mechanic: gusts)",
+   "terrain 94x94 (1.6m per polygon, was 3.1m)",
+   "the ground is wet: rain darkens it by a quarter and takes the dust out of the colour",
+   "the barn stands at its door (warehouse facade, dungeon inside): step through the glow to go inside",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "Pumpkin Harvest",
+  "spec_summary": {
+   "hero": "girl",
+   "hero_asset": "girl_anim.glb",
+   "mode": "walk",
+   "world": {
+    "name": "countryside",
+    "sky": "overcast",
+    "weather": "rain",
+    "fog_density": 0.3,
+    "archetype": "plain",
+    "flora": null,
+    "water_level": null
+   },
+   "entities": [
+    {
+     "name": "chicken",
+     "behavior": "wander",
+     "role": null,
+     "count": 4,
+     "asset": "proc:chicken"
+    },
+    {
+     "name": "cow",
+     "behavior": "static",
+     "role": null,
+     "count": 2,
+     "asset": "cattle_anim.glb"
+    },
+    {
+     "name": "sheepdog",
+     "behavior": "follow",
+     "role": null,
+     "count": 1,
+     "asset": "border_collie_anim.glb"
+    },
+    {
+     "name": "gardener",
+     "behavior": "guide",
+     "role": null,
+     "count": 1,
+     "asset": "gardener_anim.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "collect",
+     "label": "pumpkins",
+     "count": 6
+    }
+   ],
+   "placed_items": [],
+   "scatter": [
+    "ph_dry_branches_medium_01.glb",
+    "ph_flower_gazania.glb",
+    "ph_grass_medium_01.glb",
+    "ph_moon_rock_01.glb"
+   ],
+   "level_words": [
+    "barn",
+    "countryside",
+    "dungeon",
+    "lumber",
+    "plain",
+    "route",
+    "ruin",
+    "the"
+   ]
+  },
+  "live": {
+   "error": "ERR G.npcs is not a function"
+  },
+  "checks": [
+   {
+    "d": "the hero is a farmer",
+    "t": "hero",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "blue overalls",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a straw hat",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a farm",
+    "t": "place",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is morning",
+    "t": "sky",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is raining",
+    "t": "weather",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a red barn",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a windmill",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a scarecrow",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a stone well",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "hay bales",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a wooden fence",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "chickens",
+    "t": "cast",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the chickens wander",
+    "t": "cast_beh",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "four chickens",
+    "t": "cast_n",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "cows",
+    "t": "cast",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the cows stand by the barn",
+    "t": "cast_beh",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "two cows",
+    "t": "cast_n",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a sheepdog",
+    "t": "cast",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the dog follows her",
+    "t": "cast_beh",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a collect step for pumpkins",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "six pumpkins",
+    "t": "goal_n",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "built as a factory game",
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 22,
+  "kept": 0,
+  "confirmed_live": 0,
+  "spec_only": 0,
+  "built_as": "factory",
+  "confirmed_eye": 0
+ },
+ {
+  "id": "snow_samurai",
+  "genre": "samurai",
+  "text": "A samurai in black armour with a red sash walks through a bamboo forest at dusk while snow falls.\nAlong the path stand a red torii gate, stone lanterns, a wooden bridge, a small shrine, a cherry tree and a bronze bell.\nFive ninjas drop from the bamboo and attack, an old monk stands at the shrine, and two deer wander between the trees.\nDefeat the five ninjas and then reach the bell.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "samurai",
+    "d": "the hero is a samurai"
+   },
+   {
+    "t": "look",
+    "re": "black",
+    "d": "black armour"
+   },
+   {
+    "t": "look",
+    "re": "\\bred\\b|sash",
+    "d": "a red sash"
+   },
+   {
+    "t": "place",
+    "re": "bamboo|forest",
+    "d": "a bamboo forest"
+   },
+   {
+    "t": "sky",
+    "re": "dusk|sunset",
+    "d": "it is dusk"
+   },
+   {
+    "t": "weather",
+    "re": "snow",
+    "d": "snow is falling"
+   },
+   {
+    "t": "thing",
+    "re": "torii|gate",
+    "d": "a torii gate"
+   },
+   {
+    "t": "thing",
+    "re": "lantern",
+    "d": "stone lanterns"
+   },
+   {
+    "t": "thing",
+    "re": "bridge",
+    "d": "a wooden bridge"
+   },
+   {
+    "t": "thing",
+    "re": "shrine|temple",
+    "d": "a shrine"
+   },
+   {
+    "t": "thing",
+    "re": "cherry|sakura|blossom",
+    "d": "a cherry tree"
+   },
+   {
+    "t": "thing",
+    "re": "\\bbell\\b",
+    "d": "a bronze bell"
+   },
+   {
+    "t": "cast",
+    "re": "ninja",
+    "d": "ninjas"
+   },
+   {
+    "t": "cast_beh",
+    "re": "ninja",
+    "beh": "hostile|guard",
+    "d": "the ninjas attack"
+   },
+   {
+    "t": "cast_n",
+    "re": "ninja",
+    "n": 5,
+    "d": "five ninjas"
+   },
+   {
+    "t": "cast",
+    "re": "monk",
+    "d": "a monk"
+   },
+   {
+    "t": "cast_beh",
+    "re": "monk",
+    "beh": "static|guide",
+    "d": "the monk stands at the shrine"
+   },
+   {
+    "t": "cast",
+    "re": "deer",
+    "d": "deer"
+   },
+   {
+    "t": "cast_beh",
+    "re": "deer",
+    "beh": "wander|flee",
+    "d": "the deer wander"
+   },
+   {
+    "t": "cast_n",
+    "re": "deer",
+    "n": 2,
+    "d": "two deer"
+   },
+   {
+    "t": "goal",
+    "kind": "defeat",
+    "label": null,
+    "d": "a defeat step"
+   },
+   {
+    "t": "goal_n",
+    "kind": "defeat",
+    "n": 5,
+    "label": null,
+    "d": "five to defeat"
+   },
+   {
+    "t": "goal",
+    "kind": "reach",
+    "label": null,
+    "d": "then reach the bell"
+   }
+  ],
+  "job": 13618,
+  "seed": 359507,
+  "built": true,
+  "seconds": 36.2,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "design doc written",
+   "art direction: photoreal (the planner suggested illustrated, but the prompt did not ask for a look; pick a style in the studio to choose one)",
+   "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
+   "character check: the samurai scored 0.61 and passed",
+   "design: route layout, lantern mechanic, none moment (a journey out; mechanic: lantern)",
+   "terrain 125x125 (1.6m per polygon, was 4.2m)",
+   "the shrine stands at its door (pagoda facade, castle inside): step through the glow to go inside",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "Bamboo Forest Duel",
+  "spec_summary": {
+   "hero": "samurai",
+   "hero_asset": "samurai_anim.glb",
+   "mode": "walk",
+   "world": {
+    "name": "forest",
+    "sky": "dusk",
+    "weather": "snow",
+    "fog_density": 0.3,
+    "archetype": "plain",
+    "flora": null,
+    "water_level": null
+   },
+   "entities": [
+    {
+     "name": "ninja",
+     "behavior": "hostile",
+     "role": null,
+     "count": 5,
+     "asset": "ninja_anim.glb"
+    },
+    {
+     "name": "deer",
+     "behavior": "wander",
+     "role": null,
+     "count": 2,
+     "asset": "deer_anim.glb"
+    },
+    {
+     "name": "monk",
+     "behavior": "guide",
+     "role": null,
+     "count": 1,
+     "asset": "monk_anim.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "defeat",
+     "label": "ninjas",
+     "count": 5
+    },
+    {
+     "kind": "reach",
+     "label": "bell",
+     "count": 1
+    }
+   ],
+   "placed_items": [],
+   "scatter": [
+    "ph_boulder_01.glb",
+    "ph_dry_branches_medium_01.glb",
+    "ph_fern_02.glb",
+    "ph_flower_gazania.glb"
+   ],
+   "level_words": [
+    "camp",
+    "castle",
+    "circle",
+    "forest",
+    "lumber",
+    "plain",
+    "route",
+    "shrine",
+    "the"
+   ]
+  },
+  "live": {
+   "objects": 943,
+   "tags": {
+    "npc:ninja": 5,
+    "npc:deer": 2,
+    "npc:monk": 1,
+    "player:samurai": 1
+   },
+   "names": {
+    "herofill": 1,
+    "outerland": 1,
+    "flora": 1,
+    "clutter_pebble": 4,
+    "scene": 25,
+    "hero": 11,
+    "cube": 9,
+    "cube001": 5,
+    "cube002": 5,
+    "cube003": 5,
+    "cube004": 5,
+    "herorig": 9,
+    "fxprimer": 1,
+    "cylinder": 9,
+    "cylinder001": 5,
+    "cylinder002": 1
+   },
+   "npcs": [
+    {
+     "name": "ninja",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": 18.5,
+     "z": -49.5
+    },
+    {
+     "name": "The ninja",
+     "behavior": "hostile",
+     "role": "boss",
+     "dead": false,
+     "dormant": false,
+     "x": 68.7,
+     "z": 12.5
+    },
+    {
+     "name": "ninja",
+     "behavior": "hostile",
+     "role": "skirmisher",
+     "dead": false,
+     "dormant": false,
+     "x": -15.1,
+     "z": -47.1
+    },
+    {
+     "name": "ninja",
+     "behavior": "hostile",
+     "role": "spitter",
+     "dead": false,
+     "dormant": false,
+     "x": 37.4,
+     "z": -18
+    },
+    {
+     "name": "ninja",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": -11.7,
+     "z": -55.1
+    },
+    {
+     "name": "deer",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -10.6,
+     "z": 21
+    },
+    {
+     "name": "deer",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 26.8,
+     "z": 1.4
+    },
+    {
+     "name": "monk",
+     "behavior": "guide",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 2.6,
+     "z": 3.4
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 2,
+    "active": "Defeat 5 ninjas",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "facts": {
+    "hero": "samurai",
+    "mode": "walk",
+    "style": "default",
+    "archetype": "plain",
+    "light": {
+     "night": true,
+     "moon": 0.52,
+     "amb": 0.5,
+     "exposure": 0.72,
+     "hero_fill": 17
+    },
+    "water_kind": null,
+    "water_level": null,
+    "mist": 0,
+    "car": null,
+    "ground_tex": "canvas",
+    "ground_color": "#eef1f5",
+    "crowd": {
+     "near": 0,
+     "impostors": 0,
+     "total": 0
+    },
+    "cave": false,
+    "waterfall": false
+   }
+  },
+  "checks": [
+   {
+    "d": "the hero is a samurai",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "black armour",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a red sash",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a bamboo forest",
+    "t": "place",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is dusk",
+    "t": "sky",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "snow is falling",
+    "t": "weather",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a torii gate",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "stone lanterns",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a wooden bridge",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a shrine",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a cherry tree",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a bronze bell",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "ninjas",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the ninjas attack",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "hostile"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "five ninjas",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 5,
+    "got_live": 5,
+    "stand_in": null
+   },
+   {
+    "d": "a monk",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the monk stands at the shrine",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "guide"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "deer",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the deer wander",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "wander"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "two deer",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 2,
+    "got_live": 2,
+    "stand_in": null
+   },
+   {
+    "d": "a defeat step",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "defeat",
+      "ninjas",
+      5
+     ],
+     [
+      "reach",
+      "bell",
+      1
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "five to defeat",
+    "t": "goal_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "defeat",
+      "ninjas",
+      5
+     ],
+     [
+      "reach",
+      "bell",
+      1
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "then reach the bell",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "defeat",
+      "ninjas",
+      5
+     ],
+     [
+      "reach",
+      "bell",
+      1
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 23,
+  "kept": 21,
+  "confirmed_live": 10,
+  "spec_only": 7,
+  "built_as": "adventure",
+  "confirmed_eye": 4
+ },
+ {
+  "id": "night_taxi",
+  "genre": "driving",
+  "text": "A yellow taxi drives through a rainy downtown at night.\nThe streets are lined with skyscrapers, traffic lights, a bus stop, parked cars, a fountain in the square and neon signs.\nPedestrians walk the pavements and two police cars chase the taxi through the traffic.\nPick up five passengers before the shift ends.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "taxi|cab",
+    "d": "the hero is a taxi"
+   },
+   {
+    "t": "look",
+    "re": "yellow",
+    "d": "the taxi is yellow"
+   },
+   {
+    "t": "mode",
+    "re": "drive",
+    "d": "it is driven"
+   },
+   {
+    "t": "place",
+    "re": "city|downtown|street|urban|town",
+    "d": "a downtown"
+   },
+   {
+    "t": "sky",
+    "re": "night",
+    "d": "it is night"
+   },
+   {
+    "t": "weather",
+    "re": "rain",
+    "d": "it is raining"
+   },
+   {
+    "t": "thing",
+    "re": "skyscraper|tower|building|highrise|high-rise|block",
+    "d": "skyscrapers"
+   },
+   {
+    "t": "thing",
+    "re": "traffic[_ ]?light|signal",
+    "d": "traffic lights"
+   },
+   {
+    "t": "thing",
+    "re": "bus[_ ]?stop|shelter",
+    "d": "a bus stop"
+   },
+   {
+    "t": "thing",
+    "re": "parked|\\bcars?\\b|sedan",
+    "d": "parked cars"
+   },
+   {
+    "t": "thing",
+    "re": "fountain",
+    "d": "a fountain"
+   },
+   {
+    "t": "thing",
+    "re": "neon|sign",
+    "d": "neon signs"
+   },
+   {
+    "t": "cast",
+    "re": "pedestrian|crowd|citizen|people|person|passenger",
+    "d": "pedestrians"
+   },
+   {
+    "t": "cast",
+    "re": "police|cop",
+    "d": "police cars"
+   },
+   {
+    "t": "cast_beh",
+    "re": "police|cop",
+    "beh": "hostile|guard|vehicle|follow",
+    "d": "the police chase"
+   },
+   {
+    "t": "cast_n",
+    "re": "police|cop",
+    "n": 2,
+    "d": "two police cars"
+   },
+   {
+    "t": "goal",
+    "kind": ".*",
+    "label": "passenger|fare",
+    "d": "a step about passengers"
+   },
+   {
+    "t": "goal_n",
+    "kind": ".*",
+    "n": 5,
+    "label": "passenger|fare",
+    "d": "five passengers"
+   }
+  ],
+  "job": 13619,
+  "seed": 138318,
+  "built": true,
+  "seconds": 42.3,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "design doc written",
+   "hero named in full: 'yellow taxi' (the planner had kept only 'taxi')",
+   "entity 'pedestrian' generation failed (RuntimeError). Skipped",
+   "entity 'pedestrian' not in library yet. Skipped",
+   "design: loop layout, lantern mechanic, none moment (the sentence was silent: the seed chose; mechanic: lantern)",
+   "terrain 128x128 (2.8m per polygon, was 7.5m)",
+   "the ground is wet: rain darkens it by a quarter and takes the dust out of the colour",
+   "procedural district (no map needed): avenues, streets, a tall core: 103 buildings, 12 roads, route=yes",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "Night Shift",
+  "spec_summary": {
+   "hero": "yellow taxi",
+   "hero_asset": "taxi.glb",
+   "mode": "drive",
+   "world": {
+    "name": "city",
+    "sky": "night",
+    "weather": "rain",
+    "fog_density": 0.3,
+    "archetype": "plain",
+    "flora": null,
+    "water_level": null
+   },
+   "entities": [
+    {
+     "name": "police car",
+     "behavior": "hostile",
+     "role": null,
+     "count": 2,
+     "asset": "car.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "collect",
+     "label": "passengers",
+     "count": 5
+    }
+   ],
+   "placed_items": [],
+   "scatter": [
+    "bush.glb",
+    "lamp.glb",
+    "tree_oak.glb"
+   ],
+   "level_words": [
+    "city",
+    "loop",
+    "plain",
+    "ruin",
+    "shrine"
+   ]
+  },
+  "live": {
+   "objects": 5374,
+   "tags": {
+    "npc:police car": 2,
+    "player:yellow taxi": 1,
+    "collectible:passengers": 5
+   },
+   "names": {
+    "herofill": 1,
+    "backing": 1,
+    "flora": 1,
+    "neonsigns": 1,
+    "neonlines": 1,
+    "rainfield": 1,
+    "rainsplashes": 1,
+    "scene": 233,
+    "hero": 233,
+    "fxprimer": 1,
+    "pedimpostors": 1,
+    "herorig": 190
+   },
+   "npcs": [
+    {
+     "name": "police car",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": -56.7,
+     "z": 12.6
+    },
+    {
+     "name": "police car",
+     "behavior": "hostile",
+     "role": "brute",
+     "dead": false,
+     "dormant": false,
+     "x": 106.4,
+     "z": -90.1
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 2,
+    "active": "Collect 5 passengers",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "facts": {
+    "hero": "yellow taxi",
+    "mode": "drive",
+    "style": "default",
+    "archetype": "plain",
+    "light": {
+     "night": true,
+     "moon": 0.52,
+     "amb": 0.5,
+     "exposure": 1.01,
+     "hero_fill": 17
+    },
+    "water_kind": null,
+    "water_level": null,
+    "mist": 0,
+    "car": {
+     "model": "library",
+     "file": "taxi.glb",
+     "paint": null
+    },
+    "ground_tex": "concrete.jpg",
+    "ground_color": "#aba391",
+    "crowd": {
+     "near": 6,
+     "impostors": 141,
+     "total": 190
+    },
+    "cave": false,
+    "waterfall": false
+   }
+  },
+  "checks": [
+   {
+    "d": "the hero is a taxi",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the taxi is yellow",
+    "t": "look",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is driven",
+    "t": "mode",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a downtown",
+    "t": "place",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is night",
+    "t": "sky",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is raining",
+    "t": "weather",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "skyscrapers",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "traffic lights",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a bus stop",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "parked cars",
+    "t": "thing",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a fountain",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "neon signs",
+    "t": "thing",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "pedestrians",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "police cars",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the police chase",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "hostile"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "two police cars",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 2,
+    "got_live": 2,
+    "stand_in": null
+   },
+   {
+    "d": "a step about passengers",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "passengers",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "five passengers",
+    "t": "goal_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "passengers",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 18,
+  "kept": 15,
+  "confirmed_live": 10,
+  "spec_only": 4,
+  "built_as": "adventure",
+  "confirmed_eye": 1
+ },
+ {
+  "id": "reef_diver",
+  "genre": "underwater",
+  "text": "A diver in a yellow wetsuit swims through a coral reef in clear daylight.\nOn the seabed lie a sunken ship, a rusty anchor, a treasure chest, giant clams, tall kelp and bright coral.\nThree sharks circle and attack, a sea turtle follows the diver, and ten small fish drift in a school.\nCollect seven pearls from the reef.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "diver",
+    "d": "the hero is a diver"
+   },
+   {
+    "t": "look",
+    "re": "yellow",
+    "d": "the wetsuit is yellow"
+   },
+   {
+    "t": "mode",
+    "re": "swim",
+    "d": "the hero swims"
+   },
+   {
+    "t": "place",
+    "re": "reef|ocean|sea|underwater|coral",
+    "d": "a coral reef"
+   },
+   {
+    "t": "sky",
+    "re": "day",
+    "d": "it is daylight"
+   },
+   {
+    "t": "thing",
+    "re": "ship|wreck|galleon",
+    "d": "a sunken ship"
+   },
+   {
+    "t": "thing",
+    "re": "anchor",
+    "d": "an anchor"
+   },
+   {
+    "t": "thing",
+    "re": "chest",
+    "d": "a treasure chest"
+   },
+   {
+    "t": "thing",
+    "re": "clam|shell",
+    "d": "giant clams"
+   },
+   {
+    "t": "thing",
+    "re": "kelp|seaweed",
+    "d": "kelp"
+   },
+   {
+    "t": "thing",
+    "re": "coral",
+    "d": "coral"
+   },
+   {
+    "t": "cast",
+    "re": "shark",
+    "d": "sharks"
+   },
+   {
+    "t": "cast_beh",
+    "re": "shark",
+    "beh": "hostile|guard",
+    "d": "the sharks attack"
+   },
+   {
+    "t": "cast_n",
+    "re": "shark",
+    "n": 3,
+    "d": "three sharks"
+   },
+   {
+    "t": "cast",
+    "re": "turtle",
+    "d": "a sea turtle"
+   },
+   {
+    "t": "cast_beh",
+    "re": "turtle",
+    "beh": "follow",
+    "d": "the turtle follows"
+   },
+   {
+    "t": "cast",
+    "re": "fish",
+    "d": "fish"
+   },
+   {
+    "t": "cast_n",
+    "re": "\\bfish",
+    "n": 10,
+    "d": "ten fish"
+   },
+   {
+    "t": "goal",
+    "kind": "collect",
+    "label": "pearl",
+    "d": "a collect step for pearls"
+   },
+   {
+    "t": "goal_n",
+    "kind": "collect",
+    "n": 7,
+    "label": "pearl",
+    "d": "seven pearls"
+   }
+  ],
+  "job": 13621,
+  "seed": 413604,
+  "built": true,
+  "seconds": 33.2,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "design doc written",
+   "under the sea: a seabed under the water, the hero swims",
+   "character check: the diver scored 0.83 and passed",
+   "'pearls': built in code by the runtime",
+   "design: route layout, none mechanic, none moment (the shape belongs to another system)",
+   "terrain 125x125 (1.6m per polygon, was 4.2m)",
+   "landform: basin (from your prompt. The ground itself, not just its colour)",
+   "interior level: school. Rooms, doorways, torchlight",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "Sunken Reef",
+  "spec_summary": {
+   "hero": "diver",
+   "hero_asset": "diver_anim.glb",
+   "mode": "swim",
+   "world": {
+    "name": "underwater",
+    "sky": "day",
+    "weather": "none",
+    "fog_density": 0.3,
+    "archetype": "basin",
+    "flora": null,
+    "water_level": 8.0
+   },
+   "entities": [
+    {
+     "name": "shark",
+     "behavior": "hostile",
+     "role": null,
+     "count": 3,
+     "asset": "shark.glb"
+    },
+    {
+     "name": "sea turtle",
+     "behavior": "follow",
+     "role": null,
+     "count": 1,
+     "asset": "sea_turtle.glb"
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "count": 10,
+     "asset": "fish.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "collect",
+     "label": "pearls",
+     "count": 7
+    }
+   ],
+   "placed_items": [],
+   "scatter": [],
+   "level_words": [
+    "basin",
+    "circle",
+    "lumber",
+    "ocean",
+    "route",
+    "ruin",
+    "school",
+    "sea",
+    "underwater",
+    "water"
+   ]
+  },
+  "live": {
+   "objects": 389,
+   "tags": {
+    "npc:shark": 3,
+    "npc:sea turtle": 1,
+    "npc:fish": 10,
+    "pickup:health pack": 4,
+    "player:diver": 1,
+    "collectible:pearls": 7
+   },
+   "names": {
+    "herofill": 1,
+    "scene": 21,
+    "cube": 6,
+    "cube001": 6,
+    "cube002": 6,
+    "cube003": 6,
+    "cube004": 6,
+    "hero": 15,
+    "fxprimer": 1,
+    "herorig": 1
+   },
+   "npcs": [
+    {
+     "name": "shark",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": 11.4,
+     "z": 18.6
+    },
+    {
+     "name": "shark",
+     "behavior": "hostile",
+     "role": "brute",
+     "dead": false,
+     "dormant": false,
+     "x": -5.3,
+     "z": 20
+    },
+    {
+     "name": "shark",
+     "behavior": "hostile",
+     "role": "skirmisher",
+     "dead": false,
+     "dormant": false,
+     "x": -8.7,
+     "z": 3.9
+    },
+    {
+     "name": "sea turtle",
+     "behavior": "follow",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 4,
+     "z": -4.6
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 11.1,
+     "z": 4.4
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 2.2,
+     "z": 7.1
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 10.6,
+     "z": 4.5
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -6.6,
+     "z": 4
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -7.9,
+     "z": 3.9
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -5.4,
+     "z": 3.9
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 3,
+     "z": -4.7
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -5.5,
+     "z": -4.1
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -1.1,
+     "z": 1.4
+    },
+    {
+     "name": "fish",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -3,
+     "z": 4.2
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 2,
+    "active": "Collect 7 pearls",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    0,
+    3,
+    -20
+   ],
+   "facts": {
+    "hero": "diver",
+    "mode": "swim",
+    "style": "default",
+    "archetype": "basin",
+    "light": {
+     "night": false,
+     "moon": 3.2,
+     "amb": 0.55,
+     "exposure": 0.89,
+     "hero_fill": 0
+    },
+    "water_kind": "lake",
+    "water_level": 8,
+    "mist": 0,
+    "car": null,
+    "ground_tex": "soil.jpg",
+    "ground_color": "#b8d6a8",
+    "crowd": {
+     "near": 0,
+     "impostors": 0,
+     "total": 0
+    },
+    "cave": false,
+    "waterfall": false
+   }
+  },
+  "checks": [
+   {
+    "d": "the hero is a diver",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the wetsuit is yellow",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the hero swims",
+    "t": "mode",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a coral reef",
+    "t": "place",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "an interior was built instead: school",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is daylight",
+    "t": "sky",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a sunken ship",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "an anchor",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a treasure chest",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "giant clams",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "kelp",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "coral",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "sharks",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the sharks attack",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "hostile"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "three sharks",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 3,
+    "got_live": 3,
+    "stand_in": null
+   },
+   {
+    "d": "a sea turtle",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the turtle follows",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "follow"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "fish",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "ten fish",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 10,
+    "got_live": 10,
+    "stand_in": null
+   },
+   {
+    "d": "a collect step for pearls",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "pearls",
+      7
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "seven pearls",
+    "t": "goal_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "pearls",
+      7
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 20,
+  "kept": 12,
+  "confirmed_live": 10,
+  "spec_only": 2,
+  "built_as": "adventure",
+  "confirmed_eye": 0
+ },
+ {
+  "id": "manor_detective",
+  "genre": "mystery",
+  "text": "A detective in a grey trench coat and a fedora investigates a Victorian manor on a foggy, overcast evening.\nInside there is a grandfather clock, a fireplace, a grand piano, a tall bookshelf, a candle and a portrait on the wall.\nThree suspects wait to be questioned: the butler, the maid and the gardener. A black dog wanders the hall.\nFind four clues and then name the killer.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "detective",
+    "d": "the hero is a detective"
+   },
+   {
+    "t": "look",
+    "re": "grey|gray|trench",
+    "d": "a grey trench coat"
+   },
+   {
+    "t": "look",
+    "re": "fedora|hat",
+    "d": "a fedora"
+   },
+   {
+    "t": "place",
+    "re": "manor|mansion|house|estate",
+    "d": "a manor"
+   },
+   {
+    "t": "sky",
+    "re": "overcast|dusk|night",
+    "d": "an overcast evening"
+   },
+   {
+    "t": "fog",
+    "d": "it is foggy"
+   },
+   {
+    "t": "thing",
+    "re": "clock",
+    "d": "a grandfather clock"
+   },
+   {
+    "t": "thing",
+    "re": "fireplace|hearth",
+    "d": "a fireplace"
+   },
+   {
+    "t": "thing",
+    "re": "piano",
+    "d": "a piano"
+   },
+   {
+    "t": "thing",
+    "re": "bookshel|bookcase",
+    "d": "a bookshelf"
+   },
+   {
+    "t": "thing",
+    "re": "candle",
+    "d": "a candle"
+   },
+   {
+    "t": "thing",
+    "re": "portrait|painting",
+    "d": "a portrait"
+   },
+   {
+    "t": "cast",
+    "re": "butler",
+    "d": "the butler"
+   },
+   {
+    "t": "cast",
+    "re": "maid",
+    "d": "the maid"
+   },
+   {
+    "t": "cast",
+    "re": "gardener",
+    "d": "the gardener"
+   },
+   {
+    "t": "cast_beh",
+    "re": "butler|maid|gardener",
+    "beh": "suspect",
+    "d": "they are suspects to question"
+   },
+   {
+    "t": "cast_n",
+    "re": "butler|maid|gardener",
+    "n": 3,
+    "d": "three suspects"
+   },
+   {
+    "t": "cast",
+    "re": "dog",
+    "d": "a dog"
+   },
+   {
+    "t": "cast_beh",
+    "re": "dog",
+    "beh": "wander",
+    "d": "the dog wanders"
+   },
+   {
+    "t": "goal",
+    "kind": "collect",
+    "label": "clue|evidence",
+    "d": "a step to find clues"
+   },
+   {
+    "t": "goal_n",
+    "kind": "collect",
+    "n": 4,
+    "label": "clue|evidence",
+    "d": "four clues"
+   },
+   {
+    "t": "goal",
+    "kind": "accuse",
+    "label": null,
+    "d": "then name the killer"
+   }
+  ],
+  "job": 13622,
+  "seed": 463009,
+  "built": true,
+  "seconds": 36.1,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "design doc written",
+   "mystery: find 4 clues, question 3 suspects (the butler, the maid, the gardener), and name the killer",
+   "art direction: photoreal (the planner suggested noir, but the prompt did not ask for a look; pick a style in the studio to choose one)",
+   "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
+   "weather rain -> none (fog, not rain)",
+   "a guide was added. They greet you and explain each objective",
+   "collectible 'clue' generation failed (RuntimeError). Glowing orbs used",
+   "design: route layout, lantern mechanic, fog moment (the shape belongs to another system; mechanic: lantern)",
+   "terrain 128x128 (2.0m per polygon, was 5.2m)",
+   "interior level: dungeon. Rooms, doorways, torchlight",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "The Manor Mystery",
+  "spec_summary": {
+   "hero": "detective",
+   "hero_asset": "detective_anim.glb",
+   "mode": "walk",
+   "world": {
+    "name": "countryside",
+    "sky": "overcast",
+    "weather": "none",
+    "fog_density": 0.9,
+    "archetype": "plain",
+    "flora": null,
+    "water_level": null
+   },
+   "entities": [
+    {
+     "name": "dog",
+     "behavior": "wander",
+     "role": null,
+     "count": 1,
+     "asset": "dog_anim.glb"
+    },
+    {
+     "name": "courier",
+     "behavior": "suspect",
+     "role": "the butler",
+     "count": 1,
+     "asset": "courier_anim.glb"
+    },
+    {
+     "name": "keeper",
+     "behavior": "suspect",
+     "role": "the maid",
+     "count": 1,
+     "asset": "keeper_anim.glb"
+    },
+    {
+     "name": "scientist",
+     "behavior": "suspect",
+     "role": "the gardener",
+     "count": 1,
+     "asset": "scientist_anim.glb"
+    },
+    {
+     "name": "gardener",
+     "behavior": "guide",
+     "role": null,
+     "count": 1,
+     "asset": "gardener_anim.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "collect",
+     "label": "clues",
+     "count": 4
+    },
+    {
+     "kind": "accuse",
+     "label": "the killer",
+     "count": 1
+    }
+   ],
+   "placed_items": [],
+   "scatter": [],
+   "level_words": [
+    "circle",
+    "countryside",
+    "dungeon",
+    "lumber",
+    "plain",
+    "route",
+    "shrine"
+   ]
+  },
+  "live": {
+   "objects": 473,
+   "tags": {
+    "npc:dog": 1,
+    "npc:courier": 1,
+    "npc:keeper": 1,
+    "npc:scientist": 1,
+    "npc:gardener": 1,
+    "player:detective": 1,
+    "collectible:clues": 4
+   },
+   "names": {
+    "herofill": 1,
+    "scene": 24,
+    "cube": 11,
+    "cube001": 11,
+    "cube002": 11,
+    "cube003": 11,
+    "cube004": 11,
+    "cylinder": 7,
+    "cylinder001": 7,
+    "cylinder002": 7,
+    "herorig": 6,
+    "hero": 6,
+    "fxprimer": 1
+   },
+   "npcs": [
+    {
+     "name": "dog",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 3.8,
+     "z": -0.3
+    },
+    {
+     "name": "courier",
+     "behavior": "suspect",
+     "role": "the butler",
+     "dead": false,
+     "dormant": false,
+     "x": 7.8,
+     "z": -14.2
+    },
+    {
+     "name": "keeper",
+     "behavior": "suspect",
+     "role": "the maid",
+     "dead": false,
+     "dormant": false,
+     "x": -6.1,
+     "z": -3.2
+    },
+    {
+     "name": "scientist",
+     "behavior": "suspect",
+     "role": "the gardener",
+     "dead": false,
+     "dormant": false,
+     "x": 7.7,
+     "z": 5
+    },
+    {
+     "name": "gardener",
+     "behavior": "guide",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 2.6,
+     "z": -13.7
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 2,
+    "active": "Collect 4 clues",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    0,
+    0,
+    -17.1
+   ],
+   "facts": {
+    "hero": "detective",
+    "mode": "walk",
+    "style": "default",
+    "archetype": "plain",
+    "light": {
+     "night": false,
+     "moon": 1.2,
+     "amb": 0.65,
+     "exposure": 0.84,
+     "hero_fill": 0
+    },
+    "water_kind": null,
+    "water_level": null,
+    "mist": 0,
+    "car": null,
+    "ground_tex": "soil.jpg",
+    "ground_color": "#c7b39e",
+    "crowd": {
+     "near": 0,
+     "impostors": 0,
+     "total": 0
+    },
+    "cave": false,
+    "waterfall": false
+   }
+  },
+  "checks": [
+   {
+    "d": "the hero is a detective",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a grey trench coat",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a fedora",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a manor",
+    "t": "place",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "an interior was built instead: dungeon",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "an overcast evening",
+    "t": "sky",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is foggy",
+    "t": "fog",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a grandfather clock",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a fireplace",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a piano",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a bookshelf",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a candle",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a portrait",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the butler",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the maid",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the gardener",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "they are suspects to question",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "suspect"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "three suspects",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 3,
+    "got_live": 3,
+    "stand_in": null
+   },
+   {
+    "d": "a dog",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the dog wanders",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "wander"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a step to find clues",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "clues",
+      4
+     ],
+     [
+      "accuse",
+      "the killer",
+      1
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "four clues",
+    "t": "goal_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "clues",
+      4
+     ],
+     [
+      "accuse",
+      "the killer",
+      1
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "then name the killer",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "clues",
+      4
+     ],
+     [
+      "accuse",
+      "the killer",
+      1
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 22,
+  "kept": 13,
+  "confirmed_live": 9,
+  "spec_only": 4,
+  "built_as": "adventure",
+  "confirmed_eye": 0
+ },
+ {
+  "id": "arctic_explorer",
+  "genre": "arctic survival",
+  "text": "A polar explorer in a blue parka crosses a frozen tundra in a blizzard.\nOn the ice there are an igloo, a research tent, a snowmobile, a radio tower, a frozen lake and blocks of ice.\nTwo polar bears hunt the explorer, four penguins wander near the igloo, and a husky follows close behind.\nCollect five supply crates and then reach the radio tower.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "explorer",
+    "d": "the hero is an explorer"
+   },
+   {
+    "t": "look",
+    "re": "blue|parka",
+    "d": "a blue parka"
+   },
+   {
+    "t": "place",
+    "re": "tundra|arctic|snow|ice|frozen|polar",
+    "d": "a frozen tundra"
+   },
+   {
+    "t": "weather",
+    "re": "snow",
+    "d": "a blizzard"
+   },
+   {
+    "t": "thing",
+    "re": "igloo",
+    "d": "an igloo"
+   },
+   {
+    "t": "thing",
+    "re": "tent",
+    "d": "a research tent"
+   },
+   {
+    "t": "thing",
+    "re": "snowmobile|sled",
+    "d": "a snowmobile"
+   },
+   {
+    "t": "thing",
+    "re": "tower|antenna|mast",
+    "d": "a radio tower"
+   },
+   {
+    "t": "thing",
+    "re": "lake|pond|water",
+    "d": "a frozen lake"
+   },
+   {
+    "t": "thing",
+    "re": "\\bice|iceberg|glacier",
+    "d": "blocks of ice"
+   },
+   {
+    "t": "cast",
+    "re": "bear",
+    "d": "polar bears"
+   },
+   {
+    "t": "cast_beh",
+    "re": "bear",
+    "beh": "hostile|guard",
+    "d": "the bears hunt him"
+   },
+   {
+    "t": "cast_n",
+    "re": "bear",
+    "n": 2,
+    "d": "two polar bears"
+   },
+   {
+    "t": "cast",
+    "re": "penguin",
+    "d": "penguins"
+   },
+   {
+    "t": "cast_beh",
+    "re": "penguin",
+    "beh": "wander|flee",
+    "d": "the penguins wander"
+   },
+   {
+    "t": "cast_n",
+    "re": "penguin",
+    "n": 4,
+    "d": "four penguins"
+   },
+   {
+    "t": "cast",
+    "re": "husky|dog",
+    "d": "a husky"
+   },
+   {
+    "t": "cast_beh",
+    "re": "husky|dog",
+    "beh": "follow",
+    "d": "the husky follows"
+   },
+   {
+    "t": "goal",
+    "kind": "collect",
+    "label": "crate|suppl",
+    "d": "a collect step for crates"
+   },
+   {
+    "t": "goal_n",
+    "kind": "collect",
+    "n": 5,
+    "label": "crate|suppl",
+    "d": "five crates"
+   },
+   {
+    "t": "goal",
+    "kind": "reach",
+    "label": null,
+    "d": "then reach the tower"
+   }
+  ],
+  "job": 13623,
+  "seed": 56526,
+  "built": true,
+  "seconds": 33.2,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "design doc written",
+   "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
+   "character check: the explorer scored 0.93 and passed",
+   "the air is misty: the sentence says so",
+   "a guide was added. They greet you and explain each objective",
+   "the husky is played by the wolf in this build: your library has no husky (a prompt that names a husky creates one, then it is free forever)",
+   "'supply crates' to collect: the library's 'barrel'",
+   "hunter armed: ranged (rifle shot - F to shoot)",
+   "design: scatter layout, tracks mechanic, none moment (finding is looking; mechanic: tracks)",
+   "terrain 128x128 (2.8m per polygon, was 7.5m)",
+   "procedural district (no map needed): avenues, streets, a tall core: 94 buildings, 12 roads, route=yes",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "Frozen Tundra Expedition",
+  "spec_summary": {
+   "hero": "explorer",
+   "hero_asset": "explorer_anim.glb",
+   "mode": "walk",
+   "world": {
+    "name": "tundra",
+    "sky": "overcast",
+    "weather": "snow",
+    "fog_density": 0.3,
+    "archetype": "plain",
+    "flora": null,
+    "water_level": 0.04
+   },
+   "entities": [
+    {
+     "name": "polar bear",
+     "behavior": "hostile",
+     "role": null,
+     "count": 2,
+     "asset": "polar_bear_anim.glb"
+    },
+    {
+     "name": "penguin",
+     "behavior": "wander",
+     "role": null,
+     "count": 4,
+     "asset": "penguin_anim.glb"
+    },
+    {
+     "name": "wolf",
+     "behavior": "follow",
+     "role": null,
+     "count": 1,
+     "asset": "wolf_anim.glb"
+    },
+    {
+     "name": "woman",
+     "behavior": "guide",
+     "role": null,
+     "count": 1,
+     "asset": "woman_anim.glb"
+    },
+    {
+     "name": "explorer",
+     "behavior": "flee",
+     "role": null,
+     "count": 3,
+     "asset": "explorer_anim.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "hunt",
+     "label": "explorers",
+     "count": 3
+    },
+    {
+     "kind": "collect",
+     "label": "supply crates",
+     "count": 5
+    },
+    {
+     "kind": "reach",
+     "label": "radio tower",
+     "count": 5
+    }
+   ],
+   "placed_items": [],
+   "scatter": [
+    "ph_boulder_01.glb",
+    "ph_dry_branches_medium_01.glb",
+    "ph_flower_gazania.glb",
+    "ph_grass_medium_01.glb"
+   ],
+   "level_words": [
+    "camp",
+    "circle",
+    "lumber",
+    "ocean",
+    "plain",
+    "ruin",
+    "scatter",
+    "sea",
+    "shrine",
+    "tundra",
+    "water"
+   ]
+  },
+  "live": {
+   "objects": 6285,
+   "tags": {
+    "goal:tower": 1,
+    "npc:polar bear": 2,
+    "npc:penguin": 4,
+    "npc:wolf": 1,
+    "npc:woman": 1,
+    "npc:explorer": 3,
+    "pickup:health pack": 4,
+    "player:explorer": 1
+   },
+   "names": {
+    "herofill": 1,
+    "backing": 1,
+    "flora": 1,
+    "rainfield": 1,
+    "scene": 198,
+    "herorig": 198,
+    "hero": 198,
+    "fxprimer": 1,
+    "body": 46,
+    "cabin": 46,
+    "tyres": 46,
+    "rims": 46,
+    "brakes": 46,
+    "lamplenses": 46,
+    "tailstrips": 46,
+    "headbeams": 46,
+    "headlights": 46,
+    "taillights": 46,
+    "mirrors": 46,
+    "trim": 46,
+    "grilleslats": 46,
+    "plates": 46,
+    "repeaters": 14,
+    "designtracks": 1,
+    "pedimpostors": 1
+   },
+   "npcs": [
+    {
+     "name": "polar bear",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": 40.5,
+     "z": 94.8
+    },
+    {
+     "name": "Alpha polar bear",
+     "behavior": "hostile",
+     "role": "boss",
+     "dead": false,
+     "dormant": false,
+     "x": 110.6,
+     "z": -23.2
+    },
+    {
+     "name": "penguin",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -13.8,
+     "z": 35.9
+    },
+    {
+     "name": "penguin",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 27.2,
+     "z": -2
+    },
+    {
+     "name": "penguin",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 53.8,
+     "z": -26.1
+    },
+    {
+     "name": "penguin",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -52.3,
+     "z": -32.2
+    },
+    {
+     "name": "wolf",
+     "behavior": "follow",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -9.8,
+     "z": 12.8
+    },
+    {
+     "name": "woman",
+     "behavior": "guide",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 2.6,
+     "z": 3.4
+    },
+    {
+     "name": "explorer",
+     "behavior": "flee",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -41.8,
+     "z": 31.2
+    },
+    {
+     "name": "explorer",
+     "behavior": "flee",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -2.9,
+     "z": -13.2
+    },
+    {
+     "name": "explorer",
+     "behavior": "flee",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 0.6,
+     "z": 7.2
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 3,
+    "active": "Hunt 3 explorers (approach quietly)",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "facts": {
+    "hero": "explorer",
+    "mode": "walk",
+    "style": "default",
+    "archetype": "plain",
+    "light": {
+     "night": false,
+     "moon": 0.66,
+     "amb": 0.65,
+     "exposure": 0.63,
+     "hero_fill": 0
+    },
+    "water_kind": "ice",
+    "water_level": 0.04,
+    "mist": 0,
+    "car": null,
+    "ground_tex": "canvas",
+    "ground_color": "#eef1f5",
+    "crowd": {
+     "near": 6,
+     "impostors": 145,
+     "total": 190
+    },
+    "cave": false,
+    "waterfall": false
+   }
+  },
+  "checks": [
+   {
+    "d": "the hero is an explorer",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a blue parka",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": false,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a frozen tundra",
+    "t": "place",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": "a city district was built on it",
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a blizzard",
+    "t": "weather",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "an igloo",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a research tent",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a snowmobile",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a radio tower",
+    "t": "thing",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a frozen lake",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "blocks of ice",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "polar bears",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the bears hunt him",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "hostile"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "two polar bears",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 2,
+    "got_live": 2,
+    "stand_in": null
+   },
+   {
+    "d": "penguins",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the penguins wander",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "wander"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "four penguins",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 4,
+    "got_live": 4,
+    "stand_in": null
+   },
+   {
+    "d": "a husky",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": "wolf"
+   },
+   {
+    "d": "the husky follows",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "follow"
+    ],
+    "got_live": null,
+    "stand_in": "wolf"
+   },
+   {
+    "d": "a collect step for crates",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "hunt",
+      "explorers",
+      3
+     ],
+     [
+      "collect",
+      "supply crates",
+      5
+     ],
+     [
+      "reach",
+      "radio tower",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "five crates",
+    "t": "goal_n",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "hunt",
+      "explorers",
+      3
+     ],
+     [
+      "collect",
+      "supply crates",
+      5
+     ],
+     [
+      "reach",
+      "radio tower",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "then reach the tower",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "hunt",
+      "explorers",
+      3
+     ],
+     [
+      "collect",
+      "supply crates",
+      5
+     ],
+     [
+      "reach",
+      "radio tower",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 21,
+  "kept": 15,
+  "confirmed_live": 10,
+  "spec_only": 5,
+  "built_as": "adventure",
+  "confirmed_eye": 0
+ },
+ {
+  "id": "village_wizard",
+  "genre": "medieval fantasy",
+  "text": "A young wizard in a purple robe holding a wooden staff stands in a village market on a sunny day.\nThe square has market stalls, a stone fountain, a blacksmith's anvil, a well, a hay cart and a tavern with a hanging sign.\nSix goblins raid the market and attack, three villagers run away from them, a merchant stands at his stall, and an owl follows the wizard.\nDefeat all six goblins.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "wizard|mage",
+    "d": "the hero is a wizard"
+   },
+   {
+    "t": "look",
+    "re": "purple|violet",
+    "d": "a purple robe"
+   },
+   {
+    "t": "look",
+    "re": "staff",
+    "d": "a wooden staff"
+   },
+   {
+    "t": "place",
+    "re": "village|market|town|medieval",
+    "d": "a village market"
+   },
+   {
+    "t": "sky",
+    "re": "day",
+    "d": "a sunny day"
+   },
+   {
+    "t": "thing",
+    "re": "stall",
+    "d": "market stalls"
+   },
+   {
+    "t": "thing",
+    "re": "fountain",
+    "d": "a stone fountain"
+   },
+   {
+    "t": "thing",
+    "re": "anvil|forge|smith",
+    "d": "an anvil"
+   },
+   {
+    "t": "thing",
+    "re": "\\bwell\\b",
+    "d": "a well"
+   },
+   {
+    "t": "thing",
+    "re": "cart|wagon",
+    "d": "a hay cart"
+   },
+   {
+    "t": "thing",
+    "re": "tavern|inn",
+    "d": "a tavern"
+   },
+   {
+    "t": "cast",
+    "re": "goblin",
+    "d": "goblins"
+   },
+   {
+    "t": "cast_beh",
+    "re": "goblin",
+    "beh": "hostile|guard",
+    "d": "the goblins attack"
+   },
+   {
+    "t": "cast_n",
+    "re": "goblin",
+    "n": 6,
+    "d": "six goblins"
+   },
+   {
+    "t": "cast",
+    "re": "villager|peasant|townsfolk|\\bman\\b|\\bmen\\b|woman|person|people",
+    "d": "villagers"
+   },
+   {
+    "t": "cast_beh",
+    "re": "villager|peasant|townsfolk|\\bman\\b|\\bmen\\b|woman|person|people",
+    "beh": "flee",
+    "d": "the villagers run away"
+   },
+   {
+    "t": "cast_n",
+    "re": "villager|peasant|townsfolk|\\bman\\b|\\bmen\\b|woman|person|people",
+    "n": 3,
+    "d": "three villagers"
+   },
+   {
+    "t": "cast",
+    "re": "merchant|vendor|trader",
+    "d": "a merchant"
+   },
+   {
+    "t": "cast_beh",
+    "re": "merchant|vendor|trader",
+    "beh": "static|guide",
+    "d": "the merchant stands at his stall"
+   },
+   {
+    "t": "cast",
+    "re": "owl",
+    "d": "an owl"
+   },
+   {
+    "t": "cast_beh",
+    "re": "owl",
+    "beh": "follow",
+    "d": "the owl follows"
+   },
+   {
+    "t": "goal",
+    "kind": "defeat",
+    "label": null,
+    "d": "a defeat step"
+   },
+   {
+    "t": "goal_n",
+    "kind": "defeat",
+    "n": 6,
+    "label": null,
+    "d": "six to defeat"
+   }
+  ],
+  "job": 13624,
+  "seed": 381276,
+  "built": true,
+  "seconds": 30.1,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "design doc written",
+   "forge: the smithy by the spawn; three heats hammered on the anvil, then the quench",
+   "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
+   "character check: the wizard scored 0.77, under the bar; it was painted again and the best kept",
+   "a guide was added. They greet you and explain each objective",
+   "wander uses a light walker bake, walker_man (man_anim is 49MB. Too heavy for a background NPC)",
+   "entity 'merchant' generation failed (RuntimeError). Skipped",
+   "entity 'merchant' not in library yet. Skipped",
+   "design: scatter layout, none mechanic, storm moment (the sentence was silent: the seed chose)",
+   "terrain 94x94 (1.6m per polygon, was 3.1m)",
+   "the tavern stands at its door (inn facade, house inside): step through the glow to go inside",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "Wizard's Market",
+  "spec_summary": {
+   "hero": "wizard",
+   "hero_asset": "wizard_anim.glb",
+   "mode": "walk",
+   "world": {
+    "name": "village",
+    "sky": "day",
+    "weather": "none",
+    "fog_density": 0.3,
+    "archetype": "plain",
+    "flora": null,
+    "water_level": null
+   },
+   "entities": [
+    {
+     "name": "goblin",
+     "behavior": "hostile",
+     "role": null,
+     "count": 6,
+     "asset": "goblin_anim.glb"
+    },
+    {
+     "name": "man",
+     "behavior": "wander",
+     "role": null,
+     "count": 3,
+     "asset": "walker_man.glb"
+    },
+    {
+     "name": "owl",
+     "behavior": "follow",
+     "role": null,
+     "count": 1,
+     "asset": "owl.glb"
+    },
+    {
+     "name": "gardener",
+     "behavior": "guide",
+     "role": null,
+     "count": 1,
+     "asset": "gardener_anim.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "repair",
+     "label": "heats at the anvil",
+     "count": 3
+    },
+    {
+     "kind": "defeat",
+     "label": "goblins",
+     "count": 6
+    }
+   ],
+   "placed_items": [],
+   "scatter": [
+    "ph_dry_branches_medium_01.glb",
+    "ph_fern_02.glb",
+    "ph_flower_gazania.glb",
+    "ph_moon_rock_01.glb"
+   ],
+   "level_words": [
+    "camp",
+    "circle",
+    "house",
+    "lumber",
+    "plain",
+    "ruin",
+    "scatter",
+    "tavern",
+    "the",
+    "village"
+   ]
+  },
+  "live": {
+   "objects": 1283,
+   "tags": {
+    "npc:goblin": 6,
+    "npc:man": 3,
+    "npc:owl": 1,
+    "npc:gardener": 1,
+    "pickup:health pack": 4,
+    "objective:the blade on the anvil": 1,
+    "player:wizard": 1
+   },
+   "names": {
+    "herofill": 1,
+    "outerland": 1,
+    "flora": 1,
+    "grassfield": 1,
+    "clutter_pebble": 4,
+    "clutter_twig": 3,
+    "clutter_leaf": 3,
+    "clutter_flower": 4,
+    "scene": 23,
+    "hero": 14,
+    "cube": 9,
+    "cube001": 9,
+    "cube002": 9,
+    "cube003": 9,
+    "cube004": 7,
+    "cube005": 4,
+    "herorig": 11,
+    "fxprimer": 1,
+    "scan": 15
+   },
+   "npcs": [
+    {
+     "name": "goblin",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": 54.5,
+     "z": 0
+    },
+    {
+     "name": "goblin",
+     "behavior": "hostile",
+     "role": "brute",
+     "dead": false,
+     "dormant": false,
+     "x": -9.8,
+     "z": -36.2
+    },
+    {
+     "name": "Alpha goblin",
+     "behavior": "hostile",
+     "role": "boss",
+     "dead": false,
+     "dormant": false,
+     "x": -46.1,
+     "z": -54
+    },
+    {
+     "name": "goblin",
+     "behavior": "hostile",
+     "role": "spitter",
+     "dead": false,
+     "dormant": false,
+     "x": -1.2,
+     "z": 36.5
+    },
+    {
+     "name": "goblin",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": 5.8,
+     "z": -40.1
+    },
+    {
+     "name": "goblin",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": 14.8,
+     "z": 33.5
+    },
+    {
+     "name": "man",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -4.3,
+     "z": -18.3
+    },
+    {
+     "name": "man",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 11.1,
+     "z": 3.8
+    },
+    {
+     "name": "man",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 3.5,
+     "z": 18.9
+    },
+    {
+     "name": "owl",
+     "behavior": "follow",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 3.1,
+     "z": 5.6
+    },
+    {
+     "name": "gardener",
+     "behavior": "guide",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 2.6,
+     "z": 3.4
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 3,
+    "active": "Fix 3 heats at the anvil",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "facts": {
+    "hero": "wizard",
+    "mode": "walk",
+    "style": "default",
+    "archetype": "plain",
+    "light": {
+     "night": false,
+     "moon": 3.2,
+     "amb": 0.55,
+     "exposure": 0.89,
+     "hero_fill": 0
+    },
+    "water_kind": null,
+    "water_level": null,
+    "mist": 0,
+    "car": null,
+    "ground_tex": "grass.jpg",
+    "ground_color": "#b9d2a8",
+    "crowd": {
+     "near": 0,
+     "impostors": 0,
+     "total": 0
+    },
+    "cave": false,
+    "waterfall": false
+   }
+  },
+  "checks": [
+   {
+    "d": "the hero is a wizard",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a purple robe",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": false,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a wooden staff",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a village market",
+    "t": "place",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a sunny day",
+    "t": "sky",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "market stalls",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a stone fountain",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "an anvil",
+    "t": "thing",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a well",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a hay cart",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a tavern",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "goblins",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the goblins attack",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "hostile"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "six goblins",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 6,
+    "got_live": 6,
+    "stand_in": null
+   },
+   {
+    "d": "villagers",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the villagers run away",
+    "t": "cast_beh",
+    "spec": false,
+    "live": false,
+    "eye": null,
+    "kept": false,
+    "got": [
+     "wander"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "three villagers",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 3,
+    "got_live": 3,
+    "stand_in": null
+   },
+   {
+    "d": "a merchant",
+    "t": "cast",
+    "spec": false,
+    "live": false,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the merchant stands at his stall",
+    "t": "cast_beh",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "an owl",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the owl follows",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "follow"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a defeat step",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "repair",
+      "heats at the anvil",
+      3
+     ],
+     [
+      "defeat",
+      "goblins",
+      6
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "six to defeat",
+    "t": "goal_n",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "repair",
+      "heats at the anvil",
+      3
+     ],
+     [
+      "defeat",
+      "goblins",
+      6
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 23,
+  "kept": 17,
+  "confirmed_live": 9,
+  "spec_only": 5,
+  "built_as": "adventure",
+  "confirmed_eye": 3
+ },
+ {
+  "id": "jungle_temple",
+  "genre": "jungle adventure",
+  "text": "An archaeologist in a brown hat and a green jacket explores the ruins of a jungle temple at dawn in light rain.\nAround the ruins there are stone statues, a rope bridge, a waterfall, burning torches, hanging vines and a stone altar.\nFour snakes strike at anyone who comes near, two monkeys wander the ruins, and a local guide stands at the entrance.\nCollect three golden idols and then reach the altar.",
+  "details": [
+   {
+    "t": "hero",
+    "re": "archaeolog|archeolog|explorer|adventurer",
+    "d": "the hero is an archaeologist"
+   },
+   {
+    "t": "look",
+    "re": "brown|hat",
+    "d": "a brown hat"
+   },
+   {
+    "t": "look",
+    "re": "green|jacket",
+    "d": "a green jacket"
+   },
+   {
+    "t": "place",
+    "re": "jungle|temple|ruin|rainforest",
+    "d": "a jungle temple"
+   },
+   {
+    "t": "sky",
+    "re": "sunset|dusk",
+    "d": "it is dawn"
+   },
+   {
+    "t": "weather",
+    "re": "rain",
+    "d": "light rain"
+   },
+   {
+    "t": "thing",
+    "re": "statue",
+    "d": "stone statues"
+   },
+   {
+    "t": "thing",
+    "re": "bridge",
+    "d": "a rope bridge"
+   },
+   {
+    "t": "thing",
+    "re": "waterfall|falls",
+    "d": "a waterfall"
+   },
+   {
+    "t": "thing",
+    "re": "torch|brazier",
+    "d": "torches"
+   },
+   {
+    "t": "thing",
+    "re": "vine|liana",
+    "d": "vines"
+   },
+   {
+    "t": "thing",
+    "re": "altar",
+    "d": "an altar"
+   },
+   {
+    "t": "cast",
+    "re": "snake|serpent|cobra",
+    "d": "snakes"
+   },
+   {
+    "t": "cast_beh",
+    "re": "snake|serpent|cobra",
+    "beh": "hostile|guard",
+    "d": "the snakes strike"
+   },
+   {
+    "t": "cast_n",
+    "re": "snake|serpent|cobra",
+    "n": 4,
+    "d": "four snakes"
+   },
+   {
+    "t": "cast",
+    "re": "monkey|ape",
+    "d": "monkeys"
+   },
+   {
+    "t": "cast_beh",
+    "re": "monkey|ape",
+    "beh": "wander|flee",
+    "d": "the monkeys wander"
+   },
+   {
+    "t": "cast_n",
+    "re": "monkey|ape",
+    "n": 2,
+    "d": "two monkeys"
+   },
+   {
+    "t": "cast",
+    "re": "guide|\\bman\\b",
+    "d": "a guide"
+   },
+   {
+    "t": "cast_beh",
+    "re": "guide|\\bman\\b",
+    "beh": "static|guide",
+    "d": "the guide stands at the entrance"
+   },
+   {
+    "t": "goal",
+    "kind": "collect",
+    "label": "idol",
+    "d": "a collect step for idols"
+   },
+   {
+    "t": "goal_n",
+    "kind": "collect",
+    "n": 3,
+    "label": "idol",
+    "d": "three idols"
+   },
+   {
+    "t": "goal",
+    "kind": "reach",
+    "label": null,
+    "d": "then reach the altar"
+   }
+  ],
+  "job": 13625,
+  "seed": 151687,
+  "built": true,
+  "seconds": 24.2,
+  "status": "complete",
+  "error": null,
+  "notes": [
+   "art direction: photoreal (the planner suggested illustrated, but the prompt did not ask for a look; pick a style in the studio to choose one)",
+   "hero cast: 'archaeologist' is played by the explorer, dressed for this world (name a character in the prompt to choose)",
+   "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
+   "character check: the explorer scored 0.93 and passed",
+   "sky day -> sunset (the sentence says dawn)",
+   "a guide was added. They greet you and explain each objective",
+   "static uses a light walker bake, walker_man (man_anim is 49MB. Too heavy for a background NPC)",
+   "collectible 'golden idol' generation failed (RuntimeError). Glowing orbs used",
+   "design: scatter layout, lantern mechanic, none moment (finding is looking; mechanic: lantern)",
+   "terrain 125x125 (1.6m per polygon, was 4.2m)",
+   "the ground is wet: rain darkens it by a quarter and takes the dust out of the colour",
+   "the temple stands at its door (ancient facade, castle inside): step through the glow to go inside",
+   "freed the GPU for play: unloaded gemma3:12b"
+  ],
+  "title": "Jungle Temple Ruins",
+  "spec_summary": {
+   "hero": "explorer",
+   "hero_asset": "explorer_anim.glb",
+   "mode": "walk",
+   "world": {
+    "name": "jungle",
+    "sky": "sunset",
+    "weather": "rain",
+    "fog_density": 0.3,
+    "archetype": "plain",
+    "flora": "jungle",
+    "water_level": null
+   },
+   "entities": [
+    {
+     "name": "snake",
+     "behavior": "hostile",
+     "role": null,
+     "count": 4,
+     "asset": "snake.glb"
+    },
+    {
+     "name": "monkey",
+     "behavior": "wander",
+     "role": null,
+     "count": 2,
+     "asset": "monkey_anim.glb"
+    },
+    {
+     "name": "man",
+     "behavior": "static",
+     "role": null,
+     "count": 1,
+     "asset": "walker_man.glb"
+    },
+    {
+     "name": "ranger",
+     "behavior": "guide",
+     "role": null,
+     "count": 1,
+     "asset": "ranger_anim.glb"
+    }
+   ],
+   "objectives": [
+    {
+     "kind": "collect",
+     "label": "golden idols",
+     "count": 3
+    },
+    {
+     "kind": "reach",
+     "label": "altar",
+     "count": 5
+    }
+   ],
+   "placed_items": [],
+   "scatter": [
+    "ph_dry_branches_medium_01.glb",
+    "ph_fern_02.glb",
+    "ph_flower_gazania.glb",
+    "ph_moon_rock_01.glb"
+   ],
+   "level_words": [
+    "castle",
+    "jungle",
+    "lumber",
+    "plain",
+    "scatter",
+    "shrine",
+    "temple",
+    "the"
+   ]
+  },
+  "live": {
+   "objects": 640,
+   "tags": {
+    "npc:snake": 4,
+    "npc:monkey": 2,
+    "npc:man": 1,
+    "npc:ranger": 1,
+    "pickup:health pack": 4,
+    "player:explorer": 1,
+    "collectible:golden idols": 3
+   },
+   "names": {
+    "herofill": 1,
+    "outerland": 1,
+    "waterfall": 1,
+    "waterfallcliff": 1,
+    "waterfallsheet": 1,
+    "waterfallpool": 1,
+    "place_temple": 1,
+    "flora": 1,
+    "grassfield": 1,
+    "clutter_pebble": 4,
+    "clutter_twig": 3,
+    "clutter_leaf": 3,
+    "scene": 11,
+    "hero": 11,
+    "rainfield": 1,
+    "herorig": 5,
+    "fxprimer": 1,
+    "scan": 17
+   },
+   "npcs": [
+    {
+     "name": "snake",
+     "behavior": "hostile",
+     "role": "grunt",
+     "dead": false,
+     "dormant": false,
+     "x": 23.4,
+     "z": 62.4
+    },
+    {
+     "name": "The snake",
+     "behavior": "hostile",
+     "role": "boss",
+     "dead": false,
+     "dormant": false,
+     "x": -9.6,
+     "z": -64.8
+    },
+    {
+     "name": "snake",
+     "behavior": "hostile",
+     "role": "skirmisher",
+     "dead": false,
+     "dormant": false,
+     "x": -37.3,
+     "z": -27.8
+    },
+    {
+     "name": "snake",
+     "behavior": "hostile",
+     "role": "spitter",
+     "dead": false,
+     "dormant": false,
+     "x": 36.4,
+     "z": -4.7
+    },
+    {
+     "name": "monkey",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -14,
+     "z": 4.9
+    },
+    {
+     "name": "monkey",
+     "behavior": "wander",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -23.9,
+     "z": 31.5
+    },
+    {
+     "name": "man",
+     "behavior": "static",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": -11.1,
+     "z": 1.9
+    },
+    {
+     "name": "ranger",
+     "behavior": "guide",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 2.6,
+     "z": 3.4
+    }
+   ],
+   "placed": [],
+   "quest": {
+    "step": 0,
+    "total": 2,
+    "active": "Collect 3 golden idols",
+    "won": false,
+    "lost": false
+   },
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "facts": {
+    "hero": "explorer",
+    "mode": "walk",
+    "style": "default",
+    "archetype": "plain",
+    "light": {
+     "night": false,
+     "moon": 1.32,
+     "amb": 0.4,
+     "exposure": 0.97,
+     "hero_fill": 0
+    },
+    "water_kind": null,
+    "water_level": null,
+    "mist": 0,
+    "car": null,
+    "ground_tex": "forest.jpg",
+    "ground_color": "#a7b899",
+    "crowd": {
+     "near": 0,
+     "impostors": 0,
+     "total": 0
+    },
+    "cave": false,
+    "waterfall": true
+   }
+  },
+  "checks": [
+   {
+    "d": "the hero is an archaeologist",
+    "t": "hero",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a brown hat",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": true,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a green jacket",
+    "t": "look",
+    "spec": false,
+    "live": null,
+    "eye": false,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a jungle temple",
+    "t": "place",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "it is dawn",
+    "t": "sky",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "light rain",
+    "t": "weather",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "stone statues",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a rope bridge",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a waterfall",
+    "t": "thing",
+    "spec": false,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "torches",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "vines",
+    "t": "thing",
+    "spec": false,
+    "live": null,
+    "eye": null,
+    "kept": false,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "an altar",
+    "t": "thing",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "snakes",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the snakes strike",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "hostile"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "four snakes",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 4,
+    "got_live": 4,
+    "stand_in": null
+   },
+   {
+    "d": "monkeys",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the monkeys wander",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "wander"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "two monkeys",
+    "t": "cast_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": 2,
+    "got_live": 2,
+    "stand_in": null
+   },
+   {
+    "d": "a guide",
+    "t": "cast",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": null,
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "the guide stands at the entrance",
+    "t": "cast_beh",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     "static"
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "a collect step for idols",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "golden idols",
+      3
+     ],
+     [
+      "reach",
+      "altar",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "three idols",
+    "t": "goal_n",
+    "spec": true,
+    "live": true,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "golden idols",
+      3
+     ],
+     [
+      "reach",
+      "altar",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   },
+   {
+    "d": "then reach the altar",
+    "t": "goal",
+    "spec": true,
+    "live": null,
+    "eye": null,
+    "kept": true,
+    "got": [
+     [
+      "collect",
+      "golden idols",
+      3
+     ],
+     [
+      "reach",
+      "altar",
+      5
+     ]
+    ],
+    "got_live": null,
+    "stand_in": null
+   }
+  ],
+  "asked": 23,
+  "kept": 18,
+  "confirmed_live": 11,
+  "spec_only": 6,
+  "built_as": "adventure",
+  "confirmed_eye": 1
+ }
+]

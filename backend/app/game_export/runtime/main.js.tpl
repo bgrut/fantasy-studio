@@ -17416,6 +17416,41 @@ async function main() {
   // particle burst (pickups, kills), floating "+1" text, screen shake on hurt
   const bursts = [];
   const burstGeo = new THREE.SphereGeometry(0.05, 6, 5);
+  // THE FOG DIAL TURNS (2026-12-30). The studio's fog slider and the fog of a polish pack set the fog's density,
+  // and on land the fog is the other kind, with a near and a far and no density: the dial reported "fog → 8" and
+  // nothing moved. On that fog the dial now sets how far the eye sees (about 2.2 over the density, as the dense
+  // kind reads), never further than three times what the world began with.
+  function _setFogDial(v) { const f = scene.fog; if (!f) return; const d = Math.max(0, +v || 0) * 0.01;
+    if (f.density !== undefined) { f.density = d; return; }
+    if (!window.__fog0) window.__fog0 = { near: f.near, far: f.far };
+    const f0 = window.__fog0; f.far = d > 1e-5 ? Math.max(8, Math.min(f0.far * 3, 2.2 / d)) : f0.far * 3; f.near = Math.min(f0.near, f.far * 0.25); }
+  // THE FIRST TIME IS AT THE CARD (2026-12-30). Brandon, of the marketing videos: "when an explosion or something
+  // big happens it'll stall very slightly". A tank game played to its win stalled 650 ms when the first enemy
+  // tank was destroyed: its burnt paint, the fireball and the smoke are made at that moment, and the graphics
+  // card builds a shader the first time each kind of thing is drawn. The warm-up at the opening card draws
+  // everything that is in the scene, hidden or not, so one of each kind of effect now waits there, hidden: the
+  // sparks of a pick-up or a kill, a damage number, smoke, flame, a flash. A wreck's burnt paint is made when
+  // the vehicle is, not when it dies. Off: ?noprime=1
+  const _fxPrimer = new THREE.Group(); _fxPrimer.name = 'fxPrimer'; _fxPrimer.visible = false; scene.add(_fxPrimer);
+  const _noPrime = new URLSearchParams(location.search).get('noprime') === '1';
+  function _prime(o) { if (_noPrime) return o; o.visible = false; o.frustumCulled = false; o.castShadow = false; o.raycast = () => {}; o.userData._primer = true; _fxPrimer.add(o); return o; }
+  function _preWreck(root, k) { if (_noPrime) return; const L = [];
+    root.traverse(o => { if (o.isMesh && !o.userData._wm && o.material && !Array.isArray(o.material) && o.material.color && !o.material.transparent) L.push(o); });
+    for (const o of L) { const m = o.material.clone(); m.color.multiplyScalar(k); if (m.emissive) m.emissive.setScalar(0); m.roughness = 1; o.userData._wm = m;
+      if (!o.isSkinnedMesh) { const pm = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, m, 1) : new THREE.Mesh(o.geometry, m); pm.scale.setScalar(0.001); _prime(pm); pm.receiveShadow = o.receiveShadow; /* a body that takes shadow is a different shader from one that does not */ } } }
+  function _wreckNow(root, k) { root.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.color && !o.material.transparent) {
+    if (o.userData._wm) o.material = o.userData._wm; else { o.material = o.material.clone(); o.material.color.multiplyScalar(k); if (o.material.emissive) o.material.emissive.setScalar(0); o.material.roughness = 1; } } }); }
+  _prime(new THREE.Mesh(burstGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true })));
+  _prime(new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthTest: false })));
+  _prime(new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false })));
+  _prime(new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false })));
+  _prime(new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, fog: false })));
+  _prime(new THREE.Mesh(burstGeo, new THREE.MeshBasicMaterial({ color: 0xff7a20, transparent: true, depthWrite: false, toneMapped: false })));
+  { const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1], 3));
+    _prime(new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.05, transparent: true, depthWrite: false })));
+    _prime(new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.05, vertexColors: true, transparent: true, depthWrite: false })));
+    _prime(new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex, size: 0.05, transparent: true, depthWrite: false })));
+    _prime(new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.05, transparent: true, depthWrite: false, toneMapped: false }))); }
   function burst(pos, color) {
     const g = new THREE.Group();
     for (let i = 0; i < 10; i++) {
@@ -32368,6 +32403,8 @@ async function main() {
     if (heroTank || foes.length) {
       const V3 = THREE.Vector3, G = 9.8, SPD = 62;
       const fxM = (c, op) => { const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }); m.userData.noAutoTex = true; return m; };
+      for (const f of foes) _preWreck(f.t, 0.1);
+      _prime(new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 8), fxM(0xff7a20, 0.85)));
       const shellG = new THREE.CapsuleGeometry(0.07, 0.5, 3, 8); shellG.rotateX(Math.PI / 2);
       const pool = []; for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(shellG, new THREE.MeshBasicMaterial({ color: 0xffd890, toneMapped: false })); m.material.userData.noAutoTex = true;
         const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.09, 3.2, 6, 1, true), fxM(0xffb060, 0.5)); tr.geometry.rotateX(Math.PI / 2); tr.geometry.translate(0, 0, -1.8); m.add(tr); m.visible = false; m.frustumCulled = false; scene.add(m); pool.push({ m, v: new V3(), live: false, mine: false, from: null, life: 0 }); }
@@ -32392,7 +32429,7 @@ async function main() {
           for (const n of npcs) { if (n.dead || n.dormant || !(n.behavior === 'hostile' || n.behavior === 'guard') || foes.some(f => f.n === n)) continue; const o = n.obj.position; if (Math.hypot(o.x - x, o.z - z) < 4.5) dmgEnemy(n, 3); } }
         else if (dp < 3.0 && !won && !lost) playerHit(1, from, 'hit by a tank shell'); };
       const wreckIt = (f) => { f.wreck = true; const t = f.t; try { scene.attach(t); } catch (e) {} const T = t.userData.turret; T.rotation.z = 0.1; T.rotation.x = -0.06; T.position.y += 0.12; t.userData.gun.rotation.x = 0.16;
-        t.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.color && !o.material.transparent) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.1); if (o.material.emissive) o.material.emissive.setScalar(0); o.material.roughness = 1; } });
+        _wreckNow(t, 0.1);
         t.getWorldPosition(_a); const fl = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 8), fxM(0xff7a20, 0.85)); fl.position.set(_a.x, _a.y + 3.0, _a.z); fl.renderOrder = 5; fl.frustumCulled = false; scene.add(fl);
         for (let k = 0; k < 14; k++) { const sm = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeT, color: k % 3 ? 0x1c1916 : 0x3a332c, transparent: true, opacity: 0.4, depthWrite: false })); sm.frustumCulled = false; scene.add(sm); smokes.push({ sm, x: _a.x, y: _a.y + 2.6, z: _a.z, ph: k / 14, fl: k ? null : fl }); }
         burst(_a.x, _a.y + 1.0, _a.z, false, null); };
@@ -32499,7 +32536,8 @@ async function main() {
         else launch(heroV, sub ? 'tubes' : 'pods', ax, sub ? pp.y + 0.6 : Math.min(pp.y + 0.6, hAt(ax, az) + 0.5), az, true, null, null, sub ? 21 : 78, 0);
         window.__ordShots = (window.__ordShots || 0) + 1; return true; } : null;
       window.__ord = { hero: heroV, foes, pool, puffs, pick };
-      const blacken = (v, k) => v.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.color && !o.material.transparent) { o.material = o.material.clone(); o.material.color.multiplyScalar(k); if (o.material.emissive) o.material.emissive.setScalar(0); o.material.roughness = 1; } });
+      const blacken = (v, k) => _wreckNow(v, k);
+      for (const f of foes) _preWreck(f.v, 0.3);
       window.__ordTick = (dt) => { cd = Math.max(0, cd - dt); const pp = playerObj.position, now = performance.now() / 1000;
         for (const f of foes) { const n = f.n, v = f.v;
           if (n.dead) {   // shot down, or holed: it goes down where it was hit
@@ -33759,7 +33797,7 @@ async function main() {
       const gr = GRADES[g];
       if (!gr) return;
       renderer.toneMappingExposure = gr.exposure;
-      if (scene.fog) scene.fog.density = gr.fog * 0.01;
+      if (scene.fog) _setFogDial(gr.fog);
       sun.intensity = gr.sun;
     };
     applyGrade(SPEC.grade);
@@ -33822,7 +33860,7 @@ async function main() {
         const done = [];
         try {
           if (q.fog_density !== undefined && scene.fog) {
-            scene.fog.density = Math.max(0, q.fog_density) * 0.01;
+            _setFogDial(q.fog_density);
             done.push('fog → ' + q.fog_density);
           }
           if (q.sun_intensity !== undefined) {
