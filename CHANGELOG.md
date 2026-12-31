@@ -12,6 +12,15 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### The things a description names (2026-12-30)
+
+- **Named, so built.** "The farm has a windmill, a scarecrow, a stone well, hay bales, a wagon and three barrels" used to build the farm and none of the six. Twenty-four things are now built by the runtime itself, part by part in metres, and stood beside the path out of the start in the order they were named: barrel, crate, hay bale, well, scarecrow, flag, tent, cannon, water tower, wagon, tombstone, lantern post, hitching post, market stall, igloo, anchor, fountain, satellite dish, torii gate, bell, traffic light, windmill (its sails turn), cactus and rowboat. A number is kept ("three barrels" is three), a bare plural is a small group, and each can be clicked, moved, recoloured or removed like anything else placed.
+- **Why not the library's models.** The first try stood the library's model for each word. The "wagon" was a car on its side, the "rover" another, the flag lay flat on the ground and the kelp was a ribbon of camouflage. Only the ship stood right, and it is the one library model still used here.
+- **A prop is not a character.** The planner listed a wagon, a water tower or a fountain as cast, which sent each to be generated or played by whatever model carried the word. Those are taken out of the cast before casting and stood as props.
+- **Two more words that derailed a game.** "A wrecked rowboat" in a list of things on a beach put the captain at the oars of a dory, and "a tent, a flag, a rowboat" in a meadow did the same to a walker. "A water tower" raised a castle tower with a door to walk through.
+- **Seen and left.** A prop can land in a bush or beside a rock: the scenery is not cleared around it. On an island or by a lake a prop that finds no dry ground beside the path is left out and the build says so. Inside a building nothing is placed yet (the manor's clock, piano and fireplace). The hay bale is one flat colour. In a town the props stand at the street's edge, checked on one western town only.
+- **Checked.** Detailed descriptions: 206 of 254 details kept (81%; was 187, 74%), named things in the world 43 of 72 (was 24). Click-and-edit: 18 of 18, and 4 of 4 typed with nothing clicked. Four spot games (manor, moon, fox, samurai) won at 60 fps with no errors. Gate 100 of 100. Benchmark: built 30 of 30, named 86 of 87, same spec twice 30 of 30, same world 30 of 30, runs 30 of 30, moves 28 of 28, falls 19 of 19, closes 25 of 25; the tank game drew 55 fps and the race 46, as in the round before. Still open: a prop can stand in a bush or against a tree, rooms get no props, and a raincoat or wetsuit colour still flattens the whole figure.
+
 ### A colour of its own, and edits that need no planner (2026-12-30)
 
 The edit benchmark ran the same eighteen edits twice and got two scores, 13 and 12: whatever goes through the planner is not the same twice. Four kinds of edit never landed at all. And in the detail benchmark single words turned whole games.

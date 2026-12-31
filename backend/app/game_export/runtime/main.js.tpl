@@ -28136,6 +28136,240 @@ async function main() {
       add(new THREE.ConeGeometry(0.13, 0.38, 8), std(0xffd23a, 0xffb810, 3.0), 0, 0.55);
       return { g, h: 0.85 };
     }
+    // THE THINGS A DESCRIPTION NAMES (2026-12-30): built here in metres, part by part, so "a cannon, three barrels and
+    // a water tower" are a cannon, three barrels and a water tower and not whatever model carried the word.
+    const P2 = Math.PI / 2, wood = 0x7a5230, woodD = 0x5b3d26, woodL = 0x9a7446, iron = 0x2e2f33, stone = 0x8d8c88;
+    const flat = (c, e, ei) => { const m = std(c, e, ei); m.userData.noAutoTex = true; return m; };
+    const dbl = (c) => { const m = flat(c); m.side = THREE.DoubleSide; return m; };
+    if (kind === 'barrel') {
+      add(new THREE.CylinderGeometry(0.33, 0.27, 0.32, 16), std(wood), 0, 0.16);
+      add(new THREE.CylinderGeometry(0.33, 0.33, 0.31, 16), std(wood), 0, 0.475);
+      add(new THREE.CylinderGeometry(0.27, 0.33, 0.32, 16), std(wood), 0, 0.79);
+      add(new THREE.CylinderGeometry(0.25, 0.25, 0.02, 16), std(woodD), 0, 0.94);
+      for (const y of [0.1, 0.32, 0.63, 0.85]) add(new THREE.TorusGeometry(y > 0.2 && y < 0.8 ? 0.335 : 0.3, 0.014, 6, 20), flat(iron), 0, y, 0, P2);
+      return { g, h: 0.95 };
+    }
+    if (kind === 'crate') {
+      add(new THREE.BoxGeometry(0.66, 0.66, 0.66), std(woodL), 0, 0.35);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.08, 0.7, 0.08), std(woodD), sx * 0.33, 0.35, sz * 0.33);
+      for (const y of [0.04, 0.66]) for (const sd of [-1, 1]) { add(new THREE.BoxGeometry(0.72, 0.08, 0.08), std(woodD), 0, y, sd * 0.33); add(new THREE.BoxGeometry(0.08, 0.08, 0.72), std(woodD), sd * 0.33, y, 0); }
+      for (const sd of [-1, 1]) add(new THREE.BoxGeometry(0.86, 0.07, 0.03), std(woodD), 0, 0.35, sd * 0.335, 0, 0, sd * 0.78);
+      return { g, h: 0.7 };
+    }
+    if (kind === 'haybale') {
+      const hay = new THREE.MeshStandardMaterial({ color: 0xd2b254, roughness: 1 }); hay.userData.noAutoTex = true;
+      add(new THREE.CylinderGeometry(0.5, 0.5, 1.1, 18), hay, 0, 0.5, 0, 0, 0, P2);
+      for (const x of [-0.3, 0.3]) add(new THREE.TorusGeometry(0.505, 0.012, 5, 22), flat(0x8a6e2c), x, 0.5, 0, 0, P2);
+      for (const x of [-0.552, 0.552]) add(new THREE.CircleGeometry(0.42, 16), dbl(0xbf9d43), x, 0.5, 0, 0, P2);
+      return { g, h: 1.0 };
+    }
+    if (kind === 'well') {
+      add(new THREE.CylinderGeometry(0.78, 0.84, 0.8, 16, 1, true), dbl(stone), 0, 0.4);
+      add(new THREE.TorusGeometry(0.78, 0.07, 6, 18), std(0x77766f), 0, 0.8, 0, P2);
+      add(new THREE.CircleGeometry(0.74, 16), flat(0x1a2a36), 0, 0.42, 0, -P2);
+      for (const sd of [-1, 1]) add(new THREE.BoxGeometry(0.11, 1.5, 0.11), std(woodD), sd * 0.74, 1.5);
+      add(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 8), std(wood), 0, 1.75, 0, 0, 0, P2);
+      const rf = add(new THREE.ConeGeometry(1.25, 0.65, 4), std(0x6a4438), 0, 2.55, 0, 0, Math.PI / 4); rf.scale.z = 0.8;
+      add(new THREE.CylinderGeometry(0.01, 0.01, 0.6, 4), flat(0xc9b98a), 0.1, 1.45);
+      add(new THREE.CylinderGeometry(0.14, 0.11, 0.24, 10), std(wood), 0.1, 1.1);
+      return { g, h: 2.9 };
+    }
+    if (kind === 'scarecrow') {
+      add(new THREE.CylinderGeometry(0.04, 0.05, 1.9, 6), std(woodD), 0, 0.95);
+      add(new THREE.BoxGeometry(1.4, 0.07, 0.07), std(woodD), 0, 1.38);
+      add(new THREE.CylinderGeometry(0.17, 0.25, 0.62, 10), flat(0x8c4a34), 0, 1.1);
+      for (const sd of [-1, 1]) { add(new THREE.CylinderGeometry(0.08, 0.1, 0.56, 8), flat(0x8c4a34), sd * 0.42, 1.38, 0, 0, 0, P2);
+        add(new THREE.ConeGeometry(0.09, 0.22, 7), flat(0xd9bd5a), sd * 0.8, 1.38, 0, 0, 0, -sd * P2); }
+      add(new THREE.ConeGeometry(0.22, 0.26, 8), flat(0xd9bd5a), 0, 0.72, 0, Math.PI);
+      add(new THREE.SphereGeometry(0.17, 12, 10), flat(0xcfb37a), 0, 1.6);
+      for (const sd of [-1, 1]) add(new THREE.SphereGeometry(0.022, 6, 5), flat(0x18130e), sd * 0.06, 1.63, 0.155);
+      add(new THREE.CylinderGeometry(0.32, 0.32, 0.025, 14), flat(0x6b5433), 0, 1.74);
+      add(new THREE.ConeGeometry(0.17, 0.3, 12), flat(0x6b5433), 0, 1.9);
+      return { g, h: 2.05 };
+    }
+    if (kind === 'flag') {
+      add(new THREE.CylinderGeometry(0.03, 0.04, 2.8, 8), flat(0xb8bcc2), 0, 1.4);
+      add(new THREE.SphereGeometry(0.06, 10, 8), flat(0xd9a441), 0, 2.83);
+      const fg = new THREE.PlaneGeometry(1.0, 0.6, 10, 1), fp = fg.attributes.position;
+      for (let i = 0; i < fp.count; i++) fp.setZ(i, Math.sin((fp.getX(i) + 0.5) * 5.2) * 0.06 * (fp.getX(i) + 0.5));
+      fg.computeVertexNormals();
+      add(fg, dbl(0xc8322a), 0.53, 2.42);
+      return { g, h: 2.9 };
+    }
+    if (kind === 'tent') {
+      const tb = add(new THREE.CylinderGeometry(1.3, 1.3, 2.7, 3, 1, false), dbl(0xc9b98a), 0, 0.65, 0, -P2); tb.material.flatShading = true;
+      const fl = new THREE.Shape(); fl.moveTo(-0.42, 0); fl.lineTo(0, 1.25); fl.lineTo(0.42, 0); fl.lineTo(-0.42, 0);
+      add(new THREE.ShapeGeometry(fl), dbl(0x2a2620), 0, 0.0, 1.36);
+      add(new THREE.CylinderGeometry(0.03, 0.03, 2.1, 6), std(woodD), 0, 1.05, 1.37);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 5), std(woodD), sx * 1.45, 0.1, sz * 1.2, 0, 0, sx * 0.5);
+      return { g, h: 2.0 };
+    }
+    if (kind === 'cannon') {
+      add(new THREE.BoxGeometry(1.15, 0.2, 0.46), std(wood), -0.1, 0.42);
+      for (const sd of [-1, 1]) { add(new THREE.BoxGeometry(1.2, 0.3, 0.07), std(woodD), -0.1, 0.52, sd * 0.24);
+        add(new THREE.CylinderGeometry(0.36, 0.36, 0.07, 18), std(woodD), 0.12, 0.36, sd * 0.33, P2);
+        add(new THREE.TorusGeometry(0.36, 0.025, 6, 20), flat(iron), 0.12, 0.36, sd * 0.33);
+        add(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 8), flat(iron), 0.12, 0.36, sd * 0.35, P2); }
+      const brl = new THREE.Group(); brl.position.set(0.05, 0.7, 0); brl.rotation.z = 0.12; g.add(brl);
+      const ba = (geo, m, x) => { const o = new THREE.Mesh(geo, m); o.rotation.z = -P2; o.position.x = x; brl.add(o); };
+      ba(new THREE.CylinderGeometry(0.1, 0.16, 1.55, 14), flat(iron), 0.25);
+      ba(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 14), flat(0x3c3d42), 1.0);
+      ba(new THREE.SphereGeometry(0.16, 12, 8), flat(iron), -0.52);
+      ba(new THREE.SphereGeometry(0.06, 8, 6), flat(iron), -0.72);
+      ba(new THREE.CylinderGeometry(0.165, 0.165, 0.05, 14), flat(0x3c3d42), 0.1);
+      return { g, h: 1.0 };
+    }
+    if (kind === 'watertower') {
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const lg = add(new THREE.CylinderGeometry(0.1, 0.12, 4.9, 6), std(woodD), sx * 1.25, 2.4, sz * 1.25); lg.rotation.z = sx * 0.07; lg.rotation.x = -sz * 0.07; }
+      for (const y of [1.4, 3.2]) for (const sd of [-1, 1]) { add(new THREE.BoxGeometry(2.7, 0.09, 0.09), std(woodD), 0, y, sd * (1.3 - y * 0.04)); add(new THREE.BoxGeometry(0.09, 0.09, 2.7), std(woodD), sd * (1.3 - y * 0.04), y, 0); }
+      for (const sd of [-1, 1]) add(new THREE.BoxGeometry(3.2, 0.07, 0.07), std(woodD), 0, 2.3, sd * 1.22, 0, 0, sd * 0.6);
+      add(new THREE.CylinderGeometry(1.75, 1.75, 0.14, 16), std(woodD), 0, 4.85);
+      add(new THREE.CylinderGeometry(1.5, 1.42, 2.1, 20), std(0x8a6a48), 0, 5.95);
+      for (const y of [5.2, 5.95, 6.7]) add(new THREE.TorusGeometry(1.48, 0.03, 6, 26), flat(iron), 0, y, 0, P2);
+      add(new THREE.ConeGeometry(1.75, 0.95, 20), std(0x5a4636), 0, 7.47);
+      add(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 6), flat(iron), 0.9, 4.3, 1.0, 0, 0, 0.5);
+      return { g, h: 7.95 };
+    }
+    if (kind === 'wagon') {
+      add(new THREE.BoxGeometry(2.5, 0.12, 1.2), std(wood), 0, 0.9);
+      for (const sd of [-1, 1]) add(new THREE.BoxGeometry(2.5, 0.5, 0.07), std(woodL), 0, 1.15, sd * 0.6);
+      for (const sd of [-1, 1]) add(new THREE.BoxGeometry(0.07, 0.5, 1.2), std(woodL), sd * 1.25, 1.15, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const r = sx > 0 ? 0.48 : 0.58;
+        add(new THREE.TorusGeometry(r, 0.045, 6, 22), std(woodD), sx * 0.85, r + 0.02, sz * 0.72);
+        for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(r * 2, 0.045, 0.04), std(woodD), sx * 0.85, r + 0.02, sz * 0.72, 0, 0, k * Math.PI / 4);
+        add(new THREE.CylinderGeometry(0.09, 0.09, 0.14, 8), flat(iron), sx * 0.85, r + 0.02, sz * 0.72, P2); }
+      for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 6), flat(iron), sx * 0.85, sx > 0 ? 0.5 : 0.6, 0, P2);
+      add(new THREE.CylinderGeometry(0.66, 0.66, 2.4, 14, 1, true, 0, Math.PI), dbl(0xe6dcc0), 0, 1.38, 0, 0, 0, P2);
+      for (const x of [-1.15, -0.4, 0.4, 1.15]) add(new THREE.TorusGeometry(0.665, 0.02, 5, 14, Math.PI), std(woodD), x, 1.38, 0, 0, P2);
+      add(new THREE.BoxGeometry(1.5, 0.07, 0.07), std(woodD), 1.95, 0.62, 0, 0, 0, -0.2);
+      return { g, h: 2.1 };
+    }
+    if (kind === 'tombstone') {
+      add(new THREE.BoxGeometry(0.7, 0.14, 0.3), std(0x6f6e6a), 0, 0.07);
+      add(new THREE.BoxGeometry(0.56, 0.72, 0.15), std(stone), 0, 0.5);
+      add(new THREE.CylinderGeometry(0.28, 0.28, 0.15, 14, 1, false, 0, Math.PI), std(stone), 0, 0.86, 0, 0, P2, P2);
+      add(new THREE.BoxGeometry(0.05, 0.3, 0.02), std(0x5c5b58), 0, 0.72, 0.08); add(new THREE.BoxGeometry(0.2, 0.05, 0.02), std(0x5c5b58), 0, 0.78, 0.08);
+      g.rotation.z = 0.04;
+      return { g, h: 1.14 };
+    }
+    if (kind === 'lantern') {
+      add(new THREE.CylinderGeometry(0.1, 0.14, 0.2, 8), flat(iron), 0, 0.1);
+      add(new THREE.CylinderGeometry(0.04, 0.05, 2.3, 8), flat(iron), 0, 1.25);
+      add(new THREE.BoxGeometry(0.5, 0.04, 0.04), flat(iron), 0.22, 2.36);
+      add(new THREE.CylinderGeometry(0.01, 0.01, 0.14, 4), flat(iron), 0.44, 2.28);
+      add(new THREE.BoxGeometry(0.2, 0.26, 0.2), flat(0xffd88a, 0xffb84a, 2.4), 0.44, 2.07);
+      add(new THREE.ConeGeometry(0.19, 0.12, 4), flat(iron), 0.44, 2.26, 0, 0, Math.PI / 4);
+      add(new THREE.BoxGeometry(0.22, 0.03, 0.22), flat(iron), 0.44, 1.93);
+      return { g, h: 2.4 };
+    }
+    if (kind === 'hitchpost') {
+      for (const sd of [-1, 1]) add(new THREE.CylinderGeometry(0.06, 0.07, 1.1, 8), std(woodD), sd * 0.9, 0.55);
+      add(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 8), std(wood), 0, 0.98, 0, 0, 0, P2);
+      return { g, h: 1.1 };
+    }
+    if (kind === 'stall') {
+      add(new THREE.BoxGeometry(2.2, 0.9, 0.9), std(woodL), 0, 0.45);
+      add(new THREE.BoxGeometry(2.3, 0.06, 1.0), std(wood), 0, 0.93);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.08, 2.3, 0.08), std(woodD), sx * 1.1, 1.15, sz * 0.45);
+      for (let k = 0; k < 6; k++) add(new THREE.BoxGeometry(0.4, 0.04, 1.5), flat(k % 2 ? 0xe9e2d0 : 0xb83a2e), -1.0 + k * 0.4, 2.36, 0.1, 0.28);
+      const GOODS = [0xd0432f, 0xe0a030, 0x6fa23a, 0xb86a2c];
+      for (let k = 0; k < 4; k++) { add(new THREE.BoxGeometry(0.42, 0.14, 0.5), std(woodD), -0.78 + k * 0.52, 1.03, 0);
+        for (let q = 0; q < 5; q++) add(new THREE.SphereGeometry(0.075, 8, 6), flat(GOODS[k]), -0.9 + k * 0.52 + (q % 3) * 0.11, 1.13 + (q > 2 ? 0.07 : 0), -0.1 + (q % 2) * 0.16); }
+      return { g, h: 2.6 };
+    }
+    if (kind === 'igloo') {
+      const im = new THREE.MeshStandardMaterial({ color: 0xeef4f8, roughness: 0.85, flatShading: true }); im.userData.noAutoTex = true;
+      add(new THREE.SphereGeometry(1.7, 14, 7, 0, Math.PI * 2, 0, P2), im, 0, 0);
+      add(new THREE.CylinderGeometry(0.62, 0.62, 1.0, 10, 1, false, 0, Math.PI), im, 0, 0, 1.9, 0, P2, P2);
+      add(new THREE.CircleGeometry(0.46, 12, 0, Math.PI), flat(0x141a22), 0, 0, 2.41);
+      return { g, h: 1.7 };
+    }
+    if (kind === 'anchor') {
+      const an = new THREE.Group(); an.rotation.z = 0.45; an.position.y = 0.1; g.add(an);
+      const aa = (geo, x, y, rx, rz) => { const o = new THREE.Mesh(geo, flat(0x3a3d42)); o.position.set(x, y, 0); if (rx) o.rotation.x = rx; if (rz) o.rotation.z = rz; an.add(o); };
+      aa(new THREE.CylinderGeometry(0.05, 0.06, 1.3, 8), 0, 0.75);
+      aa(new THREE.TorusGeometry(0.12, 0.03, 6, 14), 0, 1.5);
+      aa(new THREE.CylinderGeometry(0.035, 0.035, 0.7, 6), 0, 1.25, 0, P2);
+      aa(new THREE.TorusGeometry(0.5, 0.055, 6, 16, Math.PI), 0, 0.6, 0, Math.PI);
+      for (const sd of [-1, 1]) aa(new THREE.ConeGeometry(0.1, 0.22, 4), sd * 0.5, 0.66, 0, 0);
+      return { g, h: 1.6 };
+    }
+    if (kind === 'fountain') {
+      add(new THREE.CylinderGeometry(1.5, 1.6, 0.5, 20, 1, true), dbl(stone), 0, 0.25);
+      add(new THREE.TorusGeometry(1.5, 0.09, 6, 24), std(0x9a9994), 0, 0.5, 0, P2);
+      const wm = new THREE.MeshStandardMaterial({ color: 0x3f86b0, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85 }); wm.userData.noAutoTex = true;
+      add(new THREE.CircleGeometry(1.45, 24), wm, 0, 0.4, 0, -P2);
+      add(new THREE.CylinderGeometry(0.16, 0.24, 1.25, 10), std(stone), 0, 0.62);
+      add(new THREE.CylinderGeometry(0.62, 0.2, 0.22, 16), std(0x9a9994), 0, 1.32);
+      add(new THREE.CircleGeometry(0.58, 16), wm, 0, 1.41, 0, -P2);
+      add(new THREE.CylinderGeometry(0.07, 0.1, 0.4, 8), std(stone), 0, 1.6);
+      add(new THREE.SphereGeometry(0.1, 10, 8), std(stone), 0, 1.85);
+      return { g, h: 1.95 };
+    }
+    if (kind === 'dish') {
+      add(new THREE.CylinderGeometry(0.35, 0.42, 0.25, 10), flat(0x5a5e66), 0, 0.125);
+      add(new THREE.CylinderGeometry(0.07, 0.09, 1.3, 8), flat(0x8a8f98), 0, 0.85);
+      const dg = new THREE.Group(); dg.position.set(0, 1.6, 0); dg.rotation.x = -0.75; g.add(dg);
+      const dm = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 8, 0, Math.PI * 2, 0, 0.72), dbl(0xdfe3e8)); dm.rotation.x = Math.PI; dm.position.y = 1.5; dg.add(dm);
+      const fa = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 5), flat(0x8a8f98)); fa.position.y = 0.4; dg.add(fa);
+      const fh = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), flat(0x30333a)); fh.position.y = 0.8; dg.add(fh);
+      return { g, h: 2.5 };
+    }
+    if (kind === 'torii') {
+      const red = 0xb8281e;
+      for (const sd of [-1, 1]) { add(new THREE.CylinderGeometry(0.17, 0.2, 3.9, 12), flat(red), sd * 1.6, 1.95); add(new THREE.CylinderGeometry(0.26, 0.28, 0.3, 12), flat(0x2a2826), sd * 1.6, 0.15); }
+      add(new THREE.BoxGeometry(4.0, 0.24, 0.26), flat(red), 0, 3.1);
+      add(new THREE.BoxGeometry(4.7, 0.24, 0.34), flat(red), 0, 3.85);
+      add(new THREE.BoxGeometry(5.0, 0.14, 0.46), flat(0x2a2826), 0, 4.05);
+      add(new THREE.BoxGeometry(0.2, 0.5, 0.2), flat(red), 0, 3.48);
+      return { g, h: 4.15 };
+    }
+    if (kind === 'bell') {
+      for (const sd of [-1, 1]) add(new THREE.BoxGeometry(0.16, 2.4, 0.16), std(woodD), sd * 0.8, 1.2);
+      add(new THREE.BoxGeometry(2.1, 0.16, 0.2), std(woodD), 0, 2.4);
+      add(new THREE.ConeGeometry(1.5, 0.5, 4), std(0x4a3a30), 0, 2.75, 0, 0, Math.PI / 4).scale.z = 0.5;
+      const bz = new THREE.MeshStandardMaterial({ color: 0x9a7a3a, roughness: 0.35, metalness: 0.8 }); bz.userData.noAutoTex = true;
+      add(new THREE.CylinderGeometry(0.2, 0.42, 0.75, 16), bz, 0, 1.75);
+      add(new THREE.SphereGeometry(0.2, 12, 8, 0, Math.PI * 2, 0, P2), bz, 0, 2.12);
+      add(new THREE.TorusGeometry(0.42, 0.03, 6, 18), bz, 0, 1.39, 0, P2);
+      add(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 5), flat(iron), 0, 2.28);
+      return { g, h: 3.0 };
+    }
+    if (kind === 'trafficlight') {
+      add(new THREE.CylinderGeometry(0.07, 0.09, 3.3, 8), flat(0x33363b), 0, 1.65);
+      add(new THREE.BoxGeometry(0.3, 0.86, 0.26), flat(0x1c1d20), 0, 3.5);
+      [[0xff3020, 0.15], [0xffb020, 0.15], [0x30e060, 2.2]].forEach((c, k) => add(new THREE.CircleGeometry(0.095, 12), flat(c[0], c[0], c[1]), 0, 3.76 - k * 0.26, 0.135));
+      return { g, h: 3.95 };
+    }
+    if (kind === 'windmill') {
+      const wt = new THREE.MeshStandardMaterial({ color: 0xe6dfd0, roughness: 0.9 }); wt.userData.noAutoTex = true;
+      add(new THREE.CylinderGeometry(1.25, 1.9, 6.2, 8), wt, 0, 3.1);
+      add(new THREE.ConeGeometry(1.5, 1.4, 8), std(0x6a4438), 0, 6.9);
+      add(new THREE.BoxGeometry(0.8, 1.5, 0.1), std(woodD), 0, 0.75, 1.86);
+      add(new THREE.BoxGeometry(0.5, 0.6, 0.08), flat(0x2a2f38), 0, 3.6, 1.52);
+      add(new THREE.CylinderGeometry(0.12, 0.12, 0.9, 8), std(woodD), 0, 5.7, 1.5, P2);
+      const sails = new THREE.Group(); sails.position.set(0, 5.7, 1.95); sails.rotation.z = 0.5; g.add(sails); g.userData.spin = sails;
+      for (let k = 0; k < 4; k++) { const arm = new THREE.Group(); arm.rotation.z = k * P2; sails.add(arm);
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.4, 0.08), std(woodD)); sp.position.y = 1.7; arm.add(sp);
+        const sl = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.6, 0.03), dbl(0xd8cfb8)); sl.position.set(0.42, 2.0, 0); arm.add(sl); }
+      return { g, h: 9.2 };
+    }
+    if (kind === 'cactus') {
+      const cm = new THREE.MeshStandardMaterial({ color: 0x4f8a45, roughness: 0.9 }); cm.userData.noAutoTex = true;
+      add(new THREE.CapsuleGeometry(0.27, 2.5, 6, 12), cm, 0, 1.5);
+      for (const [sd, y, l] of [[-1, 1.5, 0.9], [1, 1.9, 0.65]]) {
+        add(new THREE.CapsuleGeometry(0.17, 0.35, 5, 10), cm, sd * 0.45, y, 0, 0, 0, P2);
+        add(new THREE.CapsuleGeometry(0.17, l, 5, 10), cm, sd * 0.68, y + l / 2 + 0.1, 0); }
+      return { g, h: 3.05 };
+    }
+    if (kind === 'rowboat') {
+      const hull = add(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, P2, P2), dbl(wood), 0, 0.5); hull.scale.set(1.7, 0.5, 0.62);
+      add(new THREE.TorusGeometry(1, 0.035, 5, 28), std(woodD), 0, 0.5, 0, P2).scale.set(1.7, 0.62, 1);
+      for (const x of [-0.7, 0.1, 0.85]) add(new THREE.BoxGeometry(0.22, 0.04, 1.1 - Math.abs(x) * 0.3), std(woodL), x, 0.4, 0);
+      add(new THREE.CylinderGeometry(0.025, 0.025, 1.9, 6), std(woodL), 0.3, 0.52, 0.5, P2, 0, 0.35);
+      g.rotation.z = 0.2;
+      return { g, h: 0.75 };
+    }
     // default / beacon: a glowing waypoint pillar
     add(new THREE.CylinderGeometry(0.34, 0.42, 0.3, 10), std(0x3a3550), 0, 0.15);
     add(new THREE.CylinderGeometry(0.12, 0.19, 2.2, 10), std(0xb9a0ff, 0x7c5cff, 2.2), 0, 1.35);
@@ -28192,6 +28426,7 @@ async function main() {
       obj.position.set(it.x, gy, it.z);
       obj.rotation.y = (it.yaw_deg || 0) * Math.PI / 180;
       if (it.tint) _tintObj(obj, it.tint, it.tint_part);
+      if (obj.userData.spin) (window.__spinners = window.__spinners || []).push(obj.userData.spin);
       obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
       obj.userData.fsTag = { type: 'placed', name: it.name || it.kind,
                              idx: pIdx, kind: it.kind, rules: it.rules || [],
@@ -38342,6 +38577,7 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
       if (window.__monkTick) window.__monkTick(performance.now() / 1000, Math.min(0.05, dt));
       if (window.__lifeTick) window.__lifeTick(dt);
       if (window.__flockTick) window.__flockTick(Math.min(0.05, dt));
+      if (window.__spinners) for (const sp of window.__spinners) sp.rotation.z += Math.min(0.05, dt) * 0.45;
       if (window.__riderTick) window.__riderTick(performance.now() / 1000, Math.min(0.05, dt));
       // the goal's light is for finding it: gone by the time you are close
       if (window.__goalBeam && playerObj) { const b = window.__goalBeam, d = Math.hypot(b.position.x - playerObj.position.x, b.position.z - playerObj.position.z);

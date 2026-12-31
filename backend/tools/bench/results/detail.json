@@ -106,7 +106,7 @@
     "d": "then reach the crypt"
    }
   ],
-  "job": 13918,
+  "job": 13963,
   "seed": 373621,
   "built": true,
   "seconds": 24.2,
@@ -119,6 +119,8 @@
    "the guide is a blacksmith: they belong to the setting",
    "design: loop layout, lantern mechanic, fog moment (a round that comes home; mechanic: lantern)",
    "terrain 94x94 (1.6m per polygon, was 3.1m)",
+   "'crooked tombstones' from the description stands beside the path (4)",
+   "'lanterns' from the description stands beside the path (2)",
    "freed the GPU for play: unloaded gemma3:12b"
   ],
   "title": "Aldric's Vigil",
@@ -170,7 +172,44 @@
      "count": 5
     }
    ],
-   "placed_items": [],
+   "placed_items": [
+    {
+     "kind": "tombstone",
+     "name": "crooked tombstone",
+     "x": 2.6,
+     "z": 8.73
+    },
+    {
+     "kind": "tombstone",
+     "name": "crooked tombstone",
+     "x": 2.96,
+     "z": 9.7
+    },
+    {
+     "kind": "tombstone",
+     "name": "crooked tombstone",
+     "x": 3.97,
+     "z": 9.9
+    },
+    {
+     "kind": "tombstone",
+     "name": "crooked tombstone",
+     "x": 4.33,
+     "z": 10.87
+    },
+    {
+     "kind": "lantern",
+     "name": "lantern",
+     "x": 13.97,
+     "z": 5.43
+    },
+    {
+     "kind": "lantern",
+     "name": "lantern",
+     "x": 14.98,
+     "z": 5.64
+    }
+   ],
    "scatter": [
     "gy_cross-wood.glb",
     "gy_crypt-a.glb",
@@ -191,12 +230,14 @@
    ]
   },
   "live": {
-   "objects": 499,
+   "objects": 539,
    "tags": {
     "npc:skeleton": 4,
     "npc:black cat": 1,
     "npc:blacksmith": 1,
     "pickup:health pack": 2,
+    "placed:crooked tombstone": 4,
+    "placed:lantern": 2,
     "player:knight": 1,
     "collectible:silver keys": 3
    },
@@ -222,8 +263,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 37.4,
-     "z": 1.3
+     "x": 36.9,
+     "z": 1.4
     },
     {
      "name": "skeleton",
@@ -232,7 +273,7 @@
      "dead": false,
      "dormant": false,
      "x": -15.5,
-     "z": -35.5
+     "z": -35.1
     },
     {
      "name": "skeleton",
@@ -240,8 +281,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -50.9,
-     "z": 1.3
+     "x": -50.5,
+     "z": 0.6
     },
     {
      "name": "Alpha skeleton",
@@ -249,8 +290,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": 24.8,
-     "z": -54.4
+     "x": 24.6,
+     "z": -53.9
     },
     {
      "name": "black cat",
@@ -258,8 +299,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -8.4,
-     "z": -6.4
+     "x": -8.6,
+     "z": -6.6
     },
     {
      "name": "blacksmith",
@@ -271,7 +312,50 @@
      "z": 3.4
     }
    ],
-   "placed": [],
+   "placed": [
+    {
+     "kind": "tombstone",
+     "x": 2.6,
+     "z": 8.73,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "tombstone",
+     "x": 2.96,
+     "z": 9.7,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "tombstone",
+     "x": 3.97,
+     "z": 9.9,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "tombstone",
+     "x": 4.33,
+     "z": 10.87,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "lantern",
+     "x": 13.97,
+     "z": 5.43,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "lantern",
+     "x": 14.98,
+     "z": 5.64,
+     "interact": false,
+     "alive": false
+    }
+   ],
    "quest": {
     "step": 0,
     "total": 2,
@@ -383,7 +467,7 @@
     "d": "tombstones",
     "t": "thing",
     "spec": true,
-    "live": null,
+    "live": true,
     "eye": null,
     "kept": true,
     "got": null,
@@ -416,7 +500,7 @@
     "d": "lanterns",
     "t": "thing",
     "spec": true,
-    "live": null,
+    "live": true,
     "eye": null,
     "kept": true,
     "got": null,
@@ -562,9 +646,9 @@
   ],
   "asked": 19,
   "kept": 17,
-  "confirmed_live": 8,
+  "confirmed_live": 10,
   "confirmed_eye": 0,
-  "spec_only": 9
+  "spec_only": 7
  },
  {
   "id": "western_sheriff",
@@ -690,7 +774,7 @@
     "d": "five to defeat"
    }
   ],
-  "job": 13919,
+  "job": 13964,
   "seed": 32775,
   "built": true,
   "seconds": 24.2,
@@ -706,6 +790,11 @@
    "terrain 125x125 (1.6m per polygon, was 4.2m)",
    "landform: mesa (from your prompt. The ground itself, not just its colour)",
    "the saloon stands at its door (inn facade, house inside): step through the glow to go inside",
+   "'water tower' from the description stands beside the path",
+   "'wagon' from the description stands beside the path",
+   "'barrels' from the description stands beside the path (3)",
+   "'cactus' from the description stands beside the path",
+   "'hitching post' from the description stands beside the path",
    "freed the GPU for play: unloaded gemma3:12b"
   ],
   "title": "High Noon Showdown",
@@ -759,7 +848,50 @@
      "count": 5
     }
    ],
-   "placed_items": [],
+   "placed_items": [
+    {
+     "kind": "watertower",
+     "name": "water tower",
+     "x": -0.86,
+     "z": 9.39
+    },
+    {
+     "kind": "wagon",
+     "name": "wagon",
+     "x": 5.77,
+     "z": 15.54
+    },
+    {
+     "kind": "barrel",
+     "name": "barrel",
+     "x": 2.5,
+     "z": 22.22
+    },
+    {
+     "kind": "barrel",
+     "name": "barrel",
+     "x": 2.16,
+     "z": 23.06
+    },
+    {
+     "kind": "barrel",
+     "name": "barrel",
+     "x": 2.81,
+     "z": 23.69
+    },
+    {
+     "kind": "cactus",
+     "name": "cactus",
+     "x": 7.99,
+     "z": 27.44
+    },
+    {
+     "kind": "hitchpost",
+     "name": "hitching post",
+     "x": 7.28,
+     "z": 34.26
+    }
+   ],
    "scatter": [
     "ph_dry_branches_medium_01.glb",
     "ph_fern_02.glb",
@@ -780,12 +912,17 @@
    ]
   },
   "live": {
-   "objects": 699,
+   "objects": 796,
    "tags": {
     "npc:bandit": 5,
     "npc:horse": 2,
     "npc:sheriff": 1,
     "npc:ranger": 1,
+    "placed:water tower": 1,
+    "placed:wagon": 1,
+    "placed:barrel": 3,
+    "placed:cactus": 1,
+    "placed:hitching post": 1,
     "player:sheriff": 1
    },
    "names": {
@@ -813,8 +950,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 3.5,
-     "z": 30
+     "x": 3.7,
+     "z": 30.2
     },
     {
      "name": "bandit",
@@ -822,8 +959,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 3.5,
-     "z": 33.2
+     "x": 3.7,
+     "z": 33.3
     },
     {
      "name": "bandit",
@@ -831,8 +968,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -13.6,
-     "z": 46.2
+     "x": -13.4,
+     "z": 46.7
     },
     {
      "name": "bandit",
@@ -840,8 +977,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": -1.5,
-     "z": 49.6
+     "x": -0.3,
+     "z": 50.3
     },
     {
      "name": "The bandit",
@@ -849,8 +986,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": -3,
-     "z": 55.3
+     "x": -4.5,
+     "z": 55.1
     },
     {
      "name": "horse",
@@ -876,8 +1013,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -16.8,
-     "z": -16.9
+     "x": -16.6,
+     "z": -16.7
     },
     {
      "name": "ranger",
@@ -889,7 +1026,57 @@
      "z": 3.4
     }
    ],
-   "placed": [],
+   "placed": [
+    {
+     "kind": "watertower",
+     "x": -0.86,
+     "z": 9.39,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "wagon",
+     "x": 5.77,
+     "z": 15.54,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "barrel",
+     "x": 2.5,
+     "z": 22.22,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "barrel",
+     "x": 2.16,
+     "z": 23.06,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "barrel",
+     "x": 2.81,
+     "z": 23.69,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "cactus",
+     "x": 7.99,
+     "z": 27.44,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "hitchpost",
+     "x": 7.28,
+     "z": 34.26,
+     "interact": false,
+     "alive": false
+    }
+   ],
    "quest": {
     "step": 0,
     "total": 2,
@@ -1000,10 +1187,10 @@
    {
     "d": "a water tower",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -1011,10 +1198,10 @@
    {
     "d": "a wooden wagon",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -1022,10 +1209,10 @@
    {
     "d": "barrels",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -1034,7 +1221,7 @@
     "d": "a cactus",
     "t": "thing",
     "spec": true,
-    "live": null,
+    "live": true,
     "eye": null,
     "kept": true,
     "got": null,
@@ -1044,10 +1231,10 @@
    {
     "d": "a hitching post",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -1193,10 +1380,10 @@
    }
   ],
   "asked": 22,
-  "kept": 15,
-  "confirmed_live": 10,
+  "kept": 19,
+  "confirmed_live": 15,
   "confirmed_eye": 0,
-  "spec_only": 5
+  "spec_only": 4
  },
  {
   "id": "mars_astronaut",
@@ -1301,7 +1488,7 @@
     "d": "then reach the dome"
    }
   ],
-  "job": 13920,
+  "job": 13965,
   "seed": 650123,
   "built": true,
   "seconds": 30.2,
@@ -1314,6 +1501,8 @@
    "the hero wears the orange spacesuit the sentence gave",
    "design: scatter layout, resonance mechanic, none moment (finding is looking; mechanic: resonance)",
    "terrain 128x128 (2.7m per polygon, was 7.3m)",
+   "'satellite dish' from the description stands beside the path",
+   "'flag' from the description stands beside the path",
    "freed the GPU for play: unloaded gemma3:12b"
   ],
   "title": "Mars Rescue",
@@ -1358,7 +1547,20 @@
      "count": 5
     }
    ],
-   "placed_items": [],
+   "placed_items": [
+    {
+     "kind": "dish",
+     "name": "satellite dish",
+     "x": 10.04,
+     "z": 2.18
+    },
+    {
+     "kind": "flag",
+     "name": "flag",
+     "x": 13.77,
+     "z": -8.43
+    }
+   ],
    "scatter": [
     "ph_boulder_01.glb",
     "ph_moon_rock_02.glb"
@@ -1372,11 +1574,13 @@
    ]
   },
   "live": {
-   "objects": 473,
+   "objects": 484,
    "tags": {
     "npc:drone": 2,
     "npc:robot": 1,
     "pickup:health pack": 4,
+    "placed:satellite dish": 1,
+    "placed:flag": 1,
     "player:astronaut": 1,
     "objective:broken solar panels": 4
    },
@@ -1408,7 +1612,7 @@
      "dead": false,
      "dormant": false,
      "x": 50,
-     "z": -68.2
+     "z": -69.1
     },
     {
      "name": "drone",
@@ -1416,8 +1620,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -98.2,
-     "z": 22
+     "x": -98.8,
+     "z": 22.4
     },
     {
      "name": "robot",
@@ -1425,11 +1629,26 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -4.3,
-     "z": 13.9
+     "x": -4.2,
+     "z": 13.7
     }
    ],
-   "placed": [],
+   "placed": [
+    {
+     "kind": "dish",
+     "x": 10.04,
+     "z": 2.18,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "flag",
+     "x": 13.77,
+     "z": -8.43,
+     "interact": false,
+     "alive": false
+    }
+   ],
    "quest": {
     "step": 0,
     "total": 2,
@@ -1439,7 +1658,7 @@
    },
    "pos": [
     0,
-    6.2,
+    6.4,
     0
    ],
    "facts": {
@@ -1529,10 +1748,10 @@
    {
     "d": "a satellite dish",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -1562,10 +1781,10 @@
    {
     "d": "a flag",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -1708,8 +1927,8 @@
    }
   ],
   "asked": 18,
-  "kept": 15,
-  "confirmed_live": 9,
+  "kept": 17,
+  "confirmed_live": 11,
   "confirmed_eye": 0,
   "spec_only": 6
  },
@@ -1845,7 +2064,7 @@
     "d": "three to defeat"
    }
   ],
-  "job": 13921,
+  "job": 13966,
   "seed": 617320,
   "built": true,
   "seconds": 30.2,
@@ -1854,21 +2073,27 @@
   "notes": [
    "design doc written",
    "hero: 'pirate captain', as the sentence names them",
-   "'pirate captain' rows a dory: W pulls, S backs water, A and D turn her",
+   "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
    "character check: the pirate captain scored 0.85 and passed (after a second painting)",
+   "a guide was added. They greet you and explain each objective",
    "the crab is built by the runtime: a shell, eight legs that step sideways, two claws",
    "'rival pirate' isn't in your library: played by its 'pirate captain'",
    "'gold coins': built in code by the runtime",
-   "design: route layout, none mechanic, nightfall moment (the shape belongs to another system)",
+   "design: route layout, trouble mechanic, nightfall moment (the shape belongs to another system; mechanic: trouble)",
    "terrain 125x125 (1.6m per polygon, was 4.2m)",
    "landform: archipelago (from your prompt. The ground itself, not just its colour)",
+   "'rowboat' from the description was left out: no dry, clear ground beside the path",
+   "'chest' from the description was left out: no dry, clear ground beside the path",
+   "'campfire' from the description was left out: no dry, clear ground beside the path",
+   "'cannon' from the description was left out: no dry, clear ground beside the path",
+   "'crates' from the description was left out: no dry, clear ground beside the path",
    "freed the GPU for play: unloaded gemma3:12b"
   ],
   "title": "Pirate's Sunset",
   "spec_summary": {
    "hero": "pirate captain",
    "hero_asset": "pirate_captain_anim.glb",
-   "mode": "drive",
+   "mode": "walk",
    "world": {
     "name": "beach",
     "sky": "sunset",
@@ -1899,6 +2124,13 @@
      "role": null,
      "count": 1,
      "asset": "parrot.glb"
+    },
+    {
+     "name": "woman",
+     "behavior": "guide",
+     "role": null,
+     "count": 1,
+     "asset": "woman_anim.glb"
     }
    ],
    "objectives": [
@@ -1933,11 +2165,12 @@
    ]
   },
   "live": {
-   "objects": 1400,
+   "objects": 1409,
    "tags": {
     "npc:crab": 6,
     "npc:pirate captain": 3,
     "npc:parrot": 1,
+    "npc:woman": 1,
     "player:pirate captain": 1,
     "collectible:gold coins": 8
    },
@@ -1947,15 +2180,16 @@
     "flora": 1,
     "clutter_pebble": 4,
     "clutter_twig": 3,
-    "scene": 6,
-    "herorig": 4,
-    "hero": 5,
+    "scene": 7,
+    "herorig": 5,
+    "hero": 6,
     "fxprimer": 1,
     "cube": 1,
     "cube001": 1,
     "cube002": 1,
     "cube003": 1,
-    "cube004": 1
+    "cube004": 1,
+    "designtrouble": 1
    },
    "npcs": [
     {
@@ -1964,8 +2198,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 0.7,
-     "z": -5.6
+     "x": 8.7,
+     "z": -19.5
     },
     {
      "name": "crab",
@@ -1973,8 +2207,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 10.8,
-     "z": -13.7
+     "x": 15.2,
+     "z": -10.7
     },
     {
      "name": "crab",
@@ -1982,8 +2216,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 32.4,
-     "z": -33.2
+     "x": 21.6,
+     "z": -21.8
     },
     {
      "name": "crab",
@@ -1991,8 +2225,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 4.2,
-     "z": 7.1
+     "x": -0.4,
+     "z": 3.6
     },
     {
      "name": "crab",
@@ -2000,8 +2234,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -21.5,
-     "z": 13.9
+     "x": -16.9,
+     "z": -0.9
     },
     {
      "name": "crab",
@@ -2009,8 +2243,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -6.8,
-     "z": 9.7
+     "x": -4.8,
+     "z": 10
     },
     {
      "name": "The rival pirate captain",
@@ -2018,8 +2252,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": 39.2,
-     "z": 68.2
+     "x": 44.2,
+     "z": 63.4
     },
     {
      "name": "pirate captain",
@@ -2027,8 +2261,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 34.6,
-     "z": 55.9
+     "x": 27.4,
+     "z": 59.9
     },
     {
      "name": "pirate captain",
@@ -2036,8 +2270,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -7.4,
-     "z": 77.4
+     "x": -13,
+     "z": 74.8
     },
     {
      "name": "parrot",
@@ -2045,8 +2279,17 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -19.1,
-     "z": -9.8
+     "x": -2,
+     "z": -1.6
+    },
+    {
+     "name": "woman",
+     "behavior": "guide",
+     "role": null,
+     "dead": false,
+     "dormant": false,
+     "x": 2.6,
+     "z": 3.4
     }
    ],
    "placed": [],
@@ -2058,13 +2301,13 @@
     "lost": false
    },
    "pos": [
-    -21.5,
-    -0.4,
-    -10.6
+    0,
+    0,
+    0
    ],
    "facts": {
     "hero": "pirate captain",
-    "mode": "drive",
+    "mode": "walk",
     "style": "default",
     "archetype": "archipelago",
     "light": {
@@ -2077,11 +2320,7 @@
     "water_kind": "sea",
     "water_level": 0,
     "mist": 0,
-    "car": {
-     "model": "library",
-     "file": "pirate_captain_anim.glb",
-     "paint": null
-    },
+    "car": null,
     "ground_tex": "sand.jpg",
     "ground_color": "#efe4ca",
     "crowd": {
@@ -2529,10 +2768,10 @@
     "d": "six pumpkins"
    }
   ],
-  "job": 13922,
+  "job": 13967,
   "seed": 65066,
   "built": true,
-  "seconds": 30.2,
+  "seconds": 27.2,
   "status": "complete",
   "error": null,
   "notes": [
@@ -2548,6 +2787,10 @@
    "terrain 94x94 (1.6m per polygon, was 3.1m)",
    "the ground is wet: rain darkens it by a quarter and takes the dust out of the colour",
    "the barn stands at its door (warehouse facade, dungeon inside): step through the glow to go inside",
+   "'windmill' from the description stands beside the path",
+   "'scarecrow' from the description stands beside the path",
+   "'well' from the description stands beside the path",
+   "'hay bales' from the description stands beside the path (3)",
    "freed the GPU for play: unloaded gemma3:12b"
   ],
   "title": "Pumpkin Harvest",
@@ -2601,7 +2844,44 @@
      "count": 6
     }
    ],
-   "placed_items": [],
+   "placed_items": [
+    {
+     "kind": "windmill",
+     "name": "windmill",
+     "x": -8.63,
+     "z": -7.03
+    },
+    {
+     "kind": "scarecrow",
+     "name": "scarecrow",
+     "x": -17.41,
+     "z": 3.3
+    },
+    {
+     "kind": "well",
+     "name": "well",
+     "x": -22.81,
+     "z": -5.91
+    },
+    {
+     "kind": "haybale",
+     "name": "hay bale",
+     "x": -22.13,
+     "z": 1.38
+    },
+    {
+     "kind": "haybale",
+     "name": "hay bale",
+     "x": -21.8,
+     "z": 2.64
+    },
+    {
+     "kind": "haybale",
+     "name": "hay bale",
+     "x": -22.46,
+     "z": 3.76
+    }
+   ],
    "scatter": [
     "ph_dry_branches_medium_01.glb",
     "ph_flower_gazania.glb",
@@ -2622,12 +2902,16 @@
    ]
   },
   "live": {
-   "objects": 790,
+   "objects": 851,
    "tags": {
     "npc:cow": 2,
     "npc:sheepdog": 1,
     "npc:gardener": 1,
     "npc:chicken": 4,
+    "placed:windmill": 1,
+    "placed:scarecrow": 1,
+    "placed:well": 1,
+    "placed:hay bale": 3,
     "player:girl": 1,
     "collectible:pumpkins": 6
    },
@@ -2697,7 +2981,50 @@
      "z": 4.6
     }
    ],
-   "placed": [],
+   "placed": [
+    {
+     "kind": "windmill",
+     "x": -8.63,
+     "z": -7.03,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "scarecrow",
+     "x": -17.41,
+     "z": 3.3,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "well",
+     "x": -22.81,
+     "z": -5.91,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "haybale",
+     "x": -22.13,
+     "z": 1.38,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "haybale",
+     "x": -21.8,
+     "z": 2.64,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "haybale",
+     "x": -22.46,
+     "z": 3.76,
+     "interact": false,
+     "alive": false
+    }
+   ],
    "quest": {
     "step": 0,
     "total": 2,
@@ -2819,10 +3146,10 @@
    {
     "d": "a windmill",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -2830,10 +3157,10 @@
    {
     "d": "a scarecrow",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -2841,10 +3168,10 @@
    {
     "d": "a stone well",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -2852,10 +3179,10 @@
    {
     "d": "hay bales",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -3001,8 +3328,8 @@
    }
   ],
   "asked": 22,
-  "kept": 13,
-  "confirmed_live": 8,
+  "kept": 17,
+  "confirmed_live": 12,
   "confirmed_eye": 0,
   "spec_only": 5
  },
@@ -3136,7 +3463,7 @@
     "d": "then reach the bell"
    }
   ],
-  "job": 13923,
+  "job": 13968,
   "seed": 359507,
   "built": true,
   "seconds": 30.2,
@@ -3151,6 +3478,8 @@
    "design: route layout, lantern mechanic, none moment (a journey out; mechanic: lantern)",
    "terrain 125x125 (1.6m per polygon, was 4.2m)",
    "the shrine stands at its door (pagoda facade, castle inside): step through the glow to go inside",
+   "'torii gate' from the description stands beside the path",
+   "'lanterns' from the description stands beside the path (2)",
    "freed the GPU for play: unloaded gemma3:12b"
   ],
   "title": "Bamboo Forest Duel",
@@ -3202,7 +3531,26 @@
      "count": 1
     }
    ],
-   "placed_items": [],
+   "placed_items": [
+    {
+     "kind": "torii",
+     "name": "torii gate",
+     "x": -6.41,
+     "z": 9.39
+    },
+    {
+     "kind": "lantern",
+     "name": "lantern",
+     "x": 5.89,
+     "z": 15.83
+    },
+    {
+     "kind": "lantern",
+     "name": "lantern",
+     "x": 6.44,
+     "z": 16.7
+    }
+   ],
    "scatter": [
     "ph_boulder_01.glb",
     "ph_dry_branches_medium_01.glb",
@@ -3222,11 +3570,13 @@
    ]
   },
   "live": {
-   "objects": 943,
+   "objects": 968,
    "tags": {
     "npc:ninja": 5,
     "npc:deer": 2,
     "npc:monk": 1,
+    "placed:torii gate": 1,
+    "placed:lantern": 2,
     "player:samurai": 1
    },
    "names": {
@@ -3254,7 +3604,7 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 18.7,
+     "x": 18.6,
      "z": -49.7
     },
     {
@@ -3264,7 +3614,7 @@
      "dead": false,
      "dormant": false,
      "x": 68.8,
-     "z": 12.7
+     "z": 12.6
     },
     {
      "name": "ninja",
@@ -3272,7 +3622,7 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -14.4,
+     "x": -15,
      "z": -47.5
     },
     {
@@ -3281,8 +3631,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": 37.3,
-     "z": -19
+     "x": 37.4,
+     "z": -18.4
     },
     {
      "name": "ninja",
@@ -3290,7 +3640,7 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": -11.7,
+     "x": -11.6,
      "z": -55.3
     },
     {
@@ -3321,7 +3671,29 @@
      "z": 3.4
     }
    ],
-   "placed": [],
+   "placed": [
+    {
+     "kind": "torii",
+     "x": -6.41,
+     "z": 9.39,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "lantern",
+     "x": 5.89,
+     "z": 15.83,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "lantern",
+     "x": 6.44,
+     "z": 16.7,
+     "interact": false,
+     "alive": false
+    }
+   ],
    "quest": {
     "step": 0,
     "total": 2,
@@ -3432,10 +3804,10 @@
    {
     "d": "a torii gate",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -3444,7 +3816,7 @@
     "d": "stone lanterns",
     "t": "thing",
     "spec": true,
-    "live": null,
+    "live": true,
     "eye": null,
     "kept": true,
     "got": null,
@@ -3657,10 +4029,10 @@
    }
   ],
   "asked": 23,
-  "kept": 19,
-  "confirmed_live": 10,
+  "kept": 20,
+  "confirmed_live": 12,
   "confirmed_eye": 0,
-  "spec_only": 9
+  "spec_only": 8
  },
  {
   "id": "night_taxi",
@@ -3763,10 +4135,10 @@
     "d": "five passengers"
    }
   ],
-  "job": 13924,
+  "job": 13969,
   "seed": 138318,
   "built": true,
-  "seconds": 33.2,
+  "seconds": 36.2,
   "status": "complete",
   "error": null,
   "notes": [
@@ -3852,8 +4224,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": -62.7,
-     "z": 12
+     "x": -62.3,
+     "z": 12.2
     },
     {
      "name": "police car",
@@ -3861,8 +4233,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 111.5,
-     "z": -92.8
+     "x": 111.4,
+     "z": -92.6
     }
    ],
    "placed": [],
@@ -4243,10 +4615,10 @@
     "d": "seven pearls"
    }
   ],
-  "job": 13925,
+  "job": 13970,
   "seed": 413604,
   "built": true,
-  "seconds": 30.2,
+  "seconds": 30.3,
   "status": "complete",
   "error": null,
   "notes": [
@@ -4258,6 +4630,9 @@
    "design: route layout, none mechanic, none moment (the shape belongs to another system)",
    "terrain 125x125 (1.6m per polygon, was 4.2m)",
    "landform: basin (from your prompt. The ground itself, not just its colour)",
+   "'ship' from the description stands beside the path",
+   "'anchor' from the description stands beside the path",
+   "'chest' from the description stands beside the path",
    "freed the GPU for play: unloaded gemma3:12b"
   ],
   "title": "Sunken Reef",
@@ -4304,7 +4679,26 @@
      "count": 7
     }
    ],
-   "placed_items": [],
+   "placed_items": [
+    {
+     "kind": "ship",
+     "name": "ship",
+     "x": 10.1,
+     "z": -11.47
+    },
+    {
+     "kind": "anchor",
+     "name": "anchor",
+     "x": -9.81,
+     "z": -20.36
+    },
+    {
+     "kind": "chest",
+     "name": "chest",
+     "x": -10.87,
+     "z": -26.06
+    }
+   ],
    "scatter": [
     "ph_flower_gazania.glb",
     "ph_grass_medium_01.glb",
@@ -4323,12 +4717,15 @@
    ]
   },
   "live": {
-   "objects": 399,
+   "objects": 414,
    "tags": {
     "npc:shark": 3,
     "npc:sea turtle": 1,
     "npc:fish": 10,
     "pickup:health pack": 4,
+    "placed:ship": 1,
+    "placed:anchor": 1,
+    "placed:chest": 1,
     "player:diver": 1,
     "collectible:pearls": 7
    },
@@ -4338,8 +4735,8 @@
     "flora": 1,
     "clutter_pebble": 4,
     "clutter_twig": 3,
-    "scene": 17,
-    "hero": 17,
+    "scene": 18,
+    "hero": 18,
     "fxprimer": 1,
     "hull": 1,
     "herorig": 1
@@ -4369,7 +4766,7 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": 29.3,
+     "x": 29.2,
      "z": -71.2
     },
     {
@@ -4406,7 +4803,7 @@
      "dead": false,
      "dormant": false,
      "x": 11.9,
-     "z": 23.2
+     "z": 23.3
     },
     {
      "name": "fish",
@@ -4423,7 +4820,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 3.4,
+     "x": 3.3,
      "z": -21.8
     },
     {
@@ -4459,7 +4856,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -0.3,
+     "x": -0.4,
      "z": -7.9
     },
     {
@@ -4472,7 +4869,29 @@
      "z": 0.8
     }
    ],
-   "placed": [],
+   "placed": [
+    {
+     "kind": "ship",
+     "x": 10.1,
+     "z": -11.47,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "anchor",
+     "x": -9.81,
+     "z": -20.36,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "chest",
+     "x": -10.87,
+     "z": -26.06,
+     "interact": false,
+     "alive": false
+    }
+   ],
    "quest": {
     "step": 0,
     "total": 2,
@@ -4572,10 +4991,10 @@
    {
     "d": "a sunken ship",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -4583,10 +5002,10 @@
    {
     "d": "an anchor",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -4594,10 +5013,10 @@
    {
     "d": "a treasure chest",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -4752,8 +5171,8 @@
    }
   ],
   "asked": 20,
-  "kept": 14,
-  "confirmed_live": 10,
+  "kept": 17,
+  "confirmed_live": 13,
   "confirmed_eye": 0,
   "spec_only": 4
  },
@@ -4879,7 +5298,7 @@
     "d": "then name the killer"
    }
   ],
-  "job": 13926,
+  "job": 13971,
   "seed": 463009,
   "built": true,
   "seconds": 30.2,
@@ -5492,7 +5911,7 @@
     "d": "then reach the tower"
    }
   ],
-  "job": 13927,
+  "job": 13972,
   "seed": 56526,
   "built": true,
   "seconds": 30.2,
@@ -5510,6 +5929,8 @@
    "design: scatter layout, tracks mechanic, none moment (finding is looking; mechanic: tracks)",
    "terrain 128x128 (2.7m per polygon, was 7.3m)",
    "the tower stands at its door (tower facade, castle inside): step through the glow to go inside",
+   "'igloo' from the description stands beside the path",
+   "'tent' from the description was left out: no dry, clear ground beside the path",
    "freed the GPU for play: unloaded gemma3:12b"
   ],
   "title": "Frozen Tundra Expedition",
@@ -5568,7 +5989,14 @@
      "count": 5
     }
    ],
-   "placed_items": [],
+   "placed_items": [
+    {
+     "kind": "igloo",
+     "name": "igloo",
+     "x": -10.52,
+     "z": 2.41
+    }
+   ],
    "scatter": [
     "ph_boulder_01.glb",
     "ph_dry_branches_medium_01.glb",
@@ -5593,7 +6021,7 @@
    ]
   },
   "live": {
-   "objects": 450,
+   "objects": 454,
    "tags": {
     "goal:tower": 1,
     "npc:polar bear": 2,
@@ -5601,6 +6029,7 @@
     "npc:wolf": 1,
     "npc:woman": 1,
     "pickup:health pack": 4,
+    "placed:igloo": 1,
     "player:explorer": 1,
     "collectible:supply crates": 5
    },
@@ -5623,8 +6052,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 44.8,
-     "z": 94.8
+     "x": 46.7,
+     "z": 93.8
     },
     {
      "name": "polar bear",
@@ -5632,8 +6061,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 119.5,
-     "z": -26.2
+     "x": 121.1,
+     "z": -24
     },
     {
      "name": "penguin",
@@ -5641,7 +6070,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 27.5,
+     "x": 27.4,
      "z": -43.8
     },
     {
@@ -5650,8 +6079,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 25,
-     "z": 19.5
+     "x": 25.1,
+     "z": 19.6
     },
     {
      "name": "penguin",
@@ -5659,7 +6088,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -6.2,
+     "x": -6.3,
      "z": -16.9
     },
     {
@@ -5668,7 +6097,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 35,
+     "x": 34.9,
      "z": 45.3
     },
     {
@@ -5677,8 +6106,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 10,
-     "z": -2.2
+     "x": 9.7,
+     "z": -2.1
     },
     {
      "name": "woman",
@@ -5690,7 +6119,15 @@
      "z": 3.4
     }
    ],
-   "placed": [],
+   "placed": [
+    {
+     "kind": "igloo",
+     "x": -10.52,
+     "z": 2.41,
+     "interact": false,
+     "alive": false
+    }
+   ],
    "quest": {
     "step": 0,
     "total": 2,
@@ -5779,10 +6216,10 @@
    {
     "d": "an igloo",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -6004,8 +6441,8 @@
    }
   ],
   "asked": 21,
-  "kept": 17,
-  "confirmed_live": 11,
+  "kept": 18,
+  "confirmed_live": 12,
   "confirmed_eye": 0,
   "spec_only": 6
  },
@@ -6139,7 +6576,7 @@
     "d": "six to defeat"
    }
   ],
-  "job": 13928,
+  "job": 13973,
   "seed": 381276,
   "built": true,
   "seconds": 30.2,
@@ -6158,6 +6595,10 @@
    "design: scatter layout, none mechanic, storm moment (the sentence was silent: the seed chose)",
    "terrain 94x94 (1.6m per polygon, was 3.1m)",
    "the tavern stands at its door (inn facade, house inside): step through the glow to go inside",
+   "'market stalls' from the description stands beside the path (2)",
+   "'fountain' from the description stands beside the path",
+   "'well' from the description stands beside the path",
+   "'cart' from the description stands beside the path",
    "freed the GPU for play: unloaded gemma3:12b"
   ],
   "title": "Wizard's Market",
@@ -6216,7 +6657,38 @@
      "count": 6
     }
    ],
-   "placed_items": [],
+   "placed_items": [
+    {
+     "kind": "stall",
+     "name": "market stall",
+     "x": 8.68,
+     "z": -3.18
+    },
+    {
+     "kind": "stall",
+     "name": "market stall",
+     "x": 10.53,
+     "z": -4.77
+    },
+    {
+     "kind": "fountain",
+     "name": "fountain",
+     "x": 5.41,
+     "z": -15.51
+    },
+    {
+     "kind": "well",
+     "name": "well",
+     "x": 17.32,
+     "z": -14.94
+    },
+    {
+     "kind": "wagon",
+     "name": "cart",
+     "x": 20.28,
+     "z": -15.77
+    }
+   ],
    "scatter": [
     "ph_dry_branches_medium_01.glb",
     "ph_fern_02.glb",
@@ -6237,7 +6709,7 @@
    ]
   },
   "live": {
-   "objects": 1283,
+   "objects": 1414,
    "tags": {
     "npc:goblin": 6,
     "npc:man": 3,
@@ -6245,6 +6717,10 @@
     "npc:gardener": 1,
     "pickup:health pack": 4,
     "objective:the blade on the anvil": 1,
+    "placed:market stall": 2,
+    "placed:fountain": 1,
+    "placed:well": 1,
+    "placed:cart": 1,
     "player:wizard": 1
    },
    "names": {
@@ -6275,8 +6751,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 53.7,
-     "z": -0.7
+     "x": 54.5,
+     "z": -2.3
     },
     {
      "name": "goblin",
@@ -6294,7 +6770,7 @@
      "dead": false,
      "dormant": false,
      "x": -46.1,
-     "z": -52.6
+     "z": -52.7
     },
     {
      "name": "goblin",
@@ -6302,8 +6778,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": 6,
-     "z": 35
+     "x": -4.4,
+     "z": 35.5
     },
     {
      "name": "goblin",
@@ -6311,8 +6787,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 12.4,
-     "z": -38.1
+     "x": 2.2,
+     "z": -39.7
     },
     {
      "name": "goblin",
@@ -6320,8 +6796,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 15,
-     "z": 32.4
+     "x": 13,
+     "z": 32.5
     },
     {
      "name": "man",
@@ -6369,7 +6845,43 @@
      "z": 3.4
     }
    ],
-   "placed": [],
+   "placed": [
+    {
+     "kind": "stall",
+     "x": 8.68,
+     "z": -3.18,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "stall",
+     "x": 10.53,
+     "z": -4.77,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "fountain",
+     "x": 5.41,
+     "z": -15.51,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "well",
+     "x": 17.32,
+     "z": -14.94,
+     "interact": false,
+     "alive": false
+    },
+    {
+     "kind": "wagon",
+     "x": 20.28,
+     "z": -15.77,
+     "interact": false,
+     "alive": false
+    }
+   ],
    "quest": {
     "step": 0,
     "total": 3,
@@ -6469,10 +6981,10 @@
    {
     "d": "market stalls",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -6480,10 +6992,10 @@
    {
     "d": "a stone fountain",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -6502,10 +7014,10 @@
    {
     "d": "a well",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -6513,10 +7025,10 @@
    {
     "d": "a hay cart",
     "t": "thing",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -6694,8 +7206,8 @@
    }
   ],
   "asked": 23,
-  "kept": 15,
-  "confirmed_live": 9,
+  "kept": 19,
+  "confirmed_live": 13,
   "confirmed_eye": 0,
   "spec_only": 6
  },
@@ -6829,10 +7341,10 @@
     "d": "then reach the altar"
    }
   ],
-  "job": 13929,
+  "job": 13974,
   "seed": 151687,
   "built": true,
-  "seconds": 24.2,
+  "seconds": 24.1,
   "status": "complete",
   "error": null,
   "notes": [
@@ -6963,7 +7475,7 @@
      "dead": false,
      "dormant": false,
      "x": 23.4,
-     "z": 59.2
+     "z": 59.6
     },
     {
      "name": "The snake",
@@ -6971,8 +7483,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": -7.7,
-     "z": -63.5
+     "x": -8,
+     "z": -63.6
     },
     {
      "name": "snake",
@@ -6980,8 +7492,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -35.3,
-     "z": -24.1
+     "x": -35.7,
+     "z": -24.4
     },
     {
      "name": "snake",
@@ -6989,8 +7501,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": 33.7,
-     "z": -3
+     "x": 34,
+     "z": -3.3
     },
     {
      "name": "monkey",
@@ -6998,8 +7510,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -15.7,
-     "z": 3.7
+     "x": -15.5,
+     "z": 3.8
     },
     {
      "name": "monkey",
@@ -7008,7 +7520,7 @@
      "dead": false,
      "dormant": false,
      "x": -24.6,
-     "z": 29.5
+     "z": 29.7
     },
     {
      "name": "man",

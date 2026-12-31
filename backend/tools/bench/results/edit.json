@@ -2,7 +2,7 @@
  "bases": {
   "A": {
    "prompt": "a knight defeats three skeletons in a graveyard at night",
-   "job": 13896,
+   "job": 13941,
    "built": true,
    "seconds": 27.2,
    "snapshot": {
@@ -28,13 +28,14 @@
     "answered": 663,
     "no_answer": 37,
     "picks": {
-     "ground:ground": 663
+     "ground:ground": 662,
+     "npc:shepherd": 1
     }
    }
   },
   "B": {
    "prompt": "a farmer collects six pumpkins on a farm with four chickens and a dog",
-   "job": 13897,
+   "job": 13942,
    "built": true,
    "seconds": 27.2,
    "snapshot": {
@@ -75,16 +76,16 @@
    "prompt": "place a campfire here",
    "base": "A",
    "supp": false,
-   "base_job": 13896,
+   "base_job": 13941,
    "request": {
     "prompt": "place a campfire here",
-    "base_job_id": 13896,
+    "base_job_id": 13941,
     "at_x": 6,
     "at_z": 5,
     "at_target": "ground"
    },
-   "job": 13898,
-   "seconds": 4.0,
+   "job": 13943,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
     "placed 'campfire' at (6.0, 5.0)",
@@ -120,17 +121,17 @@
    "prompt": "place a fence here",
    "base": "A",
    "supp": false,
-   "base_job": 13896,
+   "base_job": 13941,
    "request": {
     "prompt": "place a fence here",
-    "base_job_id": 13896,
+    "base_job_id": 13941,
     "at_x": -8,
     "at_z": 8,
     "at_target": "ground",
     "at_x2": 4,
     "at_z2": 8
    },
-   "job": 13899,
+   "job": 13944,
    "seconds": 4.1,
    "status": "complete",
    "notes": [
@@ -172,15 +173,15 @@
    "prompt": "place a sign here that says Beware of the crypt",
    "base": "A",
    "supp": false,
-   "base_job": 13896,
+   "base_job": 13941,
    "request": {
     "prompt": "place a sign here that says Beware of the crypt",
-    "base_job_id": 13896,
+    "base_job_id": 13941,
     "at_x": -5,
     "at_z": -4,
     "at_target": "ground"
    },
-   "job": 13900,
+   "job": 13945,
    "seconds": 4.0,
    "status": "complete",
    "notes": [
@@ -217,13 +218,13 @@
    "prompt": "make it sunset",
    "base": "A",
    "supp": false,
-   "base_job": 13896,
+   "base_job": 13941,
    "request": {
     "prompt": "make it sunset",
-    "base_job_id": 13896
+    "base_job_id": 13941
    },
-   "job": 13901,
-   "seconds": 36.3,
+   "job": 13946,
+   "seconds": 34.3,
    "status": "complete",
    "notes": [
     "design: scatter layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
@@ -257,12 +258,12 @@
    "prompt": "replace the skeletons with zombies",
    "base": "A",
    "supp": false,
-   "base_job": 13896,
+   "base_job": 13941,
    "request": {
     "prompt": "replace the skeletons with zombies",
-    "base_job_id": 13896
+    "base_job_id": 13941
    },
-   "job": 13902,
+   "job": 13947,
    "seconds": 4.1,
    "status": "complete",
    "notes": [
@@ -297,12 +298,12 @@
    "prompt": "make the player a wizard instead of a knight",
    "base": "A",
    "supp": false,
-   "base_job": 13896,
+   "base_job": 13941,
    "request": {
     "prompt": "make the player a wizard instead of a knight",
-    "base_job_id": 13896
+    "base_job_id": 13941
    },
-   "job": 13903,
+   "job": 13948,
    "seconds": 36.2,
    "status": "complete",
    "notes": [
@@ -338,16 +339,16 @@
    "prompt": "remove the campfire",
    "base": "campfire_here",
    "supp": false,
-   "base_job": 13898,
+   "base_job": 13943,
    "request": {
     "prompt": "remove the campfire",
-    "base_job_id": 13898,
+    "base_job_id": 13943,
     "at_x": 6,
     "at_z": 5,
     "at_target": "campfire"
    },
-   "job": 13904,
-   "seconds": 4.1,
+   "job": 13949,
+   "seconds": 4.0,
    "status": "complete",
    "notes": [
     "1 \u00d7 'campfire' removed",
@@ -381,15 +382,15 @@
    "prompt": "rule: blocks_enemies on",
    "base": "fence_line",
    "supp": false,
-   "base_job": 13899,
+   "base_job": 13944,
    "request": {
     "prompt": "rule: blocks_enemies on",
-    "base_job_id": 13899,
+    "base_job_id": 13944,
     "rule_index": 0,
     "rule_name": "blocks_enemies",
     "rule_on": true
    },
-   "job": 13905,
+   "job": 13950,
    "seconds": 4.1,
    "status": "complete",
    "notes": [
@@ -431,16 +432,16 @@
    "prompt": "paint the fence red",
    "base": "fence_line",
    "supp": false,
-   "base_job": 13899,
+   "base_job": 13944,
    "request": {
     "prompt": "paint the fence red",
-    "base_job_id": 13899,
+    "base_job_id": 13944,
     "at_x": -2,
     "at_z": 8,
     "at_target": "fence"
    },
-   "job": 13906,
-   "seconds": 4.1,
+   "job": 13951,
+   "seconds": 4.0,
    "status": "complete",
    "notes": [
     "'fence' recoloured red",
@@ -481,12 +482,12 @@
    "prompt": "make the knight's armour gold",
    "base": "A",
    "supp": false,
-   "base_job": 13896,
+   "base_job": 13941,
    "request": {
     "prompt": "make the knight's armour gold",
-    "base_job_id": 13896
+    "base_job_id": 13941
    },
-   "job": 13907,
+   "job": 13952,
    "seconds": 4.1,
    "status": "complete",
    "notes": [
@@ -521,12 +522,12 @@
    "prompt": "make it rain",
    "base": "B",
    "supp": false,
-   "base_job": 13897,
+   "base_job": 13942,
    "request": {
     "prompt": "make it rain",
-    "base_job_id": 13897
+    "base_job_id": 13942
    },
-   "job": 13908,
+   "job": 13953,
    "seconds": 32.3,
    "status": "complete",
    "notes": [
@@ -564,15 +565,15 @@
    "prompt": "add two wolves as enemies here",
    "base": "B",
    "supp": false,
-   "base_job": 13897,
+   "base_job": 13942,
    "request": {
     "prompt": "add two wolves as enemies here",
-    "base_job_id": 13897,
+    "base_job_id": 13942,
     "at_x": 10,
     "at_z": -6,
     "at_target": "ground"
    },
-   "job": 13909,
+   "job": 13954,
    "seconds": 4.1,
    "status": "complete",
    "notes": [
@@ -610,12 +611,12 @@
    "prompt": "remove the chickens",
    "base": "B",
    "supp": false,
-   "base_job": 13897,
+   "base_job": 13942,
    "request": {
     "prompt": "remove the chickens",
-    "base_job_id": 13897
+    "base_job_id": 13942
    },
-   "job": 13910,
+   "job": 13955,
    "seconds": 4.1,
    "status": "complete",
    "notes": [
@@ -650,12 +651,12 @@
    "prompt": "change the goal to collect ten pumpkins",
    "base": "B",
    "supp": false,
-   "base_job": 13897,
+   "base_job": 13942,
    "request": {
     "prompt": "change the goal to collect ten pumpkins",
-    "base_job_id": 13897
+    "base_job_id": 13942
    },
-   "job": 13911,
+   "job": 13956,
    "seconds": 32.3,
    "status": "complete",
    "notes": [
@@ -692,17 +693,17 @@
    "prompt": "replace this with a cat",
    "base": "B",
    "supp": false,
-   "base_job": 13897,
+   "base_job": 13942,
    "clicked_live_body": true,
    "request": {
     "prompt": "replace this with a cat",
-    "base_job_id": 13897,
-    "at_x": -11.4,
-    "at_z": 5.4,
+    "base_job_id": 13942,
+    "at_x": -10.6,
+    "at_z": 5.3,
     "at_target": "dog"
    },
-   "job": 13912,
-   "seconds": 4.0,
+   "job": 13957,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
     "'dog' is now 'cat'",
@@ -738,12 +739,12 @@
    "prompt": "remove the grass from the ground",
    "base": "B",
    "supp": false,
-   "base_job": 13897,
+   "base_job": 13942,
    "request": {
     "prompt": "remove the grass from the ground",
-    "base_job_id": 13897
+    "base_job_id": 13942
    },
-   "job": 13913,
+   "job": 13958,
    "seconds": 4.1,
    "status": "complete",
    "notes": [
@@ -780,12 +781,12 @@
    "prompt": "add a campfire next to the knight",
    "base": "A",
    "supp": true,
-   "base_job": 13896,
+   "base_job": 13941,
    "request": {
     "prompt": "add a campfire next to the knight",
-    "base_job_id": 13896
+    "base_job_id": 13941
    },
-   "job": 13914,
+   "job": 13959,
    "seconds": 36.3,
    "status": "complete",
    "notes": [
@@ -810,7 +811,7 @@
      "defeat skeletons x3"
     ],
     "placed": [
-     "campfire@-75.0,-50.0"
+     "campfire@-75.0,-75.0"
     ],
     "placed_n": 1
    },
@@ -822,12 +823,12 @@
    "prompt": "remove the campfire",
    "base": "typed_campfire",
    "supp": true,
-   "base_job": 13914,
+   "base_job": 13959,
    "request": {
     "prompt": "remove the campfire",
-    "base_job_id": 13914
+    "base_job_id": 13959
    },
-   "job": 13915,
+   "job": 13960,
    "seconds": 4.0,
    "status": "complete",
    "notes": [
@@ -862,16 +863,16 @@
    "prompt": "rule: safe_zone off",
    "base": "typed_campfire",
    "supp": true,
-   "base_job": 13914,
+   "base_job": 13959,
    "request": {
     "prompt": "rule: safe_zone off",
-    "base_job_id": 13914,
+    "base_job_id": 13959,
     "rule_index": 0,
     "rule_name": "safe_zone",
     "rule_on": false
    },
-   "job": 13916,
-   "seconds": 4.1,
+   "job": 13961,
+   "seconds": 4.0,
    "status": "complete",
    "notes": [
     "rule 'safe_zone' OFF for 'warm glow'",
@@ -895,7 +896,7 @@
      "defeat skeletons x3"
     ],
     "placed": [
-     "campfire@-75.0,-50.0"
+     "campfire@-75.0,-75.0"
     ],
     "placed_n": 1
    },
@@ -907,13 +908,13 @@
    "prompt": "make the campfire's flames blue",
    "base": "typed_campfire",
    "supp": true,
-   "base_job": 13914,
+   "base_job": 13959,
    "request": {
     "prompt": "make the campfire's flames blue",
-    "base_job_id": 13914
+    "base_job_id": 13959
    },
-   "job": 13917,
-   "seconds": 4.0,
+   "job": 13962,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
     "'campfire' recoloured blue (its glow)",
@@ -937,7 +938,7 @@
      "defeat skeletons x3"
     ],
     "placed": [
-     "campfire@-75.0,-50.0"
+     "campfire@-75.0,-75.0"
     ],
     "placed_n": 1
    },
@@ -949,10 +950,10 @@
    "prompt": "make the fog thicker",
    "base": "B",
    "supp": false,
-   "base_job": 13897,
+   "base_job": 13942,
    "request": {
     "prompt": "make the fog thicker",
-    "base_job_id": 13897
+    "base_job_id": 13942
    },
    "response": {
     "ok": true,
@@ -960,7 +961,7 @@
     "patch": {
      "fog_density": 8.1
     },
-    "job_id": 13897
+    "job_id": 13942
    },
    "live_result": {
     "before": 1330,
@@ -983,10 +984,10 @@
    "prompt": "drop a bench from the palette",
    "base": "B",
    "supp": false,
-   "base_job": 13897,
+   "base_job": 13942,
    "request": {
     "prompt": "drop a bench from the palette",
-    "base_job_id": 13897
+    "base_job_id": 13942
    },
    "live_result": {
     "before": 0,

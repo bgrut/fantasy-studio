@@ -414,6 +414,141 @@ _EDIT_FOES = {"wolf", "bear", "zombie", "skeleton", "goblin", "monster", "spider
 _EDIT_NUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12}
 
 
+# THE THINGS A DESCRIPTION NAMES (2026-12-30). "On the beach there are a wrecked rowboat, a treasure chest, a campfire,
+# a cannon and three barrels" built the island and none of the five. A named thing that the library holds as a sound
+# model (or the runtime draws itself) is stood beside the path out of the start, in the order it was named.
+# (words, library kind or runtime prop, height in metres, how many a bare plural means)
+_NAMED_PROPS = [
+    (r"(?:wooden |covered |old |broken |hay )?(?:wagons?|stagecoach(?:es)?|carts?)", "wagon", 1.6, 1),
+    (r"barrels?", "barrel", 0.5, 3),
+    (r"(?:wooden |supply |old )?crates?", "crate", 0.6, 3),
+    (r"(?:hay ?bales?|bales? of hay|haystacks?)", "haybale", 0.8, 3),
+    (r"(?:stone |old |wishing |village )?wells?", "well", 1.3, 1),
+    (r"scarecrows?", "scarecrow", 0.9, 1),
+    (r"flags?", "flag", 0.8, 2),
+    (r"(?:research |canvas |camping |small |army )?tents?", "tent", 2.0, 2),
+    (r"cannons?", "cannon", 1.1, 2),
+    (r"water ?towers?", "watertower", 2.4, 1),
+    (r"(?:crooked |old |mossy )?(?:tomb ?stones?|grave ?stones?|headstones?)", "tombstone", 0.6, 4),
+    (r"(?:stone |iron |paper |street |old )?(?:lanterns?|lamp ?posts?|street ?lamps?)", "lantern", 0.6, 2),
+    (r"hitching (?:posts?|rails?)", "hitchpost", 1.2, 1),
+    (r"(?:market |fruit |merchant )?stalls?", "stall", 1.6, 2),
+    (r"igloos?", "igloo", 2.6, 1),
+    (r"(?:rusty |old |ship's |iron )?anchors?", "anchor", 0.8, 1),
+    (r"(?:stone |marble |town |old )?fountains?", "fountain", 1.8, 1),
+    (r"(?:satellite|radar|radio) dish(?:es)?", "dish", 1.6, 1),
+    (r"(?:red )?torii(?: gates?)?", "torii", 2.6, 1),
+    (r"(?:bronze |temple |old |great )?bells?", "bell", 1.2, 1),
+    (r"traffic lights?", "trafficlight", 0.5, 2),
+    (r"wind ?mills?", "windmill", 3.2, 1),
+    (r"(?:tall |giant |saguaro )?cact(?:us|uses|i)", "cactus", 0.9, 3),
+    (r"(?:wrecked |old |wooden |small |beached )?(?:rowboats?|row boats?|dinghy|dinghies|rowing boats?)", "rowboat", 1.8, 1),
+    (r"(?:treasure |gold |golden |wooden )?chests?", "chest", 0.6, 1),
+    (r"(?:sunken |wrecked |ghost |old )?(?:ships?|shipwrecks?|galleons?)", "ship", 8.0, 1),
+    (r"(?:camp ?fires?|bonfires?)", "campfire", 0.7, 1),
+    (r"(?:sign ?posts?|wooden signs?)", "sign", 0.6, 1),
+]
+
+
+def _named_props(prompt: str, spec, notes: list) -> list:
+    """PlacedItemSpec dicts for the things the description names and nothing in the plan yet shows."""
+    import math
+    from app.game_export import library as _lib
+    lvl = spec.world.level if isinstance(spec.world.level, dict) else {}
+    path = lvl.get("path") or []
+    if len(path) < 2 or lvl.get("interior") or lvl.get("osm") or getattr(spec, "genre", "") == "factory":
+        return []
+    txt = " " + " ".join((prompt or "").lower().split()) + " "
+    have = " ".join([str(e.name or "") for e in spec.entities] + [str(o.label or "") for o in spec.objectives]
+                    + [str(i.kind or "") + " " + str(i.name or "") for i in spec.world.placed_items]
+                    + [str(spec.player.name or ""), str(spec.player.ride or "")]
+                    + [str(n) for n in notes if _fre.search(r"stands at its door|built by the runtime|built in code", str(n).lower())]).lower()
+    num = dict(_EDIT_NUM, a=1, an=1)
+    found = []
+    for rx, kind, rad0, plural_n in _NAMED_PROPS:
+        m = _fre.search(rf"\b(?:(a|an|one|two|three|four|five|six|seven|eight|\d+|some|several|a row of|a pile of|a stack of)\s+)?(?:[a-z\-]+\s+)?({rx})\b", txt)
+        if not m:
+            continue
+        word = m.group(2)
+        head = _singular(word.split()[-1])
+        if _fre.search(rf"\b(?:{rx})\b", have):
+            continue                                     # a goal, a character, the hero's own ride, or the setting already raised it
+        if _fre.search(rf"\b(?:in|on|aboard|drives?|rides?|sails?|pilots?|steers?|rows?)\s+(?:a|an|the|his|her|their)\s+(?:[a-z\-]+\s+)?{rx}\b", txt) and kind in ("wagon", "rowboat", "ship"):
+            continue                                     # the hero's vehicle, not a thing standing in the world
+        q = m.group(1)
+        n = int(q) if q and q.isdigit() else num.get(q or "", None)
+        if n is None:
+            n = plural_n if (word.endswith("s") and not word.endswith(("us", "ss"))) or q or kind in ("kelp",) else 1
+        asset, h = "", 0.0
+        if kind == "ship":                               # the one model of the library that was looked at and stands right
+            asset, h = _lib.resolve(kind) or "", 7.0
+            if not asset:
+                continue
+        found.append((m.start(), kind, word, h, max(1, min(4, n)), asset, rad0))
+    if not found:
+        return []
+    found.sort()
+    # the path out of the start as distance -> point and heading
+    segs, tot = [], 0.0
+    for a_, b_ in zip(path, path[1:]):
+        d = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
+        if d > 0.01:
+            segs.append((tot, d, a_, b_)); tot += d
+    if not segs:
+        return []
+
+    def at(sd):
+        sd = max(0.0, min(tot - 0.01, sd))
+        for t0, d, a_, b_ in segs:
+            if sd <= t0 + d:
+                f = (sd - t0) / d
+                return a_[0] + (b_[0] - a_[0]) * f, a_[1] + (b_[1] - a_[1]) * f, (b_[0] - a_[0]) / d, (b_[1] - a_[1]) / d
+        t0, d, a_, b_ = segs[-1]
+        return b_[0], b_[1], (b_[0] - a_[0]) / d, (b_[1] - a_[1]) / d
+    hs, gn, gs = lvl.get("heights") or [], int(lvl.get("grid_n") or 0), float(lvl.get("size_m") or spec.world.size_m or 200.0)
+
+    def ground(x, z):
+        if not hs or gn < 2 or len(hs) < gn * gn:
+            return None
+        j = max(0, min(gn - 1, round((x / gs + 0.5) * (gn - 1)))); i = max(0, min(gn - 1, round((z / gs + 0.5) * (gn - 1))))
+        return float(hs[i * gn + j])
+    wl = spec.world.water_level
+    dry_only = wl is not None and spec.player.mode != "swim"
+    half = float(lvl.get("corridor_m") or 5.5) / 2.0
+    taken = [(i.x, i.z, 1.6) for i in spec.world.placed_items] + [(0.0, 0.0, 3.0)]
+    for q_ in (lvl.get("collect_points") or []):
+        if isinstance(q_, (list, tuple)) and len(q_) >= 2:
+            taken.append((float(q_[0]), float(q_[1]), 2.0))
+    out, sd, side = [], 9.0, 1
+    town = bool(_fre.search(r"\b(street|town|village|market|plaza|district)\b", " ".join(str(x) for x in notes).lower()))
+    for _, kind, word, h, n, asset, rad in found[:12]:
+        placed = 0
+        for attempt in range(36 if dry_only else 8):
+            px, pz, dx, dz = at(sd)
+            off = max(1.6 + rad * 0.5, half - 0.4 - rad * 0.3) if town else half + 1.6 + rad
+            cx, cz = px - dz * off * side, pz + dx * off * side
+            g = ground(cx, cz)
+            ok = not (dry_only and g is not None and g < float(wl) + 0.25) and all(math.hypot(cx - tx, cz - tz) > rad + tr for tx, tz, tr in taken)
+            if ok:
+                for k in range(n):
+                    kx = cx + dx * (k - (n - 1) / 2.0) * rad * 1.5 - dz * side * (0.5 if k % 2 else 0.0)
+                    kz = cz + dz * (k - (n - 1) / 2.0) * rad * 1.5 + dx * side * (0.5 if k % 2 else 0.0)
+                    yaw = (math.degrees(math.atan2(-dz * side, dx * side)) + (k * 37 % 50) - 25) % 360
+                    it = {"kind": kind, "name": word if n == 1 or word.endswith(("us", "ss")) else " ".join(word.split()[:-1] + [_singular(word.split()[-1])]), "x": round(kx, 2), "z": round(kz, 2),
+                          "yaw_deg": round(yaw, 1), "height_m": h, "asset": asset, "collide": True}
+                    out.append(it); taken.append((kx, kz, rad)); placed += 1
+                side = -side; sd += 5.0 + rad
+                break
+            side = -side
+            if attempt % 2:
+                sd += 4.0
+        if placed:
+            notes.append(f"'{word}' from the description stands beside the path" + (f" ({placed})" if placed > 1 else ""))
+        else:
+            notes.append(f"'{word}' from the description was left out: no dry, clear ground beside the path")
+    return out
+
+
 def _direct_edit(base_spec: dict, prompt: str, at_target, at_x, at_z, notes: list):
     """The edited plan as a dict, or None when the words are not one of the edits read here."""
     import copy as _copy
@@ -2739,6 +2874,21 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     job.setdefault("notes", []).append(f"the hero wears the {spec.player.tint_name} the sentence gave")
             except Exception as _hle:
                 job.setdefault("notes", []).append(f"hero's colour skipped ({type(_hle).__name__})")
+            # (2026-12-30) a thing the runtime builds itself is not cast as a character: the planner listed "a wagon,
+            # three barrels, a water tower" as entities, which were then played by whatever model carried the word
+            # (the wagon by a car on its side) or sent to be generated. They are stood as props after the level is laid.
+            try:
+                _goal_words = " ".join(str(o.label or "").lower() for o in spec.objectives)
+                _keep_e = []
+                for _e in spec.entities:
+                    _en = " ".join(str(_e.name or "").lower().split())
+                    _is_prop = any(_k != "ship" and _fre.fullmatch(rf"(?:[a-z\-]+ ){{0,2}}{_rx}", _en) for _rx, _k, _r, _n in _NAMED_PROPS)
+                    if _is_prop and _singular(_en.split()[-1]) not in _goal_words and (_e.behavior or "") not in ("hostile", "follow", "guide"):
+                        continue
+                    _keep_e.append(_e)
+                spec.entities = _keep_e
+            except Exception:  # noqa: BLE001
+                pass
 
         # A CLIMBER IS DRESSED FOR WHERE HE CLIMBS (2026-10-14): the extractor
         # names the hero "climber", which the library has no figure for, so the
@@ -3626,6 +3776,11 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # bay, the river or the lake, grounding where the water gives out
         try:
             _rww = (req.prompt or "").lower()
+            # (2026-12-30) a boat named as a wreck or as one thing in a list is scenery: "there are palm trees, a wrecked
+            # rowboat, a treasure chest" put the captain at the oars, and "a tent, a flag, a rowboat" a walker in a meadow
+            _rbw = r"(?:rowboats?|row ?boats?|rowing boats?|dinghy|dinghies|dory|dories|skiffs?)"
+            _rww = _fre.sub(rf"\b(?:wrecked|beached|broken|abandoned|sunken|old|rotting|overturned|upturned)\s+{_rbw}\b", " ", _rww)
+            _rww = _fre.sub(rf"(?:,|\band|\bthere (?:is|are)|\bstands?|\blies?)\s+(?:a|an|two|three|some)\s+(?:[a-z]+\s+)?{_rbw}\b", " ", _rww)
             # (2026-10-26) a gondolier is a rower who stands: "a gondolier singing on a Venice canal at sunset"
             # walked the quay past moored gondolas. The runtime draws the boat as a gondola from the sentence
             _gond = bool(_fre.search(r"\bgondol(?:a|as|ier|iers)\b", _rww))
@@ -4887,15 +5042,22 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                          "cafe": "storefront", "restaurant": "storefront",
                          "bank": "limestone", "courthouse": "limestone",
                          "library building": "limestone",
-                         "stone": "rock", "boulder": "rock", "lantern": "beacon",
+                         "stone": "rock", "boulder": "rock", "lamp post": "lantern", "lamppost": "lantern", "street lamp": "lantern",
+                         "hay bale": "haybale", "water tower": "watertower", "gravestone": "tombstone", "headstone": "tombstone",
+                         "market stall": "stall", "satellite dish": "dish", "torii gate": "torii", "traffic light": "trafficlight",
+                         "hitching post": "hitchpost", "cart": "wagon", "boat": "rowboat",
                          "torch": "campfire", "fire": "campfire", "bonfire": "campfire",
                          "note": "book", "letter": "book", "scroll": "book",
                          "tome": "book", "signpost": "sign", "signboard": "sign",
-                         "crate": "chest", "box": "chest", "treasure": "chest",
+                         "box": "crate", "treasure": "chest", "treasure chest": "chest",
                          "wall": "fence", "railing": "fence", "barrier": "fence",
                          "hedge": "fence", "gate": "fence", "palisade": "fence"}
         _PROC_PROPS = {"book", "sign", "chest", "building", "rock", "beacon",
                        "campfire", "fence",
+                       # (2026-12-30) the things a description names, built by the runtime
+                       "barrel", "crate", "haybale", "well", "scarecrow", "flag", "tent", "cannon", "watertower", "wagon",
+                       "tombstone", "lantern", "hitchpost", "stall", "igloo", "anchor", "fountain", "dish", "torii", "bell",
+                       "trafficlight", "windmill", "cactus", "rowboat",
                        # facade families — see procProp/buildFacadeBox
                        "brownstone", "skyscraper", "warehouse", "storefront",
                        "limestone"}
@@ -6479,7 +6641,8 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 "laboratory": ("dungeon", "warehouse"), "lab": ("dungeon", "warehouse"), "barn": ("dungeon", "warehouse"),
                 "library": ("castle", "limestone"), "museum": ("castle", "limestone"), "bank": ("castle", "limestone"),
             }
-            _sm = _re3.search(r"\b(" + "|".join(sorted(_BLD, key=len, reverse=True)) + r")s?\b", _pl)
+            # (2026-12-30) a water tower is a tank on legs (the runtime's prop), not a tower to walk into
+            _sm = _re3.search(r"\b(" + "|".join(sorted(_BLD, key=len, reverse=True)) + r")s?\b", _re3.sub(r"\bwater ?towers?\b", " ", _pl))
             # a railway's station is the platform at the end of the line, which
             # the runtime builds (RAIL); a warehouse door in the woods is not it
             if _sm and _sm.group(1) == "station" and _re3.search(r"\b(trains?|locomotives?|railways?|railroads?|steam engines?|tram)\b", _pl):
@@ -6659,6 +6822,19 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # (2026-12-30) grass the user turned off (or on) by an edit stays so: a dozen places above decide it again from the world
         if spec.world.grass_user is not None:
             spec.world.grass = bool(spec.world.grass_user)
+        # (2026-12-30) the things the description names, stood beside the path (a fresh build only: an edit keeps the base's)
+        if base_spec is None:
+            try:
+                from app.game_export.spec import PlacedItemSpec as _PIS
+                for _np in _named_props(req.prompt or "", spec, job.setdefault("notes", [])):
+                    _pi = _PIS(**_np)
+                    if _pi.collide and "blocks_enemies" not in _pi.rules:
+                        _pi.rules.append("blocks_enemies")
+                    if _pi.kind == "campfire" and "safe_zone" not in _pi.rules:
+                        _pi.rules.append("safe_zone")
+                    spec.world.placed_items.append(_pi)
+            except Exception as _npe:  # noqa: BLE001
+                job.setdefault("notes", []).append(f"named things skipped: {type(_npe).__name__}")
         stage("building")
         # RESOLVED spec (absolute asset paths) — lets Game Projects re-export
         # this exact level later without re-running extraction
