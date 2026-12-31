@@ -287,7 +287,20 @@ SERVICE_RE = (r"\b(barista|caf[e\u00e9]s?|coffee ?(?:shop|house|bar|cart)|tea ?(
 
 def _reads_as_factory(prompt: str) -> bool:
     p = prompt or ""
-    hits = [m.group(0).lower() for m in _FACTORY_WORDS.finditer(p)]
+    # (2026-12-30) ONE WORD IN A LIST IS SCENERY. "The farm has a red barn, a windmill, a scarecrow..." was built as
+    # the factory game and lost all twenty-two of its details. A mill, a bakery or a brewery named as one item of
+    # a list, or anywhere after the first sentence of a longer description, is a building in the world
+    _first = _fre.split(r"(?<=[.!?])\s+", p.strip(), maxsplit=1)[0]
+    _bw = r"(?:bakery|brewery|distillery|sawmill|cannery|shipyard|windmill|watermill)"
+    hits = []
+    for m in _FACTORY_WORDS.finditer(p):
+        w = m.group(0).lower()
+        if _fre.fullmatch(_bw, w):
+            if m.start() >= len(_first):
+                continue
+            if "," in _first and (_fre.search(r"(?:,|\band)\s+(?:an?\s+|the\s+)?(?:[a-z]+\s+)?$", p[:m.start()].lower()) or _fre.match(r"\s*(?:,|\s+and\b)", p[m.end():].lower())):
+                continue
+        hits.append(w)
     if not hits:
         return False
     dest = {m.group(m.lastindex).lower() for m in _DESTINATION.finditer(p)}
@@ -368,6 +381,8 @@ _CAR_PAINT = {
 def _singular(w: str) -> str:
     """wolves -> wolf, boxes -> box, benches -> bench, berries -> berry, glass stays."""
     w = (w or "").lower()
+    if w in ("zombies", "cookies", "pixies", "genies", "brownies", "rookies", "movies", "selfies", "goalies", "hoodies", "calories", "birdies"):
+        return w[:-1]
     if w.endswith("ies") and len(w) > 4:
         return w[:-3] + "y"
     if w.endswith("ves") and len(w) > 4 and w not in ("eaves", "olives", "caves", "graves", "waves", "doves", "stoves", "groves", "coves"):
@@ -377,6 +392,193 @@ def _singular(w: str) -> str:
     if w.endswith("s") and not w.endswith("ss") and len(w) > 3:
         return w[:-1]
     return w
+
+# EDITS THAT NEED NO PLANNER (2026-12-30). The edit benchmark ran the same eighteen edits twice and got two scores:
+# whatever goes through the planner is not the same twice, and four kinds of edit never landed at all. These are
+# read from the words and applied to the plan directly: a recolour, a cast member added at a spot, a swap of the
+# clicked or named character, and the grass. Anything not understood here returns None and goes to the planner.
+_EDIT_COLOURS = {
+    "red": "#c22a22", "blue": "#2a5fd0", "green": "#2f9a3c", "yellow": "#e6c520", "gold": "#d9a520", "golden": "#d9a520",
+    "silver": "#c4c8cf", "white": "#f0f0ee", "black": "#1c1c1e", "purple": "#9038c0", "violet": "#7a3cc0", "pink": "#ee6fa8",
+    "orange": "#e8781e", "brown": "#7a4a26", "grey": "#808488", "gray": "#808488", "cyan": "#2ac0d0", "teal": "#1f8f88",
+    "turquoise": "#30c8b8", "crimson": "#a0142a", "scarlet": "#d02418", "navy": "#1c2c6c", "bronze": "#b0703a", "copper": "#b86a3c",
+    "magenta": "#d030a0", "lime": "#8ad030", "maroon": "#701a24", "tan": "#c8a878", "beige": "#d8c8a8", "ivory": "#ece6d0",
+    "emerald": "#1fa060", "ruby": "#b0182c", "sapphire": "#2048b0"}
+_EDIT_GREY_PARTS = {"armour", "armor", "mail", "plate", "helmet", "helm", "sword", "shield", "blade", "steel", "metal",
+                    "chestplate", "breastplate", "gauntlet", "gauntlets", "axe", "spear", "lance"}
+_EDIT_GLOW_PARTS = {"flame", "flames", "fire", "glow", "light", "lamp", "lantern", "ember", "embers"}
+_EDIT_PROPS = {"fence", "sign", "rock", "tree", "bench", "campfire", "chest", "book", "crate", "barrel", "lamp", "wall", "building",
+               "house", "torch", "beacon", "flower", "bush", "table", "chair", "statue", "storefront", "tower", "hut", "tent", "well"}
+_EDIT_FOES = {"wolf", "bear", "zombie", "skeleton", "goblin", "monster", "spider", "dragon", "ghost", "bandit", "orc", "troll",
+              "enemy", "demon", "vampire", "werewolf", "pirate", "robot", "alien", "snake", "scorpion", "shark", "rat"}
+_EDIT_NUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12}
+
+
+def _direct_edit(base_spec: dict, prompt: str, at_target, at_x, at_z, notes: list):
+    """The edited plan as a dict, or None when the words are not one of the edits read here."""
+    import copy as _copy
+    txt = " ".join((prompt or "").strip().strip(".!").lower().split())
+    txt = _fre.sub(r"^(please|can you|could you|now)\s+", "", txt)
+    if not txt or len(txt.split()) > 14:
+        return None
+    cur = _copy.deepcopy(base_spec)
+    world = cur.setdefault("world", {})
+    items = world.get("placed_items") or []
+    ents = cur.get("entities") or []
+    player = cur.setdefault("player", {})
+    tgt = (at_target or "").strip().lower()
+
+    def sing(t):
+        ws = t.split()
+        return " ".join(ws[:-1] + [_singular(ws[-1])]) if ws else ""
+
+    def find(subject):
+        """('player', player) | ('entity', e) | ('placed', [items]) | None"""
+        sj = sing(_fre.sub(r"^(the|my|this|that|a|an)\s+", "", subject.strip()))
+        if sj in ("it", "this", "that", "this one", "that one", "him", "her", "them", "thi"):
+            sj = sing(tgt) if tgt and tgt != "ground" else ""
+            if not sj and at_x is not None and at_z is not None and items:
+                near = min(items, key=lambda i: (i.get("x", 0) - at_x) ** 2 + (i.get("z", 0) - at_z) ** 2)
+                if (near.get("x", 0) - at_x) ** 2 + (near.get("z", 0) - at_z) ** 2 < 9.0:
+                    sj = sing(str(near.get("kind") or ""))
+        if not sj:
+            return None
+        if sj in ("player", "hero", "me", "myself", "character", "main character") or sj == sing(str(player.get("name") or "").lower()):
+            return ("player", player)
+        for e in ents:
+            if sing(str(e.get("name") or "").lower()) == sj:
+                return ("entity", e)
+        got = [i for i in items if sj in (sing(str(i.get("kind") or "").lower()), sing(str(i.get("name") or "").lower()))]
+        if got:
+            return ("placed", got)
+        for e in ents:                                   # "the wolf" for "grey wolf"
+            if sj in sing(str(e.get("name") or "").lower()).split():
+                return ("entity", e)
+        return None
+
+    # 1. a recolour
+    cols = "|".join(sorted(_EDIT_COLOURS, key=len, reverse=True))
+    m = _fre.match(rf"^(?:paint|colou?r|dye|tint|make|turn|change|recolou?r)\s+(.+?)\s+(?:to\s+|into\s+)?(?:a\s+)?(?:(bright|dark|light|deep|pale)\s+)?({cols})(?:\s+colou?red)?$", txt)
+    if m:
+        subj, shade, cname = m.group(1), m.group(2), m.group(3)
+        owner, part = subj, None
+        pm = _fre.match(r"^(.+?)(?:'s|’s|s')\s+(.+)$", subj) or None
+        if pm:
+            owner, part = pm.group(1), pm.group(2)
+        else:
+            pm = _fre.match(r"^(?:the\s+)?(.+?)\s+(?:of|on)\s+(.+)$", subj)
+            if pm:
+                owner, part = pm.group(2), pm.group(1)
+        mode = None
+        if part is not None:
+            pw = part.split()[-1]
+            mode = "grey" if pw in _EDIT_GREY_PARTS else "glow" if pw in _EDIT_GLOW_PARTS else "?"
+        hit = find(owner)
+        if hit is None and part is None:                 # "the armour" alone is the hero's; "the flames" every fire's
+            bare = _fre.sub(r"^(the|my|this|that)\s+", "", subj).split()[-1]
+            if bare in _EDIT_GREY_PARTS:
+                hit, mode = ("player", player), "grey"
+            elif bare in _EDIT_GLOW_PARTS:
+                fires = [i for i in items if str(i.get("kind") or "").lower() in ("campfire", "beacon", "torch", "lamp", "lantern")]
+                if fires:
+                    hit, mode = ("placed", fires), "glow"
+        if hit is None or mode == "?":
+            return None                                  # a cloak or a hat has no colour of its own yet
+        hexv = _EDIT_COLOURS[cname]
+        if shade:
+            r, g, b = (int(hexv[i:i + 2], 16) for i in (1, 3, 5))
+            if shade in ("dark", "deep"):
+                r, g, b = (int(v * 0.6) for v in (r, g, b))
+            elif shade in ("light", "pale"):
+                r, g, b = (int(v + (255 - v) * 0.45) for v in (r, g, b))
+            hexv = "#%02x%02x%02x" % (r, g, b)
+        name = (shade + " " if shade else "") + cname
+        for t in (hit[1] if hit[0] == "placed" else [hit[1]]):
+            t["tint"], t["tint_name"], t["tint_part"] = hexv, name, mode
+        what = str(hit[1][0].get("kind")) if hit[0] == "placed" else str(hit[1].get("name"))
+        notes.append(f"'{what}' recoloured {name}" + (" (its metal)" if mode == "grey" else " (its glow)" if mode == "glow" else ""))
+        return cur
+
+    # 2. the grass
+    if "grass" in txt and len(txt.split()) <= 9:
+        if _fre.search(r"\b(remove|delete|clear|no|without|get rid of|take away|turn off|hide|lose|cut)\b.*\bgrass\b", txt):
+            world["grass"] = world["grass_user"] = False
+            notes.append("grass off")
+            return cur
+        if _fre.search(r"\b(add|bring back|turn on|restore|grow|put back)\b.*\bgrass\b", txt):
+            world["grass"] = world["grass_user"] = True
+            notes.append("grass on")
+            return cur
+
+    # 3. a swap of the clicked or the named character
+    m = _fre.match(r"^(?:replace|swap|change|turn)\s+(.+?)\s+(?:with|for|into|to)\s+(?:an?\s+|the\s+|some\s+)?(.+)$", txt)
+    if m and len(m.group(2).split()) <= 3 and m.group(2).split()[-1] not in _EDIT_COLOURS:
+        hit = find(m.group(1))
+        if hit and hit[0] in ("player", "entity"):
+            t = hit[1]
+            old, new_raw = str(t.get("name") or "").lower(), m.group(2).strip()
+            new = sing(new_raw)
+            t["name"], t["asset"] = new, ""
+            for k in ("tint", "tint_name", "tint_part"):
+                t.pop(k, None)
+            for o in cur.get("objectives") or []:
+                if sing(str(o.get("label") or "").lower()) == sing(old):
+                    o["label"] = new_raw if (new_raw != new and int(o.get("count") or 1) > 1) else (new + "s" if int(o.get("count") or 1) > 1 and not new.endswith("s") else new)
+                    o["asset"] = None
+            for k in ("title", "intro", "win_text"):
+                if isinstance(cur.get(k), str) and old:
+                    cur[k] = _fre.sub(rf"\b{_fre.escape(old)}(s?)\b", lambda mm: (new.capitalize() if mm.group(0)[0].isupper() else new) + mm.group(1), cur[k], flags=_fre.IGNORECASE)
+            notes.append(f"'{old}' is now '{new}'")
+            return cur
+
+    # 4. a cast member added, at the clicked spot when there is one
+    m = _fre.match(r"^(?:add|spawn|put|place|drop|summon)\s+(?:(a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|\d+)\s+)?(?:more\s+)?"
+                   r"(?:(hostile|enemy|angry|wild|friendly|tame)\s+)?([a-z][a-z\- ]*?)"
+                   r"(?:\s+as\s+(?:an?\s+)?(enemy|enemies|hostiles?|foes?|friends?|allies|ally|pets?|companions?))?"
+                   r"(?:\s+(?:right\s+)?(?:here|there|at this spot|at that spot|on this spot|where i clicked))?$", txt)
+    if m and m.group(3) and len(m.group(3).split()) <= 2:
+        n_w, adj, noun_raw, role = m.group(1), m.group(2), m.group(3).strip(), m.group(4)
+        noun = sing(noun_raw)
+        n = _EDIT_NUM.get(n_w, None) if n_w and not n_w.isdigit() else (int(n_w) if n_w else None)
+        if n is None:
+            n = 2 if noun != noun_raw else 1
+        head = noun.split()[-1]
+        living = bool(role or adj) or head in _EDIT_FOES or _fre.fullmatch(
+            r"deer|fox|horse|dog|cat|bird|boar|villager|npc|soldier|knight|guard|sheep|cow|chicken|pig|rabbit|goat|duck|farmer|merchant|child|wizard|witch", head)
+        if living and head not in _EDIT_PROPS and noun not in ("enemy",):
+            foe = bool(role and _fre.match(r"enem|hostile|foe", role)) or adj in ("hostile", "enemy", "angry", "wild") or (
+                head in _EDIT_FOES and not (role or adj in ("friendly", "tame")))
+            pal = bool(role and _fre.match(r"friend|all|pet|companion", role))
+            e = {"name": noun, "behavior": "hostile" if foe else "follow" if pal else "wander", "count": max(1, min(24, n)),
+                 "speed": 2.4 if foe else 1.5, "hp": 3}
+            try:
+                from app.game_export import library as _lib
+                e["height_m"] = max(0.15, min(10.0, float(_lib.default_height(noun) or 1.0)))
+            except Exception:
+                pass
+            if at_x is not None and at_z is not None:
+                e["at"] = [round(float(at_x), 2), round(float(at_z), 2)]
+            cur.setdefault("entities", []).append(e)
+            notes.append(f"added {e['count']} × '{noun}' ({e['behavior']})" + (" where you clicked" if e.get("at") else ""))
+            return cur
+
+    # 5. a character or a placed thing taken out (not one a goal still counts on: that is the planner's to rework)
+    m = _fre.match(r"^(?:remove|delete|get rid of|take away|take out|erase)\s+(?:all\s+(?:of\s+)?)?(.+)$", txt)
+    if m and len(m.group(1).split()) <= 3:
+        hit = find(m.group(1))
+        if hit and hit[0] == "entity":
+            nm_ = sing(str(hit[1].get("name") or "").lower())
+            if not any(sing(str(o.get("label") or "").lower()) == nm_ for o in cur.get("objectives") or []):
+                cur["entities"] = [e for e in ents if e is not hit[1]]
+                notes.append(f"'{nm_}' removed")
+                return cur
+        elif hit and hit[0] == "placed":
+            gone = {id(i) for i in hit[1]}
+            world["placed_items"] = [i for i in items if id(i) not in gone]
+            notes.append(f"{len(gone)} × '{hit[1][0].get('kind')}' removed")
+            return cur
+    return None
+
 
 
 def _sentence_goals(p: str) -> list:
@@ -698,6 +900,11 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 if req.rule_on:
                     rl.append(req.rule_name)
                 it["rules"] = rl
+                # (2026-12-30) a rule turned off stays off: the build's default rules gave a campfire its safe zone back
+                _off = [r for r in (it.get("rules_off") or []) if r != req.rule_name]
+                if not req.rule_on:
+                    _off.append(req.rule_name)
+                it["rules_off"] = _off
                 spec = _sfd(cur)
                 job.setdefault("notes", []).append(
                     f"rule '{req.rule_name}' {'ON' if req.rule_on else 'OFF'} "
@@ -705,7 +912,18 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # INSPECTOR FAST PATH: "place a book here" with clicked coordinates
             # is fully deterministic — no LLM round-trip, the edit lands in the
             # time it takes to re-export. Longer sentences still go to the LLM.
-            if req.at_x is not None and req.at_z is not None:
+            # (2026-12-30) edits read from the words alone: recolour, add cast at a spot, swap, grass
+            if spec is None:
+                _dn = []
+                try:
+                    _de = _direct_edit(base_spec, req.prompt, req.at_target, req.at_x, req.at_z, _dn)
+                    if _de is not None:
+                        spec = _sfd(_de)
+                        job.setdefault("notes", []).extend(_dn)
+                except Exception as _dee:
+                    print(f"[game] direct edit not applied ({type(_dee).__name__}: {_dee})")
+                    spec = None
+            if spec is None and req.at_x is not None and req.at_z is not None:
                 import copy as _copy
                 import re as _re
                 m = _re.match(
@@ -839,6 +1057,32 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                                "sections from the base spec VERBATIM, never "
                                "modify them): " + ", ".join(_locked))
                 spec = patch_game_spec(base_spec, change, verbose=False)
+                # (2026-12-30) what the planner does not know about, it drops: a colour, a clicked spot and a rule
+                # turned off are carried from the base game onto whatever kept its name
+                try:
+                    _TK = ("tint", "tint_name", "tint_part")
+                    if (base_spec.get("world") or {}).get("grass_user") is not None and spec.world.grass_user is None:
+                        spec.world.grass_user = (base_spec.get("world") or {}).get("grass_user")
+                    _bp = base_spec.get("player") or {}
+                    if _bp.get("tint") and spec.player.name == _bp.get("name"):
+                        for _k in _TK:
+                            setattr(spec.player, _k, _bp.get(_k))
+                    _be = {str(e.get("name")): e for e in (base_spec.get("entities") or [])}
+                    for _e in spec.entities:
+                        _b = _be.get(_e.name)
+                        if _b:
+                            for _k in _TK + ("at",):
+                                if _b.get(_k) is not None:
+                                    setattr(_e, _k, _b.get(_k))
+                    _bi = (base_spec.get("world") or {}).get("placed_items") or []
+                    for _it in spec.world.placed_items:
+                        _b = next((b for b in _bi if b.get("kind") == _it.kind and abs(b.get("x", 0) - _it.x) < 0.05 and abs(b.get("z", 0) - _it.z) < 0.05), None)
+                        if _b:
+                            for _k in _TK + ("rules_off",):
+                                if _b.get(_k):
+                                    setattr(_it, _k, _b.get(_k))
+                except Exception as _ce:
+                    print(f"[game] edit: colours not carried ({_ce})")
                 # …and then ENFORCE it deterministically: whatever the LLM
                 # did, locked sections are restored from the base game. A
                 # lock is a promise, not a suggestion.
@@ -2471,6 +2715,30 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             import random as _random
             spec.seed = req.seed if req.seed is not None else (locals().get("_build_seed") or _random.randint(1, 999_999))
         job["seed"] = spec.seed
+
+        # THE HERO WEARS THE COLOUR THE SENTENCE GAVE (2026-12-30). "An astronaut in an orange spacesuit", "a wizard in
+        # a purple robe", "a samurai in black armour": of twenty stated looks the detail benchmark found six, and
+        # those by luck of the library's model. One garment that covers the body, with one colour, is worn: the
+        # hero's cloth takes the colour and its skin and hair are left (armour: its metal only). A hat, a sash or a
+        # coat over other clothes has no colour of its own yet and is left alone.
+        if base_spec is None and req.player is None and not spec.player.tint:
+            try:
+                _hl = _fre.split(r"(?<=[.!?])\s+", (req.prompt or "").strip().lower(), maxsplit=1)[0]
+                _cols = "|".join(sorted(_EDIT_COLOURS, key=len, reverse=True))
+                _lk = _fre.findall(rf"\b(?:in|wearing|wears|dressed in|clad in)\s+(?:an?\s+|his\s+|her\s+|their\s+)?(?:(bright|dark|light|deep|pale)\s+)?({_cols})\s+"
+                                   r"(space ?suit|wet ?suit|diving suit|flight suit|jump ?suit|suit|parka|robes?|armou?r|overalls|dress|gown|uniform|kimono|tunic)\b", _hl)
+                if len(_lk) == 1:
+                    _sh, _cn, _gm = _lk[0]
+                    _hx = _EDIT_COLOURS[_cn]
+                    if _sh in ("dark", "deep", "light", "pale"):
+                        _rgb = [int(_hx[i:i + 2], 16) for i in (1, 3, 5)]
+                        _rgb = [int(v * 0.6) for v in _rgb] if _sh in ("dark", "deep") else [int(v + (255 - v) * 0.45) for v in _rgb]
+                        _hx = "#%02x%02x%02x" % tuple(_rgb)
+                    spec.player.tint, spec.player.tint_name = _hx, ((_sh + " ") if _sh else "") + _cn + " " + _gm
+                    spec.player.tint_part = "grey" if _gm.startswith("armo") else "cloth"
+                    job.setdefault("notes", []).append(f"the hero wears the {spec.player.tint_name} the sentence gave")
+            except Exception as _hle:
+                job.setdefault("notes", []).append(f"hero's colour skipped ({type(_hle).__name__})")
 
         # A CLIMBER IS DRESSED FOR WHERE HE CLIMBS (2026-10-14): the extractor
         # names the hero "climber", which the library has no figure for, so the
@@ -4678,9 +4946,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # DEFAULT RULES (Phase 44): props ship with their honest behaviors on —
         # firelight repels hostiles, solid things block them. Chips can toggle.
         for it in kept_items:
-            if it.kind in ("campfire", "beacon") and "safe_zone" not in it.rules:
+            if it.kind in ("campfire", "beacon") and "safe_zone" not in it.rules and "safe_zone" not in it.rules_off:
                 it.rules.append("safe_zone")
-            if it.collide and "blocks_enemies" not in it.rules:
+            if it.collide and "blocks_enemies" not in it.rules and "blocks_enemies" not in it.rules_off:
                 it.rules.append("blocks_enemies")
         # PLACEMENTS NEVER STACK (2026-07-08): a new item that lands on an
         # earlier one (LLM echoing existing coordinates) gets nudged aside —
@@ -4858,7 +5126,10 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         _hw = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "a": 1, "an": 1}
         _hm = _re2.search(r"\bhunt(?:s|ed|ing)?\s+(?:down\s+|for\s+)?(\d+|two|three|four|five|six|seven|eight)?\s*(?:the\s+|some\s+)?"
                           r"(?:(?:wild|big|small|young|old|fat|swift|mountain|snow|white|red|grey|gray|brown|black)\s+)?([a-z]+)", req.prompt.lower())
-        if _hm and _hm.group(2) not in ("for", "down", "a", "an", "food", "treasure", "clues", "answers"):
+        # (2026-12-30) "two polar bears hunt the explorer" gave the explorer three explorers to hunt: the hero is the prey
+        if _hm and _hm.group(2) not in ("for", "down", "a", "an", "food", "treasure", "clues", "answers", "him", "her", "them", "you", "it") \
+                and _hm.group(2).rstrip("s") not in (spec.player.name or "").lower().split() \
+                and _hm.group(2).rstrip("s") not in ("player", "hero"):
             from app.game_export.spec import ObjectiveSpec
             prey_raw = prey = _hm.group(2)
             prey = {"mice": "mouse", "geese": "goose", "deer": "deer", "sheep": "sheep", "fish": "fish"}.get(prey, prey)
@@ -5077,7 +5348,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         n_obj = sum(o.count for o in spec.objectives if o.kind == "collect")
         is_city = any(k in (spec.world.name or "").lower() for k in ("city", "street", "town")) or bool(
             _fre.search(r"\b(city|cities|streets?|town|downtown|urban|metropolis|neon|boulevard|avenue|suburbs?|suburban|cul-de-sac|"
-                        r"skyline|cyberpunk|skyscrapers?|blocks?|alleys?|highway)\b", (req.prompt or "").lower()))
+                        r"skyline|cyberpunk|skyscrapers?|blocks?(?! of (?:ice|stone|wood|snow|salt|marble|granite))|alleys?|highway)\b", (req.prompt or "").lower()))
         # A SUNKEN CITY IS A DROWNED RUIN (2026-10-22). "a young witch repairs three broken bridges
         # in a sunken city" built glass towers and taxis: "city" laid a modern street grid. A sunken,
         # drowned, flooded or submerged city (or Atlantis) is an old city standing in the water: the
@@ -5989,6 +6260,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                              r"department store|hospital|asylum|sanatorium|office block|prison|bunker|"
                              r"high school|school(?! of)|classroom|academy|laborator(?:y|ies)|lab|research (?:facility|station|base)|"
                              r"library|libraries|archives?|reading room|scriptorium|attics?|garrets?)\b", _pl)
+        # (2026-12-30) a school of fish is not a school: "ten small fish drift in a school" built classrooms on the sea bed
+        if _venue and _venue.group(1) == "school" and _re3.search(r"\b(fish|fishes|sardines?|dolphins?|tuna|minnows?|herrings?|mackerel|reef|seabed|underwater|ocean)\b", _pl):
+            _venue = None
         # (2026-10-19) a named city only turns a heist into its block: "a chef
         # runs a busy sushi restaurant in tokyo" was a street with a campfire on
         # it, the restaurant nowhere; a chef, a nurse or a clerk works inside
@@ -6021,7 +6295,10 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         if ((_im and (_im.group(1) or not _city_heist))
                 or (" dungeon" in _pl and not _stormc) or (_heist and _bld and not _city_heist) or _venue or _clockt):
             from app.game_export.level import build_interior
+            # (2026-12-30) "investigates a Victorian manor ... Inside there is a grandfather clock" was a torchlit dungeon:
+            # an "inside" that names no building of its own means the building the description already named
             _ik_raw = ("clocktower" if _clockt else None) or (_im.group(1) if _im else None) \
+                or (_bld.group(1) if (_im and _bld and not _venue) else None) \
                 or (_bld.group(1) if (_heist and _bld) else None) \
                 or (("station" if _station else "cafe" if _cafe else {"supermarket": "shop", "department store": "mall", "hospital": "hospital",
                      "asylum": "hospital", "sanatorium": "hospital", "office block": "office", "prison": "dungeon",
@@ -6379,6 +6656,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             except Exception as _se:
                 job.setdefault("notes", []).append(f"story skipped: {type(_se).__name__}")
 
+        # (2026-12-30) grass the user turned off (or on) by an edit stays so: a dozen places above decide it again from the world
+        if spec.world.grass_user is not None:
+            spec.world.grass = bool(spec.world.grass_user)
         stage("building")
         # RESOLVED spec (absolute asset paths) — lets Game Projects re-export
         # this exact level later without re-running extraction

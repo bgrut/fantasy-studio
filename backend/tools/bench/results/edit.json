@@ -2,7 +2,7 @@
  "bases": {
   "A": {
    "prompt": "a knight defeats three skeletons in a graveyard at night",
-   "job": 13739,
+   "job": 13896,
    "built": true,
    "seconds": 27.2,
    "snapshot": {
@@ -34,7 +34,7 @@
   },
   "B": {
    "prompt": "a farmer collects six pumpkins on a farm with four chickens and a dog",
-   "job": 13740,
+   "job": 13897,
    "built": true,
    "seconds": 27.2,
    "snapshot": {
@@ -75,16 +75,16 @@
    "prompt": "place a campfire here",
    "base": "A",
    "supp": false,
-   "base_job": 13739,
+   "base_job": 13896,
    "request": {
     "prompt": "place a campfire here",
-    "base_job_id": 13739,
+    "base_job_id": 13896,
     "at_x": 6,
     "at_z": 5,
     "at_target": "ground"
    },
-   "job": 13741,
-   "seconds": 4.1,
+   "job": 13898,
+   "seconds": 4.0,
    "status": "complete",
    "notes": [
     "placed 'campfire' at (6.0, 5.0)",
@@ -120,18 +120,18 @@
    "prompt": "place a fence here",
    "base": "A",
    "supp": false,
-   "base_job": 13739,
+   "base_job": 13896,
    "request": {
     "prompt": "place a fence here",
-    "base_job_id": 13739,
+    "base_job_id": 13896,
     "at_x": -8,
     "at_z": 8,
     "at_target": "ground",
     "at_x2": 4,
     "at_z2": 8
    },
-   "job": 13742,
-   "seconds": 4.0,
+   "job": 13899,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
     "placed 6 \u00d7 'fence' along your line (12 m)",
@@ -172,16 +172,16 @@
    "prompt": "place a sign here that says Beware of the crypt",
    "base": "A",
    "supp": false,
-   "base_job": 13739,
+   "base_job": 13896,
    "request": {
     "prompt": "place a sign here that says Beware of the crypt",
-    "base_job_id": 13739,
+    "base_job_id": 13896,
     "at_x": -5,
     "at_z": -4,
     "at_target": "ground"
    },
-   "job": 13743,
-   "seconds": 4.1,
+   "job": 13900,
+   "seconds": 4.0,
    "status": "complete",
    "notes": [
     "placed 'sign' at (-5.0, -4.0) with a readable hint",
@@ -217,13 +217,13 @@
    "prompt": "make it sunset",
    "base": "A",
    "supp": false,
-   "base_job": 13739,
+   "base_job": 13896,
    "request": {
     "prompt": "make it sunset",
-    "base_job_id": 13739
+    "base_job_id": 13896
    },
-   "job": 13744,
-   "seconds": 34.2,
+   "job": 13901,
+   "seconds": 36.3,
    "status": "complete",
    "notes": [
     "design: scatter layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
@@ -257,18 +257,18 @@
    "prompt": "replace the skeletons with zombies",
    "base": "A",
    "supp": false,
-   "base_job": 13739,
+   "base_job": 13896,
    "request": {
     "prompt": "replace the skeletons with zombies",
-    "base_job_id": 13739
+    "base_job_id": 13896
    },
-   "job": 13745,
-   "seconds": 34.3,
+   "job": 13902,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
+    "'skeleton' is now 'zombie'",
     "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
-    "terrain 94x94 (1.6m per polygon, was 3.1m)",
-    "freed the GPU for play: unloaded gemma3:12b"
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
    ],
    "error": null,
    "landed": true,
@@ -297,13 +297,13 @@
    "prompt": "make the player a wizard instead of a knight",
    "base": "A",
    "supp": false,
-   "base_job": 13739,
+   "base_job": 13896,
    "request": {
     "prompt": "make the player a wizard instead of a knight",
-    "base_job_id": 13739
+    "base_job_id": 13896
    },
-   "job": 13746,
-   "seconds": 34.3,
+   "job": 13903,
+   "seconds": 36.2,
    "status": "complete",
    "notes": [
     "character check: the wizard scored 0.77, under the bar; it was painted again and the best kept",
@@ -338,21 +338,21 @@
    "prompt": "remove the campfire",
    "base": "campfire_here",
    "supp": false,
-   "base_job": 13741,
+   "base_job": 13898,
    "request": {
     "prompt": "remove the campfire",
-    "base_job_id": 13741,
+    "base_job_id": 13898,
     "at_x": 6,
     "at_z": 5,
     "at_target": "campfire"
    },
-   "job": 13747,
-   "seconds": 34.3,
+   "job": 13904,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
+    "1 \u00d7 'campfire' removed",
     "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
-    "terrain 94x94 (1.6m per polygon, was 3.1m)",
-    "freed the GPU for play: unloaded gemma3:12b"
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
    ],
    "error": null,
    "landed": true,
@@ -381,16 +381,16 @@
    "prompt": "rule: blocks_enemies on",
    "base": "fence_line",
    "supp": false,
-   "base_job": 13742,
+   "base_job": 13899,
    "request": {
     "prompt": "rule: blocks_enemies on",
-    "base_job_id": 13742,
+    "base_job_id": 13899,
     "rule_index": 0,
     "rule_name": "blocks_enemies",
     "rule_on": true
    },
-   "job": 13748,
-   "seconds": 4.0,
+   "job": 13905,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
     "rule 'blocks_enemies' ON for 'fence'",
@@ -431,24 +431,24 @@
    "prompt": "paint the fence red",
    "base": "fence_line",
    "supp": false,
-   "base_job": 13742,
+   "base_job": 13899,
    "request": {
     "prompt": "paint the fence red",
-    "base_job_id": 13742,
+    "base_job_id": 13899,
     "at_x": -2,
     "at_z": 8,
     "at_target": "fence"
    },
-   "job": 13749,
-   "seconds": 40.3,
+   "job": 13906,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
+    "'fence' recoloured red",
     "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
-    "terrain 94x94 (1.6m per polygon, was 3.1m)",
-    "freed the GPU for play: unloaded gemma3:12b"
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
    ],
    "error": null,
-   "landed": false,
+   "landed": true,
    "live": null,
    "lost": [],
    "runs": true,
@@ -469,12 +469,11 @@
      "fence@-3.0,8.0",
      "fence@-1.0,8.0",
      "fence@1.0,8.0",
-     "fence@3.0,8.0",
-     "fence@-2.9,8.0"
+     "fence@3.0,8.0"
     ],
-    "placed_n": 7
+    "placed_n": 6
    },
-   "worked": false
+   "worked": true
   },
   {
    "id": "recolour_hero",
@@ -482,21 +481,21 @@
    "prompt": "make the knight's armour gold",
    "base": "A",
    "supp": false,
-   "base_job": 13739,
+   "base_job": 13896,
    "request": {
     "prompt": "make the knight's armour gold",
-    "base_job_id": 13739
+    "base_job_id": 13896
    },
-   "job": 13750,
-   "seconds": 34.2,
+   "job": 13907,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
+    "'knight' recoloured gold (its metal)",
     "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
-    "terrain 94x94 (1.6m per polygon, was 3.1m)",
-    "freed the GPU for play: unloaded gemma3:12b"
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
    ],
    "error": null,
-   "landed": false,
+   "landed": true,
    "live": null,
    "lost": [],
    "runs": true,
@@ -514,7 +513,7 @@
     "placed": [],
     "placed_n": 0
    },
-   "worked": false
+   "worked": true
   },
   {
    "id": "weather_rain",
@@ -522,12 +521,12 @@
    "prompt": "make it rain",
    "base": "B",
    "supp": false,
-   "base_job": 13740,
+   "base_job": 13897,
    "request": {
     "prompt": "make it rain",
-    "base_job_id": 13740
+    "base_job_id": 13897
    },
-   "job": 13751,
+   "job": 13908,
    "seconds": 32.3,
    "status": "complete",
    "notes": [
@@ -565,26 +564,26 @@
    "prompt": "add two wolves as enemies here",
    "base": "B",
    "supp": false,
-   "base_job": 13740,
+   "base_job": 13897,
    "request": {
     "prompt": "add two wolves as enemies here",
-    "base_job_id": 13740,
+    "base_job_id": 13897,
     "at_x": 10,
     "at_z": -6,
     "at_target": "ground"
    },
-   "job": 13752,
-   "seconds": 32.3,
+   "job": 13909,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
+    "added 2 \u00d7 'wolf' (hostile) where you clicked",
     "the chickens are drawn by the runtime: 4 hens that scratch, peck and scatter",
     "design: loop layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
-    "terrain 125x125 (1.6m per polygon, was 4.2m)",
-    "freed the GPU for play: unloaded gemma3:12b"
+    "terrain 125x125 (1.6m per polygon, was 4.2m)"
    ],
    "error": null,
-   "landed": false,
-   "live": false,
+   "landed": true,
+   "live": true,
    "lost": [],
    "runs": true,
    "after": {
@@ -595,7 +594,6 @@
      "chicken wander x4",
      "dog wander x1",
      "gardener guide x1",
-     "wolf hostile x2",
      "wolf hostile x2"
     ],
     "objectives": [
@@ -604,7 +602,7 @@
     "placed": [],
     "placed_n": 0
    },
-   "worked": false
+   "worked": true
   },
   {
    "id": "remove_chickens",
@@ -612,18 +610,18 @@
    "prompt": "remove the chickens",
    "base": "B",
    "supp": false,
-   "base_job": 13740,
+   "base_job": 13897,
    "request": {
     "prompt": "remove the chickens",
-    "base_job_id": 13740
+    "base_job_id": 13897
    },
-   "job": 13753,
-   "seconds": 30.3,
+   "job": 13910,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
+    "'chicken' removed",
     "design: loop layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
-    "terrain 125x125 (1.6m per polygon, was 4.2m)",
-    "freed the GPU for play: unloaded gemma3:12b"
+    "terrain 125x125 (1.6m per polygon, was 4.2m)"
    ],
    "error": null,
    "landed": true,
@@ -652,13 +650,13 @@
    "prompt": "change the goal to collect ten pumpkins",
    "base": "B",
    "supp": false,
-   "base_job": 13740,
+   "base_job": 13897,
    "request": {
     "prompt": "change the goal to collect ten pumpkins",
-    "base_job_id": 13740
+    "base_job_id": 13897
    },
-   "job": 13754,
-   "seconds": 32.2,
+   "job": 13911,
+   "seconds": 32.3,
    "status": "complete",
    "notes": [
     "the chickens are drawn by the runtime: 4 hens that scratch, peck and scatter",
@@ -694,31 +692,28 @@
    "prompt": "replace this with a cat",
    "base": "B",
    "supp": false,
-   "base_job": 13740,
+   "base_job": 13897,
    "clicked_live_body": true,
    "request": {
     "prompt": "replace this with a cat",
-    "base_job_id": 13740,
-    "at_x": -11.1,
+    "base_job_id": 13897,
+    "at_x": -11.4,
     "at_z": 5.4,
     "at_target": "dog"
    },
-   "job": 13755,
-   "seconds": 30.3,
+   "job": 13912,
+   "seconds": 4.0,
    "status": "complete",
    "notes": [
-    "a guide was added. They greet you and explain each objective",
+    "'dog' is now 'cat'",
     "the chickens are drawn by the runtime: 4 hens that scratch, peck and scatter",
     "design: loop layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
-    "terrain 125x125 (1.6m per polygon, was 4.2m)",
-    "freed the GPU for play: unloaded gemma3:12b"
+    "terrain 125x125 (1.6m per polygon, was 4.2m)"
    ],
    "error": null,
    "landed": true,
    "live": true,
-   "lost": [
-    "placed.cat@-11,5: None -> '|blocks_enemies'"
-   ],
+   "lost": [],
    "runs": true,
    "after": {
     "hero": "farmer",
@@ -732,12 +727,10 @@
     "objectives": [
      "collect pumpkins x6"
     ],
-    "placed": [
-     "cat@-11.1,5.4"
-    ],
-    "placed_n": 1
+    "placed": [],
+    "placed_n": 0
    },
-   "worked": false
+   "worked": true
   },
   {
    "id": "no_grass",
@@ -745,22 +738,22 @@
    "prompt": "remove the grass from the ground",
    "base": "B",
    "supp": false,
-   "base_job": 13740,
+   "base_job": 13897,
    "request": {
     "prompt": "remove the grass from the ground",
-    "base_job_id": 13740
+    "base_job_id": 13897
    },
-   "job": 13756,
-   "seconds": 32.2,
+   "job": 13913,
+   "seconds": 4.1,
    "status": "complete",
    "notes": [
+    "grass off",
     "the chickens are drawn by the runtime: 4 hens that scratch, peck and scatter",
     "design: loop layout, none mechanic, nightfall moment (the sentence was silent: the seed chose)",
-    "terrain 125x125 (1.6m per polygon, was 4.2m)",
-    "freed the GPU for play: unloaded gemma3:12b"
+    "terrain 125x125 (1.6m per polygon, was 4.2m)"
    ],
    "error": null,
-   "landed": false,
+   "landed": true,
    "live": null,
    "lost": [],
    "runs": true,
@@ -779,7 +772,7 @@
     "placed": [],
     "placed_n": 0
    },
-   "worked": false
+   "worked": true
   },
   {
    "id": "typed_campfire",
@@ -787,13 +780,13 @@
    "prompt": "add a campfire next to the knight",
    "base": "A",
    "supp": true,
-   "base_job": 13739,
+   "base_job": 13896,
    "request": {
     "prompt": "add a campfire next to the knight",
-    "base_job_id": 13739
+    "base_job_id": 13896
    },
-   "job": 13757,
-   "seconds": 34.2,
+   "job": 13914,
+   "seconds": 36.3,
    "status": "complete",
    "notes": [
     "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
@@ -817,7 +810,7 @@
      "defeat skeletons x3"
     ],
     "placed": [
-     "campfire@-75.0,-75.0"
+     "campfire@-75.0,-50.0"
     ],
     "placed_n": 1
    },
@@ -829,18 +822,18 @@
    "prompt": "remove the campfire",
    "base": "typed_campfire",
    "supp": true,
-   "base_job": 13757,
+   "base_job": 13914,
    "request": {
     "prompt": "remove the campfire",
-    "base_job_id": 13757
+    "base_job_id": 13914
    },
-   "job": 13758,
-   "seconds": 34.3,
+   "job": 13915,
+   "seconds": 4.0,
    "status": "complete",
    "notes": [
+    "1 \u00d7 'campfire' removed",
     "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
-    "terrain 94x94 (1.6m per polygon, was 3.1m)",
-    "freed the GPU for play: unloaded gemma3:12b"
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
    ],
    "error": null,
    "landed": true,
@@ -869,15 +862,15 @@
    "prompt": "rule: safe_zone off",
    "base": "typed_campfire",
    "supp": true,
-   "base_job": 13757,
+   "base_job": 13914,
    "request": {
     "prompt": "rule: safe_zone off",
-    "base_job_id": 13757,
+    "base_job_id": 13914,
     "rule_index": 0,
     "rule_name": "safe_zone",
     "rule_on": false
    },
-   "job": 13759,
+   "job": 13916,
    "seconds": 4.1,
    "status": "complete",
    "notes": [
@@ -886,7 +879,7 @@
     "terrain 94x94 (1.6m per polygon, was 3.1m)"
    ],
    "error": null,
-   "landed": false,
+   "landed": true,
    "live": null,
    "lost": [],
    "runs": true,
@@ -902,11 +895,11 @@
      "defeat skeletons x3"
     ],
     "placed": [
-     "campfire@-75.0,-75.0"
+     "campfire@-75.0,-50.0"
     ],
     "placed_n": 1
    },
-   "worked": false
+   "worked": true
   },
   {
    "id": "typed_recolour",
@@ -914,21 +907,21 @@
    "prompt": "make the campfire's flames blue",
    "base": "typed_campfire",
    "supp": true,
-   "base_job": 13757,
+   "base_job": 13914,
    "request": {
     "prompt": "make the campfire's flames blue",
-    "base_job_id": 13757
+    "base_job_id": 13914
    },
-   "job": 13760,
-   "seconds": 36.2,
+   "job": 13917,
+   "seconds": 4.0,
    "status": "complete",
    "notes": [
+    "'campfire' recoloured blue (its glow)",
     "design: scatter layout, none mechanic, none moment (the sentence was silent: the seed chose)",
-    "terrain 94x94 (1.6m per polygon, was 3.1m)",
-    "freed the GPU for play: unloaded gemma3:12b"
+    "terrain 94x94 (1.6m per polygon, was 3.1m)"
    ],
    "error": null,
-   "landed": false,
+   "landed": true,
    "live": null,
    "lost": [],
    "runs": true,
@@ -944,12 +937,11 @@
      "defeat skeletons x3"
     ],
     "placed": [
-     "campfire@-75.0,-75.0",
-     "campfire@-73.68,-73.64"
+     "campfire@-75.0,-50.0"
     ],
-    "placed_n": 2
+    "placed_n": 1
    },
-   "worked": false
+   "worked": true
   },
   {
    "id": "dial_fog",
@@ -957,10 +949,10 @@
    "prompt": "make the fog thicker",
    "base": "B",
    "supp": false,
-   "base_job": 13740,
+   "base_job": 13897,
    "request": {
     "prompt": "make the fog thicker",
-    "base_job_id": 13740
+    "base_job_id": 13897
    },
    "response": {
     "ok": true,
@@ -968,16 +960,22 @@
     "patch": {
      "fog_density": 8.1
     },
-    "job_id": 13740
+    "job_id": 13897
    },
    "live_result": {
-    "error": "ERR Unexpected end of input"
+    "before": 1330,
+    "fog": "linear",
+    "after": 27.160493827160494,
+    "ok": true,
+    "applied": [
+     "fog \u2192 8.1"
+    ]
    },
    "landed": null,
    "lost": [],
-   "live": false,
+   "live": true,
    "note": "live only: the patch is applied to the running game and is not written to the spec, so a later rebuild starts from the old value",
-   "worked": false
+   "worked": true
   },
   {
    "id": "live_drop",
@@ -985,10 +983,10 @@
    "prompt": "drop a bench from the palette",
    "base": "B",
    "supp": false,
-   "base_job": 13740,
+   "base_job": 13897,
    "request": {
     "prompt": "drop a bench from the palette",
-    "base_job_id": 13740
+    "base_job_id": 13897
    },
    "live_result": {
     "before": 0,

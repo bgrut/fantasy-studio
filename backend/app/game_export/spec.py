@@ -43,6 +43,11 @@ class PlayerSpec(BaseModel):
     # wizard in the saddle: the rider's name and rigged model, seated by the runtime
     rider: Optional[str] = None
     rider_asset: Optional[str] = None
+    # A COLOUR OF ITS OWN (2026-12-30): set by an edit ("paint the fence red"). tint is '#rrggbb', tint_name the word
+    # that was said, tint_part what takes it: None (all of it), "grey" (its metal: armour, steel) or "glow" (flames)
+    tint: Optional[str] = None
+    tint_name: Optional[str] = None
+    tint_part: Optional[str] = None
     anims: dict = Field(default_factory=lambda: {
         "idle": "idle", "walk": "walk", "run": "run"})  # state -> glTF clip name
 
@@ -86,6 +91,13 @@ class PlacedItemSpec(BaseModel):
     # safe_zone (hostiles fear it), blocks_enemies (NPCs can't pass),
     # hurts_touch (damages the player standing in it). Never decorative.
     rules: List[str] = Field(default_factory=list)
+    # (2026-12-30) a rule the user turned OFF by its chip: the build's default rules do not give it back
+    rules_off: List[str] = Field(default_factory=list)
+    # A COLOUR OF ITS OWN (2026-12-30): set by an edit ("paint the fence red"). tint is '#rrggbb', tint_name the word
+    # that was said, tint_part what takes it: None (all of it), "grey" (its metal: armour, steel) or "glow" (flames)
+    tint: Optional[str] = None
+    tint_name: Optional[str] = None
+    tint_part: Optional[str] = None
 
 
 class WorldSpec(BaseModel):
@@ -96,6 +108,7 @@ class WorldSpec(BaseModel):
     weather: Literal["none", "rain", "snow"] = "none"     # Phase 33 dynamics
     wind: float = Field(0.5, ge=0.0, le=1.0)              # prop sway strength
     grass: bool = True                                    # off for cities/snow
+    grass_user: Optional[bool] = None                     # (2026-12-30) set by an edit ("remove the grass"): beats every rule that decides grass
     fog: bool = True
     fog_density: Optional[float] = Field(None, ge=0.0, le=1.0)  # 0.5=default, 0.9=thick mist
     water_level: Optional[float] = None   # ocean/lake worlds: water plane height (m)
@@ -178,6 +191,13 @@ class EntitySpec(BaseModel):
     speed: float = Field(1.5, ge=0.0, le=40.0)
     height_m: float = Field(1.0, gt=0.1, le=10.0)
     hp: int = Field(3, ge=1, le=50)       # hostile only
+    # (2026-12-30) where it was added, when an edit added it at a clicked spot: [x, z]
+    at: Optional[List[float]] = None
+    # A COLOUR OF ITS OWN (2026-12-30): set by an edit ("paint the fence red"). tint is '#rrggbb', tint_name the word
+    # that was said, tint_part what takes it: None (all of it), "grey" (its metal: armour, steel) or "glow" (flames)
+    tint: Optional[str] = None
+    tint_name: Optional[str] = None
+    tint_part: Optional[str] = None
 
 
 class ObjectiveSpec(BaseModel):

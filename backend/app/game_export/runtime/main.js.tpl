@@ -15947,6 +15947,7 @@ async function main() {
             }
           }
         });
+        if (ent.tint && !ent.spectral) _tintObj(inst, ent.tint, ent.tint_part);   /* (2026-12-30) a colour asked for in an edit */
         const box = new THREE.Box3().setFromObject(inst);
         const h = Math.max(box.max.y - box.min.y, 1e-3);
         if (!_kartNpc && !_carNpc && !_procV) inst.scale.multiplyScalar((_shipNpc ? Math.max(ent.height_m || 0, 13) : (ent.height_m || 1.0)) / h);   // a galleon stands 13 m to the masthead; a kart is built in metres
@@ -16280,6 +16281,9 @@ async function main() {
         if (COURTYARD && COURTYARD.spot && ent.behavior !== 'vehicle' && ent.behavior !== 'guide' && ent.behavior !== 'companion' && ent.behavior !== 'escort') {
           const q = COURTYARD.spot(hostile, i, ent.count || 1); holder.position.set(q[0], hAt(q[0], q[1]), q[1]); if (hostile) startYaw = Math.PI; }
         if (BOARD && ent.behavior !== 'vehicle') { const q = BOARD.spot(hostile, i, ent.count || 1); holder.position.set(q[0], hAt(q[0], q[1]), q[1]); if (hostile) startYaw = -Math.PI / 2; }   // the crew on their own deck, facing yours
+        // (2026-12-30) "add two wolves here": a cast member added at a clicked spot stands there, the rest of its pack around it
+        if (Array.isArray(ent.at) && ent.at.length === 2) { const a_ = i * 2.399, r_ = i ? 1.3 + 0.45 * i : 0, x_ = ent.at[0] + Math.cos(a_) * r_, z_ = ent.at[1] + Math.sin(a_) * r_;
+          holder.position.set(x_, hAt(x_, z_), z_); }
         scene.add(holder);
         // per-instance animation: idle/walk/run clips crossfade with movement
         let anim = null;
@@ -17420,6 +17424,33 @@ async function main() {
   // and on land the fog is the other kind, with a near and a far and no density: the dial reported "fog → 8" and
   // nothing moved. On that fog the dial now sets how far the eye sees (about 2.2 over the density, as the dense
   // kind reads), never further than three times what the world began with.
+  // A COLOUR OF ITS OWN (2026-12-30). "Paint the fence red", "make the knight's armour gold", "make the flames blue"
+  // changed nothing: no character and no placed thing had a colour to change. A tint keeps each texel's light and
+  // dark and swaps its hue, so a painted fence still shows its boards. part 'grey' takes only what is near grey
+  // (armour, steel) and leaves skin and cloth; part 'glow' takes only what glows (flames, lamps). Off: __noTint
+  function _tintObj(root, hex, part) {
+    if (!root || !hex || window.__noTint) return 0; let c; try { c = new THREE.Color(hex); } catch (e) { return 0; }
+    const grey = part === 'grey' ? 1 : part === 'cloth' ? 2 : 0, glow = part === 'glow'; let n = 0; const done = new Map();
+    const one = m0 => { if (!m0) return m0; if (done.has(m0)) return done.get(m0);
+      const lit = m0.emissive && (m0.emissive.r + m0.emissive.g + m0.emissive.b) > 0.05 && !m0.emissiveMap;
+      if (glow && !lit) { done.set(m0, m0); return m0; }
+      const m = m0.clone(); done.set(m0, m); n++;
+      if (lit) { const l = Math.max(m.emissive.r, m.emissive.g, m.emissive.b); m.emissive.copy(c).multiplyScalar(Math.max(l, 0.6)); }
+      if (m.isSpriteMaterial || m.isPointsMaterial || m.isLineBasicMaterial || lit) { if (m.color) m.color.copy(c); m.needsUpdate = true; return m; }
+      const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+      m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r);
+        sh.uniforms.uTint = { value: c }; sh.uniforms.uTintGrey = { value: grey };
+        sh.fragmentShader = 'uniform vec3 uTint; uniform float uTintGrey;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          { float tl = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float ts = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+            float tw = uTintGrey < 0.5 ? 1.0 : uTintGrey < 1.5 ? 1.0 - smoothstep(0.10, 0.26, ts)
+              : 1.0 - (step(diffuseColor.g, diffuseColor.r) * step(diffuseColor.b, diffuseColor.g) * smoothstep(0.05, 0.10, ts) * (1.0 - smoothstep(0.42, 0.55, ts)) * smoothstep(0.16, 0.26, tl));   /* cloth: all but what is skin- or hair-coloured */
+            diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (uTintGrey > 1.5 ? min(1.0, 0.34 + 0.72 * tl) : min(1.0, tl * 1.9 + 0.05)), 0.9 * tw); }`); };
+      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|tint' + grey;
+      m.needsUpdate = true; return m; };
+    root.traverse(o => { if (!o.material || !(o.isMesh || o.isSprite || o.isPoints)) return;
+      o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); });
+    root.traverse(o => { if (o.isLight && (glow || part !== 'grey') && o.color) o.color.copy(c); });
+    root.userData.tint = hex; return n; }
   function _setFogDial(v) { const f = scene.fog; if (!f) return; const d = Math.max(0, +v || 0) * 0.01;
     if (f.density !== undefined) { f.density = d; return; }
     if (!window.__fog0) window.__fog0 = { near: f.near, far: f.far };
@@ -18665,7 +18696,7 @@ async function main() {
         g.scale.setScalar(s);
         const a0 = rF() * 6.28, r0 = Math.sqrt(rF()) * home.r;
         const h = { g, neck, wings, legs, x: home.x + Math.cos(a0) * r0, z: home.z + Math.sin(a0) * r0, yaw: rF() * 6.28, st: 'idle', t: rF() * 2, tx: 0, tz: 0, ph: rF() * 6.28, sp: 0 };
-        g.position.set(h.x, hAt(h.x, h.z), h.z); g.rotation.y = h.yaw; scene.add(g); hens.push(h);
+        g.position.set(h.x, hAt(h.x, h.z), h.z); g.rotation.y = h.yaw; g.userData.fsTag = { type: 'npc', name: 'chicken' }; scene.add(g); hens.push(h);
       }
       const driven = (SPEC.player && SPEC.player.mode || 'walk') !== 'walk';
       window.__flock = { n: N, home: [home.x, home.z], pos: () => hens.map(h => [h.x, h.z]), states: () => hens.map(h => h.st) };
@@ -28160,6 +28191,7 @@ async function main() {
       const gy = hAt(it.x, it.z) + (it.__fy || 0);
       obj.position.set(it.x, gy, it.z);
       obj.rotation.y = (it.yaw_deg || 0) * Math.PI / 180;
+      if (it.tint) _tintObj(obj, it.tint, it.tint_part);
       obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
       obj.userData.fsTag = { type: 'placed', name: it.name || it.kind,
                              idx: pIdx, kind: it.kind, rules: it.rules || [],
@@ -33779,6 +33811,7 @@ async function main() {
   // via postMessage; hover/click raycasts report what's under the cursor and
   // WHERE — so "place a building here" carries real coordinates. Standalone
   // (itch.io, shared zip) the bridge is inert: no parent listens.
+  if (SPEC.player.tint && (SPEC.player.mode || 'walk') !== 'drive' && (SPEC.player.mode || 'walk') !== 'fly') _tintObj(playerObj, SPEC.player.tint, SPEC.player.tint_part);
   playerObj.userData.fsTag = { type: 'player', name: SPEC.player.name || 'player',
                                detail: SPEC.player.mode || 'walk' };
   {

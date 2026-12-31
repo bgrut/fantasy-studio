@@ -157,7 +157,7 @@ def EDITS():
          "allow": ["ent.dog", "ent.cat"]},
         {"id": "no_grass", "kind": "grass and ground", "base": "B", "prompt": "remove the grass from the ground",
          "spec": lambda s, c: (s.get("world") or {}).get("grass") is False,
-         "live": None, "allow": ["world.grass"]},
+         "live": None, "allow": ["world.grass", "world.grass_user"]},
         # SUPPLEMENT: the same kinds of edit typed with NOTHING clicked, so the planner places the thing itself.
         # They are not counted in the headline; they say what the planner can do when the click path is out of the way.
         {"id": "typed_campfire", "kind": "place (typed, nothing clicked)", "base": "A", "prompt": "add a campfire next to the knight", "supp": True,
