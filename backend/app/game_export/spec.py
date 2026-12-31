@@ -48,6 +48,9 @@ class PlayerSpec(BaseModel):
     tint: Optional[str] = None
     tint_name: Optional[str] = None
     tint_part: Optional[str] = None
+    # (2026-12-31) the part of the body a garment covers, as two fractions of the figure's height from the feet:
+    # overalls [0, 0.74], a coat [0.4, 0.88], trousers [0.04, 0.52]. None: the whole figure.
+    tint_band: Optional[List[float]] = None
     anims: dict = Field(default_factory=lambda: {
         "idle": "idle", "walk": "walk", "run": "run"})  # state -> glTF clip name
 

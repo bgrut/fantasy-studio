@@ -2861,8 +2861,11 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 _hl = _fre.split(r"(?<=[.!?])\s+", (req.prompt or "").strip().lower(), maxsplit=1)[0]
                 _cols = "|".join(sorted(_EDIT_COLOURS, key=len, reverse=True))
                 _lk = _fre.findall(rf"\b(?:in|wearing|wears|dressed in|clad in)\s+(?:an?\s+|his\s+|her\s+|their\s+)?(?:(bright|dark|light|deep|pale)\s+)?({_cols})\s+"
-                                   r"(space ?suit|wet ?suit|diving suit|flight suit|jump ?suit|suit|parka|robes?|armou?r|overalls|dress|gown|uniform|kimono|tunic)\b", _hl)
-                if len(_lk) == 1:
+                                   r"(space ?suit|wet ?suit|diving suit|flight suit|jump ?suit|suit|parka|robes?|armou?r|overalls|dungarees|dress|gown|uniform|kimono|tunic"
+                                   r"|rain ?coat|trench ?coat|coat|jacket|hoodie|sweater|jumper|shirt|vest|poncho|trousers|pants|jeans|shorts|skirt|boots)\b", _hl)
+                # (2026-12-31) a garment covers its own part of the body: blue overalls made the girl blue from her
+                # boots to the top of her hair. Two garments named: the first is worn, the second is left.
+                if len(_lk) >= 1:
                     _sh, _cn, _gm = _lk[0]
                     _hx = _EDIT_COLOURS[_cn]
                     if _sh in ("dark", "deep", "light", "pale"):
@@ -2870,7 +2873,17 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                         _rgb = [int(v * 0.6) for v in _rgb] if _sh in ("dark", "deep") else [int(v + (255 - v) * 0.45) for v in _rgb]
                         _hx = "#%02x%02x%02x" % tuple(_rgb)
                     spec.player.tint, spec.player.tint_name = _hx, ((_sh + " ") if _sh else "") + _cn + " " + _gm
-                    spec.player.tint_part = "grey" if _gm.startswith("armo") else "cloth"
+                    spec.player.tint_part = "grey" if _gm.startswith("armo") else (None if _gm == "boots" else "cloth")
+                    _gk = _gm.replace(" ", "")
+                    _bands = (("overalls|dungarees", [0.07, 0.74]), ("wetsuit|divingsuit|flightsuit|jumpsuit|suit|uniform", [0.0, 0.88]),
+                              ("robes?|kimono|gown|dress", [0.03, 0.88]), ("parka", [0.40, 0.92]), ("raincoat|trenchcoat|coat|poncho", [0.30, 0.88]),
+                              ("tunic|jacket|hoodie|sweater|jumper|shirt|vest", [0.46, 0.88]), ("trousers|pants|jeans", [0.04, 0.53]),
+                              ("shorts", [0.30, 0.53]), ("skirt", [0.26, 0.55]), ("boots", [0.0, 0.14]))
+                    if not _gk.startswith(("armo", "spacesuit")):
+                        for _bp, _bv in _bands:
+                            if _fre.fullmatch(_bp, _gk):
+                                spec.player.tint_band = _bv
+                                break
                     job.setdefault("notes", []).append(f"the hero wears the {spec.player.tint_name} the sentence gave")
             except Exception as _hle:
                 job.setdefault("notes", []).append(f"hero's colour skipped ({type(_hle).__name__})")

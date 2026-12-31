@@ -106,7 +106,7 @@
     "d": "then reach the crypt"
    }
   ],
-  "job": 13963,
+  "job": 14073,
   "seed": 373621,
   "built": true,
   "seconds": 24.2,
@@ -263,8 +263,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 36.9,
-     "z": 1.4
+     "x": 35.6,
+     "z": 1.6
     },
     {
      "name": "skeleton",
@@ -272,8 +272,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -15.5,
-     "z": -35.1
+     "x": -15.6,
+     "z": -34.2
     },
     {
      "name": "skeleton",
@@ -281,8 +281,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -50.5,
-     "z": 0.6
+     "x": -49.2,
+     "z": -0.5
     },
     {
      "name": "Alpha skeleton",
@@ -290,8 +290,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": 24.6,
-     "z": -53.9
+     "x": 24.2,
+     "z": -52.8
     },
     {
      "name": "black cat",
@@ -299,8 +299,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -8.6,
-     "z": -6.6
+     "x": -9.3,
+     "z": -7.1
     },
     {
      "name": "blacksmith",
@@ -774,10 +774,10 @@
     "d": "five to defeat"
    }
   ],
-  "job": 13964,
+  "job": 14074,
   "seed": 32775,
   "built": true,
-  "seconds": 24.2,
+  "seconds": 24.1,
   "status": "complete",
   "error": null,
   "notes": [
@@ -959,8 +959,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 3.7,
-     "z": 33.3
+     "x": 3.6,
+     "z": 33.2
     },
     {
      "name": "bandit",
@@ -968,8 +968,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -13.4,
-     "z": 46.7
+     "x": -13.6,
+     "z": 46.6
     },
     {
      "name": "bandit",
@@ -977,8 +977,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": -0.3,
-     "z": 50.3
+     "x": -1.3,
+     "z": 49.8
     },
     {
      "name": "The bandit",
@@ -986,8 +986,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": -4.5,
-     "z": 55.1
+     "x": -3.2,
+     "z": 55.6
     },
     {
      "name": "horse",
@@ -1013,8 +1013,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -16.6,
-     "z": -16.7
+     "x": -16.7,
+     "z": -16.8
     },
     {
      "name": "ranger",
@@ -1488,7 +1488,7 @@
     "d": "then reach the dome"
    }
   ],
-  "job": 13965,
+  "job": 14075,
   "seed": 650123,
   "built": true,
   "seconds": 30.2,
@@ -1612,7 +1612,7 @@
      "dead": false,
      "dormant": false,
      "x": 50,
-     "z": -69.1
+     "z": -68.8
     },
     {
      "name": "drone",
@@ -1620,8 +1620,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -98.8,
-     "z": 22.4
+     "x": -98.6,
+     "z": 22.3
     },
     {
      "name": "robot",
@@ -1630,7 +1630,7 @@
      "dead": false,
      "dormant": false,
      "x": -4.2,
-     "z": 13.7
+     "z": 13.8
     }
    ],
    "placed": [
@@ -1658,7 +1658,7 @@
    },
    "pos": [
     0,
-    6.4,
+    6.2,
     0
    ],
    "facts": {
@@ -2064,7 +2064,7 @@
     "d": "three to defeat"
    }
   ],
-  "job": 13966,
+  "job": 14076,
   "seed": 617320,
   "built": true,
   "seconds": 30.2,
@@ -2072,6 +2072,7 @@
   "error": null,
   "notes": [
    "design doc written",
+   "the hero wears the red coat the sentence gave",
    "hero: 'pirate captain', as the sentence names them",
    "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
    "character check: the pirate captain scored 0.85 and passed (after a second painting)",
@@ -2198,8 +2199,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 8.7,
-     "z": -19.5
+     "x": 8.8,
+     "z": -19.7
     },
     {
      "name": "crab",
@@ -2208,7 +2209,7 @@
      "dead": false,
      "dormant": false,
      "x": 15.2,
-     "z": -10.7
+     "z": -10.8
     },
     {
      "name": "crab",
@@ -2216,8 +2217,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 21.6,
-     "z": -21.8
+     "x": 21.5,
+     "z": -21.7
     },
     {
      "name": "crab",
@@ -2225,8 +2226,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -0.4,
-     "z": 3.6
+     "x": -0.5,
+     "z": 3.7
     },
     {
      "name": "crab",
@@ -2235,7 +2236,7 @@
      "dead": false,
      "dormant": false,
      "x": -16.9,
-     "z": -0.9
+     "z": -1
     },
     {
      "name": "crab",
@@ -2244,7 +2245,7 @@
      "dead": false,
      "dormant": false,
      "x": -4.8,
-     "z": 10
+     "z": 9.9
     },
     {
      "name": "The rival pirate captain",
@@ -2252,8 +2253,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": 44.2,
-     "z": 63.4
+     "x": 44.3,
+     "z": 63.6
     },
     {
      "name": "pirate captain",
@@ -2262,7 +2263,7 @@
      "dead": false,
      "dormant": false,
      "x": 27.4,
-     "z": 59.9
+     "z": 60
     },
     {
      "name": "pirate captain",
@@ -2270,8 +2271,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -13,
-     "z": 74.8
+     "x": -13.2,
+     "z": 75
     },
     {
      "name": "parrot",
@@ -2348,10 +2349,10 @@
    {
     "d": "the coat is red",
     "t": "look",
-    "spec": false,
+    "spec": true,
     "live": null,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -2639,10 +2640,10 @@
    }
   ],
   "asked": 23,
-  "kept": 16,
+  "kept": 17,
   "confirmed_live": 10,
   "confirmed_eye": 0,
-  "spec_only": 6
+  "spec_only": 7
  },
  {
   "id": "rainy_farm",
@@ -2768,10 +2769,10 @@
     "d": "six pumpkins"
    }
   ],
-  "job": 13967,
+  "job": 14077,
   "seed": 65066,
   "built": true,
-  "seconds": 27.2,
+  "seconds": 30.2,
   "status": "complete",
   "error": null,
   "notes": [
@@ -2968,7 +2969,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 1.8,
+     "x": 1.7,
      "z": 1.9
     },
     {
@@ -3463,7 +3464,7 @@
     "d": "then reach the bell"
    }
   ],
-  "job": 13968,
+  "job": 14078,
   "seed": 359507,
   "built": true,
   "seconds": 30.2,
@@ -3604,8 +3605,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 18.6,
-     "z": -49.7
+     "x": 18.5,
+     "z": -49.5
     },
     {
      "name": "The ninja",
@@ -3613,7 +3614,7 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": 68.8,
+     "x": 68.7,
      "z": 12.6
     },
     {
@@ -3622,8 +3623,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -15,
-     "z": -47.5
+     "x": -14.5,
+     "z": -47.2
     },
     {
      "name": "ninja",
@@ -3631,8 +3632,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": 37.4,
-     "z": -18.4
+     "x": 37.2,
+     "z": -18.8
     },
     {
      "name": "ninja",
@@ -3641,7 +3642,7 @@
      "dead": false,
      "dormant": false,
      "x": -11.6,
-     "z": -55.3
+     "z": -55.1
     },
     {
      "name": "deer",
@@ -3649,8 +3650,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -10.7,
-     "z": 20.9
+     "x": -10.6,
+     "z": 21
     },
     {
      "name": "deer",
@@ -3659,7 +3660,7 @@
      "dead": false,
      "dormant": false,
      "x": 26.8,
-     "z": 1.3
+     "z": 1.4
     },
     {
      "name": "monk",
@@ -4135,10 +4136,10 @@
     "d": "five passengers"
    }
   ],
-  "job": 13969,
+  "job": 14079,
   "seed": 138318,
   "built": true,
-  "seconds": 36.2,
+  "seconds": 36.4,
   "status": "complete",
   "error": null,
   "notes": [
@@ -4224,8 +4225,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": -62.3,
-     "z": 12.2
+     "x": -62.6,
+     "z": 12.1
     },
     {
      "name": "police car",
@@ -4233,8 +4234,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 111.4,
-     "z": -92.6
+     "x": 111.5,
+     "z": -92.7
     }
    ],
    "placed": [],
@@ -4615,10 +4616,10 @@
     "d": "seven pearls"
    }
   ],
-  "job": 13970,
+  "job": 14080,
   "seed": 413604,
   "built": true,
-  "seconds": 30.3,
+  "seconds": 30.2,
   "status": "complete",
   "error": null,
   "notes": [
@@ -4749,7 +4750,7 @@
      "dead": false,
      "dormant": false,
      "x": 56.6,
-     "z": -18.3
+     "z": -18.5
     },
     {
      "name": "shark",
@@ -4766,7 +4767,7 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": 29.2,
+     "x": 29.4,
      "z": -71.2
     },
     {
@@ -4785,7 +4786,7 @@
      "dead": false,
      "dormant": false,
      "x": 26.7,
-     "z": 24.3
+     "z": 24.4
     },
     {
      "name": "fish",
@@ -4793,7 +4794,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -2.8,
+     "x": -2.7,
      "z": 37
     },
     {
@@ -4802,8 +4803,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 11.9,
-     "z": 23.3
+     "x": 11.8,
+     "z": 23.2
     },
     {
      "name": "fish",
@@ -4811,7 +4812,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -1.5,
+     "x": -1.4,
      "z": 14.5
     },
     {
@@ -4820,7 +4821,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 3.3,
+     "x": 3.4,
      "z": -21.8
     },
     {
@@ -4847,7 +4848,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -12.8,
+     "x": -12.7,
      "z": -11.8
     },
     {
@@ -4856,7 +4857,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -0.4,
+     "x": -0.3,
      "z": -7.9
     },
     {
@@ -4901,7 +4902,7 @@
    },
    "pos": [
     0,
-    3,
+    2.9,
     0
    ],
    "facts": {
@@ -5298,7 +5299,7 @@
     "d": "then name the killer"
    }
   ],
-  "job": 13971,
+  "job": 14081,
   "seed": 463009,
   "built": true,
   "seconds": 30.2,
@@ -5308,6 +5309,7 @@
    "design doc written",
    "mystery: find 4 clues, question 3 suspects (the butler, the maid, the gardener), and name the killer",
    "art direction: photoreal (the planner suggested noir, but the prompt did not ask for a look; pick a style in the studio to choose one)",
+   "the hero wears the grey trench coat the sentence gave",
    "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
    "weather rain -> none (fog, not rain)",
    "a guide was added. They greet you and explain each objective",
@@ -5423,8 +5425,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 4.8,
-     "z": -3.2
+     "x": 4.7,
+     "z": -3.1
     },
     {
      "name": "courier",
@@ -5519,10 +5521,10 @@
    {
     "d": "a grey trench coat",
     "t": "look",
-    "spec": false,
+    "spec": true,
     "live": null,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -5786,10 +5788,10 @@
    }
   ],
   "asked": 22,
-  "kept": 14,
+  "kept": 15,
   "confirmed_live": 9,
   "confirmed_eye": 0,
-  "spec_only": 5
+  "spec_only": 6
  },
  {
   "id": "arctic_explorer",
@@ -5911,7 +5913,7 @@
     "d": "then reach the tower"
    }
   ],
-  "job": 13972,
+  "job": 14082,
   "seed": 56526,
   "built": true,
   "seconds": 30.2,
@@ -6052,8 +6054,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 46.7,
-     "z": 93.8
+     "x": 44.7,
+     "z": 94
     },
     {
      "name": "polar bear",
@@ -6061,8 +6063,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 121.1,
-     "z": -24
+     "x": 118.9,
+     "z": -26.2
     },
     {
      "name": "penguin",
@@ -6070,8 +6072,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 27.4,
-     "z": -43.8
+     "x": 27.7,
+     "z": -43.9
     },
     {
      "name": "penguin",
@@ -6079,8 +6081,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 25.1,
-     "z": 19.6
+     "x": 24.9,
+     "z": 19.3
     },
     {
      "name": "penguin",
@@ -6088,8 +6090,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -6.3,
-     "z": -16.9
+     "x": -6.1,
+     "z": -17
     },
     {
      "name": "penguin",
@@ -6097,7 +6099,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 34.9,
+     "x": 35.2,
      "z": 45.3
     },
     {
@@ -6106,8 +6108,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 9.7,
-     "z": -2.1
+     "x": 10.5,
+     "z": -2.3
     },
     {
      "name": "woman",
@@ -6576,7 +6578,7 @@
     "d": "six to defeat"
    }
   ],
-  "job": 13973,
+  "job": 14083,
   "seed": 381276,
   "built": true,
   "seconds": 30.2,
@@ -6751,8 +6753,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 54.5,
-     "z": -2.3
+     "x": 52.2,
+     "z": -2
     },
     {
      "name": "goblin",
@@ -6760,8 +6762,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -9.2,
-     "z": -35.9
+     "x": -7.8,
+     "z": -35.2
     },
     {
      "name": "Alpha goblin",
@@ -6769,8 +6771,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": -46.1,
-     "z": -52.7
+     "x": -44.8,
+     "z": -50.7
     },
     {
      "name": "goblin",
@@ -6778,8 +6780,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": -4.4,
-     "z": 35.5
+     "x": 6,
+     "z": 33.4
     },
     {
      "name": "goblin",
@@ -6787,8 +6789,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 2.2,
-     "z": -39.7
+     "x": 11.7,
+     "z": -36.4
     },
     {
      "name": "goblin",
@@ -6796,8 +6798,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 13,
-     "z": 32.5
+     "x": 15.1,
+     "z": 30.4
     },
     {
      "name": "man",
@@ -6805,8 +6807,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -4.7,
-     "z": -18.6
+     "x": -5.6,
+     "z": -19.1
     },
     {
      "name": "man",
@@ -6814,8 +6816,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 10.8,
-     "z": 4.2
+     "x": 10.3,
+     "z": 5
     },
     {
      "name": "man",
@@ -6823,8 +6825,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 3.6,
-     "z": 18.4
+     "x": 3.7,
+     "z": 17.4
     },
     {
      "name": "owl",
@@ -6832,8 +6834,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 3.3,
-     "z": 5.9
+     "x": 3.6,
+     "z": 6.4
     },
     {
      "name": "gardener",
@@ -7341,10 +7343,10 @@
     "d": "then reach the altar"
    }
   ],
-  "job": 13974,
+  "job": 14084,
   "seed": 151687,
   "built": true,
-  "seconds": 24.1,
+  "seconds": 24.2,
   "status": "complete",
   "error": null,
   "notes": [
@@ -7475,7 +7477,7 @@
      "dead": false,
      "dormant": false,
      "x": 23.4,
-     "z": 59.6
+     "z": 59.3
     },
     {
      "name": "The snake",
@@ -7483,8 +7485,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": -8,
-     "z": -63.6
+     "x": -7.8,
+     "z": -63.5
     },
     {
      "name": "snake",
@@ -7492,8 +7494,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -35.7,
-     "z": -24.4
+     "x": -35.4,
+     "z": -24
     },
     {
      "name": "snake",
@@ -7501,8 +7503,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": 34,
-     "z": -3.3
+     "x": 33.8,
+     "z": -3.1
     },
     {
      "name": "monkey",
@@ -7510,8 +7512,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -15.5,
-     "z": 3.8
+     "x": -15.6,
+     "z": 3.7
     },
     {
      "name": "monkey",
@@ -7520,7 +7522,7 @@
      "dead": false,
      "dormant": false,
      "x": -24.6,
-     "z": 29.7
+     "z": 29.6
     },
     {
      "name": "man",

@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### The garment, not the girl (2026-12-31)
+
+- **A garment colours its own part of the body.** "A farmer girl in blue overalls" was blue from her boots to the top of her hair: the colour went to everything that was not skin-coloured. Each garment now has a band of the figure's height (overalls from the ankle to the bib, a coat from the thigh to the collar, trousers from the ankle to the waist) and only what lies in it takes the colour. Off: `__noTintBand`.
+- **More garments are read.** Raincoat, coat, jacket, hoodie, sweater, shirt, vest, poncho, trousers, jeans, shorts, skirt and boots join the suits, robes and armour. Where two garments are named ("a yellow jacket and green trousers") the first is worn and the second is still left.
+- **Room around what the description named.** An igloo stood half inside a tree and a scarecrow in a bush. Trees, bushes, rocks, grass and litter now keep off the props a description names, as they keep off a building. Off: `__noPropRoom`.
+- **Pictures.** `.github/assets/games/v60/garment-colours.jpg`, `room-around-props.jpg`.
+- **Checked.** Detailed descriptions: 208 of 254 details kept (82%; was 206), the hero's stated looks 9 of 20 (was 7). Click-and-edit: 18 of 18. Four spot games (manor, moon, fox, samurai) won at 59 to 60 fps with no errors. Gate 100 of 100. Benchmark: built 30 of 30, named 86 of 87, same spec twice 30 of 30, same world 30 of 30, runs 30 of 30, moves 28 of 28, falls 19 of 19, closes 25 of 25; the tank game drew 56 fps and the race 46, unchanged. Still open: a hat, a sash and a cloak take no colour, and the second of two named garments is left.
+
 ### The things a description names (2026-12-30)
 
 - **Named, so built.** "The farm has a windmill, a scarecrow, a stone well, hay bales, a wagon and three barrels" used to build the farm and none of the six. Twenty-four things are now built by the runtime itself, part by part in metres, and stood beside the path out of the start in the order they were named: barrel, crate, hay bale, well, scarecrow, flag, tent, cannon, water tower, wagon, tombstone, lantern post, hitching post, market stall, igloo, anchor, fountain, satellite dish, torii gate, bell, traffic light, windmill (its sails turn), cactus and rowboat. A number is kept ("three barrels" is three), a bare plural is a small group, and each can be clicked, moved, recoloured or removed like anything else placed.

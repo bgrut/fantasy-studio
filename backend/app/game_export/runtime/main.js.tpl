@@ -6519,7 +6519,17 @@ async function main() {
     }
     return best;
   }
+  // ROOM AROUND WHAT THE DESCRIPTION NAMED (2026-12-31). An igloo stood half inside a tree and a scarecrow in a bush:
+  // the things a description names are stood before the scenery is sown, and the scenery did not know of them.
+  // Trees, bushes, rocks, grass and litter already keep off a building's footprint; they keep off these too.
+  // Off: __noPropRoom
+  const _PROP_R = { windmill: 2.6, watertower: 2.2, wagon: 1.8, tent: 1.8, stall: 1.8, igloo: 1.9, fountain: 1.6, torii: 2.0, well: 1.3, rowboat: 1.6,
+    cannon: 1.2, barrel: 0.6, crate: 0.6, haybale: 0.9, scarecrow: 0.8, flag: 0.5, tombstone: 0.6, lantern: 0.5, hitchpost: 0.9, anchor: 0.8, dish: 1.3,
+    bell: 1.1, trafficlight: 0.5, cactus: 0.8 };
+  const _propRoom = window.__noPropRoom ? [] : ((SPEC.world && SPEC.world.placed_items) || []).filter(it => _PROP_R[String(it.kind || '').toLowerCase()])
+    .map(it => [it.x, it.z, _PROP_R[String(it.kind).toLowerCase()] * (it.scale || 1)]);
   function inBldg(x, z, pad = 1.5) {
+    if (pad >= 0) for (const c of _propRoom) { const dx = x - c[0], dz = z - c[1], r = c[2] + Math.min(pad, 0.8); if (dx * dx + dz * dz < r * r) return true; }
     for (const b of bldBoxes) {
       if (x > b[0] - pad && x < b[2] + pad && z > b[1] - pad && z < b[3] + pad) return true;
     }
@@ -17428,7 +17438,22 @@ async function main() {
   // changed nothing: no character and no placed thing had a colour to change. A tint keeps each texel's light and
   // dark and swaps its hue, so a painted fence still shows its boards. part 'grey' takes only what is near grey
   // (armour, steel) and leaves skin and cloth; part 'glow' takes only what glows (flames, lamps). Off: __noTint
-  function _tintObj(root, hex, part) {
+  // WHERE THE GARMENT IS (2026-12-31). "A farmer girl in blue overalls" was blue from her boots to the top of her
+  // hair: the colour went to everything that was not skin-coloured. A band is two fractions of the figure's height;
+  // each vertex is given its height as the figure stands when it is tinted, and only what lies in the band takes
+  // the colour. Off: __noTintBand
+  function _tintHeights(root) { root.updateMatrixWorld(true); const L = [], v = new THREE.Vector3(); let lo = Infinity, hi = -Infinity;
+    root.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      if (o.geometry.attributes.tintH) o.geometry = o.geometry.clone();
+      const P = o.geometry.attributes.position, a = new Float32Array(P.count);
+      for (let i = 0; i < P.count; i++) { if (o.isSkinnedMesh && o.getVertexPosition) o.getVertexPosition(i, v); else v.fromBufferAttribute(P, i);
+        v.applyMatrix4(o.matrixWorld); a[i] = v.y; if (v.y < lo) lo = v.y; if (v.y > hi) hi = v.y; }
+      L.push([o, a]); });
+    const d = Math.max(1e-4, hi - lo);
+    for (const [o, a] of L) { for (let i = 0; i < a.length; i++) a[i] = (a[i] - lo) / d; o.geometry.setAttribute('tintH', new THREE.BufferAttribute(a, 1)); }
+    return L.length; }
+  function _tintObj(root, hex, part, band) {
+    if (band && (window.__noTintBand || !(band.length === 2) || !_tintHeights(root))) band = null;
     if (!root || !hex || window.__noTint) return 0; let c; try { c = new THREE.Color(hex); } catch (e) { return 0; }
     const grey = part === 'grey' ? 1 : part === 'cloth' ? 2 : 0, glow = part === 'glow'; let n = 0; const done = new Map();
     const one = m0 => { if (!m0) return m0; if (done.has(m0)) return done.get(m0);
@@ -17439,13 +17464,15 @@ async function main() {
       if (m.isSpriteMaterial || m.isPointsMaterial || m.isLineBasicMaterial || lit) { if (m.color) m.color.copy(c); m.needsUpdate = true; return m; }
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
       m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r);
-        sh.uniforms.uTint = { value: c }; sh.uniforms.uTintGrey = { value: grey };
-        sh.fragmentShader = 'uniform vec3 uTint; uniform float uTintGrey;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        sh.uniforms.uTint = { value: c }; sh.uniforms.uTintGrey = { value: grey }; sh.uniforms.uTintBand = { value: new THREE.Vector2(band ? band[0] : -1, band ? band[1] : 2) };
+        if (band) sh.vertexShader = 'attribute float tintH; varying float vTintH;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTintH = tintH;');
+        sh.fragmentShader = 'uniform vec3 uTint; uniform float uTintGrey; uniform vec2 uTintBand;' + (band ? ' varying float vTintH;' : '') + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           { float tl = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float ts = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
             float tw = uTintGrey < 0.5 ? 1.0 : uTintGrey < 1.5 ? 1.0 - smoothstep(0.10, 0.26, ts)
               : 1.0 - (step(diffuseColor.g, diffuseColor.r) * step(diffuseColor.b, diffuseColor.g) * smoothstep(0.05, 0.10, ts) * (1.0 - smoothstep(0.42, 0.55, ts)) * smoothstep(0.16, 0.26, tl));   /* cloth: all but what is skin- or hair-coloured */
-            diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (uTintGrey > 1.5 ? min(1.0, 0.34 + 0.72 * tl) : min(1.0, tl * 1.9 + 0.05)), 0.9 * tw); }`); };
-      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|tint' + grey;
+            ${band ? 'tw *= smoothstep(uTintBand.x - 0.012, uTintBand.x + 0.012, vTintH) * (1.0 - smoothstep(uTintBand.y - 0.012, uTintBand.y + 0.012, vTintH));' : ''}
+            diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (uTintGrey > 1.5 ? min(1.0, 0.27 + 0.95 * tl) : min(1.0, tl * 1.9 + 0.05)), 0.9 * tw); }`); };
+      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|tint' + grey + (band ? 'b' : '');
       m.needsUpdate = true; return m; };
     root.traverse(o => { if (!o.material || !(o.isMesh || o.isSprite || o.isPoints)) return;
       o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); });
@@ -34046,7 +34073,7 @@ async function main() {
   // via postMessage; hover/click raycasts report what's under the cursor and
   // WHERE — so "place a building here" carries real coordinates. Standalone
   // (itch.io, shared zip) the bridge is inert: no parent listens.
-  if (SPEC.player.tint && (SPEC.player.mode || 'walk') !== 'drive' && (SPEC.player.mode || 'walk') !== 'fly') _tintObj(playerObj, SPEC.player.tint, SPEC.player.tint_part);
+  if (SPEC.player.tint && (SPEC.player.mode || 'walk') !== 'drive' && (SPEC.player.mode || 'walk') !== 'fly') _tintObj(playerObj, SPEC.player.tint, SPEC.player.tint_part, SPEC.player.tint_band);
   playerObj.userData.fsTag = { type: 'player', name: SPEC.player.name || 'player',
                                detail: SPEC.player.mode || 'walk' };
   {
