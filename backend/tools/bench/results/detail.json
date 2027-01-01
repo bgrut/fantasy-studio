@@ -106,7 +106,7 @@
     "d": "then reach the crypt"
    }
   ],
-  "job": 14823,
+  "job": 14967,
   "seed": 373621,
   "built": true,
   "seconds": 24.2,
@@ -114,6 +114,8 @@
   "error": null,
   "notes": [
    "art direction: photoreal (the planner suggested horror, but the prompt did not ask for a look; pick a style in the studio to choose one)",
+   "the hero wears the red cloak the sentence gave",
+   "the hero carries the silver shield the sentence gave",
    "walk speed 2.5 -> 1.9 m/s (anatomical ceiling for a 1.9m cast; the legs have to keep up)",
    "a guide was added. They greet you and explain each objective",
    "the guide is a blacksmith: they belong to the setting",
@@ -249,7 +251,7 @@
    ]
   },
   "live": {
-   "objects": 554,
+   "objects": 559,
    "tags": {
     "npc:skeleton": 4,
     "npc:black cat": 1,
@@ -283,7 +285,7 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 34.5,
+     "x": 34.2,
      "z": 1.7
     },
     {
@@ -292,8 +294,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -15.8,
-     "z": -33.3
+     "x": -15.7,
+     "z": -33.1
     },
     {
      "name": "skeleton",
@@ -301,8 +303,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -47.8,
-     "z": -0.8
+     "x": -47.4,
+     "z": -0.7
     },
     {
      "name": "Alpha skeleton",
@@ -310,8 +312,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": 23.6,
-     "z": -51.9
+     "x": 23.4,
+     "z": -51.6
     },
     {
      "name": "black cat",
@@ -319,8 +321,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -9.9,
-     "z": -7.6
+     "x": -10.1,
+     "z": -7.7
     },
     {
      "name": "blacksmith",
@@ -404,6 +406,10 @@
     "won": false,
     "lost": false
    },
+   "gear": [
+    "silver shield",
+    "red cloak"
+   ],
    "pos": [
     0,
     0,
@@ -452,10 +458,10 @@
    {
     "d": "the knight's cloak is red",
     "t": "look",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -463,10 +469,10 @@
    {
     "d": "he carries a silver shield",
     "t": "look",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -686,8 +692,8 @@
    }
   ],
   "asked": 19,
-  "kept": 17,
-  "confirmed_live": 11,
+  "kept": 19,
+  "confirmed_live": 13,
   "confirmed_eye": 0,
   "spec_only": 6
  },
@@ -815,7 +821,7 @@
     "d": "five to defeat"
    }
   ],
-  "job": 14824,
+  "job": 14968,
   "seed": 32775,
   "built": true,
   "seconds": 24.2,
@@ -992,7 +998,7 @@
      "dead": false,
      "dormant": false,
      "x": 3.7,
-     "z": 30.1
+     "z": 30.2
     },
     {
      "name": "bandit",
@@ -1000,8 +1006,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 3.6,
-     "z": 33.2
+     "x": 3.7,
+     "z": 33.3
     },
     {
      "name": "bandit",
@@ -1009,8 +1015,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -13.5,
-     "z": 46.5
+     "x": -13.6,
+     "z": 46.7
     },
     {
      "name": "bandit",
@@ -1018,8 +1024,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": -1.4,
-     "z": 49.8
+     "x": -1.2,
+     "z": 49.9
     },
     {
      "name": "The bandit",
@@ -1028,7 +1034,7 @@
      "dead": false,
      "dormant": false,
      "x": -3.1,
-     "z": 55.5
+     "z": 55.6
     },
     {
      "name": "horse",
@@ -1054,8 +1060,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -16.7,
-     "z": -16.8
+     "x": -16.6,
+     "z": -16.7
     },
     {
      "name": "ranger",
@@ -1125,6 +1131,7 @@
     "won": false,
     "lost": false
    },
+   "gear": [],
    "pos": [
     0,
     0,
@@ -1529,7 +1536,7 @@
     "d": "then reach the dome"
    }
   ],
-  "job": 14825,
+  "job": 14969,
   "seed": 650123,
   "built": true,
   "seconds": 30.3,
@@ -1660,8 +1667,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 49.9,
-     "z": -68.5
+     "x": 50.3,
+     "z": -69.2
     },
     {
      "name": "drone",
@@ -1669,8 +1676,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -98.4,
-     "z": 22.2
+     "x": -98.9,
+     "z": 22.6
     },
     {
      "name": "robot",
@@ -1679,7 +1686,7 @@
      "dead": false,
      "dormant": false,
      "x": -4.2,
-     "z": 13.9
+     "z": 13.6
     }
    ],
    "placed": [
@@ -1712,9 +1719,10 @@
     "won": false,
     "lost": false
    },
+   "gear": [],
    "pos": [
     0,
-    6.2,
+    6.4,
     0
    ],
    "facts": {
@@ -2120,15 +2128,16 @@
     "d": "three to defeat"
    }
   ],
-  "job": 14826,
+  "job": 14970,
   "seed": 617320,
   "built": true,
-  "seconds": 30.3,
+  "seconds": 30.2,
   "status": "complete",
   "error": null,
   "notes": [
    "design doc written",
    "the hero wears the red coat the sentence gave",
+   "the hero wears the black tricorn hat the sentence gave",
    "hero: 'pirate captain', as the sentence names them",
    "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
    "character check: the pirate captain scored 0.85 and passed (after a second painting)",
@@ -2265,7 +2274,7 @@
    ]
   },
   "live": {
-   "objects": 1102,
+   "objects": 1109,
    "tags": {
     "npc:crab": 6,
     "npc:pirate captain": 3,
@@ -2304,7 +2313,7 @@
      "dead": false,
      "dormant": false,
      "x": 8.8,
-     "z": -19.6
+     "z": -19.7
     },
     {
      "name": "crab",
@@ -2312,8 +2321,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 15.2,
-     "z": -10.7
+     "x": 15.3,
+     "z": -10.8
     },
     {
      "name": "crab",
@@ -2322,7 +2331,7 @@
      "dead": false,
      "dormant": false,
      "x": 21.5,
-     "z": -21.7
+     "z": -21.6
     },
     {
      "name": "crab",
@@ -2330,7 +2339,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -0.4,
+     "x": -0.5,
      "z": 3.7
     },
     {
@@ -2340,7 +2349,7 @@
      "dead": false,
      "dormant": false,
      "x": -16.9,
-     "z": -1
+     "z": -1.1
     },
     {
      "name": "crab",
@@ -2367,7 +2376,7 @@
      "dead": false,
      "dormant": false,
      "x": 27.5,
-     "z": 60
+     "z": 60.1
     },
     {
      "name": "pirate captain",
@@ -2375,8 +2384,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -13.1,
-     "z": 75
+     "x": -13.3,
+     "z": 75.1
     },
     {
      "name": "parrot",
@@ -2455,6 +2464,9 @@
     "won": false,
     "lost": false
    },
+   "gear": [
+    "black tricorn hat"
+   ],
    "pos": [
     0,
     0,
@@ -2514,10 +2526,10 @@
    {
     "d": "a black tricorn hat",
     "t": "look",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -2794,8 +2806,8 @@
    }
   ],
   "asked": 23,
-  "kept": 22,
-  "confirmed_live": 15,
+  "kept": 23,
+  "confirmed_live": 16,
   "confirmed_eye": 0,
   "spec_only": 7
  },
@@ -2923,15 +2935,16 @@
     "d": "six pumpkins"
    }
   ],
-  "job": 14827,
+  "job": 14971,
   "seed": 65066,
   "built": true,
-  "seconds": 30.2,
+  "seconds": 27.1,
   "status": "complete",
   "error": null,
   "notes": [
    "design doc written",
    "the hero wears the blue overalls the sentence gave",
+   "the hero wears the straw hat the sentence gave",
    "walk speed 2.5 -> 1.5 m/s (anatomical ceiling for a 1.5m cast; the legs have to keep up)",
    "character check: the girl scored 0.72 and passed",
    "the air is misty: the sentence says so",
@@ -3076,7 +3089,7 @@
    ]
   },
   "live": {
-   "objects": 866,
+   "objects": 872,
    "tags": {
     "npc:cow": 2,
     "npc:sheepdog": 1,
@@ -3143,8 +3156,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 1.7,
-     "z": 1.8
+     "x": 1.8,
+     "z": 1.9
     },
     {
      "name": "gardener",
@@ -3228,6 +3241,9 @@
     "won": false,
     "lost": false
    },
+   "gear": [
+    "straw hat"
+   ],
    "pos": [
     0,
     0,
@@ -3287,10 +3303,10 @@
    {
     "d": "a straw hat",
     "t": "look",
-    "spec": false,
-    "live": null,
+    "spec": true,
+    "live": true,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -3524,8 +3540,8 @@
    }
   ],
   "asked": 22,
-  "kept": 18,
-  "confirmed_live": 13,
+  "kept": 19,
+  "confirmed_live": 14,
   "confirmed_eye": 0,
   "spec_only": 5
  },
@@ -3659,7 +3675,7 @@
     "d": "then reach the bell"
    }
   ],
-  "job": 14828,
+  "job": 14972,
   "seed": 359507,
   "built": true,
   "seconds": 30.2,
@@ -3808,8 +3824,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 19.9,
-     "z": -50.1
+     "x": 18.2,
+     "z": -50.4
     },
     {
      "name": "The ninja",
@@ -3817,8 +3833,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": 69.5,
-     "z": 13.1
+     "x": 68.5,
+     "z": 13.3
     },
     {
      "name": "ninja",
@@ -3826,8 +3842,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -15.9,
-     "z": -48.9
+     "x": -14.4,
+     "z": -47.6
     },
     {
      "name": "ninja",
@@ -3835,8 +3851,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": 38,
-     "z": -19.3
+     "x": 39.5,
+     "z": -13.8
     },
     {
      "name": "ninja",
@@ -3844,8 +3860,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": -11.3,
-     "z": -56.5
+     "x": -16.9,
+     "z": -54.1
     },
     {
      "name": "deer",
@@ -3853,8 +3869,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -11.3,
-     "z": 21.3
+     "x": -10.8,
+     "z": 21.6
     },
     {
      "name": "deer",
@@ -3862,8 +3878,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 26.7,
-     "z": 0.7
+     "x": 26.8,
+     "z": 1.2
     },
     {
      "name": "monk",
@@ -3912,6 +3928,7 @@
     "won": false,
     "lost": false
    },
+   "gear": [],
    "pos": [
     0,
     0,
@@ -4346,7 +4363,7 @@
     "d": "five passengers"
    }
   ],
-  "job": 14829,
+  "job": 14973,
   "seed": 138318,
   "built": true,
   "seconds": 30.2,
@@ -4435,8 +4452,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": -63,
-     "z": 12
+     "x": -62.4,
+     "z": 12.2
     },
     {
      "name": "police car",
@@ -4444,8 +4461,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 111.7,
-     "z": -93
+     "x": 111.4,
+     "z": -92.5
     }
    ],
    "placed": [],
@@ -4456,6 +4473,7 @@
     "won": false,
     "lost": false
    },
+   "gear": [],
    "pos": [
     0,
     0,
@@ -4826,10 +4844,10 @@
     "d": "seven pearls"
    }
   ],
-  "job": 14830,
+  "job": 14974,
   "seed": 413604,
   "built": true,
-  "seconds": 30.2,
+  "seconds": 30.3,
   "status": "complete",
   "error": null,
   "notes": [
@@ -4993,8 +5011,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 56.2,
-     "z": -18.5
+     "x": 56.5,
+     "z": -18.3
     },
     {
      "name": "shark",
@@ -5002,7 +5020,7 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -36.6,
+     "x": -36.8,
      "z": 5.5
     },
     {
@@ -5011,8 +5029,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": 28.9,
-     "z": -70.8
+     "x": 29.1,
+     "z": -71.1
     },
     {
      "name": "sea turtle",
@@ -5020,7 +5038,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 20.2,
+     "x": 20.1,
      "z": 14.6
     },
     {
@@ -5029,8 +5047,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 26.6,
-     "z": 24.1
+     "x": 26.7,
+     "z": 24.3
     },
     {
      "name": "fish",
@@ -5038,7 +5056,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -2.9,
+     "x": -2.8,
      "z": 36.9
     },
     {
@@ -5047,7 +5065,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 12,
+     "x": 11.9,
      "z": 23.3
     },
     {
@@ -5056,8 +5074,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -1.7,
-     "z": 14.4
+     "x": -1.5,
+     "z": 14.5
     },
     {
      "name": "fish",
@@ -5065,7 +5083,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 3.1,
+     "x": 3.3,
      "z": -21.8
     },
     {
@@ -5074,8 +5092,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -18.3,
-     "z": 2.8
+     "x": -18.2,
+     "z": 2.7
     },
     {
      "name": "fish",
@@ -5083,7 +5101,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 12.5,
+     "x": 12.4,
      "z": -21.6
     },
     {
@@ -5092,7 +5110,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -13,
+     "x": -12.8,
      "z": -11.7
     },
     {
@@ -5101,7 +5119,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -0.5,
+     "x": -0.4,
      "z": -7.9
     },
     {
@@ -5111,7 +5129,7 @@
      "dead": false,
      "dormant": false,
      "x": 3.5,
-     "z": 1
+     "z": 0.9
     }
    ],
    "placed": [
@@ -5179,9 +5197,10 @@
     "won": false,
     "lost": false
    },
+   "gear": [],
    "pos": [
     0,
-    3.3,
+    2.9,
     0
    ],
    "facts": {
@@ -5578,7 +5597,7 @@
     "d": "then name the killer"
    }
   ],
-  "job": 14831,
+  "job": 14975,
   "seed": 463009,
   "built": true,
   "seconds": 30.2,
@@ -5589,6 +5608,7 @@
    "mystery: find 4 clues, question 3 suspects (the butler, the maid, the gardener), and name the killer",
    "art direction: photoreal (the planner suggested noir, but the prompt did not ask for a look; pick a style in the studio to choose one)",
    "the hero wears the grey trench coat the sentence gave",
+   "the hero's own model wears the fedora the sentence gave",
    "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
    "weather rain -> none (fog, not rain)",
    "a guide was added. They greet you and explain each objective",
@@ -5764,6 +5784,7 @@
     "won": false,
     "lost": false
    },
+   "gear": [],
    "pos": [
     0,
     0,
@@ -5823,10 +5844,10 @@
    {
     "d": "a fedora",
     "t": "look",
-    "spec": false,
+    "spec": true,
     "live": null,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -6079,10 +6100,10 @@
    }
   ],
   "asked": 22,
-  "kept": 21,
+  "kept": 22,
   "confirmed_live": 15,
   "confirmed_eye": 0,
-  "spec_only": 6
+  "spec_only": 7
  },
  {
   "id": "arctic_explorer",
@@ -6204,7 +6225,7 @@
     "d": "then reach the tower"
    }
   ],
-  "job": 14832,
+  "job": 14976,
   "seed": 56526,
   "built": true,
   "seconds": 30.2,
@@ -6361,8 +6382,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 46.8,
-     "z": 93.5
+     "x": 44.8,
+     "z": 95.3
     },
     {
      "name": "polar bear",
@@ -6370,8 +6391,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 120.9,
-     "z": -23.9
+     "x": 119.8,
+     "z": -26.3
     },
     {
      "name": "penguin",
@@ -6379,7 +6400,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 27.5,
+     "x": 27.4,
      "z": -43.8
     },
     {
@@ -6406,7 +6427,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 35,
+     "x": 34.9,
      "z": 45.3
     },
     {
@@ -6415,7 +6436,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 9.9,
+     "x": 9.7,
      "z": -2.1
     },
     {
@@ -6458,6 +6479,7 @@
     "won": false,
     "lost": false
    },
+   "gear": [],
    "pos": [
     0,
     0,
@@ -6899,7 +6921,7 @@
     "d": "six to defeat"
    }
   ],
-  "job": 14833,
+  "job": 14977,
   "seed": 381276,
   "built": true,
   "seconds": 30.2,
@@ -7075,7 +7097,7 @@
      "dead": false,
      "dormant": false,
      "x": 53.8,
-     "z": -0.7
+     "z": -1.2
     },
     {
      "name": "goblin",
@@ -7083,8 +7105,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -9.2,
-     "z": -35.9
+     "x": -9,
+     "z": -35.8
     },
     {
      "name": "Alpha goblin",
@@ -7092,8 +7114,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": -45.8,
-     "z": -52.7
+     "x": -46.1,
+     "z": -52.3
     },
     {
      "name": "goblin",
@@ -7101,8 +7123,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": -4.4,
-     "z": 35.5
+     "x": 6,
+     "z": 34.9
     },
     {
      "name": "goblin",
@@ -7110,8 +7132,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 1.9,
-     "z": -39.9
+     "x": 12.3,
+     "z": -38
     },
     {
      "name": "goblin",
@@ -7119,8 +7141,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 14.9,
-     "z": 32.5
+     "x": 14.7,
+     "z": 32.1
     },
     {
      "name": "man",
@@ -7128,7 +7150,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -4.7,
+     "x": -4.8,
      "z": -18.6
     },
     {
@@ -7138,7 +7160,7 @@
      "dead": false,
      "dormant": false,
      "x": 10.8,
-     "z": 4.2
+     "z": 4.3
     },
     {
      "name": "man",
@@ -7147,7 +7169,7 @@
      "dead": false,
      "dormant": false,
      "x": 3.6,
-     "z": 18.4
+     "z": 18.3
     },
     {
      "name": "owl",
@@ -7212,6 +7234,7 @@
     "won": false,
     "lost": false
    },
+   "gear": [],
    "pos": [
     0,
     0,
@@ -7271,10 +7294,10 @@
    {
     "d": "a wooden staff",
     "t": "look",
-    "spec": false,
+    "spec": true,
     "live": null,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -7529,10 +7552,10 @@
    }
   ],
   "asked": 23,
-  "kept": 19,
+  "kept": 20,
   "confirmed_live": 13,
   "confirmed_eye": 0,
-  "spec_only": 6
+  "spec_only": 7
  },
  {
   "id": "jungle_temple",
@@ -7664,7 +7687,7 @@
     "d": "then reach the altar"
    }
   ],
-  "job": 14834,
+  "job": 14978,
   "seed": 151687,
   "built": true,
   "seconds": 24.2,
@@ -7672,6 +7695,7 @@
   "error": null,
   "notes": [
    "art direction: photoreal (the planner suggested illustrated, but the prompt did not ask for a look; pick a style in the studio to choose one)",
+   "the hero's own model wears the brown hat the sentence gave",
    "hero cast: 'archaeologist' is played by the explorer, dressed for this world (name a character in the prompt to choose)",
    "walk speed 2.5 -> 1.8 m/s (anatomical ceiling for a 1.8m cast; the legs have to keep up)",
    "character check: the explorer scored 0.93 and passed",
@@ -7833,7 +7857,7 @@
      "dead": false,
      "dormant": false,
      "x": 23.4,
-     "z": 59.9
+     "z": 59.7
     },
     {
      "name": "The snake",
@@ -7841,8 +7865,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": -8.1,
-     "z": -63.8
+     "x": -8,
+     "z": -63.7
     },
     {
      "name": "snake",
@@ -7850,8 +7874,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -36,
-     "z": -24.7
+     "x": -35.8,
+     "z": -24.5
     },
     {
      "name": "snake",
@@ -7859,8 +7883,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": 34.3,
-     "z": -3.4
+     "x": 34.1,
+     "z": -3.3
     },
     {
      "name": "monkey",
@@ -7868,8 +7892,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -15.3,
-     "z": 4
+     "x": -15.4,
+     "z": 3.9
     },
     {
      "name": "monkey",
@@ -7878,7 +7902,7 @@
      "dead": false,
      "dormant": false,
      "x": -24.5,
-     "z": 29.9
+     "z": 29.8
     },
     {
      "name": "man",
@@ -7943,6 +7967,7 @@
     "won": false,
     "lost": false
    },
+   "gear": [],
    "pos": [
     0,
     0,
@@ -7991,10 +8016,10 @@
    {
     "d": "a brown hat",
     "t": "look",
-    "spec": false,
+    "spec": true,
     "live": null,
     "eye": null,
-    "kept": false,
+    "kept": true,
     "got": null,
     "got_live": null,
     "stand_in": null
@@ -8271,9 +8296,9 @@
    }
   ],
   "asked": 23,
-  "kept": 19,
+  "kept": 20,
   "confirmed_live": 13,
   "confirmed_eye": 0,
-  "spec_only": 6
+  "spec_only": 7
  }
 ]

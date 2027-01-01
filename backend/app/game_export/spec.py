@@ -54,6 +54,10 @@ class PlayerSpec(BaseModel):
     # (2026-12-31) the part of the body a garment covers, as two fractions of the figure's height from the feet:
     # overalls [0, 0.74], a coat [0.4, 0.88], trousers [0.04, 0.52]. None: the whole figure.
     tint_band: Optional[List[float]] = None
+    # (2027-01-01) what the hero wears or carries besides their clothes, built by the runtime on the hero's own
+    # bones: [{"kind": "tricorn"|"strawhat"|"fedora"|"hat"|"cloak"|"shield"|"staff", "color": "#rrggbb",
+    # "name": the words that were said, "worn": True when the model already has it and nothing is added}]
+    gear: List[dict] = Field(default_factory=list)
     anims: dict = Field(default_factory=lambda: {
         "idle": "idle", "walk": "walk", "run": "run"})  # state -> glTF clip name
 

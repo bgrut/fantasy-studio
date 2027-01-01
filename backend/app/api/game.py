@@ -2982,6 +2982,46 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     job.setdefault("notes", []).append(f"the hero wears the {spec.player.tint_name} the sentence gave")
             except Exception as _hle:
                 job.setdefault("notes", []).append(f"hero's colour skipped ({type(_hle).__name__})")
+            # WHAT THE HERO WEARS ON THEIR HEAD AND CARRIES (2027-01-01). "A pirate captain in a red coat and a black
+            # tricorn hat", "a knight carrying a silver shield", "a wizard with a wooden staff": the coat was worn and the
+            # rest was dropped, nine of the eleven looks the detail benchmark still lost. Each is built on the hero's
+            # own bones by the runtime (a cloak is the cloth cape's, which was already made; a sash is not made yet: a
+            # ring round the waist stood off wide sleeves and armour like a hoop). A model that already has the thing in the colour that was said keeps its own;
+            # a model that has one in another colour, or wears a helmet, is left as it is and nothing is claimed.
+            try:
+                _hl = _fre.split(r"(?<=[.!?])\s+", (req.prompt or "").strip().lower(), maxsplit=1)[0]
+                _pn = (spec.player.name or "").lower()
+                _has = {"explorer": {"hat": "brown"}, "archaeologist": {"hat": "brown"}, "detective": {"hat": "grey"}}.get(_pn, {})
+                _covered = bool(_fre.search(r"sheriff|cowboy|cowgirl|explorer|archaeolog|wizard|witch|knight|soldier|astronaut|diver|beekeeper|firefighter"
+                                            r"|miner|police|chef|viking|ninja|mountaineer|canyoneer|samurai|robot|king|queen|pilgrim|ronin", _pn))
+                _gdefs = ((r"tricorn(?: hat)?", "tricorn", "#1d1b1e"), (r"straw hat|sun ?hat", "strawhat", "#d8b66a"), (r"fedora", "fedora", "#3b3a3e"),
+                          (r"(?:cowboy |wide[- ]brimmed |leather |felt )?hat", "hat", "#6b4a2a"), (r"cloak|cape", "cloak", "#5a1f22"),
+                          (r"shield", "shield", "#c4c8cf"), (r"(?:wooden |oak |gnarled |long )?staff", "staff", "#3a2616"))
+                _cols = "|".join(sorted(_EDIT_COLOURS, key=len, reverse=True))
+                _seen = set()
+                if (spec.player.mode or "walk") == "walk" and not spec.player.rider:
+                    for _grx, _gk, _gdef in _gdefs:
+                        _m = _fre.search(rf"\b(?:an?|his|her|their)\s+(?:(?:old|worn|tattered|long|big|large|wide|round|heavy|battered)\s+)?(?:({_cols})\s+)?({_grx})\b", _hl)
+                        _slot = "hat" if _gk in ("tricorn", "strawhat", "fedora", "hat") else _gk
+                        if not _m or _slot in _seen:
+                            continue
+                        _seen.add(_slot)
+                        _cn = _m.group(1)
+                        _nm = ((_cn + " ") if _cn else "") + _m.group(2)
+                        if _slot in _has:
+                            if not _cn or _cn.replace("gray", "grey") == _has[_slot]:
+                                spec.player.gear.append({"kind": _gk, "name": _nm, "worn": True})
+                                job.setdefault("notes", []).append(f"the hero's own model wears the {_nm} the sentence gave")
+                            continue
+                        if _slot == "hat" and _covered:
+                            continue
+                        if _gk == "staff" and _fre.search(r"wizard|mage|sorcer|witch|warlock|druid|shaman", _pn) and (spec.player.attack or "none") != "none":
+                            spec.player.gear.append({"kind": _gk, "name": _nm, "worn": True})     # a wizard who fights already holds one
+                            continue
+                        spec.player.gear.append({"kind": _gk, "name": _nm, "color": _EDIT_COLOURS[_cn] if _cn else _gdef})
+                        job.setdefault("notes", []).append(f"the hero {'carries' if _gk in ('shield', 'staff') else 'wears'} the {_nm} the sentence gave")
+            except Exception as _hge:
+                job.setdefault("notes", []).append(f"hero's gear skipped ({type(_hge).__name__})")
             # (2026-12-30) a thing the runtime builds itself is not cast as a character: the planner listed "a wagon,
             # three barrels, a water tower" as entities, which were then played by whatever model carried the word
             # (the wagon by a car on its side) or sent to be generated. They are stood as props after the level is laid.

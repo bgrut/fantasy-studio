@@ -38,7 +38,7 @@ PROBE_JS = r"""
   const f = G.facts();
   return JSON.stringify({ objects: n, tags, names,
     npcs: G.npcs().map(x => ({ name: x.name, behavior: x.behavior, role: x.role, dead: x.dead, dormant: x.dormant, x: +x.pos[0].toFixed(1), z: +x.pos[2].toFixed(1) })),
-    placed: G.placed(), quest: G.quest(), pos: G.pos().map(v => +v.toFixed(1)),
+    placed: G.placed(), quest: G.quest(), gear: window.__gear || [], pos: G.pos().map(v => +v.toFixed(1)),
     facts: { hero: f.hero, mode: f.mode, style: f.style, archetype: f.archetype, light: f.light, water_kind: f.water_kind,
              water_level: f.water_level, mist: f.mist, car: f.car, ground_tex: f.ground_tex, ground_color: f.ground_color,
              crowd: f.crowd, cave: !!f.cave, waterfall: !!f.waterfall } }); })()
@@ -337,7 +337,19 @@ def check(d, spec, live):
     if t == "hero":
         return bool(rx.search(tx["hero"])), (bool(rx.search(str(facts.get("hero") or "").lower())) if ok_live else None)
     if t == "look":
-        return bool(rx.search(tx["look"])), None
+        if rx.search(tx["look"]):
+            return True, None
+        # (2027-01-01) what the hero wears or carries: the model's own (the spec says so) or built on the hero's
+        # bones, which only the running game can confirm
+        for g in (spec.get("player") or {}).get("gear") or []:
+            nm = str(g.get("name") or "").lower()
+            if rx.search(nm):
+                if g.get("worn"):
+                    return True, None
+                if ok_live:
+                    got = nm in [str(x).lower() for x in (live.get("gear") or [])]
+                    return got, got
+        return False, None
     if t == "mode":
         return bool(rx.fullmatch(str(p.get("mode") or ""))), (bool(rx.fullmatch(str(facts.get("mode") or ""))) if ok_live else None)
     if t == "place":

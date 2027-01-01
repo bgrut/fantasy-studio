@@ -17510,6 +17510,9 @@ async function main() {
         for (let it = 0; it < 3; it++) { const m = [0, 0, 0, 0]; for (const c of L) if (_tDist(c, k) < 0.2) { m[0] += c[0]; m[1] += c[1]; m[2] += c[2]; m[3]++; } if (m[3]) k = [m[0] / m[3], m[1] / m[3], m[2] / m[3], m[3]]; }
         return k; };
     const k0 = pick(inB), K = [k0];
+    // (2027-01-01) a garment that is all but black cannot be told from the hair and the shadows round it: a hunter in dark
+    // clothes asked for a green jacket went green from her boots to her brow. She keeps the look she came with
+    if (!whole && (0.299 * k0[0] + 0.587 * k0[1] + 0.114 * k0[2]) < 0.012) return null;
     // a second colour: for a garment that covers the body, whatever else is worn there; for any other, only the
     // garment's own other tone (the lit and the shaded side of one olive suit), never the next garment along
     for (let n = 0; n < 2; n++) { const rest = inB.filter(c => !_tSkin(c) && K.every(k => _tDist(c, k) >= 0.26)); if (rest.length < inB.length * (whole ? 0.2 : 0.06)) break; const k1 = pick(rest);
@@ -17537,7 +17540,9 @@ async function main() {
     if (!root || !hex || window.__noTint) return 0; let c; try { c = new THREE.Color(hex); } catch (e) { return 0; }
     let find = null; if (band && part === 'cloth' && !window.__noTintFind) { try { find = _tintFind(root, band, band[1] - band[0] > 0.6); } catch (e) { find = null; } }
     if (band && part === 'cloth' && !window.__noTintFind && !find) { root.userData.tintLeft = true; return 0; }   // not sure of the garment: the figure keeps its own look
-    if (find) band = [find.lo, find.hi];
+    // (2027-01-01) a garment found by its colour stays near where that garment is worn: a hunter's green jacket was found in her
+    // trousers and her face too, and she was green from boots to brow. A garment that covers the whole figure is left whole
+    if (find) band = (band[1] - band[0] > 0.6) ? [find.lo, find.hi] : [Math.max(find.lo, band[0] - 0.12), Math.min(find.hi, band[1])];
     const grey = find ? 3 : part === 'grey' ? 1 : part === 'cloth' ? 2 : 0, glow = part === 'glow'; let n = 0; const done = new Map();
     const _kv = i => find && find.K[i] ? new THREE.Vector3(...find.K[i].slice(0, 3)) : new THREE.Vector3(-1, -1, -1); const K0 = _kv(0), K1 = _kv(1), K2 = _kv(2);
     const one = m0 => { if (!m0) return m0; if (done.has(m0)) return done.get(m0);
@@ -32029,6 +32034,107 @@ async function main() {
     const _wsz = () => { const v = new THREE.Vector3(); handBone.updateWorldMatrix(true, false); handBone.getWorldScale(v);
       const s0 = (v.x + v.y + v.z) / 3; if (s0 > 1e-4) for (const g3 of wGroups) g3.scale.setScalar(1 / s0); };
     setTimeout(_wsz, 300); setTimeout(_wsz, 1500); setTimeout(_wsz, 4000);
+  })();
+
+  // WHAT THE HERO WEARS ON THEIR HEAD AND CARRIES (2027-01-01): a hat, a shield or a staff the
+  // description gave the hero, built in metres and hung on the hero's own bones so it nods, turns and swings with
+  // them. Each piece is set upright against the hero as they stand, whatever way the rig's bones happen to point.
+  (() => {
+    const gear = ((SPEC.player && SPEC.player.gear) || []).filter(g => g && !g.worn && g.kind !== 'cloak');   // a cloak is the cloth cape's (proc/cloth.js)
+    if (!gear.length || !pg || !pg.scene) return;
+    // A HAT GOES ON A BARE HEAD. Half the library's people already wear something (a chef's hat, a woolly cap, a
+    // helmet, a hood) and a second hat on top of it is worse than none. The rig's head bone sits at the same
+    // height on every figure, so the shape of the head does not tell them apart; these were looked at, one by one
+    const BARE = /^(archer|blacksmith|buddhist_monk|conductor|customer|farmer|gardener|guest|hunter|lifeguard|man|monk|paranormal_investigator|photographer|pirate_captain|prince|scientist|soccer_player|street_racer|surfer|thug|woman)_anim\.glb$/;
+    if (!BARE.test(String(SPEC.player.asset || '').split('/').pop()))
+      for (let i = gear.length - 1; i >= 0; i--) if (/hat|tricorn|fedora/.test(gear[i].kind)) gear.splice(i, 1);
+    const B = {}; pg.scene.traverse(o => { if (o.isBone && !B[o.name]) B[o.name] = o; });
+    if (!B.head || !B.neck || !B.hips || !B.hand_L || !B.hand_R) return;
+    const V = () => new THREE.Vector3(), wp = b => { b.updateWorldMatrix(true, false); return b.getWorldPosition(V()); };
+    const M = (c, r, m) => { const x = new THREE.MeshStandardMaterial({ color: c, roughness: r == null ? 0.85 : r, metalness: m || 0 }); x.userData.noAutoTex = true; return x; };
+    const built = [];
+    const bind = () => {
+      if (built.length) return;
+      const up = V().set(0, 1, 0), right = wp(B.hand_R).sub(wp(B.hand_L)); right.y = 0;
+      if (right.lengthSq() < 1e-4) return; right.normalize();
+      const fwd = V().crossVectors(up, right).normalize(), left = right.clone().negate();
+      const qH = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(left, up, fwd));   // x left, y up, z ahead
+      const hd = wp(B.head), nk = wp(B.neck), u = Math.max(0.6, Math.min(1.6, hd.distanceTo(nk) / 0.14));
+      // hang a group on a bone: upright and facing ahead as the hero stands now, in metres
+      const hang = (bone, at, yaw) => { const g = new THREE.Group();
+        bone.updateWorldMatrix(true, false);
+        const qb = bone.getWorldQuaternion(new THREE.Quaternion()), sb = bone.getWorldScale(V());
+        g.quaternion.copy(qb.invert().multiply(qH)); if (yaw) g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(up, yaw));
+        g.position.copy(bone.worldToLocal(at.clone())); g.scale.setScalar(1 / Math.max(1e-4, (sb.x + sb.y + sb.z) / 3));
+        bone.add(g); return g; };
+      // the hero's skin where it stands now, sampled: where the top of the head really is, how wide the waist
+      const pts = []; pg.scene.traverse(o => { if (!o.isSkinnedMesh || !o.geometry || !o.geometry.attributes.position) return;
+        const pa = o.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 5000)), f = o.applyBoneTransform || o.boneTransform; if (!f) return;
+        o.updateWorldMatrix(true, false);
+        for (let i = 0; i < pa.count; i += st) { const v = V().fromBufferAttribute(pa, i); try { f.call(o, i, v); } catch (e) { return; } pts.push(v.applyMatrix4(o.matrixWorld)); } });
+      const off = (p, l, y, f) => p.clone().addScaledVector(left, l).addScaledVector(up, y).addScaledVector(fwd, f);
+      const put = (g, geo, mat, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.rotation.set(rx || 0, ry || 0, rz || 0);
+        m.castShadow = true; m.frustumCulled = false; g.add(m); return m; };
+      for (const it of gear) {
+        const col = new THREE.Color(it.color || '#6b4a2a'), dark = col.clone().multiplyScalar(0.55);
+        let g = null;
+        if (/^(hat|fedora|strawhat|tricorn)$/.test(it.kind)) {
+          // seated on the head that is drawn: its top, and its middle seen from above
+          let topY = -1e9, cx = 0, cz = 0, cn = 0;
+          for (const q of pts) { if (q.y < hd.y + 0.02 * u || Math.hypot(q.x - hd.x, q.z - hd.z) > 0.16 * u) continue; if (q.y > topY) topY = q.y; if (q.y > hd.y + 0.07 * u) { cx += q.x; cz += q.z; cn++; } }
+          const seat = topY > -1e8 ? V().set(cn ? cx / cn : hd.x, topY - 0.082 * u, cn ? cz / cn : hd.z) : off(hd, 0, 0.118 * u, 0.012 * u), fit = u;
+          g = hang(B.head, seat); g.scale.multiplyScalar(fit);
+          const felt = M(col, 0.92), band = M(dark, 0.8);
+          const lathe = pts => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 28);
+          if (it.kind === 'fedora') {
+            put(g, lathe([[0.168, -0.004], [0.172, 0.004], [0.150, 0.010], [0.100, 0.012], [0.098, 0.060], [0.094, 0.105], [0.080, 0.118], [0.045, 0.108], [0, 0.104]]), felt);
+            put(g, new THREE.CylinderGeometry(0.1005, 0.1015, 0.026, 28, 1, true), band, 0, 0.026, 0);
+            g.children[0].scale.set(0.92, 1, 1.1); g.children[1].scale.set(0.92, 1, 1.1); g.rotation.x += 0;
+          } else if (it.kind === 'strawhat') {
+            const straw = M(col, 0.95);
+            put(g, lathe([[0.262, -0.014], [0.268, -0.006], [0.200, 0.006], [0.104, 0.014], [0.100, 0.050], [0.088, 0.082], [0.055, 0.098], [0, 0.102]]), straw);
+            for (const r of [0.14, 0.18, 0.22]) put(g, new THREE.TorusGeometry(r, 0.0035, 5, 36), M(col.clone().multiplyScalar(0.8), 0.95), 0, 0.012 - (r - 0.1) * 0.09, 0, Math.PI / 2);
+            put(g, new THREE.CylinderGeometry(0.1015, 0.105, 0.022, 28, 1, true), M(0xb8342c, 0.8), 0, 0.028, 0);
+          } else if (it.kind === 'tricorn') {
+            const f2 = M(col, 0.9); f2.side = THREE.DoubleSide;
+            put(g, lathe([[0.104, 0.0], [0.100, 0.055], [0.085, 0.078], [0.04, 0.086], [0, 0.088]]), felt);
+            put(g, new THREE.CylinderGeometry(0.215, 0.118, 0.085, 3, 1, true), f2, 0, 0.045, 0, 0, Math.PI, 0);   // three turned-up sides, a point ahead
+            put(g, new THREE.CylinderGeometry(0.120, 0.120, 0.006, 3), felt, 0, 0.004, 0, 0, Math.PI, 0);
+            const trim = M(0xc9a23c, 0.45, 0.7);
+            for (let k = 0; k < 3; k++) { const a0 = Math.PI + k * 2 * Math.PI / 3, a1 = a0 + 2 * Math.PI / 3, R = 0.215;
+              const x0 = Math.sin(a0) * R, z0 = Math.cos(a0) * R, x1 = Math.sin(a1) * R, z1 = Math.cos(a1) * R, L = Math.hypot(x1 - x0, z1 - z0);
+              put(g, new THREE.BoxGeometry(L, 0.008, 0.008), trim, (x0 + x1) / 2, 0.0875, (z0 + z1) / 2, 0, -Math.atan2(z1 - z0, x1 - x0), 0); }
+          } else {
+            put(g, lathe([[0.204, 0.014], [0.210, 0.007], [0.170, 0.003], [0.106, 0.008], [0.104, 0.050], [0.098, 0.092], [0.074, 0.104], [0.040, 0.094], [0, 0.090]]), felt);
+            put(g, new THREE.CylinderGeometry(0.1055, 0.1075, 0.02, 28, 1, true), band, 0, 0.024, 0);
+            g.children[0].scale.set(0.94, 1, 1.08); g.children[1].scale.set(0.94, 1, 1.08);
+          }
+        } else if (it.kind === 'shield' && B.lowarm_L) {
+          const la = wp(B.lowarm_L), hl = wp(B.hand_L), mid = la.clone().lerp(hl, 0.55);
+          g = hang(B.lowarm_L, off(mid, 0.075, 0.02, 0.0), Math.PI / 2);          // its face turned outward from the left arm
+          const sp = new THREE.Shape(); sp.moveTo(-0.19, 0.22); sp.lineTo(0.19, 0.22); sp.lineTo(0.19, 0.02);
+          sp.quadraticCurveTo(0.17, -0.2, 0, -0.32); sp.quadraticCurveTo(-0.17, -0.2, -0.19, 0.02); sp.lineTo(-0.19, 0.22);
+          const body = new THREE.ExtrudeGeometry(sp, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 2, curveSegments: 14 });
+          put(g, body, M(col, 0.32, 0.9), 0, 0, 0);
+          put(g, new THREE.SphereGeometry(0.05, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(col.clone().multiplyScalar(0.8), 0.28, 0.95), 0, 0, 0.022, Math.PI / 2);
+          put(g, new THREE.BoxGeometry(0.022, 0.5, 0.006), M(col.clone().multiplyScalar(0.7), 0.35, 0.9), 0, -0.04, 0.026);
+          put(g, new THREE.BoxGeometry(0.36, 0.022, 0.006), M(col.clone().multiplyScalar(0.7), 0.35, 0.9), 0, 0.1, 0.026);
+        } else if (it.kind === 'staff' && !window.__wpnModels) {
+          g = new THREE.Group(); B.hand_R.updateWorldMatrix(true, false); const hs = B.hand_R.getWorldScale(V());
+          g.rotation.x = Math.PI / 2; g.scale.setScalar(1 / Math.max(1e-4, (hs.x + hs.y + hs.z) / 3)); B.hand_R.add(g);   // along the hand, as the blade is
+          const wood = M(col, 0.85);
+          put(g, new THREE.CylinderGeometry(0.017, 0.023, 1.6, 10), wood, 0, 0.22, 0);
+          for (const y of [0.66, -0.36]) put(g, new THREE.CylinderGeometry(0.026, 0.026, 0.03, 10), M(0x9a7430, 0.4, 0.8), 0, y, 0);
+          put(g, new THREE.TorusGeometry(0.06, 0.017, 8, 18, Math.PI * 1.55), wood, 0.035, 1.05, 0, 0, 0, 0.6);
+        }
+        if (g) { g.userData.fsGear = it.kind; built.push(it.name || it.kind); }
+      }
+      for (const c of ((SPEC.player && SPEC.player.gear) || [])) if (c && c.kind === 'cloak' && window.__cape) built.push(c.name || 'cloak');
+      window.__gear = built;
+      try { if (playerObj && playerObj.userData.fsTag) playerObj.userData.fsTag.gear = built.slice(); } catch (e) {}
+    };
+    // once the hero is sized and standing in their idle
+    setTimeout(bind, 1600); setTimeout(bind, 4000);
   })();
 
   // THE ARMS HANG (2026-09-25). A rest-pose correction used to scale the
