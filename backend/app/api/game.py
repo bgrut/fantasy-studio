@@ -451,7 +451,84 @@ _NAMED_PROPS = [
     (r"(?:burning |flaming |lit |standing |wall )?torch(?:es)?", "torch", 0.5, 3),
     (r"(?:blocks? of ice|ice blocks?)", "iceblock", 1.0, 3),
     (r"bus (?:stops?|shelters?)", "busstop", 1.9, 1),
+    # (2027-01-01) five more, and the fence the runtime already knew how to build
+    (r"(?:wooden |picket |old |broken |low )?fences?", "fence", 1.35, 3),
+    (r"(?:blossoming |pink |old |lone )?(?:cherry(?: blossom)? trees?|sakura(?: trees?)?)", "cherrytree", 1.7, 1),
+    (r"(?:red |old |broken |parked )?(?:snowmobiles?|skidoos?)", "snowmobile", 1.4, 1),
+    (r"(?:crashed |wrecked |broken |abandoned |old |dead )?(?:rovers?|moon bugg(?:y|ies))", "rover", 1.7, 1),
+    (r"(?:kelp(?: forests?| fronds?)?|seaweed)", "kelp", 0.9, 3),
+    (r"(?:giant |huge |great )?clams?", "clam", 1.0, 2),
 ]
+
+# (2027-01-01) WHAT A ROOM IS SAID TO HOLD. "Inside there is a grandfather clock, a fireplace, a grand piano, a tall bookshelf,
+# a candle and a portrait on the wall" built the manor's hall with a crate and two chairs in it: named things were stood
+# beside a path out of doors and nowhere else. These nine the runtime builds in code; the plan stands them at the far end
+# of the hall, which is the wall the hero faces on coming in, and which no door or stair is cut into.
+_ROOM_THINGS = [
+    (r"(?:grandfather |long-?case |tall |old |ticking )*clocks?(?! ?tower)", "gclock"),
+    (r"(?:stone |great |roaring |lit )*(?:fire ?places?|hearths?)", "fireplace"),
+    (r"(?:grand |old |upright |dusty |black )*pianos?", "piano"),
+    (r"(?:tall |old |dusty )*(?:book ?shel(?:f|ves)|book ?cases?)", "bookcase"),
+    (r"(?:candelabras?|candles|candle ?sticks)", "candelabra"),
+    (r"(?:candle ?stick|candle)", "candlestand"),
+    (r"(?:oil |old |family |gilt )*(?:portraits?|paintings?)", "portrait"),
+    (r"(?:leather |old |worn |red )*arm ?chairs?", "armchair"),
+    (r"suits? of armou?r", "armour"),
+    (r"chandeliers?", "chandelier"),
+]
+
+
+def _room_things(prompt: str, spec, interior: dict, notes: list, inside: bool = True) -> None:
+    import math
+    rooms = interior.get("rooms") or []
+    if not rooms or len(rooms[0]) < 4:
+        return
+    hw, hd = float(rooms[0][2]) / 2.0, float(rooms[0][3]) / 2.0
+    if hw < 4.2 or hd < 6.0:
+        return
+    txt = " " + " ".join((prompt or "").lower().split()) + " "
+    have = " ".join([str(o.label or "") for o in spec.objectives] + [str(e.name or "") for e in spec.entities if (e.behavior or "static") != "static"]).lower()
+    got, two = {}, set()
+    for rx, kind in _ROOM_THINGS:
+        m = _fre.search(rf"\b(?:(two|2|a pair of|three|several)\s+)?({rx})\b", txt)
+        if not m or kind in got or (kind == "candlestand" and "candelabra" in got):
+            continue
+        if _fre.search(rf"\b(?:{rx})\b", have):
+            continue                                     # a goal or a character already is it
+        got[kind] = m.group(2).strip()
+        if m.group(1):
+            two.add(kind)
+        # the planner cast it as a thing standing somewhere (a library clock outside the walls): this one is it
+        spec.entities = [e for e in spec.entities if not ((e.behavior or "static") == "static" and _fre.fullmatch(rf"(?:[a-z\-]+ ){{0,2}}(?:{rx})", " ".join(str(e.name or "").lower().split())))]
+    if not got:
+        return
+    back = hd - 0.25                                     # the far wall's inner face
+    slot = {
+        "fireplace": (0.0, back - 0.3, math.pi, 1.5),
+        "portrait": (0.0, back - (0.51 if "fireplace" in got else 0.01), math.pi, 0.0),
+        "gclock": (-2.0, back - 0.19, math.pi, 0.8),
+        "bookcase": (2.2, back - 0.2, math.pi, 1.1),
+        "candlestand": (min(3.5, hw - 0.9), back - 0.6, math.pi, 0.7),
+        "candelabra": (min(3.5, hw - 0.9), back - 0.6, math.pi, 0.7),
+        "armour": (-min(3.5, hw - 1.0), back - 0.5, math.pi, 0.9),
+        "armchair": (-1.5, back - 2.5, 0.5, 1.0),
+        "piano": (hw * 0.42, back - 4.3, math.pi, 2.0),
+        "chandelier": (0.0, hd * 0.3, 0.0, 0.0),
+    }
+    new = [["np_" + k, round(slot[k][0], 2), round(slot[k][1], 2), round(slot[k][2], 2)] for k in got]
+    solid = [(slot[k][0], slot[k][1], slot[k][3]) for k in got if slot[k][3] > 0]
+    if "armchair" in two:                                # a pair, either side of the fire
+        new.append(["np_armchair", 1.5, round(back - 2.5, 2), -0.5]); solid.append((1.5, back - 2.5, 1.0))
+    # what the plan scattered where these now stand gives way, and so does anything to be picked up
+    interior["furniture"] = [f for f in (interior.get("furniture") or [])
+                             if not any(math.hypot(float(f[1]) - x, float(f[2]) - z) < r + 0.9 for x, z, r in solid)] + new
+    lvl = spec.world.level if isinstance(spec.world.level, dict) else {}
+    for q in ((lvl.get("collect_points") or []) if inside else []):
+        for _ in range(4):
+            if isinstance(q, list) and len(q) >= 2 and any(math.hypot(float(q[0]) - x, float(q[1]) - z) < r + 0.7 for x, z, r in solid):
+                q[1] = round(max(-hd + 1.5, float(q[1]) - 2.2), 2); q[0] = round(float(q[0]) * 0.6, 2)
+    for k, w in got.items():
+        notes.append(f"'{w}' from the description " + ("hangs in the hall" if k in ("portrait", "chandelier") else "stands in the hall"))
 
 
 def _named_props(prompt: str, spec, notes: list) -> list:
@@ -481,12 +558,14 @@ def _named_props(prompt: str, spec, notes: list) -> list:
             continue
         if _fre.search(rf"\b(?:{rx})\b", have):
             continue                                     # a goal, a character, the hero's own ride, or the setting already raised it
-        if _fre.search(rf"\b(?:in|on|aboard|drives?|rides?|sails?|pilots?|steers?|rows?)\s+(?:a|an|the|his|her|their)\s+(?:[a-z\-]+\s+)?{rx}\b", txt) and kind in ("wagon", "rowboat", "ship"):
+        if _fre.search(rf"\b(?:in|on|aboard|drives?|rides?|sails?|pilots?|steers?|rows?)\s+(?:a|an|the|his|her|their)\s+(?:[a-z\-]+\s+)?{rx}\b", txt) and kind in ("wagon", "rowboat", "ship", "snowmobile", "rover"):
             continue                                     # the hero's vehicle, not a thing standing in the world
         q = m.group(1)
         n = int(q) if q and q.isdigit() else num.get(q or "", None)
         if n is None:
-            n = plural_n if (word.endswith("s") and not word.endswith(("us", "ss"))) or word.startswith("blocks ") or q or kind in ("kelp",) else 1
+            n = plural_n if (word.endswith("s") and not word.endswith(("us", "ss"))) or word.startswith("blocks ") or q or kind in ("kelp", "fence") else 1
+        if kind == "fence":                              # "a wooden fence" is a run of it, not one panel
+            n = max(n, 3)
         asset, h = "", 0.0
         if kind == "ship":                               # the one model of the library that was looked at and stands right
             asset, h = _lib.resolve(kind) or "", 7.0
@@ -546,6 +625,10 @@ def _named_props(prompt: str, spec, notes: list) -> list:
                     kx = cx + dx * (k - (n - 1) / 2.0) * rad * 1.5 - dz * side * (0.5 if k % 2 else 0.0)
                     kz = cz + dz * (k - (n - 1) / 2.0) * rad * 1.5 + dx * side * (0.5 if k % 2 else 0.0)
                     yaw = (math.degrees(math.atan2(-dz * side, dx * side)) + (k * 37 % 50) - 25) % 360
+                    if kind == "fence":                  # a fence is one run of rails, end to end along the way
+                        kx = cx + dx * (k - (n - 1) / 2.0) * 2.0
+                        kz = cz + dz * (k - (n - 1) / 2.0) * 2.0
+                        yaw = math.degrees(math.atan2(-dz, dx)) % 360
                     it = {"kind": kind, "name": word if n == 1 or word.endswith(("us", "ss")) else " ".join(word.split()[:-1] + [_singular(word.split()[-1])]), "x": round(kx, 2), "z": round(kz, 2),
                           "yaw_deg": round(yaw, 1), "height_m": h, "asset": asset, "collide": True}
                     out.append(it); taken.append((kx, kz, rad)); placed += 1
@@ -5092,6 +5175,8 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                        "barrel", "crate", "haybale", "well", "scarecrow", "flag", "tent", "cannon", "watertower", "wagon",
                        "tombstone", "lantern", "hitchpost", "stall", "igloo", "anchor", "fountain", "dish", "torii", "bell",
                        "trafficlight", "windmill", "cactus", "rowboat", "statue", "torch", "iceblock", "busstop",
+                       "cherrytree", "snowmobile", "rover", "kelp", "clam", "gclock", "fireplace", "piano", "bookcase",
+                       "candlestand", "candelabra", "portrait", "armchair", "armour", "chandelier",
                        # facade families — see procProp/buildFacadeBox
                        "brownstone", "skyscraper", "warehouse", "storefront",
                        "limestone"}
@@ -6588,6 +6673,19 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                         _o.label = "the clock room"
             job.setdefault("notes", []).append(
                 f"interior level: {_ik}. " + ("A stair round the well, the clock room at the top" if _ik == "clocktower" else "Rooms, doorways, torchlight"))
+            # (2027-01-01) what the description says the room holds, stood at the far end of the hall; an edit keeps the base's
+            if _ik in ("house", "castle"):
+                try:
+                    if base_spec is None:
+                        _room_things(req.prompt or "", spec, interior, job.setdefault("notes", []))
+                    else:
+                        _bl = base_spec.world.level if isinstance(base_spec.world.level, dict) else {}
+                        _kept = [list(_f) for _f in ((_bl.get("interior") or {}).get("furniture") or []) if str(_f[0]).startswith("np_")]
+                        if _kept:
+                            interior["furniture"] = [_f for _f in interior["furniture"]
+                                                     if not any(abs(float(_f[1]) - float(_k[1])) < 2.2 and abs(float(_f[2]) - float(_k[2])) < 2.2 for _k in _kept)] + _kept
+                except Exception as _rte:  # noqa: BLE001
+                    job.setdefault("notes", []).append(f"room things skipped: {type(_rte).__name__}")
             # a mystery or a heist that happens in a cafe keeps its own story;
             # only a sentence about the work itself becomes a service game
             from app.game_export.extractor import MYSTERY_WORDS as _MYW2
@@ -6731,6 +6829,12 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                 _ek_raw = _sm.group(1)
                 _ek, _kit = _BLD[_ek_raw]
                 _eplan = build_interior(spec.seed + 7, _ek)
+                # (2027-01-01) what the description says is inside stands in the hall you step into
+                if base_spec is None and _ek in ("house", "castle"):
+                    try:
+                        _room_things(req.prompt or "", spec, _eplan, job.setdefault("notes", []), inside=False)
+                    except Exception as _rte2:  # noqa: BLE001
+                        job.setdefault("notes", []).append(f"room things skipped: {type(_rte2).__name__}")
                 import random as _rnd2
                 _er = _rnd2.Random(spec.seed + 13)
                 _lm = spec.world.level.get("landmarks") or []

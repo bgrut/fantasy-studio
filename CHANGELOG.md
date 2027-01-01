@@ -12,6 +12,16 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### What a room is said to hold (2027-01-01)
+
+- **A room holds what the description puts in it.** "Inside there is a grandfather clock, a fireplace, a grand piano, a tall bookshelf, a candle and a portrait on the wall" built the manor's hall with a crate and two chairs in it: named things were stood beside a path out of doors and nowhere else. Ten pieces are now built in code and stood at the far end of the hall, the wall the hero faces on coming in: a grandfather clock whose pendulum swings, a fireplace with a lit fire and a mantel, a grand piano with its lid propped and a bench, a bookcase of books, a candle or a branch of candles on a small table, a portrait in a gilt frame (over the fire when there is one), an armchair or a pair facing the fire, a suit of armour with a halberd, and a chandelier hung from the ceiling. Each is tagged with its own name for click-and-edit and has a collider.
+- **The same inside a building you walk into.** "A knight explores a castle great hall with a roaring fireplace, a suit of armour, a chandelier and two leather armchairs" is an outdoor world with the castle at its door; the hall behind that door now holds all four. In a castle the chimney breast is coursed stone to the ceiling, in a house plaster.
+- **One of it, not two.** The planner had cast the clock and the candle as library models stood somewhere in the level. When the room builds the piece, that copy is taken out of the cast.
+- **Five more props out of doors:** a cherry tree in blossom with petals under it, a snowmobile, a crashed rover with a wheel off, kelp, and giant clams with a pearl. A snowmobile or rover the hero rides is still the hero's.
+- **A fence is a run.** "A wooden fence" is three panels end to end along the path, not one panel standing alone.
+- **Looked at:** the manor hall and the castle hall from two views each, and each outdoor prop in its own game (snowy village, arctic, Mars, reef). Not done: rooms other than a house or a castle (a cafe, a museum, a dungeon) take no named pieces; a city built on a street map still takes no named props (the night taxi's bus stop, fountain and traffic lights); a shepherdess is still played by a man.
+- **Checked.** Click-and-edit 18 of 18, with 4 of 4 typed edits. Detailed descriptions: 228 of 254 details kept, 90% (was 85%); named things in the world 63 of 72 (was 52); the hero named correctly 12 of 12. Four spot games won at 60 fps with no errors. Gate 100 of 100. Benchmark 30 of 30 built, the same twice and running; named things 87 of 87; the race runs at 47 fps, every other game at 59 or 60.
+
 ### What the beach was told to hold, and four more things built in code (2027-01-01)
 
 - **The beach the path crosses is dry.** "On the beach there are a wrecked rowboat, a treasure chest, a campfire, a cannon and a stack of wooden crates" built the island and none of the five: on an archipelago the path is levelled at the waterline's own height, so every spot beside it read as wet. Ground no lower than the path beside it now counts as dry, and all five stand there.

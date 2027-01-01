@@ -6532,7 +6532,7 @@ async function main() {
   // Off: __noPropRoom
   const _PROP_R = { windmill: 2.6, watertower: 2.2, wagon: 1.8, tent: 1.8, stall: 1.8, igloo: 1.9, fountain: 1.6, torii: 2.0, well: 1.3, rowboat: 1.6,
     cannon: 1.2, barrel: 0.6, crate: 0.6, haybale: 0.9, scarecrow: 0.8, flag: 0.5, tombstone: 0.6, lantern: 0.5, hitchpost: 0.9, anchor: 0.8, dish: 1.3,
-    bell: 1.1, trafficlight: 0.5, cactus: 0.8, statue: 0.9, torch: 0.5, iceblock: 1.0, busstop: 1.9 };
+    bell: 1.1, trafficlight: 0.5, cactus: 0.8, statue: 0.9, torch: 0.5, iceblock: 1.0, busstop: 1.9, cherrytree: 1.7, snowmobile: 1.4, rover: 1.7, kelp: 0.9, clam: 1.0 };
   const _propRoom = window.__noPropRoom ? [] : ((SPEC.world && SPEC.world.placed_items) || []).filter(it => _PROP_R[String(it.kind || '').toLowerCase()])
     .map(it => [it.x, it.z, _PROP_R[String(it.kind).toLowerCase()] * (it.scale || 1)]);
   function inBldg(x, z, pad = 1.5) {
@@ -13764,6 +13764,22 @@ async function main() {
     (async () => {
       const cache = {};
       for (const [name, fx, fz, fyaw] of PLAN.furniture || []) {
+        // (2027-01-01) a thing the description said the room holds: built in code, tagged with its own name
+        if (name.slice(0, 3) === 'np_') {
+          // the prop builder leans on tables set up further down the file: ask again until it answers
+          window.__npRoom = { wh: WH, stone: IK === 'castle' || IK === 'dungeon' };
+          let pp7 = null; for (let k = 0; k < 80 && !pp7; k++) { try { pp7 = procProp(name.slice(3)); } catch (e) { if (k === 79) console.warn('room thing', name, e && e.message); await new Promise(r => setTimeout(r, 100)); } }
+          if (!pp7) continue;
+          try { const nk = name.slice(3), g7 = pp7.g; g7.position.set(fx + OX, nk === 'chandelier' ? WH - 0.02 : 0, fz); g7.rotation.y = fyaw;
+            g7.traverse(o => { if (o.isMesh) { o.castShadow = nk !== 'portrait'; o.receiveShadow = true; } });
+            const lab = { gclock: 'grandfather clock', candlestand: 'candle', candelabra: 'candles', armour: 'suit of armour', bookcase: 'bookshelf' }[nk] || nk;
+            g7.userData.fsTag = { type: 'placed', name: lab, kind: nk, detail: lab + ' (named in the description)' };
+            scene.add(g7);
+            if (nk !== 'portrait' && nk !== 'chandelier') { g7.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g7), sz = bb.getSize(new THREE.Vector3()), ct = bb.getCenter(new THREE.Vector3()), hy = Math.min(sz.y, 2.2);
+              world.createCollider(RAPIER.ColliderDesc.cuboid(Math.max(sz.x, 0.2) / 2, hy / 2, Math.max(sz.z, 0.2) / 2).setTranslation(ct.x, hy / 2, ct.z)); }
+          } catch (e) { console.warn('room thing', name, e && e.message); }
+          continue;
+        }
         if (_jp && (name === 'chair' || name === 'table' || name === 'bookshelf')) { jpFurn(name, fx, fz, fyaw); continue; }
         try {
           if (!cache[name]) cache[name] = await loadGLB('props/' + name + '.glb');
@@ -28503,6 +28519,238 @@ async function main() {
       add(new THREE.CylinderGeometry(0.035, 0.035, 2.7, 8), flat(iron), 1.6, 1.35, 0.3);
       add(new THREE.BoxGeometry(0.5, 0.5, 0.04), flat(0x1f5fa8, 0x1f5fa8, 0.35), 1.6, 2.5, 0.3); add(new THREE.BoxGeometry(0.28, 0.16, 0.05), flat(0xf2f2f2, 0xffffff, 0.3), 1.6, 2.5, 0.3);
       return { g, h: 2.75 };
+    }
+    // WHAT A ROOM IS SAID TO HOLD (2027-01-01): "inside there is a grandfather clock, a fireplace, a grand piano, a tall
+    // bookshelf, a candle and a portrait on the wall" was a hall with a crate and two chairs in it. Nine pieces built here,
+    // front to +z, and stood against the hall's far wall by the plan. Five more for out of doors follow them
+    const sh = (c, r, mt) => { const m = flat(c); m.roughness = r; m.metalness = mt || 0; return m; };
+    if (kind === 'gclock') {
+      const w = sh(0x4a2b1b, 0.45), wd = sh(0x2f1a10, 0.5), br = sh(0xb08d3c, 0.3, 0.85);
+      add(new THREE.BoxGeometry(0.56, 0.1, 0.36), wd, 0, 0.05); add(new THREE.BoxGeometry(0.5, 0.42, 0.32), w, 0, 0.31);
+      add(new THREE.BoxGeometry(0.54, 0.05, 0.35), wd, 0, 0.545);
+      add(new THREE.BoxGeometry(0.38, 0.95, 0.25), w, 0, 1.04);                                        // the trunk
+      add(new THREE.BoxGeometry(0.22, 0.72, 0.01), sh(0x0d0b09, 0.2), 0, 1.04, 0.128);                 // its glazed door, dark behind
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.02, 0.76, 0.02), wd, sx * 0.12, 1.04, 0.13);
+      for (const y of [0.67, 1.41]) add(new THREE.BoxGeometry(0.26, 0.02, 0.02), wd, 0, y, 0.13);
+      const pend = new THREE.Group(); pend.position.set(0, 1.38, 0.138); g.add(pend);
+      const rod = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.55, 0.006), br); rod.position.y = -0.275; pend.add(rod);
+      const bob = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.012, 20), br); bob.rotation.x = P2; bob.position.y = -0.56; pend.add(bob);
+      bob.onBeforeRender = () => { pend.rotation.z = Math.sin(performance.now() / 320) * 0.13; };     // it ticks
+      add(new THREE.BoxGeometry(0.54, 0.05, 0.35), wd, 0, 1.54);
+      add(new THREE.BoxGeometry(0.5, 0.5, 0.32), w, 0, 1.815);                                         // the hood
+      add(new THREE.CylinderGeometry(0.19, 0.19, 0.012, 32), sh(0xefe6cf, 0.6), 0, 1.815, 0.162, P2);  // the face
+      add(new THREE.TorusGeometry(0.19, 0.014, 6, 32), br, 0, 1.815, 0.168);
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2;
+        add(new THREE.BoxGeometry(0.012, k % 3 ? 0.025 : 0.045, 0.004), wd, Math.sin(a) * 0.155, 1.815 + Math.cos(a) * 0.155, 0.17, 0, 0, -a); }
+      add(new THREE.BoxGeometry(0.016, 0.09, 0.004), wd, -0.039, 1.8375, 0.172, 0, 0, 1.047);          // ten past ten
+      add(new THREE.BoxGeometry(0.011, 0.14, 0.004), wd, 0.061, 1.85, 0.174, 0, 0, -1.047);
+      add(new THREE.BoxGeometry(0.58, 0.06, 0.37), wd, 0, 2.095);
+      add(new THREE.CylinderGeometry(0.0, 0.3, 0.14, 4), w, 0, 2.195, 0, 0, Math.PI / 4).scale.set(1, 1, 0.6);
+      return { g, h: 2.26 };
+    }
+    if (kind === 'fireplace') {
+      // the room it stands in says how high its breast climbs and whether it is dressed stone or plaster
+      const rm = window.__npRoom || {}, BH = Math.max(3.0, rm.wh || 3.0);
+      const st = sh(rm.stone ? 0x8a8172 : 0x8f8a80, 0.9), sd = sh(rm.stone ? 0x5e574c : 0x6e6a62, 0.95), soot = sh(0x14110e, 1), w = sh(0x3a2216, 0.5), log = sh(0x2a1a10, 1);
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.5, BH, 0.5), st, sx * 0.75, BH / 2, -0.05);  // the breast either side of the opening
+      add(new THREE.BoxGeometry(1.0, BH - 0.95, 0.5), st, 0, 0.95 + (BH - 0.95) / 2, -0.05);            // and over it
+      if (rm.stone) for (let y = 1.75; y < BH - 0.1; y += 0.42) {                                       // coursed blocks, their joints staggered
+        add(new THREE.BoxGeometry(2.005, 0.014, 0.505), sd, 0, y, -0.05);
+        for (let k = -2; k <= 2; k++) add(new THREE.BoxGeometry(0.014, 0.42, 0.505), sd, k * 0.44 + (Math.round(y / 0.42) % 2 ? 0.22 : 0), y + 0.21, -0.05); }
+      add(new THREE.BoxGeometry(1.0, 0.95, 0.06), soot, 0, 0.475, -0.27);                              // the back of the firebox
+      add(new THREE.BoxGeometry(1.0, 0.02, 0.5), soot, 0, 0.07, -0.05);
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.2, 1.1, 0.14), sd, sx * 0.62, 0.55, 0.26); // jambs
+      add(new THREE.BoxGeometry(1.44, 0.2, 0.14), sd, 0, 1.05, 0.26);                                  // lintel
+      add(new THREE.BoxGeometry(2.2, 0.09, 0.42), w, 0, 1.2, 0.2);                                     // the mantel shelf
+      add(new THREE.BoxGeometry(2.0, 0.06, 0.16), w, 0, 1.13, 0.27);
+      add(new THREE.BoxGeometry(2.1, 0.06, 0.9), sd, 0, 0.03, 0.4);                                    // the hearth stone
+      for (const [x, ry] of [[-0.12, 0.2], [0.14, -0.25]]) add(new THREE.CylinderGeometry(0.06, 0.06, 0.6, 8), log, x, 0.15, -0.05, 0, ry, P2);
+      add(new THREE.CylinderGeometry(0.055, 0.055, 0.55, 8), log, 0, 0.26, -0.05, 0, 0.1, P2);
+      const fb = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });                     // a flame is lit by nothing: its own colour, as it is
+      const f1 = add(new THREE.ConeGeometry(0.2, 0.55, 8), fb(0xe8560f), 0, 0.5, -0.06);
+      const f2 = add(new THREE.ConeGeometry(0.1, 0.36, 8), fb(0xf7a21c), 0.05, 0.47, 0.0);
+      const f3 = add(new THREE.ConeGeometry(0.12, 0.4, 8), fb(0xd8460c), -0.17, 0.42, -0.08);
+      const L = new THREE.PointLight(0xff8a3c, 7, 10, 1.7); L.position.set(0, 0.6, 0.45); g.add(L);
+      f1.onBeforeRender = () => { const t = performance.now() / 1000, k = 0.85 + 0.15 * Math.sin(t * 9) + 0.1 * Math.sin(t * 23.7);
+        f1.scale.y = k; f2.scale.y = 1.7 - k; f3.scale.y = 0.7 + 0.3 * Math.sin(t * 13.1 + 1); L.intensity = 7 * k; };
+      return { g, h: 3.0 };
+    }
+    if (kind === 'piano') {
+      const bk = sh(0x0c0c0e, 0.14, 0.1); bk.side = THREE.DoubleSide; const br = sh(0xb08d3c, 0.3, 0.85);
+      const s = new THREE.Shape(); s.moveTo(-0.74, 0.4); s.lineTo(0.74, 0.4); s.lineTo(0.74, -0.2);
+      s.bezierCurveTo(0.74, -0.65, 0.2, -0.6, 0.1, -1.05); s.bezierCurveTo(0.05, -1.4, -0.2, -1.55, -0.45, -1.55);
+      s.bezierCurveTo(-0.65, -1.55, -0.74, -1.45, -0.74, -1.25); s.closePath();
+      add(new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false, curveSegments: 14 }), bk, 0, 1.0, 0, P2);      // the case, its curve to the right
+      const lid = new THREE.Group(); lid.position.set(-0.74, 1.0, 0); lid.rotation.z = 0.42; g.add(lid);                 // the lid, propped open
+      const lm = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.025, bevelEnabled: false, curveSegments: 14 }), bk);
+      lm.rotation.x = P2; lm.position.set(0.74, 0.03, 0); lid.add(lm);
+      add(new THREE.CylinderGeometry(0.01, 0.01, 0.53, 6), br, 0.47, 1.25, -0.3, 0, 0, 0.306);
+      add(new THREE.BoxGeometry(1.4, 0.1, 0.26), bk, 0, 0.74, 0.5);                                    // the key bed
+      add(new THREE.BoxGeometry(1.24, 0.025, 0.15), sh(0xf2efe6, 0.35), 0, 0.8, 0.53);                 // the white keys
+      const bkG = new THREE.BoxGeometry(0.013, 0.02, 0.09), bkM = sh(0x0a0a0a, 0.3);
+      for (let i = 0; i < 51; i++) if ([0, 1, 3, 4, 5].includes(i % 7)) add(bkG, bkM, -0.62 + (i + 1) * 0.02385, 0.82, 0.497);
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.08, 0.14, 0.28), bk, sx * 0.7, 0.78, 0.5);
+      add(new THREE.BoxGeometry(1.32, 0.12, 0.03), bk, 0, 0.88, 0.42);
+      add(new THREE.BoxGeometry(0.7, 0.28, 0.02), bk, 0, 1.16, 0.3, -0.25);                            // the music desk, a sheet on it
+      add(new THREE.BoxGeometry(0.36, 0.24, 0.006), sh(0xf3eede, 0.8), 0, 1.165, 0.315, -0.25);
+      for (const [x, z] of [[-0.62, 0.3], [0.62, 0.3], [-0.3, -1.3]]) { add(new THREE.CylinderGeometry(0.06, 0.04, 0.7, 10), bk, x, 0.35, z); add(new THREE.SphereGeometry(0.035, 8, 6), br, x, 0.035, z); }
+      add(new THREE.BoxGeometry(0.06, 0.5, 0.06), bk, 0, 0.45, 0.25); add(new THREE.BoxGeometry(0.26, 0.05, 0.12), bk, 0, 0.2, 0.3);
+      for (const x of [-0.08, 0, 0.08]) add(new THREE.BoxGeometry(0.03, 0.012, 0.1), br, x, 0.17, 0.4);
+      add(new THREE.BoxGeometry(0.85, 0.06, 0.36), sh(0x5a1f1c, 0.5), 0, 0.5, 1.0);                    // the bench
+      add(new THREE.BoxGeometry(0.85, 0.04, 0.36), bk, 0, 0.45, 1.0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.05, 0.43, 0.05), bk, sx * 0.38, 0.215, 1.0 + sz * 0.14);
+      return { g, h: 1.0 };
+    }
+    if (kind === 'bookcase') {
+      const w = sh(0x43281a, 0.55), wd = sh(0x2b180f, 0.6);
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.05, 2.1, 0.36), w, sx * 0.675, 1.05);
+      add(new THREE.BoxGeometry(1.4, 2.1, 0.03), wd, 0, 1.05, -0.165);
+      add(new THREE.BoxGeometry(1.5, 0.08, 0.42), w, 0, 2.14); add(new THREE.BoxGeometry(1.44, 0.12, 0.38), wd, 0, 0.06);
+      const ys = [0.12, 0.52, 0.9, 1.27, 1.62, 2.08];
+      for (let r = 1; r < 5; r++) add(new THREE.BoxGeometry(1.32, 0.035, 0.33), w, 0, ys[r]);
+      const cols = [0x6e1f1f, 0x1f3a5a, 0x24482e, 0x5a4a1e, 0x3a2a4a, 0x7a5a32, 0x22242a, 0x7d2f1a, 0xb8a888];
+      const rb = mulberry32(7717), list = [];
+      for (let r = 0; r < 5; r++) { let x = -0.64; const y0 = ys[r] + (r ? 0.0175 : 0), gap = ys[r + 1] - ys[r] - 0.04;
+        while (x < 0.6) { const bw = 0.03 + rb() * 0.035, bh = gap * (0.62 + rb() * 0.3), bd = 0.2 + rb() * 0.06;
+          if (x + bw > 0.64) break;
+          if (rb() < 0.05) { x += 0.09; continue; }                                                    // a gap where one was taken down
+          list.push([x + bw / 2, y0 + bh / 2, 0.13 - bd / 2, bw * 0.94, bh, bd, cols[Math.floor(rb() * cols.length)]]); x += bw; } }
+      const bm = sh(0xffffff, 0.75), im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), bm, list.length), M4 = new THREE.Matrix4(), C3 = new THREE.Color();
+      list.forEach((b, i) => { M4.makeScale(b[3], b[4], b[5]); M4.setPosition(b[0], b[1], b[2]); im.setMatrixAt(i, M4); im.setColorAt(i, C3.setHex(b[6])); });
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; g.add(im);
+      return { g, h: 2.18 };
+    }
+    if (kind === 'candlestand' || kind === 'candelabra') {
+      const w = sh(0x43281a, 0.5), br = sh(0xb08d3c, 0.3, 0.85), wax = sh(0xf1e7cf, 0.6);
+      add(new THREE.CylinderGeometry(0.2, 0.24, 0.04, 20), w, 0, 0.02); add(new THREE.CylinderGeometry(0.035, 0.05, 0.68, 10), w, 0, 0.38);
+      add(new THREE.CylinderGeometry(0.3, 0.3, 0.035, 24), w, 0, 0.74);                                // a small round table
+      add(new THREE.CylinderGeometry(0.08, 0.1, 0.02, 16), br, 0, 0.77); add(new THREE.CylinderGeometry(0.014, 0.02, 0.2, 8), br, 0, 0.88);
+      const xs = kind === 'candelabra' ? [-0.13, 0, 0.13] : [0];
+      if (xs.length > 1) add(new THREE.BoxGeometry(0.28, 0.014, 0.014), br, 0, 0.965);
+      for (const x of xs) { add(new THREE.CylinderGeometry(0.03, 0.02, 0.03, 10), br, x, 0.985); add(new THREE.CylinderGeometry(0.016, 0.016, 0.16, 8), wax, x, 1.08);
+        add(new THREE.SphereGeometry(0.018, 8, 8), flat(0xffd23a, 0xffb810, 3.0), x, 1.185).scale.y = 2; }
+      const L = new THREE.PointLight(0xffc27a, 2.6, 6, 1.8); L.position.set(0, 1.3, 0.1); g.add(L);
+      return { g, h: 1.22 };
+    }
+    if (kind === 'portrait') {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 320; const x = c.getContext('2d');
+      const gr = x.createRadialGradient(128, 130, 20, 128, 160, 220); gr.addColorStop(0, '#5a4630'); gr.addColorStop(1, '#17110b'); x.fillStyle = gr; x.fillRect(0, 0, 256, 320);
+      x.fillStyle = '#1c1a1f'; x.beginPath(); x.ellipse(128, 330, 120, 130, 0, 0, 7); x.fill();                        // the coat
+      x.fillStyle = '#e9e2d2'; x.beginPath(); x.moveTo(104, 215); x.lineTo(152, 215); x.lineTo(128, 262); x.fill();    // a white stock at the throat
+      x.fillStyle = '#c99e7c'; x.fillRect(113, 175, 30, 42);
+      x.fillStyle = '#d9b08c'; x.beginPath(); x.ellipse(128, 138, 44, 56, 0, 0, 7); x.fill();                          // the face
+      x.fillStyle = 'rgba(90,50,30,0.35)'; x.beginPath(); x.ellipse(150, 142, 24, 50, 0, 0, 7); x.fill();              // its shadowed side
+      x.fillStyle = '#2a1c14'; x.beginPath(); x.ellipse(128, 100, 50, 34, 0, Math.PI, 0); x.fill(); x.fillRect(78, 98, 12, 50); x.fillRect(166, 98, 12, 56);
+      x.fillStyle = '#1a1210'; for (const ex of [110, 146]) { x.beginPath(); x.ellipse(ex, 136, 5, 3, 0, 0, 7); x.fill(); }
+      x.strokeStyle = 'rgba(120,80,50,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(128, 140); x.lineTo(124, 156); x.lineTo(131, 157); x.stroke();
+      x.strokeStyle = '#7a4a3a'; x.lineWidth = 3; x.beginPath(); x.moveTo(116, 168); x.quadraticCurveTo(128, 172, 140, 167); x.stroke();
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+      const cm = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.55 }); cm.userData.noAutoTex = true;
+      const gold = sh(0xa8823a, 0.35, 0.8);
+      add(new THREE.PlaneGeometry(0.66, 0.84), cm, 0, 1.95, 0.03);
+      add(new THREE.BoxGeometry(0.82, 1.0, 0.025), sh(0x1a130c, 0.8), 0, 1.95, 0.0125);
+      for (const sy of [-1, 1]) add(new THREE.BoxGeometry(0.86, 0.09, 0.06), gold, 0, 1.95 + sy * 0.465, 0.03);
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.09, 1.02, 0.06), gold, sx * 0.385, 1.95, 0.03);
+      return { g, h: 2.5 };
+    }
+    if (kind === 'armchair') {
+      const le = sh(0x5a1f1c, 0.5), ld = sh(0x43160f, 0.55), w = sh(0x2b180f, 0.5);
+      add(new THREE.BoxGeometry(0.78, 0.2, 0.72), ld, 0, 0.27); add(new THREE.BoxGeometry(0.54, 0.12, 0.56), le, 0, 0.43, 0.05);
+      add(new THREE.BoxGeometry(0.78, 0.78, 0.16), le, 0, 0.74, -0.3, -0.12);
+      for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(0.14, 0.3, 0.66), ld, sx * 0.35, 0.5, 0.02); add(new THREE.CylinderGeometry(0.08, 0.08, 0.66, 10), le, sx * 0.35, 0.66, 0.02, P2);
+        for (const sz of [-1, 1]) add(new THREE.CylinderGeometry(0.03, 0.02, 0.17, 8), w, sx * 0.33, 0.085, sz * 0.3); }
+      return { g, h: 1.13 };
+    }
+    if (kind === 'armour') {
+      const stl = sh(0x9aa0a8, 0.32, 0.9), dk = sh(0x4a4e55, 0.4, 0.85), w = sh(0x2b180f, 0.6);
+      add(new THREE.BoxGeometry(0.7, 0.12, 0.6), w, 0, 0.06);
+      for (const sx of [-1, 1]) {
+        add(new THREE.BoxGeometry(0.13, 0.08, 0.28), stl, sx * 0.13, 0.16, 0.04); add(new THREE.CylinderGeometry(0.065, 0.055, 0.42, 10), stl, sx * 0.13, 0.41);
+        add(new THREE.SphereGeometry(0.075, 10, 8), dk, sx * 0.13, 0.64, 0.02); add(new THREE.CylinderGeometry(0.09, 0.07, 0.36, 10), stl, sx * 0.13, 0.84);
+        add(new THREE.SphereGeometry(0.13, 12, 10), stl, sx * 0.31, 1.62).scale.set(1.1, 0.8, 1.1);                                    // pauldron
+        add(new THREE.CylinderGeometry(0.055, 0.05, 0.34, 10), stl, sx * 0.33, 1.38); add(new THREE.SphereGeometry(0.062, 10, 8), dk, sx * 0.33, 1.2);
+        add(new THREE.CylinderGeometry(0.05, 0.045, 0.3, 10), stl, sx * 0.33, 1.03); add(new THREE.BoxGeometry(0.09, 0.12, 0.1), dk, sx * 0.33, 0.84); }
+      add(new THREE.CylinderGeometry(0.2, 0.25, 0.2, 14), dk, 0, 1.08);                                                               // the fauld
+      add(new THREE.CylinderGeometry(0.25, 0.19, 0.5, 14), stl, 0, 1.42).scale.z = 0.75;                                              // the breastplate
+      add(new THREE.CylinderGeometry(0.11, 0.16, 0.08, 12), dk, 0, 1.71);
+      add(new THREE.SphereGeometry(0.135, 16, 12), stl, 0, 1.86).scale.set(1, 1.15, 1.1);                                             // the helm
+      add(new THREE.BoxGeometry(0.2, 0.025, 0.02), sh(0x0a0a0a, 1), 0, 1.87, 0.145);
+      add(new THREE.BoxGeometry(0.02, 0.1, 0.26), dk, 0, 2.0, -0.02); add(new THREE.ConeGeometry(0.05, 0.24, 8), sh(0x8a1c1c, 0.8), 0, 2.09, -0.1, -0.5);
+      add(new THREE.CylinderGeometry(0.015, 0.015, 2.1, 6), w, 0.44, 1.17, 0.05);                                                     // a halberd at its side
+      add(new THREE.BoxGeometry(0.18, 0.22, 0.015), stl, 0.52, 2.0, 0.05); add(new THREE.ConeGeometry(0.03, 0.22, 6), stl, 0.44, 2.33, 0.05);
+      return { g, h: 2.44 };
+    }
+    if (kind === 'chandelier') {                                                                       // hung: built downward from where it is fixed
+      const br = sh(0xb08d3c, 0.3, 0.85), wax = sh(0xf1e7cf, 0.6);
+      add(new THREE.CylinderGeometry(0.012, 0.012, 0.6, 6), br, 0, -0.3); add(new THREE.SphereGeometry(0.07, 12, 10), br, 0, -0.62);
+      add(new THREE.CylinderGeometry(0.02, 0.05, 0.25, 10), br, 0, -0.78);
+      add(new THREE.TorusGeometry(0.5, 0.018, 6, 36), br, 0, -0.86, 0, P2);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, cx = Math.cos(a), cz = Math.sin(a);
+        add(new THREE.CylinderGeometry(0.01, 0.01, 0.5, 5), br, cx * 0.25, -0.84, cz * 0.25, 0, -a, P2);
+        add(new THREE.CylinderGeometry(0.035, 0.02, 0.03, 10), br, cx * 0.5, -0.835, cz * 0.5); add(new THREE.CylinderGeometry(0.014, 0.014, 0.13, 8), wax, cx * 0.5, -0.755, cz * 0.5);
+        add(new THREE.SphereGeometry(0.017, 8, 8), flat(0xffd23a, 0xffb810, 3.0), cx * 0.5, -0.67, cz * 0.5).scale.y = 2; }
+      const L = new THREE.PointLight(0xffd9a0, 6, 12, 1.6); L.position.set(0, -0.95, 0); g.add(L);
+      return { g, h: 0.1 };
+    }
+    if (kind === 'cherrytree') {
+      const bark = sh(0x3a2a24, 0.9), pk = [sh(0xf4b8cf, 0.8), sh(0xf9d3e0, 0.8), sh(0xe99bb8, 0.8)];
+      add(new THREE.CylinderGeometry(0.16, 0.26, 1.5, 10), bark, 0, 0.75, 0, 0, 0, 0.06);
+      const rb = mulberry32(4411);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + 0.4, l = 1.3 + rb() * 0.5, t = 0.75 + rb() * 0.25;
+        const bx = Math.cos(a) * Math.sin(t) * l / 2, bz = Math.sin(a) * Math.sin(t) * l / 2, by = 1.45 + Math.cos(t) * l / 2;
+        const br2 = add(new THREE.CylinderGeometry(0.05, 0.1, l, 7), bark, bx, by, bz); br2.rotation.set(0, -a, -t, 'YXZ');
+        for (let j = 0; j < 4; j++) { const r = 0.55 + rb() * 0.35;
+          add(new THREE.IcosahedronGeometry(r, 1), pk[(k + j) % 3], bx * 2 + (rb() - 0.5) * 1.1, 1.45 + Math.cos(t) * l + 0.1 + (rb() - 0.3) * 0.8, bz * 2 + (rb() - 0.5) * 1.1).scale.y = 0.72; } }
+      add(new THREE.IcosahedronGeometry(1.0, 1), pk[1], 0, 3.3, 0).scale.y = 0.75;
+      for (let k = 0; k < 14; k++) { const a = rb() * 6.28, r = 0.4 + rb() * 1.9;                       // fallen petals
+        add(new THREE.CircleGeometry(0.05 + rb() * 0.04, 6), pk[k % 3], Math.cos(a) * r, 0.02, Math.sin(a) * r, -P2); }
+      return { g, h: 4.1 };
+    }
+    if (kind === 'snowmobile') {
+      const red = sh(0xb3231d, 0.35, 0.2), dk = sh(0x18191c, 0.6), stl = sh(0x9aa0a8, 0.35, 0.8);
+      add(new THREE.BoxGeometry(0.6, 0.3, 1.5), dk, 0, 0.42, -0.35);                                    // the tunnel over the track
+      add(new THREE.BoxGeometry(0.42, 0.22, 1.45), sh(0x0c0c0d, 0.95), 0, 0.2, -0.4);                   // the track
+      for (const z of [-1.05, 0.25]) add(new THREE.CylinderGeometry(0.13, 0.13, 0.42, 12), dk, 0, 0.2, z, 0, 0, P2);
+      const hood = add(new THREE.SphereGeometry(0.5, 16, 10), red, 0, 0.5, 0.75); hood.scale.set(0.72, 0.55, 1.25);
+      add(new THREE.BoxGeometry(0.5, 0.14, 0.95), sh(0x24252a, 0.8), 0, 0.64, -0.45);                   // the seat
+      add(new THREE.BoxGeometry(0.46, 0.3, 0.02), new THREE.MeshStandardMaterial({ color: 0xbfe0ee, transparent: true, opacity: 0.45, roughness: 0.1 }), 0, 0.92, 0.55, -0.6);
+      add(new THREE.CylinderGeometry(0.018, 0.018, 0.4, 6), stl, 0, 0.82, 0.32, -0.5); add(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 6), dk, 0, 1.0, 0.22, 0, 0, P2);
+      add(new THREE.SphereGeometry(0.07, 10, 8), flat(0xfff2c8, 0xffe9a0, 1.6), 0, 0.62, 1.32);
+      for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(0.13, 0.04, 1.1), stl, sx * 0.45, 0.1, 0.95); add(new THREE.BoxGeometry(0.13, 0.04, 0.25), stl, sx * 0.45, 0.16, 1.6, -0.5);
+        add(new THREE.CylinderGeometry(0.02, 0.02, 0.55, 6), dk, sx * 0.33, 0.27, 0.9, 0, 0, sx * -0.55); }
+      return { g, h: 1.12 };
+    }
+    if (kind === 'rover') {                                                                              // crashed: nose down in the dust, a wheel off
+      const wh = sh(0xd8d6cf, 0.6), dk = sh(0x2a2b2e, 0.7), gold = sh(0xb08d3c, 0.35, 0.7), pan = sh(0x18264a, 0.25, 0.4);
+      const B = new THREE.Group(); B.rotation.set(0.16, 0, -0.1); B.position.y = 0.1; g.add(B);
+      const ad = (geo, mat, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); B.add(m); return m; };
+      ad(new THREE.BoxGeometry(1.1, 0.32, 1.6), wh, 0, 0.72, 0); ad(new THREE.BoxGeometry(0.9, 0.1, 1.3), gold, 0, 0.52, 0);
+      ad(new THREE.BoxGeometry(1.5, 0.03, 0.9), pan, 0, 0.93, -0.25, 0.1, 0, 0.12);                     // the solar deck, knocked askew
+      for (const sx of [-1, 1]) for (const z of [-0.65, 0, 0.65]) { if (sx > 0 && z > 0.5) continue;
+        ad(new THREE.CylinderGeometry(0.24, 0.24, 0.18, 14), dk, sx * 0.72, 0.26, z, 0, 0, P2); ad(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), wh, sx * 0.6, 0.45, z, 0, 0, sx * 0.5); }
+      ad(new THREE.CylinderGeometry(0.025, 0.025, 0.9, 6), wh, 0.3, 1.3, 0.55, 0.5, 0, 0.3);            // the mast, bent
+      ad(new THREE.BoxGeometry(0.26, 0.12, 0.14), dk, 0.42, 1.68, 0.78, 0.5, 0, 0.3);
+      ad(new THREE.CylinderGeometry(0.28, 0.05, 0.1, 14), wh, -0.3, 1.02, -0.6, 0.5, 0, 0.3);            // the dish
+      add(new THREE.CylinderGeometry(0.24, 0.24, 0.18, 14), dk, 1.25, 0.1, 1.05, 0.12, 0.6, 0);          // the wheel that came off
+      return { g, h: 1.9 };
+    }
+    if (kind === 'kelp') {
+      const km = [dbl(0x3f6a2c), dbl(0x557d2e), dbl(0x2f5a30)]; const rb = mulberry32(9931);
+      for (let k = 0; k < 7; k++) { const hgt = 2.4 + rb() * 2.2, geo = new THREE.PlaneGeometry(0.22 + rb() * 0.12, hgt, 1, 10), ps = geo.attributes.position, ph = rb() * 6;
+        for (let i = 0; i < ps.count; i++) { const y = ps.getY(i) + hgt / 2; ps.setX(i, ps.getX(i) + Math.sin(y * 1.7 + ph) * 0.16 * (y / hgt + 0.2)); ps.setZ(i, Math.cos(y * 1.3 + ph) * 0.12 * (y / hgt)); }
+        geo.computeVertexNormals();
+        const a = rb() * 6.28, r = rb() * 0.55; add(geo, km[k % 3], Math.cos(a) * r, hgt / 2, Math.sin(a) * r, 0, rb() * 3.1); }
+      add(new THREE.SphereGeometry(0.3, 10, 6), flat(0x4a4a44), 0, 0.02).scale.set(1.6, 0.35, 1.6);      // the holdfast rock
+      return { g, h: 4.4 };
+    }
+    if (kind === 'clam') {
+      const shl = sh(0xd9cfc0, 0.7), inn = dbl(0xb77fb0); shl.side = THREE.DoubleSide;
+      for (const [rz, y] of [[0.0, 0.32], [-0.75, 0.36]]) { const S = new THREE.Group(); S.position.set(-0.5, y, 0); S.rotation.z = rz; g.add(S);
+        const o = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 8, 0, Math.PI * 2, rz ? 0 : P2, P2), shl); o.scale.set(1, 0.55, 0.85); o.position.x = 0.5; S.add(o);
+        for (let k = -3; k <= 3; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.03, 5, 14, Math.PI), shl); r.position.x = 0.5; r.rotation.set(rz ? 0 : Math.PI, k * 0.42, 0); r.scale.set(1, 0.57, 1); S.add(r); } }
+      add(new THREE.SphereGeometry(0.5, 14, 8), inn, 0.05, 0.3, 0).scale.set(1, 0.3, 0.8);               // the mantle
+      add(new THREE.SphereGeometry(0.1, 14, 12), sh(0xf6f2ea, 0.15, 0.3), 0.12, 0.44, 0);                // a pearl
+      return { g, h: 0.95 };
     }
     if (kind === 'rowboat') {
       const hull = add(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, P2, P2), dbl(wood), 0, 0.5); hull.scale.set(1.7, 0.5, 0.62);
