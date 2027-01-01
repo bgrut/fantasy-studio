@@ -25,7 +25,7 @@
        font:700 14px var(--f-head);letter-spacing:.04em;text-shadow:0 1px 4px rgba(0,0,0,.8);z-index:5;display:none}
   #quest{position:fixed;left:12px;top:64px;z-index:5;font:12px var(--f-ui);color:#cfcbe8;
        text-shadow:0 1px 3px rgba(0,0,0,.8);display:none;max-width:260px}
-  #quest .qs{margin:2px 0;opacity:.45}
+  #quest .qs{margin:2px 0;opacity:.72;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.7)}
   #quest .qs.active{opacity:1;color:#ffe9a8;font-weight:600}
   #quest .qs.done{opacity:.55;text-decoration:line-through;color:#8fdc9f}
   #hearts{position:fixed;left:50%;top:34px;transform:translateX(-50%);z-index:5;

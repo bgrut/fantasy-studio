@@ -179,7 +179,7 @@ _SEEN_POOR = {
     "girl": "woman", "farmer": "gardener", "cowboy": "sheriff", "cat burglar": "burglar", "chaser": "thug",
     "hot dog vendor": "chef", "lifeguard": "surfer", "swimmer": "surfer", "snowboarder": "mountaineer",
     "tightrope walker": "woman", "caravan leader": "pilgrim", "child": "toon kid", "kid": "toon kid",
-     "diver": "surfer", "prince": "knight", "paranormal investigator": "detective",
+     "diver": "surfer", "prince": "knight", "paranormal investigator": "detective", "shepherd": "pilgrim", "shepherdess": "pilgrim", "ghost hunter": "detective", "ghost huntress": "detective",
 }
 
 

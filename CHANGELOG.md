@@ -12,6 +12,16 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Fog at night is one dark air, and a hero keeps the word you used (2026-12-31)
+
+- **Fog at night has no skyline.** "A detective searches a foggy harbour at night" swallowed its far forest in grey fog and drew it against a navy sky full of stars: a hard grey treeline hung in the air. Thick fog at night is now one dark colour, fog and sky the same, and no stars shine through it (`__noFogSky` turns this off).
+- **Called what you called them.** A zookeeper played by the ranger was named "ranger" when clicked. The model's name stays for the rules that read it; the hero now also carries the word that was said (`player.called`), and that is the name the click shows. The two benchmarks count it.
+- **A ghost hunter is not a ghost.** "A ghost hunter creeps through a foggy graveyard banishing three ghosts" was played by a ghost, or by a plain man, because no ghost hunter stands in the library. The detective in the trench coat plays the part, under the hunter's own name. A shepherd, whose own model is pale and soft, is played by the robed pilgrim.
+- **The boss's bar clears the compass.** In five screen layouts the bar is pinned to the top edge, where three games in five carry a compass strip, and the boss's name was written across it. The bar now drops below the strip.
+- **Goals still to come can be read.** The later lines of the goal list were at less than half strength and vanished over trees; they are brighter, with a dark edge.
+- **Looked at, eleven new games** (zookeeper, knight and tower, blacksmith, astronaut, shepherd, pirate captain, detective, samurai, botanist, ghost hunter, gondolier), each in play, from the front and side-on mid-stride. Not fixed: a moon base "under a black sky" is built indoors, a pirate captain's "red coat" is left alone because the model wears no coat, and the detective's coat has pale patches of its own.
+- **Checked.** Click-and-edit 18 of 18 (and 4 of 4 typed). Detailed descriptions 208 of 254 (82%), hero named 12 of 12. Four spot games won at 59 to 60 fps with no errors. Gate 100 of 100. Benchmark 30 of 30 built, same twice and running; named things 87 of 87 (the zookeeper now counts); tank 57 fps, race 46, the rest 60.
+
 ### A black coat is one coat, and the sea has no sky (2026-12-31)
 
 - **A dark garment is found whole.** "A lighthouse keeper in a yellow raincoat" came out yellow in patches: the model's coat is black, and the measure of colour divided by brightness, so black and the grey of its own highlights read as two different colours. Colour is now measured as the departure from grey, and against a dark garment the deepest folds, which have no colour left to compare, count as the garment. The keeper's coat is yellow all over; a detective's coat green, a samurai's armour red, and the nine recolours of the round before are as clean as they were. A robe's lining of another colour stays its own.

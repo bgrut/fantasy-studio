@@ -278,7 +278,7 @@ def _level_words(v, out, key=""):
 def spec_texts(spec):
     p, w = spec.get("player") or {}, spec.get("world") or {}
     cp = p.get("car_params") if isinstance(p.get("car_params"), dict) else {}
-    hero = " ".join(str(x or "") for x in (p.get("name"), _base(p.get("asset")), cp.get("kind"), cp.get("type"), cp.get("cls"), p.get("ride"), p.get("rider"))).lower()
+    hero = " ".join(str(x or "") for x in (p.get("name"), p.get("called"), _base(p.get("asset")), cp.get("kind"), cp.get("type"), cp.get("cls"), p.get("ride"), p.get("rider"))).lower()
     look = hero + " " + _paint_name(cp.get("paint")) + " " + str(p.get("vfx") or "") + " " + str(p.get("tint_name") or "").lower()
     lv = []
     _level_words(w.get("level") or {}, lv)

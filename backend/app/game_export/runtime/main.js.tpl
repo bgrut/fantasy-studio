@@ -783,6 +783,11 @@ async function main() {
     // forty to eighty: things loom out of it as you walk
     if (fd >= 0.88) { near = 3; far = Math.max(40, Math.min(85, SPEC.world.size_m * 0.42)); window.__thickFog = true; }
     scene.fog = new THREE.Fog(pal.fog, Math.max(near, 2), Math.max(far, near + 20));
+    // FOG AT NIGHT HAS NO SKYLINE (2026-12-31): a foggy harbour at night swallowed its far forest in grey fog and drew it
+    // against a navy sky with stars, a hard grey treeline hanging in the air. Thick fog at night is one dark air, fog
+    // and sky the same colour, and no stars shine through it (window.__noFogSky turns this off)
+    if (fd >= 0.88 && SPEC.world.sky === 'night' && !window.__noFogSky) { const _fc = new THREE.Color(pal.fog).lerp(new THREE.Color(pal.sky), 0.5);
+      scene.fog.color.copy(_fc); scene.background = _fc.clone(); window.__fogSky = true; }
   } else if (FLORA && FLORA.outer) {
     // no fog asked for: still a far haze, or the forest would stop at a line
     scene.fog = new THREE.Fog(pal.fog, FLORA.R * 0.3, FLORA.R * 1.0);
@@ -1329,7 +1334,7 @@ async function main() {
       color: 0xcdd6ff, size: 1.6, sizeAttenuation: false, fog: false,
       transparent: true, opacity: 0.9 }));
     stars.frustumCulled = false;
-    stars.visible = !_caveLvl;                  // no stars underground
+    stars.visible = !_caveLvl && !window.__fogSky;   // no stars underground, nor through thick fog
     scene.add(stars);
     // A STORM HAS NO STARS (2026-10-12): the lighthouse keeper relit his lamp
     // "in a storm" under a clear sky full of stars, the rain falling out of
@@ -33576,6 +33581,10 @@ async function main() {
       if (CB.boss && !CB.boss.dead) {
         const bd2 = Math.hypot(CB.boss.obj.position.x - pp.x, CB.boss.obj.position.z - pp.z);
         bossEl.style.display = bd2 < 30 ? 'block' : 'none';
+        // CLEAR OF THE COMPASS (2026-12-31): in five layouts the bar is pinned to the top edge, where three games in
+        // five carry a compass strip; the boss's name was written across its letters. The bar drops below the strip
+        if (bd2 < 30 && !bossEl._clr) { bossEl._clr = 1; try { const _c = document.getElementById('fscompass'); if (_c) { const a = bossEl.getBoundingClientRect(), b = _c.getBoundingClientRect();
+          if (a.left < b.right && b.left < a.right && a.top < b.bottom + 4 && b.top < a.bottom) bossEl.style.setProperty('top', Math.round(b.bottom + 10) + 'px', 'important'); } } catch (e) {} }
         if (bd2 < 30 && !CB._bossSeen) { CB._bossSeen = true; banner(CB.boss.name, 'a boss'); }
       }
       // what is within reach: a closed chest, or a shrine to buy at
@@ -34143,7 +34152,7 @@ async function main() {
   // WHERE — so "place a building here" carries real coordinates. Standalone
   // (itch.io, shared zip) the bridge is inert: no parent listens.
   if (SPEC.player.tint && (SPEC.player.mode || 'walk') !== 'drive' && (SPEC.player.mode || 'walk') !== 'fly') _tintObj(playerObj, SPEC.player.tint, SPEC.player.tint_part, SPEC.player.tint_band);
-  playerObj.userData.fsTag = { type: 'player', name: SPEC.player.name || 'player',
+  playerObj.userData.fsTag = { type: 'player', name: SPEC.player.called || SPEC.player.name || 'player',
                                detail: SPEC.player.mode || 'walk' };
   {
     const rc = new THREE.Raycaster();

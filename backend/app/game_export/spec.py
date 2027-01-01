@@ -42,6 +42,9 @@ class PlayerSpec(BaseModel):
     # 2026-12-17: who sits the mount. "A wizard rides a horse" is played as the horse (the mount rule) with the
     # wizard in the saddle: the rider's name and rigged model, seated by the runtime
     rider: Optional[str] = None
+    # 2026-12-31: the word that was said, when somebody else on the shelf plays the part (a zookeeper by the ranger).
+    # name stays the model's, which the rules read; this is what the hero is called when clicked
+    called: Optional[str] = None
     rider_asset: Optional[str] = None
     # A COLOUR OF ITS OWN (2026-12-30): set by an edit ("paint the fence red"). tint is '#rrggbb', tint_name the word
     # that was said, tint_part what takes it: None (all of it), "grey" (its metal: armour, steel) or "glow" (flames)

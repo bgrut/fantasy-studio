@@ -84,7 +84,7 @@ def fidelity(spec, ex):
     w = spec.get("world") or {}
     ents = spec.get("entities") or []
     objs = spec.get("objectives") or []
-    hero = " ".join(str(x) for x in (p.get("name"), p.get("asset"), (p.get("car_params") or {}).get("kind") if isinstance(p.get("car_params"), dict) else "", p.get("ride"), p.get("rider"))).lower()
+    hero = " ".join(str(x) for x in (p.get("name"), p.get("called") or "", p.get("asset"), (p.get("car_params") or {}).get("kind") if isinstance(p.get("car_params"), dict) else "", p.get("ride"), p.get("rider"))).lower()
     # a cast member is in the game under its name, its model, the part it plays (a guard is whoever stands guard),
     # or as the thing an objective puts in the world with a model of its own (three villagers to rescue)
     names = [" ".join(str(e.get(k) or "").lower() for k in ("name", "asset", "role", "behavior")) for e in ents]

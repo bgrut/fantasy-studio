@@ -3517,6 +3517,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     _tk = library.stand_in(want) or (library.canonical(want) if library.canonical(want) != (want or "").lower().strip() else None)
                     if _tk and guess_pattern(_tk) == "biped":
                         _role = _tk
+                        _said = (want or "").lower().strip()
                 if library.resolve(_role) and _role != want:
                     job.setdefault("notes", []).append(
                         f"hero cast: '{want}' is played by the {_role}, dressed for this world "
@@ -4220,6 +4221,14 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     f"characters render untextured in the web runtime")
         spec.player.asset = player_glb
         spec.player.name = cast
+        # CALLED WHAT YOU CALLED THEM (2026-12-31): a zookeeper played by the ranger was named "ranger" when clicked.
+        # The model's name stays for the rules that read it; the word that was said is what the hero is called
+        try:
+            _cw = locals().get("_said") or (locals().get("_stood_for") if pattern == "biped" else None)
+            if isinstance(_cw, str) and _cw.strip() and _cw.strip().lower() != (cast or "").lower() and len(_cw) <= 40:
+                spec.player.called = _cw.strip().lower()
+        except Exception:  # noqa: BLE001
+            pass
         # what the finished-character judge said of this hero (bake.ensure_playable)
         try:
             import json as _qj
