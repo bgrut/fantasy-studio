@@ -17467,7 +17467,7 @@ async function main() {
     _tintPix.set(map.uuid, r); return r; }
   const _tLum = c => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
   const _tDist = (c, k) => { const lc = _tLum(c), lk = _tLum(k), a = 1 / (lc + 0.04), b = 1 / (lk + 0.04);
-    return Math.hypot(c[0] * a - k[0] * b, c[1] * a - k[1] * b, c[2] * a - k[2] * b) * 0.45 + Math.abs(Math.sqrt(lc) - Math.sqrt(lk)) * ((Math.max(k[0], k[1], k[2]) - Math.min(k[0], k[1], k[2])) / (Math.max(k[0], k[1], k[2]) + 0.02) < 0.28 ? 0.6 : 0.22); };
+    return Math.hypot((c[0] - lc) * a - (k[0] - lk) * b, (c[1] - lc) * a - (k[1] - lk) * b, (c[2] - lc) * a - (k[2] - lk) * b) * 0.45 * (lk < 0.10 ? Math.min(1, lc / 0.03) : 1) + Math.abs(Math.sqrt(lc) - Math.sqrt(lk)) * ((Math.max(k[0], k[1], k[2]) - Math.min(k[0], k[1], k[2])) / (Math.max(k[0], k[1], k[2]) + 0.02) < 0.28 ? 0.6 : 0.22); };
   const _tSkin = k => { const r = Math.sqrt(k[0]), g = Math.sqrt(k[1]), b = Math.sqrt(k[2]); return r > g && g > b && r - b > 0.08 && r - b < 0.5 && r > 0.42; };
   function _tintFind(root, band, whole) { const S = [];   // [r, g, b, h] linear, the figure's own colours by height
     root.traverse(o => { if (!o.isMesh || !o.geometry) return; const G = o.geometry, H = G.attributes.tintH, U = G.attributes.uv; if (!H) return;
@@ -17529,7 +17529,7 @@ async function main() {
         sh.uniforms.uTintK0 = { value: K0 }; sh.uniforms.uTintK1 = { value: K1 }; sh.uniforms.uTintK2 = { value: K2 }; sh.uniforms.uTintLk = { value: find && !find.whole ? Math.max(..._tLumAll(find.K)) : -1 };   /* one garment's tones keep their own light and dark */ sh.uniforms.uTintSkin = { value: find && find.K.some(_tSkin) ? 1 : 0 };
         if (band) sh.vertexShader = 'attribute float tintH; varying float vTintH;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTintH = tintH;');
         sh.fragmentShader = `uniform vec3 uTint; uniform float uTintGrey; uniform vec2 uTintBand; uniform vec3 uTintK0; uniform vec3 uTintK1; uniform vec3 uTintK2; uniform float uTintSkin; uniform float uTintLk;${band ? ' varying float vTintH;' : ''}
-          float tintD(vec3 c, vec3 k) { float lc = dot(c, vec3(0.299, 0.587, 0.114)), lk = dot(k, vec3(0.299, 0.587, 0.114)); return length(c / (lc + 0.04) - k / (lk + 0.04)) * 0.45 + abs(sqrt(lc) - sqrt(lk)) * ((max(k.r, max(k.g, k.b)) - min(k.r, min(k.g, k.b))) / (max(k.r, max(k.g, k.b)) + 0.02) < 0.28 ? 0.6 : 0.22); }
+          float tintD(vec3 c, vec3 k) { float lc = dot(c, vec3(0.299, 0.587, 0.114)), lk = dot(k, vec3(0.299, 0.587, 0.114)); return length((c - lc) / (lc + 0.04) - (k - lk) / (lk + 0.04)) * 0.45 * (lk < 0.10 ? min(1.0, lc / 0.03) : 1.0) + abs(sqrt(lc) - sqrt(lk)) * ((max(k.r, max(k.g, k.b)) - min(k.r, min(k.g, k.b))) / (max(k.r, max(k.g, k.b)) + 0.02) < 0.28 ? 0.6 : 0.22); }
           ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           { float tl = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float ts = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
             float tw = uTintGrey < 0.5 ? 1.0 : uTintGrey < 1.5 ? 1.0 - smoothstep(0.10, 0.26, ts)
@@ -38056,6 +38056,15 @@ float gn1(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 
         underwater = under;
         scene.fog = under ? new THREE.FogExp2(0x0e4a66, 0.028) : origFog;
         hemi.intensity = under ? Math.max(hemi.intensity, 0.5) : hemi.intensity;
+        // NO SKY FROM THE SEABED (2026-12-31). A diver on a reef looked up at a summer sky with clouds in it: the fog
+        // closed the water in but the sky behind it was drawn as on land. Under the surface the far distance is the
+        // water's own colour, and the clouds and the dome come back on surfacing
+        if (!window.__noDeepSky) try {
+          if (under) { window.__uwKeep = { bg: scene.background, dome: window.__skyDome ? window.__skyDome.visible : null }; scene.background = new THREE.Color(0x0e4a66); }
+          else if (window.__uwKeep) { scene.background = window.__uwKeep.bg; }
+          if (window.__skyDome && window.__uwKeep) window.__skyDome.visible = under ? false : !!window.__uwKeep.dome;
+          for (const c of (window.__clouds || [])) c.visible = !under;
+        } catch (e) {}
       }
     }
     if (nt.y < -10) {   // fall-recovery safety net: respawn at origin

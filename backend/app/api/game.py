@@ -5565,6 +5565,18 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             job.setdefault("notes", []).append("a sunken city: an old city standing in the floodwater, not a street grid")
             # nothing that needs deep water to swim in
             spec.entities = [e for e in spec.entities if not _fre.search(r"\b(fish\w*|sharks?|dolphins?|whales?|eels?|jellyfish|octop\w*|squids?|turtles?|corals?|seaweed|kelp|anemones?)\b", (e.name or "").lower())]
+        # CORAL GROWS, IT IS NOT CAST (2026-12-31). "a diver collects pearls on a coral reef" stood fifty copies of the
+        # library's coral on the seabed, and that model is a picture on a thin slab: fifty red cards lying in the sand.
+        # Coral named as scenery is the reef's own, grown in code by the runtime; it is never one of the cast
+        try:
+            import re as _cre
+            _n0 = len(spec.entities)
+            spec.entities = [e for e in spec.entities if not ((e.behavior or 'static') == 'static'
+                             and _cre.fullmatch(r'(?:\w+ )?corals?(?: reefs?)?', (e.name or '').lower().strip()))]
+            if len(spec.entities) != _n0:
+                job.setdefault('notes', []).append('coral is grown by the reef itself, not placed as a model')
+        except Exception:  # noqa: BLE001
+            pass
         # A TINY HERO IN A GIANT ROOM (2026-10-22). "a tiny ant explores a giant kitchen
         # to carry a sugar cube home" was a dirt yard with a cottage on it: nothing
         # could build a room seen from the floor. A sentence that makes its hero small

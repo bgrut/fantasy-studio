@@ -12,6 +12,14 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A black coat is one coat, and the sea has no sky (2026-12-31)
+
+- **A dark garment is found whole.** "A lighthouse keeper in a yellow raincoat" came out yellow in patches: the model's coat is black, and the measure of colour divided by brightness, so black and the grey of its own highlights read as two different colours. Colour is now measured as the departure from grey, and against a dark garment the deepest folds, which have no colour left to compare, count as the garment. The keeper's coat is yellow all over; a detective's coat green, a samurai's armour red, and the nine recolours of the round before are as clean as they were. A robe's lining of another colour stays its own.
+- **Coral grows, it is not cast.** "A diver collects pearls on a coral reef" lay fifty red cards on the seabed: the library's coral is a picture on a thin slab, and it was placed as one of the cast. Coral named as scenery is left to the reef's own, grown in code.
+- **No sky from the seabed.** The same diver looked up at a summer sky with clouds in it. Under the surface the distance is the water's colour; the sky and the clouds return on surfacing (`__noDeepSky` puts them back).
+- **Looked at, nine new games** (lighthouse keeper, beekeeper, viking, chef, ninja, mountaineer, mail carrier, knight and princess, the reef), each in play, from the front and side-on mid-stride. Walking reads right on all of them. Not fixed: the beekeeper model is pale and soft, a tower is a stone keep, and a boss's name bar sits over the compass.
+- **Checked.** Click-and-edit 18 of 18 (and 4 of 4 typed). Detailed descriptions 208 of 254 (82%), hero named 12 of 12. Four spot games won at 59 to 60 fps with no errors. Gate 100 of 100. Benchmark 30 of 30 built, same twice and running; named things 86 of 87; tank 57 fps, race 50, the rest 60.
+
 ### Clean, or left alone (2026-12-31)
 
 - **Brandon, of the heroes in the round before:** "some of these characters look to be blotchy ... this cannot happen". Two causes, both real.

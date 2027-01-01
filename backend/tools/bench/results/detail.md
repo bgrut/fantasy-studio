@@ -20,99 +20,99 @@
 
 | description | job | s | kept / asked | confirmed live | dropped |
 |---|---|---|---|---|---|
-| graveyard_knight (dark fantasy) | 14328 | 24 | 17 / 19 | 10 | the knight's cloak is red; he carries a silver shield |
-| western_sheriff (western) | 14329 | 24 | 19 / 22 | 15 | his hat is white; his coat is brown leather; the bank |
-| mars_astronaut (science fiction) | 14330 | 30 | 17 / 18 | 11 | a crashed rover |
-| pirate_island (pirate adventure) | 14331 | 30 | 17 / 23 | 10 | a black tricorn hat; a wrecked rowboat; a treasure chest; a campfire; a cannon; wooden crates |
-| rainy_farm (cozy farm) | 14332 | 30 | 17 / 22 | 12 | a straw hat; a farm; a wooden fence; the chickens wander (spec has ['wander']; in the spec, not in the running game); four chickens (spec has 4; running game has 0; in the spec, not in the running game) |
-| snow_samurai (samurai) | 14333 | 30 | 20 / 23 | 12 | a red sash; a wooden bridge; a cherry tree |
-| night_taxi (driving) | 14334 | 33 | 15 / 18 | 10 | traffic lights; a bus stop; a fountain |
-| reef_diver (underwater) | 14335 | 30 | 17 / 20 | 13 | giant clams; kelp; coral |
-| manor_detective (mystery) | 14336 | 33 | 15 / 22 | 9 | a fedora; a grandfather clock; a fireplace; a piano; a bookshelf; a candle; a portrait |
-| arctic_explorer (arctic survival) | 14337 | 30 | 18 / 21 | 12 | a research tent; a snowmobile; blocks of ice |
-| village_wizard (medieval fantasy) | 14338 | 30 | 19 / 23 | 13 | a wooden staff; the villagers run away (spec has ['wander']); a merchant; the merchant stands at his stall |
-| jungle_temple (jungle adventure) | 14339 | 24 | 17 / 23 | 11 | a brown hat; a green jacket; stone statues; a rope bridge; torches; vines |
+| graveyard_knight (dark fantasy) | 14454 | 24 | 17 / 19 | 10 | the knight's cloak is red; he carries a silver shield |
+| western_sheriff (western) | 14455 | 24 | 19 / 22 | 15 | his hat is white; his coat is brown leather; the bank |
+| mars_astronaut (science fiction) | 14456 | 27 | 17 / 18 | 11 | a crashed rover |
+| pirate_island (pirate adventure) | 14457 | 30 | 17 / 23 | 10 | a black tricorn hat; a wrecked rowboat; a treasure chest; a campfire; a cannon; wooden crates |
+| rainy_farm (cozy farm) | 14458 | 30 | 17 / 22 | 12 | a straw hat; a farm; a wooden fence; the chickens wander (spec has ['wander']; in the spec, not in the running game); four chickens (spec has 4; running game has 0; in the spec, not in the running game) |
+| snow_samurai (samurai) | 14459 | 30 | 20 / 23 | 12 | a red sash; a wooden bridge; a cherry tree |
+| night_taxi (driving) | 14460 | 30 | 15 / 18 | 10 | traffic lights; a bus stop; a fountain |
+| reef_diver (underwater) | 14461 | 30 | 17 / 20 | 13 | giant clams; kelp; coral |
+| manor_detective (mystery) | 14462 | 30 | 15 / 22 | 9 | a fedora; a grandfather clock; a fireplace; a piano; a bookshelf; a candle; a portrait |
+| arctic_explorer (arctic survival) | 14463 | 33 | 18 / 21 | 12 | a research tent; a snowmobile; blocks of ice |
+| village_wizard (medieval fantasy) | 14464 | 30 | 19 / 23 | 13 | a wooden staff; the villagers run away (spec has ['wander']); a merchant; the merchant stands at his stall |
+| jungle_temple (jungle adventure) | 14465 | 24 | 17 / 23 | 11 | a brown hat; a green jacket; stone statues; a rope bridge; torches; vines |
 
 ## The descriptions
 
-**graveyard_knight** (job 14328, built as "Aldric's Vigil")
+**graveyard_knight** (job 14454, built as "Aldric's Vigil")
 
 > Sir Aldric, a knight in a red cloak carrying a silver shield, walks through an old graveyard at night in thick fog.
 > Among the graves there are crooked tombstones, an iron fence, a stone crypt, two lanterns and a dead oak tree.
 > Four skeletons patrol between the graves and attack him on sight, and a black cat follows the knight wherever he goes.
 > He must collect three silver keys and then reach the crypt.
 
-**western_sheriff** (job 14329, built as "High Noon Showdown")
+**western_sheriff** (job 14455, built as "High Noon Showdown")
 
 > A sheriff in a white hat and a brown leather coat walks into a dusty desert town at high noon.
 > On the main street there is a saloon, a water tower, a wooden wagon, three barrels, a tall cactus and a hitching post.
 > Five bandits dressed in black guard the bank and shoot when they see him, two horses stand tied outside the saloon, and a deputy follows the sheriff.
 > Defeat all five bandits to free the town.
 
-**mars_astronaut** (job 14330, built as "Mars Rescue")
+**mars_astronaut** (job 14456, built as "Mars Rescue")
 
 > An astronaut in an orange spacesuit explores the surface of Mars under a dusty red sky.
 > Around the landing site there are a crashed rover, a satellite dish, a habitat dome, a row of solar panels, a flag and large red boulders.
 > Two hostile alien drones hover near the dome and attack, while a small robot follows the astronaut.
 > Repair four broken solar panels, then reach the habitat dome.
 
-**pirate_island** (job 14331, built as "Pirate's Sunset")
+**pirate_island** (job 14457, built as "Pirate's Sunset")
 
 > A pirate captain in a red coat and a black tricorn hat lands on a tropical island at sunset.
 > On the beach there are palm trees, a wrecked rowboat, a treasure chest, a campfire, a cannon and a stack of wooden crates.
 > Six crabs scuttle along the shore, three rival pirates guard the chest and fight, and a green parrot follows the captain.
 > Collect eight gold coins, then defeat the three rival pirates.
 
-**rainy_farm** (job 14332, built as "Pumpkin Harvest")
+**rainy_farm** (job 14458, built as "Pumpkin Harvest")
 
 > A farmer girl in blue overalls and a straw hat tends a small farm on a rainy morning.
 > The farm has a red barn, a windmill, a scarecrow, a stone well, hay bales and a wooden fence around the pumpkin patch.
 > Four chickens wander the yard, two cows stand by the barn, and a sheepdog follows her everywhere.
 > Collect six pumpkins before the storm arrives.
 
-**snow_samurai** (job 14333, built as "Bamboo Forest Duel")
+**snow_samurai** (job 14459, built as "Bamboo Forest Duel")
 
 > A samurai in black armour with a red sash walks through a bamboo forest at dusk while snow falls.
 > Along the path stand a red torii gate, stone lanterns, a wooden bridge, a small shrine, a cherry tree and a bronze bell.
 > Five ninjas drop from the bamboo and attack, an old monk stands at the shrine, and two deer wander between the trees.
 > Defeat the five ninjas and then reach the bell.
 
-**night_taxi** (job 14334, built as "Night Shift")
+**night_taxi** (job 14460, built as "Night Shift")
 
 > A yellow taxi drives through a rainy downtown at night.
 > The streets are lined with skyscrapers, traffic lights, a bus stop, parked cars, a fountain in the square and neon signs.
 > Pedestrians walk the pavements and two police cars chase the taxi through the traffic.
 > Pick up five passengers before the shift ends.
 
-**reef_diver** (job 14335, built as "Sunken Reef")
+**reef_diver** (job 14461, built as "Sunken Reef")
 
 > A diver in a yellow wetsuit swims through a coral reef in clear daylight.
 > On the seabed lie a sunken ship, a rusty anchor, a treasure chest, giant clams, tall kelp and bright coral.
 > Three sharks circle and attack, a sea turtle follows the diver, and ten small fish drift in a school.
 > Collect seven pearls from the reef.
 
-**manor_detective** (job 14336, built as "The Manor Mystery")
+**manor_detective** (job 14462, built as "The Manor Mystery")
 
 > A detective in a grey trench coat and a fedora investigates a Victorian manor on a foggy, overcast evening.
 > Inside there is a grandfather clock, a fireplace, a grand piano, a tall bookshelf, a candle and a portrait on the wall.
 > Three suspects wait to be questioned: the butler, the maid and the gardener. A black dog wanders the hall.
 > Find four clues and then name the killer.
 
-**arctic_explorer** (job 14337, built as "Frozen Tundra Expedition")
+**arctic_explorer** (job 14463, built as "Frozen Tundra Expedition")
 
 > A polar explorer in a blue parka crosses a frozen tundra in a blizzard.
 > On the ice there are an igloo, a research tent, a snowmobile, a radio tower, a frozen lake and blocks of ice.
 > Two polar bears hunt the explorer, four penguins wander near the igloo, and a husky follows close behind.
 > Collect five supply crates and then reach the radio tower.
 
-**village_wizard** (job 14338, built as "Wizard's Market")
+**village_wizard** (job 14464, built as "Wizard's Market")
 
 > A young wizard in a purple robe holding a wooden staff stands in a village market on a sunny day.
 > The square has market stalls, a stone fountain, a blacksmith's anvil, a well, a hay cart and a tavern with a hanging sign.
 > Six goblins raid the market and attack, three villagers run away from them, a merchant stands at his stall, and an owl follows the wizard.
 > Defeat all six goblins.
 
-**jungle_temple** (job 14339, built as "Jungle Temple Ruins")
+**jungle_temple** (job 14465, built as "Jungle Temple Ruins")
 
 > An archaeologist in a brown hat and a green jacket explores the ruins of a jungle temple at dawn in light rain.
 > Around the ruins there are stone statues, a rope bridge, a waterfall, burning torches, hanging vines and a stone altar.
