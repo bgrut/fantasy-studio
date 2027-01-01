@@ -3,6 +3,7 @@ import puppeteer from 'puppeteer-core';
 const b = await puppeteer.launch({ headless: 'new', executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--window-size=1280,720', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 const p = await b.newPage(); await p.setViewport({ width: 1280, height: 720 });
 const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 200))); p.on('console', m => { if (/warn|error/.test(m.type()) && !/404|Failed to load/.test(m.text())) errs.push(m.text().slice(0, 200)); });
+if (process.env.PRE) await p.evaluateOnNewDocument(process.env.PRE);   // PRE="window.__x=1": set before the game's own script runs
 await p.goto(`http://127.0.0.1:8789/games/job_${process.env.J}/dist/index.html?noguide=1`, { waitUntil: 'domcontentloaded', timeout: 90000 });
 await p.waitForFunction(() => window.__game && document.querySelector('#startbtn'), { timeout: 120000 }).catch(() => {});
 await new Promise(r => setTimeout(r, 5000)); await p.click('#startbtn').catch(() => {});

@@ -2876,7 +2876,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     spec.player.tint_part = "grey" if _gm.startswith("armo") else (None if _gm == "boots" else "cloth")
                     _gk = _gm.replace(" ", "")
                     _bands = (("overalls|dungarees", [0.07, 0.74]), ("wetsuit|divingsuit|flightsuit|jumpsuit|suit|uniform", [0.0, 0.88]),
-                              ("robes?|kimono|gown|dress", [0.03, 0.88]), ("parka", [0.40, 0.92]), ("raincoat|trenchcoat|coat|poncho", [0.30, 0.88]),
+                              ("robes?|kimono|gown|dress", [0.03, 0.88]), ("parka", [0.40, 0.88, 1]), ("raincoat|trenchcoat|coat|poncho", [0.30, 0.88, 1]),
                               ("tunic|jacket|hoodie|sweater|jumper|shirt|vest", [0.46, 0.88]), ("trousers|pants|jeans", [0.04, 0.53]),
                               ("shorts", [0.30, 0.53]), ("skirt", [0.26, 0.55]), ("boots", [0.0, 0.14]))
                     if not _gk.startswith(("armo", "spacesuit")):
@@ -5088,7 +5088,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # LIVING PLACEMENTS: prefer the already-baked ANIMATED variant so
             # a placed cat breathes its idle instead of freezing in bind pose
             # (never triggers a bake — only uses what's cached)
-            _anim_glb = BACKEND_ROOT / "assets" / "library" / f"{k}_anim.glb"
+            _anim_glb = BACKEND_ROOT / "assets" / "library" / f"{library.cast(k).replace(' ', '_')}_anim.glb"   # (2026-12-31) never a model judged poor by eye
             glb = (str(_anim_glb) if _anim_glb.exists() else None) \
                 or library.resolve(k)
             if not glb and not _factory_genre:        # (2026-12-14) the nearest thing on the shelf first

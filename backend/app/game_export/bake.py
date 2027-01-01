@@ -1368,7 +1368,7 @@ def _retire(p: Path, why: str) -> None:
 def ensure_playable(kind: str, verbose: bool = True) -> str | None:
     try:
         from . import library as _lb
-        kind = _lb.canonical(kind) or kind      # (2026-12-14) under the library's own name: a hare is rigged as the rabbit it is
+        kind = _lb.cast(_lb.canonical(kind) or kind)      # (2026-12-31) the name stays the word's own; only the body is the stand-in's. (2026-12-14) under the library's own name: a hare is rigged as the rabbit it is
     except Exception:
         pass
     """Return a PLAYER-grade (rigged+animated) GLB for `kind`, baking it on

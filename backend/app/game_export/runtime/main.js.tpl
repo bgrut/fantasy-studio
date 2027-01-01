@@ -17452,10 +17452,71 @@ async function main() {
     const d = Math.max(1e-4, hi - lo);
     for (const [o, a] of L) { for (let i = 0; i < a.length; i++) a[i] = (a[i] - lo) / d; o.geometry.setAttribute('tintH', new THREE.BufferAttribute(a, 1)); }
     return L.length; }
+  // THE GARMENT IS FOUND BY ITS OWN COLOUR (2026-12-31). Brandon, of the first banded heroes: "some of these
+  // characters look to be blotchy". The band cut a straight line across a one-piece suit at the thigh, and inside
+  // it the colour went to every texel that was not skin-coloured, so a pink shirt took it in patches and a white
+  // shoe in spots. Now the figure's own texture is read where the garment should be: the colour most of it has
+  // there is the garment, and every texel of that colour takes the new one and keeps its own light and dark, so
+  // the edge of the colour is the garment's own seam. A garment that covers the body takes the second colour
+  // too (a shirt and trousers become one suit), never skin. Where the same colour runs on past the band the
+  // figure wears a one-piece, and the whole of it is coloured, not cut. Off: __noTintFind (back to the band alone)
+  const _tintPix = new Map();
+  function _tintTex(map) { if (!map || !map.image) return null; if (_tintPix.has(map.uuid)) return _tintPix.get(map.uuid);
+    let r = null; try { const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(map.image, 0, 0, N, N); r = { d: cx.getImageData(0, 0, N, N).data, N, flip: !!map.flipY }; } catch (e) { r = null; }
+    _tintPix.set(map.uuid, r); return r; }
+  const _tLum = c => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+  const _tDist = (c, k) => { const lc = _tLum(c), lk = _tLum(k), a = 1 / (lc + 0.04), b = 1 / (lk + 0.04);
+    return Math.hypot(c[0] * a - k[0] * b, c[1] * a - k[1] * b, c[2] * a - k[2] * b) * 0.45 + Math.abs(Math.sqrt(lc) - Math.sqrt(lk)) * ((Math.max(k[0], k[1], k[2]) - Math.min(k[0], k[1], k[2])) / (Math.max(k[0], k[1], k[2]) + 0.02) < 0.28 ? 0.6 : 0.22); };
+  const _tSkin = k => { const r = Math.sqrt(k[0]), g = Math.sqrt(k[1]), b = Math.sqrt(k[2]); return r > g && g > b && r - b > 0.08 && r - b < 0.5 && r > 0.42; };
+  function _tintFind(root, band, whole) { const S = [];   // [r, g, b, h] linear, the figure's own colours by height
+    root.traverse(o => { if (!o.isMesh || !o.geometry) return; const G = o.geometry, H = G.attributes.tintH, U = G.attributes.uv; if (!H) return;
+      const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || !m.color) return;
+      const T = U ? _tintTex(m.map) : null, VC = m.vertexColors && G.attributes.color, st = Math.max(1, Math.floor(H.count / 6000));
+      for (let i = 0; i < H.count; i += st) { let r = m.color.r, g = m.color.g, b = m.color.b;
+        if (T) { let u = U.getX(i), v = U.getY(i); u -= Math.floor(u); v -= Math.floor(v); if (T.flip) v = 1 - v;
+          const q = (Math.min(T.N - 1, Math.floor(v * T.N)) * T.N + Math.min(T.N - 1, Math.floor(u * T.N))) * 4;
+          r *= Math.pow(T.d[q] / 255, 2.2); g *= Math.pow(T.d[q + 1] / 255, 2.2); b *= Math.pow(T.d[q + 2] / 255, 2.2); }
+        if (VC) { r *= VC.getX(i); g *= VC.getY(i); b *= VC.getZ(i); }
+        S.push([r, g, b, H.getX(i)]); } });
+    const inB = S.filter(c => c[3] >= band[0] && c[3] <= band[1]); if (inB.length < 40) return null;
+    const pick = (L) => { const bins = new Map();
+        for (const c of L) { const k = Math.floor(Math.sqrt(c[0]) * 5.99) * 36 + Math.floor(Math.sqrt(c[1]) * 5.99) * 6 + Math.floor(Math.sqrt(c[2]) * 5.99); const e = bins.get(k) || [0, 0, 0, 0]; e[0] += c[0]; e[1] += c[1]; e[2] += c[2]; e[3]++; bins.set(k, e); }
+        const B = [...bins.values()].sort((x, y) => y[3] - x[3]).map(e => [e[0] / e[3], e[1] / e[3], e[2] / e[3], e[3]]);
+        let k = B[0]; if (_tSkin(k)) { const alt = B.find(e => !_tSkin(e) && e[3] >= k[3] * 0.45); if (alt) k = alt; }
+        for (let it = 0; it < 3; it++) { const m = [0, 0, 0, 0]; for (const c of L) if (_tDist(c, k) < 0.2) { m[0] += c[0]; m[1] += c[1]; m[2] += c[2]; m[3]++; } if (m[3]) k = [m[0] / m[3], m[1] / m[3], m[2] / m[3], m[3]]; }
+        return k; };
+    const k0 = pick(inB), K = [k0];
+    // a second colour: for a garment that covers the body, whatever else is worn there; for any other, only the
+    // garment's own other tone (the lit and the shaded side of one olive suit), never the next garment along
+    for (let n = 0; n < 2; n++) { const rest = inB.filter(c => !_tSkin(c) && K.every(k => _tDist(c, k) >= 0.26)); if (rest.length < inB.length * (whole ? 0.2 : 0.06)) break; const k1 = pick(rest);
+      if (!_tSkin(k1) && k1[3] >= inB.length * (whole ? 0.12 : 0.04) && (whole || _tDist(k1, k0) < 0.5)) K.push(k1); else break; }
+    // (2026-12-31) sure, or not at all: where no one garment holds most of the cloth there (a duster over a waistcoat
+    // over trousers) the figure keeps the look it came with
+    { const cloth = inB.filter(c => !_tSkin(c)); if (!whole && cloth.filter(c => K.some(k => _tDist(c, k) < 0.2)).length < cloth.length * 0.6) return null; }
+    // a one-piece: the same colour runs on below the band (a parka on a jumpsuit), or above it (trousers on one)
+    let lo = band[0], hi = band[1];
+    const strip = (a, b) => { const L = S.filter(c => c[3] >= a && c[3] < b); return L.length > 20 && L.filter(c => K.some(k => _tDist(c, k) < 0.2)).length > L.length * 0.5; };
+    // (2026-12-31) and clean, or not at all: a pilot's olive suit asked to be brown took it in patches, its lit folds
+    // falling just outside the colour that was found. Where much of the cloth sits on that edge the figure is left.
+    { let inK = 0, edge = 0; for (const c of inB) { if (_tSkin(c)) continue; const d = Math.min(...K.map(k => _tDist(c, k))); if (d < 0.2) inK++; else if (d < 0.36) edge++; }
+      window.__tintEdge = +(edge / Math.max(1, inK)).toFixed(3); window.__tintK = K.length; if (edge > inK * 0.3) return null; }
+    // only what is worn over the rest runs on (a parka, a coat); a shirt is never the trousers, and boots are boots
+    // the band is where the garment is looked for, not where it is cut: its colour is followed down to the boots
+    // and up to the collar, wherever it runs (a line drawn across a duster at the knee is worse than a duster)
+    // ... where it does run: a jacket whose colour ends at its hem is not followed into the trousers below, whose
+    // lit folds would take it in streaks
+    if (!whole) { if (lo > 0.16) lo = strip(Math.max(0.1, lo - 0.18), lo - 0.03) ? 0.14 : lo - 0.08; if (hi < 0.8) hi = strip(hi + 0.03, Math.min(0.86, hi + 0.18)) ? 0.88 : hi + 0.06; }
+    return { K, lo, hi, whole }; }
+  const _tLumAll = K => K.map(_tLum);
   function _tintObj(root, hex, part, band) {
-    if (band && (window.__noTintBand || !(band.length === 2) || !_tintHeights(root))) band = null;
+    if (band && (window.__noTintBand || !(band.length >= 2) || !_tintHeights(root))) band = null;
     if (!root || !hex || window.__noTint) return 0; let c; try { c = new THREE.Color(hex); } catch (e) { return 0; }
-    const grey = part === 'grey' ? 1 : part === 'cloth' ? 2 : 0, glow = part === 'glow'; let n = 0; const done = new Map();
+    let find = null; if (band && part === 'cloth' && !window.__noTintFind) { try { find = _tintFind(root, band, band[1] - band[0] > 0.6); } catch (e) { find = null; } }
+    if (band && part === 'cloth' && !window.__noTintFind && !find) { root.userData.tintLeft = true; return 0; }   // not sure of the garment: the figure keeps its own look
+    if (find) band = [find.lo, find.hi];
+    const grey = find ? 3 : part === 'grey' ? 1 : part === 'cloth' ? 2 : 0, glow = part === 'glow'; let n = 0; const done = new Map();
+    const _kv = i => find && find.K[i] ? new THREE.Vector3(...find.K[i].slice(0, 3)) : new THREE.Vector3(-1, -1, -1); const K0 = _kv(0), K1 = _kv(1), K2 = _kv(2);
     const one = m0 => { if (!m0) return m0; if (done.has(m0)) return done.get(m0);
       const lit = m0.emissive && (m0.emissive.r + m0.emissive.g + m0.emissive.b) > 0.05 && !m0.emissiveMap;
       if (glow && !lit) { done.set(m0, m0); return m0; }
@@ -17465,18 +17526,26 @@ async function main() {
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
       m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r);
         sh.uniforms.uTint = { value: c }; sh.uniforms.uTintGrey = { value: grey }; sh.uniforms.uTintBand = { value: new THREE.Vector2(band ? band[0] : -1, band ? band[1] : 2) };
+        sh.uniforms.uTintK0 = { value: K0 }; sh.uniforms.uTintK1 = { value: K1 }; sh.uniforms.uTintK2 = { value: K2 }; sh.uniforms.uTintLk = { value: find && !find.whole ? Math.max(..._tLumAll(find.K)) : -1 };   /* one garment's tones keep their own light and dark */ sh.uniforms.uTintSkin = { value: find && find.K.some(_tSkin) ? 1 : 0 };
         if (band) sh.vertexShader = 'attribute float tintH; varying float vTintH;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTintH = tintH;');
-        sh.fragmentShader = 'uniform vec3 uTint; uniform float uTintGrey; uniform vec2 uTintBand;' + (band ? ' varying float vTintH;' : '') + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        sh.fragmentShader = `uniform vec3 uTint; uniform float uTintGrey; uniform vec2 uTintBand; uniform vec3 uTintK0; uniform vec3 uTintK1; uniform vec3 uTintK2; uniform float uTintSkin; uniform float uTintLk;${band ? ' varying float vTintH;' : ''}
+          float tintD(vec3 c, vec3 k) { float lc = dot(c, vec3(0.299, 0.587, 0.114)), lk = dot(k, vec3(0.299, 0.587, 0.114)); return length(c / (lc + 0.04) - k / (lk + 0.04)) * 0.45 + abs(sqrt(lc) - sqrt(lk)) * ((max(k.r, max(k.g, k.b)) - min(k.r, min(k.g, k.b))) / (max(k.r, max(k.g, k.b)) + 0.02) < 0.28 ? 0.6 : 0.22); }
+          ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           { float tl = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float ts = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
             float tw = uTintGrey < 0.5 ? 1.0 : uTintGrey < 1.5 ? 1.0 - smoothstep(0.10, 0.26, ts)
               : 1.0 - (step(diffuseColor.g, diffuseColor.r) * step(diffuseColor.b, diffuseColor.g) * smoothstep(0.05, 0.10, ts) * (1.0 - smoothstep(0.42, 0.55, ts)) * smoothstep(0.16, 0.26, tl));   /* cloth: all but what is skin- or hair-coloured */
-            ${band ? 'tw *= smoothstep(uTintBand.x - 0.012, uTintBand.x + 0.012, vTintH) * (1.0 - smoothstep(uTintBand.y - 0.012, uTintBand.y + 0.012, vTintH));' : ''}
-            diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (uTintGrey > 1.5 ? min(1.0, 0.27 + 0.95 * tl) : min(1.0, tl * 1.9 + 0.05)), 0.9 * tw); }`); };
+            vec3 tnew = uTint * (uTintGrey > 1.5 ? min(1.0, 0.27 + 0.95 * tl) : min(1.0, tl * 1.9 + 0.05));
+            if (uTintGrey > 2.5) { float d0 = tintD(diffuseColor.rgb, uTintK0), d1 = uTintK1.x < 0.0 ? 9.0 : tintD(diffuseColor.rgb, uTintK1), d2 = uTintK2.x < 0.0 ? 9.0 : tintD(diffuseColor.rgb, uTintK2);
+              vec3 kk = d0 <= min(d1, d2) ? uTintK0 : d1 <= d2 ? uTintK1 : uTintK2; float tx = (max(kk.r, max(kk.g, kk.b)) - min(kk.r, min(kk.g, kk.b))) / (max(kk.r, max(kk.g, kk.b)) + 0.02) < 0.28 ? 0.0 : 0.09; tw = (1.0 - smoothstep(0.20 + tx, 0.30 + tx, min(d0, min(d1, d2)))) * (uTintSkin > 0.5 ? 1.0 : tw);
+              tnew = uTint * clamp(tl / max(0.02, uTintLk > 0.0 ? uTintLk : dot(kk, vec3(0.299, 0.587, 0.114))), 0.28, 1.45) * 0.9; }
+            ${band ? 'tw *= smoothstep(uTintBand.x - 0.03, uTintBand.x + 0.01, vTintH) * (1.0 - smoothstep(uTintBand.y - 0.01, uTintBand.y + 0.03, vTintH));' : ''}
+            diffuseColor.rgb = mix(diffuseColor.rgb, tnew, (uTintGrey > 2.5 ? 0.96 : 0.9) * tw); }`); };
       m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|tint' + grey + (band ? 'b' : '');
       m.needsUpdate = true; return m; };
     root.traverse(o => { if (!o.material || !(o.isMesh || o.isSprite || o.isPoints)) return;
       o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); });
     root.traverse(o => { if (o.isLight && (glow || part !== 'grey') && o.color) o.color.copy(c); });
+    if (find) root.userData.tintFind = find;
     root.userData.tint = hex; return n; }
   function _setFogDial(v) { const f = scene.fog; if (!f) return; const d = Math.max(0, +v || 0) * 0.01;
     if (f.density !== undefined) { f.density = d; return; }

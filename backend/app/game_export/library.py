@@ -171,11 +171,35 @@ def resolve(kind: str, any_quality: bool = False) -> str | None:
 _OWN_LOOK = {"ghost hunter"}
 
 
+# JUDGED BY EYE (2026-12-31). Brandon, of a farm girl whose shirt ran into her arm: "some of these characters look to
+# be blotchy ... this cannot happen". Every person in the library was drawn on one sheet and looked at. These came
+# out of the generator smeared, fused or missing a limb, and the measurements had passed them; each is played by the
+# sound model nearest to it until it is made again. FS_SEEN_POOR=0 hands the old models out.
+_SEEN_POOR = {
+    "girl": "woman", "farmer": "gardener", "cowboy": "sheriff", "cat burglar": "burglar", "chaser": "thug",
+    "hot dog vendor": "chef", "lifeguard": "surfer", "swimmer": "surfer", "snowboarder": "mountaineer",
+    "tightrope walker": "woman", "caravan leader": "pilgrim", "child": "toon kid", "kid": "toon kid",
+     "diver": "surfer", "prince": "knight", "paranormal investigator": "detective",
+}
+
+
+def cast(kind: str) -> str:
+    """The model that plays a kind: itself, or the sound one standing in for a model judged poor by eye."""
+    import os as _os
+    k = (kind or "").strip().lower().replace("_", " ")
+    if _os.environ.get("FS_SEEN_POOR", "") == "0":
+        return (kind or "").strip().lower()
+    return _SEEN_POOR.get(k, (kind or "").strip().lower())
+
+
 def _resolve(kind: str) -> str | None:
     """Return an absolute path to a game-ready GLB for `kind`, or None.
     Raw (unoptimized) generated entries are decimated to game budget on first
     use via the CPU-Blender optimizer, then cached as ready."""
     k = (kind or "").strip().lower()
+    import os as _os
+    if _os.environ.get("FS_SEEN_POOR", "") != "0":
+        k = _SEEN_POOR.get(k, k)
     if k in _PROC_MODULES:
         return _PROC_MODULES[k]
     _pv = proc_vehicle(k)

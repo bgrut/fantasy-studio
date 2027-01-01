@@ -106,7 +106,7 @@
     "d": "then reach the crypt"
    }
   ],
-  "job": 14073,
+  "job": 14328,
   "seed": 373621,
   "built": true,
   "seconds": 24.2,
@@ -263,8 +263,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 35.6,
-     "z": 1.6
+     "x": 35.1,
+     "z": 1.7
     },
     {
      "name": "skeleton",
@@ -272,8 +272,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -15.6,
-     "z": -34.2
+     "x": -15.7,
+     "z": -33.8
     },
     {
      "name": "skeleton",
@@ -281,8 +281,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -49.2,
-     "z": -0.5
+     "x": -48.6,
+     "z": -0.8
     },
     {
      "name": "Alpha skeleton",
@@ -290,8 +290,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": 24.2,
-     "z": -52.8
+     "x": 23.9,
+     "z": -52.3
     },
     {
      "name": "black cat",
@@ -299,8 +299,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -9.3,
-     "z": -7.1
+     "x": -9.6,
+     "z": -7.4
     },
     {
      "name": "blacksmith",
@@ -774,10 +774,10 @@
     "d": "five to defeat"
    }
   ],
-  "job": 14074,
+  "job": 14329,
   "seed": 32775,
   "built": true,
-  "seconds": 24.1,
+  "seconds": 24.2,
   "status": "complete",
   "error": null,
   "notes": [
@@ -950,8 +950,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 3.7,
-     "z": 30.2
+     "x": 3.5,
+     "z": 30
     },
     {
      "name": "bandit",
@@ -959,8 +959,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 3.6,
-     "z": 33.2
+     "x": 3.5,
+     "z": 33.1
     },
     {
      "name": "bandit",
@@ -968,8 +968,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -13.6,
-     "z": 46.6
+     "x": -13.5,
+     "z": 46.3
     },
     {
      "name": "bandit",
@@ -977,8 +977,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": -1.3,
-     "z": 49.8
+     "x": -1.4,
+     "z": 49.6
     },
     {
      "name": "The bandit",
@@ -986,8 +986,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": -3.2,
-     "z": 55.6
+     "x": -3,
+     "z": 55.4
     },
     {
      "name": "horse",
@@ -1013,8 +1013,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -16.7,
-     "z": -16.8
+     "x": -16.8,
+     "z": -16.9
     },
     {
      "name": "ranger",
@@ -1488,7 +1488,7 @@
     "d": "then reach the dome"
    }
   ],
-  "job": 14075,
+  "job": 14330,
   "seed": 650123,
   "built": true,
   "seconds": 30.2,
@@ -1612,7 +1612,7 @@
      "dead": false,
      "dormant": false,
      "x": 50,
-     "z": -68.8
+     "z": -69.2
     },
     {
      "name": "drone",
@@ -1620,8 +1620,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -98.6,
-     "z": 22.3
+     "x": -98.8,
+     "z": 22.4
     },
     {
      "name": "robot",
@@ -1630,7 +1630,7 @@
      "dead": false,
      "dormant": false,
      "x": -4.2,
-     "z": 13.8
+     "z": 13.7
     }
    ],
    "placed": [
@@ -1658,7 +1658,7 @@
    },
    "pos": [
     0,
-    6.2,
+    6.4,
     0
    ],
    "facts": {
@@ -2064,7 +2064,7 @@
     "d": "three to defeat"
    }
   ],
-  "job": 14076,
+  "job": 14331,
   "seed": 617320,
   "built": true,
   "seconds": 30.2,
@@ -2209,7 +2209,7 @@
      "dead": false,
      "dormant": false,
      "x": 15.2,
-     "z": -10.8
+     "z": -10.7
     },
     {
      "name": "crab",
@@ -2226,7 +2226,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -0.5,
+     "x": -0.4,
      "z": 3.7
     },
     {
@@ -2253,7 +2253,7 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": 44.3,
+     "x": 44.2,
      "z": 63.6
     },
     {
@@ -2262,7 +2262,7 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 27.4,
+     "x": 27.5,
      "z": 60
     },
     {
@@ -2271,7 +2271,7 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -13.2,
+     "x": -13.3,
      "z": 75
     },
     {
@@ -2769,7 +2769,7 @@
     "d": "six pumpkins"
    }
   ],
-  "job": 14077,
+  "job": 14332,
   "seed": 65066,
   "built": true,
   "seconds": 30.2,
@@ -2797,7 +2797,7 @@
   "title": "Pumpkin Harvest",
   "spec_summary": {
    "hero": "girl",
-   "hero_asset": "girl_anim.glb",
+   "hero_asset": "woman_anim.glb",
    "mode": "walk",
    "world": {
     "name": "countryside",
@@ -2970,7 +2970,7 @@
      "dead": false,
      "dormant": false,
      "x": 1.7,
-     "z": 1.9
+     "z": 1.8
     },
     {
      "name": "gardener",
@@ -3464,7 +3464,7 @@
     "d": "then reach the bell"
    }
   ],
-  "job": 14078,
+  "job": 14333,
   "seed": 359507,
   "built": true,
   "seconds": 30.2,
@@ -3605,8 +3605,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 18.5,
-     "z": -49.5
+     "x": 19.3,
+     "z": -49.8
     },
     {
      "name": "The ninja",
@@ -3614,8 +3614,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": 68.7,
-     "z": 12.6
+     "x": 69.2,
+     "z": 12.8
     },
     {
      "name": "ninja",
@@ -3623,8 +3623,8 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -14.5,
-     "z": -47.2
+     "x": -14.8,
+     "z": -48.1
     },
     {
      "name": "ninja",
@@ -3632,8 +3632,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": 37.2,
-     "z": -18.8
+     "x": 37.5,
+     "z": -19.4
     },
     {
      "name": "ninja",
@@ -3641,8 +3641,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": -11.6,
-     "z": -55.1
+     "x": -11.5,
+     "z": -55.8
     },
     {
      "name": "deer",
@@ -3650,8 +3650,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -10.6,
-     "z": 21
+     "x": -10.9,
+     "z": 20.8
     },
     {
      "name": "deer",
@@ -3660,7 +3660,7 @@
      "dead": false,
      "dormant": false,
      "x": 26.8,
-     "z": 1.4
+     "z": 1
     },
     {
      "name": "monk",
@@ -4136,10 +4136,10 @@
     "d": "five passengers"
    }
   ],
-  "job": 14079,
+  "job": 14334,
   "seed": 138318,
   "built": true,
-  "seconds": 36.4,
+  "seconds": 33.2,
   "status": "complete",
   "error": null,
   "notes": [
@@ -4225,8 +4225,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": -62.6,
-     "z": 12.1
+     "x": -62.9,
+     "z": 11.9
     },
     {
      "name": "police car",
@@ -4234,8 +4234,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 111.5,
-     "z": -92.7
+     "x": 111.6,
+     "z": -92.9
     }
    ],
    "placed": [],
@@ -4616,7 +4616,7 @@
     "d": "seven pearls"
    }
   ],
-  "job": 14080,
+  "job": 14335,
   "seed": 413604,
   "built": true,
   "seconds": 30.2,
@@ -4639,7 +4639,7 @@
   "title": "Sunken Reef",
   "spec_summary": {
    "hero": "diver",
-   "hero_asset": "diver_anim.glb",
+   "hero_asset": "surfer_anim.glb",
    "mode": "swim",
    "world": {
     "name": "underwater",
@@ -4749,8 +4749,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 56.6,
-     "z": -18.5
+     "x": 56.7,
+     "z": -18.3
     },
     {
      "name": "shark",
@@ -4767,7 +4767,7 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": 29.4,
+     "x": 29.3,
      "z": -71.2
     },
     {
@@ -4902,7 +4902,7 @@
    },
    "pos": [
     0,
-    2.9,
+    3.3,
     0
    ],
    "facts": {
@@ -5299,10 +5299,10 @@
     "d": "then name the killer"
    }
   ],
-  "job": 14081,
+  "job": 14336,
   "seed": 463009,
   "built": true,
-  "seconds": 30.2,
+  "seconds": 33.2,
   "status": "complete",
   "error": null,
   "notes": [
@@ -5426,7 +5426,7 @@
      "dead": false,
      "dormant": false,
      "x": 4.7,
-     "z": -3.1
+     "z": -3.2
     },
     {
      "name": "courier",
@@ -5913,10 +5913,10 @@
     "d": "then reach the tower"
    }
   ],
-  "job": 14082,
+  "job": 14337,
   "seed": 56526,
   "built": true,
-  "seconds": 30.2,
+  "seconds": 30.3,
   "status": "complete",
   "error": null,
   "notes": [
@@ -6054,8 +6054,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 44.7,
-     "z": 94
+     "x": 44.6,
+     "z": 95
     },
     {
      "name": "polar bear",
@@ -6063,8 +6063,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": 118.9,
-     "z": -26.2
+     "x": 119.5,
+     "z": -26.3
     },
     {
      "name": "penguin",
@@ -6072,8 +6072,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 27.7,
-     "z": -43.9
+     "x": 27.5,
+     "z": -43.8
     },
     {
      "name": "penguin",
@@ -6081,8 +6081,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 24.9,
-     "z": 19.3
+     "x": 25,
+     "z": 19.5
     },
     {
      "name": "penguin",
@@ -6090,8 +6090,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -6.1,
-     "z": -17
+     "x": -6.2,
+     "z": -16.9
     },
     {
      "name": "penguin",
@@ -6099,7 +6099,7 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 35.2,
+     "x": 35,
      "z": 45.3
     },
     {
@@ -6108,8 +6108,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 10.5,
-     "z": -2.3
+     "x": 10,
+     "z": -2.1
     },
     {
      "name": "woman",
@@ -6578,7 +6578,7 @@
     "d": "six to defeat"
    }
   ],
-  "job": 14083,
+  "job": 14338,
   "seed": 381276,
   "built": true,
   "seconds": 30.2,
@@ -6753,8 +6753,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 52.2,
-     "z": -2
+     "x": 53.8,
+     "z": -0.9
     },
     {
      "name": "goblin",
@@ -6762,8 +6762,8 @@
      "role": "brute",
      "dead": false,
      "dormant": false,
-     "x": -7.8,
-     "z": -35.2
+     "x": -9,
+     "z": -35.9
     },
     {
      "name": "Alpha goblin",
@@ -6771,8 +6771,8 @@
      "role": "boss",
      "dead": false,
      "dormant": false,
-     "x": -44.8,
-     "z": -50.7
+     "x": -46.9,
+     "z": -51.9
     },
     {
      "name": "goblin",
@@ -6780,8 +6780,8 @@
      "role": "spitter",
      "dead": false,
      "dormant": false,
-     "x": 6,
-     "z": 33.4
+     "x": 6.2,
+     "z": 35.1
     },
     {
      "name": "goblin",
@@ -6789,8 +6789,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 11.7,
-     "z": -36.4
+     "x": 13.4,
+     "z": -37.4
     },
     {
      "name": "goblin",
@@ -6798,8 +6798,8 @@
      "role": "grunt",
      "dead": false,
      "dormant": false,
-     "x": 15.1,
-     "z": 30.4
+     "x": 14.9,
+     "z": 32.4
     },
     {
      "name": "man",
@@ -6807,8 +6807,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": -5.6,
-     "z": -19.1
+     "x": -4.7,
+     "z": -18.6
     },
     {
      "name": "man",
@@ -6816,8 +6816,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 10.3,
-     "z": 5
+     "x": 10.8,
+     "z": 4.2
     },
     {
      "name": "man",
@@ -6825,8 +6825,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 3.7,
-     "z": 17.4
+     "x": 3.6,
+     "z": 18.4
     },
     {
      "name": "owl",
@@ -6834,8 +6834,8 @@
      "role": null,
      "dead": false,
      "dormant": false,
-     "x": 3.6,
-     "z": 6.4
+     "x": 3.3,
+     "z": 5.9
     },
     {
      "name": "gardener",
@@ -7343,7 +7343,7 @@
     "d": "then reach the altar"
    }
   ],
-  "job": 14084,
+  "job": 14339,
   "seed": 151687,
   "built": true,
   "seconds": 24.2,
@@ -7477,7 +7477,7 @@
      "dead": false,
      "dormant": false,
      "x": 23.4,
-     "z": 59.3
+     "z": 59.4
     },
     {
      "name": "The snake",
@@ -7494,7 +7494,7 @@
      "role": "skirmisher",
      "dead": false,
      "dormant": false,
-     "x": -35.4,
+     "x": -35.5,
      "z": -24
     },
     {
