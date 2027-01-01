@@ -12,6 +12,17 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### What the beach was told to hold, and four more things built in code (2027-01-01)
+
+- **The beach the path crosses is dry.** "On the beach there are a wrecked rowboat, a treasure chest, a campfire, a cannon and a stack of wooden crates" built the island and none of the five: on an archipelago the path is levelled at the waterline's own height, so every spot beside it read as wet. Ground no lower than the path beside it now counts as dry, and all five stand there.
+- **Four more props built in code:** a stone statue on its plinth, a standing torch, a block of ice and a bus stop, each raised when a description names it. A torch carried in the hand is still the hero's, not scenery.
+- **A pirate's beach is not a bathing beach.** The captain landed among sun umbrellas, towels and a lifeguard hut. Pirates, castaways, treasure and wrecks leave the shore bare unless the words go bathing.
+- **Under a sky is outside.** "An astronaut repairs a moon base under a black sky" was the base's corridors. A Moon or Mars base that the words put under a sky, on the surface or outside is the ground out of doors, under the stars. No base building stands on it yet.
+- **A courtyard is out of doors.** "A ninja sneaks through a moonlit temple courtyard past stone statues and burning torches" was a hall under a ceiling. A theft set in a courtyard, a garden or the grounds is played outside.
+- **A cowgirl is a woman.** She was played by the moustached sheriff. The library's woman plays her, under her own name.
+- **Looked at, ten new games** (pirate island, jungle temple, arctic trail, city park, moon base, ninja, lumberjack, nurse, cowgirl, castaway), each in play, from the front and side-on mid-stride. Not fixed: a shepherdess is still read as a shepherd and played by a man, and rooms indoors still take no named props.
+- **Checked.** Click-and-edit 18 of 18 (and 4 of 4 typed). Detailed descriptions: 217 of 254 details kept (85%, up from 82%), named things 52 of 72 (was 43), hero named 12 of 12. Four spot games won at 60 fps with no errors. Benchmark 30 of 30 built, same twice and running, named things 87 of 87; the tank game ran at 55 fps and the race at 50. Gate 99 of 100 in the run: the Crystal Works rank-perk test failed on a coin flip (a rig on a 90% seam yielded 40 ticks of 40 at rank 0, which the test reads as the perk being on already) and passed on two reruns; none of this round's code is in that game.
+
 ### Fog at night is one dark air, and a hero keeps the word you used (2026-12-31)
 
 - **Fog at night has no skyline.** "A detective searches a foggy harbour at night" swallowed its far forest in grey fog and drew it against a navy sky full of stars: a hard grey treeline hung in the air. Thick fog at night is now one dark colour, fog and sky the same, and no stars shine through it (`__noFogSky` turns this off).

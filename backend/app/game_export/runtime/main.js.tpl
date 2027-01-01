@@ -2093,6 +2093,8 @@ async function main() {
     // (2026-10-20) "a baker delivers bread around a cozy seaside village at dawn" was laid
     // with parasols: a seaside village is a working shore unless the sentence goes bathing
     const resort = /\b(beach|beaches|seaside|lifeguards?|swimmers?|sunbathers?|sunbathing|surf|surfing|surfers?|bathers?|sandcastles?)\b/.test(_bw) && !/\b(storm\w*|lighthouses?|shipwreck\w*)\b/.test(_bw)
+      // (2026-12-31) a pirate's beach is not a bathing beach: a captain landed among sun umbrellas, towels and a lifeguard hut
+      && !(/\b(pirates?|buccaneers?|castaways?|shipwreck\w*|marooned|stranded|deserted|desert island|treasure|smugglers?|vikings?|cannibals?|survivors?)\b/.test(_bw) && !/\b(beach (?:day|party|holiday|resort)|sunbath\w*|lifeguards?|bathers?|tourists?)\b/.test(_bw))
       && !(/\b(villages?|towns?|harbou?rs?|fishing|fishermen|fisherman|bakery|bakers?|deliver\w*|market|cottages?|quay|docks?)\b/.test(_bw)
            && !/\b(beach (?:day|party|holiday|resort)|sunbath\w*|swimm\w*|lifeguards?|surf\w*|sandcastles?|bathers?)\b/.test(_bw));
     if (!harbor && resort) for (let a = -30; a < gl + 20; a += 5.5) for (const c0 of [-9, -4.5, 4.5]) {
@@ -6530,7 +6532,7 @@ async function main() {
   // Off: __noPropRoom
   const _PROP_R = { windmill: 2.6, watertower: 2.2, wagon: 1.8, tent: 1.8, stall: 1.8, igloo: 1.9, fountain: 1.6, torii: 2.0, well: 1.3, rowboat: 1.6,
     cannon: 1.2, barrel: 0.6, crate: 0.6, haybale: 0.9, scarecrow: 0.8, flag: 0.5, tombstone: 0.6, lantern: 0.5, hitchpost: 0.9, anchor: 0.8, dish: 1.3,
-    bell: 1.1, trafficlight: 0.5, cactus: 0.8 };
+    bell: 1.1, trafficlight: 0.5, cactus: 0.8, statue: 0.9, torch: 0.5, iceblock: 1.0, busstop: 1.9 };
   const _propRoom = window.__noPropRoom ? [] : ((SPEC.world && SPEC.world.placed_items) || []).filter(it => _PROP_R[String(it.kind || '').toLowerCase()])
     .map(it => [it.x, it.z, _PROP_R[String(it.kind).toLowerCase()] * (it.scale || 1)]);
   function inBldg(x, z, pad = 1.5) {
@@ -28462,6 +28464,45 @@ async function main() {
         add(new THREE.CapsuleGeometry(0.17, 0.35, 5, 10), cm, sd * 0.45, y, 0, 0, 0, P2);
         add(new THREE.CapsuleGeometry(0.17, l, 5, 10), cm, sd * 0.68, y + l / 2 + 0.1, 0); }
       return { g, h: 3.05 };
+    }
+    // FOUR MORE THAT DESCRIPTIONS ASK FOR (2026-12-31): a stone statue, a standing torch, a block of ice, a bus stop
+    if (kind === 'statue') {
+      const sm = flat(stone), sd = flat(0x77766f);
+      add(new THREE.BoxGeometry(0.95, 0.18, 0.95), sd, 0, 0.09); add(new THREE.BoxGeometry(0.74, 0.62, 0.74), sm, 0, 0.49); add(new THREE.BoxGeometry(0.86, 0.1, 0.86), sd, 0, 0.85);
+      for (const sx of [-0.13, 0.13]) add(new THREE.CapsuleGeometry(0.1, 0.62, 5, 10), sm, sx, 1.31, 0);
+      add(new THREE.CapsuleGeometry(0.23, 0.5, 6, 12), sm, 0, 2.1, 0);
+      add(new THREE.CylinderGeometry(0.3, 0.2, 0.5, 12), sm, 0, 1.75, 0);                    // the skirt of a robe
+      for (const sx of [-1, 1]) add(new THREE.CapsuleGeometry(0.075, 0.55, 5, 10), sm, sx * 0.31, 2.08, 0.03, 0.15, 0, sx * 0.12);
+      add(new THREE.CylinderGeometry(0.07, 0.08, 0.14, 10), sm, 0, 2.55, 0); add(new THREE.SphereGeometry(0.17, 16, 12), sm, 0, 2.74, 0);
+      add(new THREE.CylinderGeometry(0.025, 0.025, 1.9, 6), sd, 0.42, 1.85, 0.12);            // a staff held at the side
+      return { g, h: 2.92 };
+    }
+    if (kind === 'torch') {
+      add(new THREE.CylinderGeometry(0.16, 0.2, 0.12, 10), flat(stone), 0, 0.06);
+      add(new THREE.CylinderGeometry(0.035, 0.045, 1.7, 8), std(woodD), 0, 0.95);
+      add(new THREE.CylinderGeometry(0.11, 0.05, 0.22, 10, 1, true), dbl(iron), 0, 1.86);
+      for (const y of [1.76, 1.96]) add(new THREE.TorusGeometry(y > 1.9 ? 0.11 : 0.06, 0.012, 5, 14), flat(iron), 0, y, 0, P2);
+      add(new THREE.ConeGeometry(0.1, 0.34, 8), std(0xff7a2a, 0xff5a10, 2.6), 0, 2.1);
+      add(new THREE.ConeGeometry(0.05, 0.2, 8), std(0xffd23a, 0xffb810, 3.0), 0, 2.12);
+      return { g, h: 2.3 };
+    }
+    if (kind === 'iceblock') {
+      const im = new THREE.MeshPhysicalMaterial({ color: 0xbfe3f2, roughness: 0.12, metalness: 0, transmission: 0.35, thickness: 0.6, transparent: true, opacity: 0.86 }); im.userData.noAutoTex = true;
+      add(new THREE.BoxGeometry(0.95, 0.7, 0.8), im, 0, 0.35, 0, 0, 0.1);
+      add(new THREE.BoxGeometry(0.6, 0.45, 0.55), im, 0.1, 0.92, -0.05, 0.04, -0.3, 0.05);
+      add(new THREE.BoxGeometry(0.42, 0.34, 0.4), im, -0.62, 0.17, 0.3, 0, 0.5, 0.08);
+      return { g, h: 1.15 };
+    }
+    if (kind === 'busstop') {
+      for (const sx of [-1.1, 1.1]) add(new THREE.BoxGeometry(0.07, 2.3, 0.07), flat(iron), sx, 1.15, -0.45);
+      for (const sx of [-1.1, 1.1]) add(new THREE.BoxGeometry(0.07, 2.3, 0.07), flat(iron), sx, 1.15, 0.45);
+      add(new THREE.BoxGeometry(2.5, 0.07, 1.25), flat(0x3a4048), 0, 2.33, 0);
+      const gl = new THREE.MeshPhysicalMaterial({ color: 0xcfe6ee, roughness: 0.08, transmission: 0.6, transparent: true, opacity: 0.45, side: THREE.DoubleSide }); gl.userData.noAutoTex = true;
+      add(new THREE.BoxGeometry(2.2, 1.7, 0.03), gl, 0, 1.25, -0.45); add(new THREE.BoxGeometry(0.03, 1.7, 0.86), gl, -1.1, 1.25, 0);
+      add(new THREE.BoxGeometry(1.7, 0.06, 0.34), std(woodL), 0, 0.5, -0.22); for (const sx of [-0.7, 0.7]) add(new THREE.BoxGeometry(0.05, 0.5, 0.3), flat(iron), sx, 0.25, -0.22);
+      add(new THREE.CylinderGeometry(0.035, 0.035, 2.7, 8), flat(iron), 1.6, 1.35, 0.3);
+      add(new THREE.BoxGeometry(0.5, 0.5, 0.04), flat(0x1f5fa8, 0x1f5fa8, 0.35), 1.6, 2.5, 0.3); add(new THREE.BoxGeometry(0.28, 0.16, 0.05), flat(0xf2f2f2, 0xffffff, 0.3), 1.6, 2.5, 0.3);
+      return { g, h: 2.75 };
     }
     if (kind === 'rowboat') {
       const hull = add(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, P2, P2), dbl(wood), 0, 0.5); hull.scale.set(1.7, 0.5, 0.62);

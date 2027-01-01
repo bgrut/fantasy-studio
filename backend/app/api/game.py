@@ -447,6 +447,10 @@ _NAMED_PROPS = [
     (r"(?:sunken |wrecked |ghost |old )?(?:ships?|shipwrecks?|galleons?)", "ship", 8.0, 1),
     (r"(?:camp ?fires?|bonfires?)", "campfire", 0.7, 1),
     (r"(?:sign ?posts?|wooden signs?)", "sign", 0.6, 1),
+    (r"(?:stone |marble |ancient |old |mossy |bronze )?statues?", "statue", 0.9, 2),
+    (r"(?:burning |flaming |lit |standing |wall )?torch(?:es)?", "torch", 0.5, 3),
+    (r"(?:blocks? of ice|ice blocks?)", "iceblock", 1.0, 3),
+    (r"bus (?:stops?|shelters?)", "busstop", 1.9, 1),
 ]
 
 
@@ -471,6 +475,10 @@ def _named_props(prompt: str, spec, notes: list) -> list:
             continue
         word = m.group(2)
         head = _singular(word.split()[-1])
+        # a torch in the hand is the hero's, not a thing standing in the world
+        if kind == "torch" and _fre.search(r"\b(?:carr(?:y|ies|ying)|holds?|holding|wields?|lights?|with|by|his|her|their)\s+(?:(?:a|an|the|his|her|their)\s+)?(?:[a-z\-]+\s+)?torch", txt) \
+                and not _fre.search(r"\btorches\b", txt):
+            continue
         if _fre.search(rf"\b(?:{rx})\b", have):
             continue                                     # a goal, a character, the hero's own ride, or the setting already raised it
         if _fre.search(rf"\b(?:in|on|aboard|drives?|rides?|sails?|pilots?|steers?|rows?)\s+(?:a|an|the|his|her|their)\s+(?:[a-z\-]+\s+)?{rx}\b", txt) and kind in ("wagon", "rowboat", "ship"):
@@ -478,7 +486,7 @@ def _named_props(prompt: str, spec, notes: list) -> list:
         q = m.group(1)
         n = int(q) if q and q.isdigit() else num.get(q or "", None)
         if n is None:
-            n = plural_n if (word.endswith("s") and not word.endswith(("us", "ss"))) or q or kind in ("kelp",) else 1
+            n = plural_n if (word.endswith("s") and not word.endswith(("us", "ss"))) or word.startswith("blocks ") or q or kind in ("kelp",) else 1
         asset, h = "", 0.0
         if kind == "ship":                               # the one model of the library that was looked at and stands right
             asset, h = _lib.resolve(kind) or "", 7.0
@@ -528,7 +536,11 @@ def _named_props(prompt: str, spec, notes: list) -> list:
             off = max(1.6 + rad * 0.5, half - 0.4 - rad * 0.3) if town else half + 1.6 + rad
             cx, cz = px - dz * off * side, pz + dx * off * side
             g = ground(cx, cz)
-            ok = not (dry_only and g is not None and g < float(wl) + 0.25) and all(math.hypot(cx - tx, cz - tz) > rad + tr for tx, tz, tr in taken)
+            # (2026-12-31) THE BEACH THE PATH CROSSES IS DRY: on an archipelago the path is levelled at the waterline's own
+            # height, so every spot beside it read as wet and a chest, a campfire, a cannon and the crates were all left
+            # out. Ground no lower than the path beside it is as dry as the path is
+            gp = ground(px, pz)
+            ok = not (dry_only and g is not None and g < float(wl) + 0.25 and not (gp is not None and g >= gp - 0.02 and g >= float(wl) - 0.02)) and all(math.hypot(cx - tx, cz - tz) > rad + tr for tx, tz, tr in taken)
             if ok:
                 for k in range(n):
                     kx = cx + dx * (k - (n - 1) / 2.0) * rad * 1.5 - dz * side * (0.5 if k % 2 else 0.0)
@@ -5068,7 +5080,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                          "hay bale": "haybale", "water tower": "watertower", "gravestone": "tombstone", "headstone": "tombstone",
                          "market stall": "stall", "satellite dish": "dish", "torii gate": "torii", "traffic light": "trafficlight",
                          "hitching post": "hitchpost", "cart": "wagon", "boat": "rowboat",
-                         "torch": "campfire", "fire": "campfire", "bonfire": "campfire",
+                         "fire": "campfire", "bonfire": "campfire", "bus stop": "busstop", "bus shelter": "busstop", "ice block": "iceblock", "block of ice": "iceblock",
                          "note": "book", "letter": "book", "scroll": "book",
                          "tome": "book", "signpost": "sign", "signboard": "sign",
                          "box": "crate", "treasure": "chest", "treasure chest": "chest",
@@ -5079,7 +5091,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                        # (2026-12-30) the things a description names, built by the runtime
                        "barrel", "crate", "haybale", "well", "scarecrow", "flag", "tent", "cannon", "watertower", "wagon",
                        "tombstone", "lantern", "hitchpost", "stall", "igloo", "anchor", "fountain", "dish", "torii", "bell",
-                       "trafficlight", "windmill", "cactus", "rowboat",
+                       "trafficlight", "windmill", "cactus", "rowboat", "statue", "torch", "iceblock", "busstop",
                        # facade families — see procProp/buildFacadeBox
                        "brownstone", "skyscraper", "warehouse", "storefront",
                        "limestone"}
@@ -6452,6 +6464,12 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # you outside it (its car park, its roof) or names a real city.
         _cafe = _re3.search(SERVICE_RE, _pl)
         _station = _re3.search(STATION_RE, _pl)
+        # UNDER A SKY IS OUTSIDE (2026-12-31): "an astronaut repairs a moon base under a black sky" was built as the
+        # base's corridors, with no sky to be seen. A base on the Moon or Mars that the words put under a sky, on the
+        # surface or out of doors is the ground outside it
+        if _station and _re3.search(r"(?:moon|lunar|mars) ?base", _station.group(0)) and _re3.search(
+                r"\b(under (?:a|an|the) (?:[a-z-]+ ){0,2}sk(?:y|ies)|under the stars|on the surface|across the surface|outside (?:the |a )?(?:moon ?|lunar |mars ?)?base|out of doors|outdoors)\b", _pl):
+            _station = None
         _venue = _cafe or _station or _re3.search(r"\b(shopping (?:mall|cent(?:re|er)|arcade)|mall|supermarket|"
                              r"department store|hospital|asylum|sanatorium|office block|prison|bunker|"
                              r"high school|school(?! of)|classroom|academy|laborator(?:y|ies)|lab|research (?:facility|station|base)|"
@@ -6488,6 +6506,12 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
         # king from the dungeon" was the dungeon's rooms from the first step. The runtime builds the castle
         # (COURTYARD, storm); only "inside" still takes the player indoors
         _stormc = bool(_re3.search(_STORM_CASTLE_RE, _pl)) and not _im
+        # A COURTYARD IS OUT OF DOORS (2026-12-31): "a ninja sneaks through a moonlit temple courtyard past stone statues" was
+        # a hall under a ceiling, no moon and no statues. A theft that the words set in a courtyard, a garden or the
+        # grounds is played outside, unless they also say inside
+        if _heist and not _im and _re3.search(r"\b(courtyards?|gardens?|grounds|forecourt|cloisters?|moonlit|under the (?:moon|stars))\b", _pl) \
+                and _re3.search(r"\b(courtyards?|gardens?|grounds|forecourt|cloisters?)\b", _pl):
+            _heist = None
         if ((_im and (_im.group(1) or not _city_heist))
                 or (" dungeon" in _pl and not _stormc) or (_heist and _bld and not _city_heist) or _venue or _clockt):
             from app.game_export.level import build_interior
