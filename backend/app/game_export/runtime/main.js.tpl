@@ -17487,17 +17487,22 @@ async function main() {
   // hair: the colour went to everything that was not skin-coloured. A band is two fractions of the figure's height;
   // each vertex is given its height as the figure stands when it is tinted, and only what lies in the band takes
   // the colour. Off: __noTintBand
-  function _tintHeights(root) { root.updateMatrixWorld(true); const L = [], v = new THREE.Vector3(); let lo = Infinity, hi = -Infinity;
+  function _tintHeights(root, part) { root.updateMatrixWorld(true); const L = [], v = new THREE.Vector3(); let lo = Infinity, hi = -Infinity;
     // (2027-01-01) and never the throat or the chin: an explorer in a blue parka had a blue beard, the dark of it being the
     // dark of the coat. What lies round the neck above its middle is marked as out of every band; the shoulders are not
     let nk = null, hd = null; root.traverse(o => { if (o.isBone && o.name === 'neck') nk = o; if (o.isBone && o.name === 'head') hd = o; });
+    // (2027-01-02) nor the hands: a ranger in a green jacket had green hands, his gloves being as dark as his coat.
+    // What lies past the wrist is out of every band, gloved or bare
+    const hS = []; for (const sd of ['L', 'R']) { let hb = null, lb = null; root.traverse(o => { if (o.isBone && o.name === 'hand_' + sd) hb = o; if (o.isBone && o.name === 'lowarm_' + sd) lb = o; });
+      if (hb && lb) { const a = hb.getWorldPosition(new THREE.Vector3()), b = lb.getWorldPosition(new THREE.Vector3()), Lh = a.distanceTo(b); hS.push([a.clone().add(a.clone().sub(b).multiplyScalar(0.32)), Lh * 0.34]); } }
     const nP = nk && hd ? nk.getWorldPosition(new THREE.Vector3()) : null, hP = nk && hd ? hd.getWorldPosition(new THREE.Vector3()) : null, nR = nP ? nP.distanceTo(hP) * 0.8 : 0, nY = nP ? nP.y + (hP.y - nP.y) * 0.45 : 0;
     root.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
       if (o.geometry.attributes.tintH) o.geometry = o.geometry.clone();
       const P = o.geometry.attributes.position, a = new Float32Array(P.count);
       for (let i = 0; i < P.count; i++) { if (o.isSkinnedMesh && o.getVertexPosition) o.getVertexPosition(i, v); else v.fromBufferAttribute(P, i);
         v.applyMatrix4(o.matrixWorld); a[i] = v.y; if (v.y < lo) lo = v.y; if (v.y > hi) hi = v.y;
-        if (nP && ((v.y > nY && Math.hypot(v.x - hP.x, v.z - hP.z) < nR) || (v.y > hP.y - nR * 0.1 && Math.hypot(v.x - hP.x, v.z - hP.z) < nR * 2))) {   /* ... nor the face: his nostrils and lips were blue */ if (!o.userData._tintNeck) o.userData._tintNeck = []; o.userData._tintNeck.push(i); } }
+        if (nP && ((v.y > nY && Math.hypot(v.x - hP.x, v.z - hP.z) < nR) || (v.y > hP.y - nR * 0.1 && Math.hypot(v.x - hP.x, v.z - hP.z) < nR * 2))) {   /* ... nor the face: his nostrils and lips were blue */ if (!o.userData._tintNeck) o.userData._tintNeck = []; o.userData._tintNeck.push(i); }
+        else if (hS.length && part !== 'grey' && !window.__tintHandsIn && hS.some(h => v.distanceTo(h[0]) < h[1])) { if (!o.userData._tintNeck) o.userData._tintNeck = []; o.userData._tintNeck.push(i); } }
       L.push([o, a]); });
     const d = Math.max(1e-4, hi - lo); root.userData.tintY = [lo, d];
     for (const [o, a] of L) { for (let i = 0; i < a.length; i++) a[i] = (a[i] - lo) / d; if (o.userData._tintNeck) { for (const i of o.userData._tintNeck) a[i] = 2; delete o.userData._tintNeck; } o.geometry.setAttribute('tintH', new THREE.BufferAttribute(a, 1)); }
@@ -17577,7 +17582,7 @@ async function main() {
     return { K, lo, hi, whole }; }
   const _tLumAll = K => K.map(_tLum);
   function _tintObj(root, hex, part, band) {
-    if (band && (window.__noTintBand || !(band.length >= 2) || !_tintHeights(root))) band = null;
+    if (band && (window.__noTintBand || !(band.length >= 2) || !_tintHeights(root, part))) band = null;
     if (!root || !hex || window.__noTint) return 0; let c; try { c = new THREE.Color(hex); } catch (e) { return 0; }
     let find = null; if (band && part === 'cloth' && !window.__noTintFind) { try { find = _tintFind(root, band, band[1] - band[0] > 0.6); } catch (e) { find = null; } }
     if (band && part === 'cloth' && !window.__noTintFind && !find) { root.userData.tintLeft = true; return 0; }   // not sure of the garment: the figure keeps its own look

@@ -83,7 +83,9 @@ const feel = await (async () => {
   for (let k = 0; k < 15; k++) { await new Promise(r => setTimeout(r, 200)); landed = await F2(); if (k >= 6 && landed.dip > 0) break; }
   await p.keyboard.up('ShiftLeft'); await p.keyboard.up('KeyW'); await new Promise(r => setTimeout(r, 900)); const stopped = await F2();
   // the gait blend and the weight: walking, the walk clip carries the pose at its own stride rate; turning, the body rolls; the head has a bone to turn
-  await p.keyboard.down('KeyW'); await new Promise(r => setTimeout(r, 900));
+  // (2027-01-02) the ride is the hips' span over the last ninety frames: read after 1.7 s of walking, so the window holds walking
+  // only. At 0.9 s a third of it was still the standing before, and the span sat on its 1.5 cm floor (1.4 cm one run in four)
+  await p.keyboard.down('KeyW'); await new Promise(r => setTimeout(r, 1700));
   const gaitW = await p.evaluate(() => { const f = window.__game.facts(); return { gait: f.gait, engine: f.gait_engine, lean: f.lean, arms: f.arms, ride: f.ride, shoulders: f.shoulders }; });
   await p.keyboard.down('KeyA'); await new Promise(r => setTimeout(r, 350));
   const turning = await p.evaluate(() => window.__game.facts().lean);

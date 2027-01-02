@@ -12,6 +12,19 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Hands stay hands, a market has stalls (2027-01-02)
+
+Six new games were built and each hero was looked at from the front.
+
+- **Hands are never recoloured.** A park ranger "in a green jacket" had green hands: his gloves are as dark as his coat, so they were taken for it. What lies past the wrist is now left out of every recolour, gloved or bare, as the head and throat already were. Armour keeps its gauntlets with the rest of its metal.
+- **A chef's whites are already white.** "A chef in a white coat" had white laid over his own whites, and it ran down one trouser leg. The model already wears what was said, so nothing is recoloured and the build says so.
+- **A market has stalls.** "A chef chases three chickens through a night market" ran through a dark wood with nothing for sale. A market, bazaar or fair that names no stall of its own is given three, and two lanterns by night.
+- **The manor walk check is steady.** The gate read how far the pelvis rides 0.9 s after the hero set off, when a third of the window was still standing, so it sat on its 1.5 cm floor and failed one run in four. It now reads after 1.7 s of walking: 3 to 5 cm on eight runs of eight.
+- **Seen and not fixed.** A jacket's colour still runs into the top of the trousers (the ranger). The lighthouse keeper keeps his own dark coat instead of a yellow raincoat, because it cannot be put on cleanly.
+- **Checked.** Click-and-edit 18 of 18, plus 4 of 4 typed edits. Detailed descriptions 246 of 254 (97%, from 245); named things in the world 72 of 72; the hero's stated looks 13 of 20 (from 12). Four spot games won at 59 or 60 fps with no errors. Benchmark 30 of 30 built, named things 87 of 87; the race ran at 50 fps and the tank at 58, every other game at 59 or 60. Gate 100 of 100.
+
+![a nurse in blue, a ranger in green and a wizard in purple, each with their own hands](.github/assets/games/v70/hands-stay-hands.jpg)
+
 ### A bank, two bridges, an anvil, and villagers who run (2027-01-02)
 
 - **The bank.** "Five bandits guard the bank" had a saloon and no bank. A frontier town now gets one: clapboard walls behind a tall false front with BANK painted across it, a porch on posts, a door and barred windows, facing the street.

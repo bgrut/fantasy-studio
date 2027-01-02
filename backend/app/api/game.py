@@ -551,6 +551,10 @@ def _named_props(prompt: str, spec, notes: list) -> list:
     if lvl.get("osm") and not osm:
         return []
     txt = " " + " ".join((prompt or "").lower().split()) + " "
+    # (2027-01-02) A MARKET HAS STALLS: "a chef chases three chickens through a night market" ran through a dark wood with
+    # nothing for sale in it. A market, a bazaar or a fair that names no stall of its own is given three, and lanterns by night
+    if _fre.search(r"\b(?:night |street |village |town |christmas |farmers'? |flea |fish |spice )?(?:markets?|bazaars?|souks?|fairs?)\b", txt) and not _fre.search(r"\bstalls?\b|\bsuper ?markets?\b|\bstock market\b", txt):
+        txt += " three market stalls " + ("and two lanterns " if _fre.search(r"\b(night|dusk|midnight|evening|dark)\b", txt) and not _fre.search(r"\blanterns?\b", txt) else "")
     have = " ".join([str(e.name or "") for e in spec.entities] + [str(o.label or "") for o in spec.objectives]
                     + [str(i.kind or "") + " " + str(i.name or "") for i in spec.world.placed_items]
                     + [str(spec.player.name or ""), str(spec.player.ride or "")]
@@ -3011,6 +3015,11 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                                    r"|rain ?coat|trench ?coat|coat|jacket|hoodie|sweater|jumper|shirt|vest|poncho|trousers|pants|jeans|shorts|skirt|boots)\b", _hl)
                 # (2026-12-31) a garment covers its own part of the body: blue overalls made the girl blue from her
                 # boots to the top of her hair. Two garments named: the first is worn, the second is left.
+                # (2027-01-02) what the model already wears in that colour is worn already: a chef "in a white coat" had the
+                # white laid over his whites again, and it ran down one trouser leg
+                if len(_lk) >= 1 and {"chef": "white"}.get((spec.player.name or "").lower()) == _lk[0][1] and not _lk[0][0]:
+                    job.setdefault("notes", []).append(f"the hero's own model wears the {_lk[0][1]} {_lk[0][2]} the sentence gave")
+                    _lk = []
                 if len(_lk) >= 1:
                     _sh, _cn, _gm = _lk[0]
                     _hx = _EDIT_COLOURS[_cn]
