@@ -1295,6 +1295,7 @@ export function plantForest(o) {
     const cap = Math.min(NEAR_CAP, list.length / 5);
     const nb = new THREE.InstancedMesh(v.bark, v.mats.bark, cap);
     nb.count = 0; nb.frustumCulled = false; nb.castShadow = !!o.shadows; nb.receiveShadow = true;
+    if (list.length) nb.name = 'flora ' + v.kind;   // (2027-01-02) what grows is named, so the running game can say a reef has coral
     group.add(nb);
     let nl = null;
     if (v.leaf) {

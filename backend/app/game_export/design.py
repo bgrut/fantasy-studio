@@ -93,7 +93,10 @@ def design_of(prompt: str, seed: int, *, owned: bool = False, night: bool = Fals
             and not has(r"\b(city|street|downtown)\b"):
         mech = "tracks"
     elif (night or has(r"\b(night|midnight|dark\w*|cave\w*|catacomb\w*|mine\b|mines\b|tunnels?|crypt\w*|lantern\w*|lamps?|torch\w*|candle\w*)\b")) \
-            and has(r"\b(lantern\w*|lamps?|torch\w*|light\w*|dark\w*|candle\w*|beacon\w*|relight\w*|caves?|catacomb\w*|mines?|tunnels?)\b"):
+            and has(r"\b(lantern\w*|lamps?|torch\w*|light\w*|dark\w*|candle\w*|beacon\w*|relight\w*|caves?|catacomb\w*|mines?|tunnels?)\b") \
+            and not has(r"\b(taxi|cabs?|drives?|driving|driver|cars?|trucks?|bus|buses|motor\w*|bikes?|rides?|riding|sails?|sailing|fl(?:y|ies|ying)|pilots?|racing|races?)\b"):
+        # (2027-01-02) a lantern is carried on foot: a taxi at night among traffic lights had an oil gauge and a row of
+        # lamp posts standing in the carriageway
         mech = "lantern"
     elif has(r"\b(snow(?!board)\w*|blizzard\w*|winter|frozen|freez\w*|arctic|tundra|glacier\w*|cold|frost\w*|icy)\b") and not has(r"\b(cozy|cosy|christmas|holiday|festive)\b"):
         mech = "cold"

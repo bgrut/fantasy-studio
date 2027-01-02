@@ -12,6 +12,20 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### Named things that went missing (2027-01-02)
+
+The detail benchmark's list of dropped details was gone through one thing at a time.
+
+- **A city of streets takes named things.** "Traffic lights, a bus stop, a fountain" were all left out of a city laid out on a street map, because nothing was placed there at all. They now stand on the pavement, just past the kerb of the road the way runs along, never inside a building or in the mouth of a crossing. The traffic lights the city already raised at its crossings are named, so the running game can say it has them.
+- **No lamp posts in the road.** A taxi at night among traffic lights was given the lantern game: an oil gauge on the screen and a row of lamp posts standing in the carriageway. The lantern is carried on foot; a hero who drives, rides, sails or flies does not get it.
+- **Blocks of ice on a frozen lake.** They were refused as standing in water. A block of ice stands on the ice as well as beside it.
+- **The chickens are counted.** A farm with four chickens reported none: the hens belong to the flock, not the cast, and the game's own report left them out. They are in it now, wandering or fleeing.
+- **A reef says it has coral.** What grows is named by its kind, so the running game can confirm coral, kelp and the rest.
+- **A merchant at his stall.** Where a stall stands and the description puts a merchant, a vendor or a trader at one, one of the townsfolk already cast stands in front of it under that name.
+- **Vines are not a vineyard.** A jungle temple "hung with vines" was planted with rows of grapes on trellises. In a jungle, a ruin, a swamp or a cave the word grows no vineyard; it raises broken stone columns wound and hung with vines instead.
+- **Not done.** Villagers who "run away" still wander. A rope bridge, a wooden bridge, a bank and a sash are still not built.
+- **Checked.** Click-and-edit 18 of 18, plus 4 of 4 typed edits. Detailed descriptions 241 of 254 (95%, from 231); named things in the world 69 of 72 (from 63); the hero's stated looks 12 of 20. Four spot games won at 60 fps with no errors. Gate 100 of 100. Benchmark 30 of 30 built, named things 87 of 87; the race ran at 42 fps and the tank at 53, every other game at 59 or 60. Still missed: eight stated clothing colours, the bank, the two bridges, and villagers who should run away.
+
 ### A recolour is clean, or the hero keeps their own clothes (2027-01-01)
 
 Brandon's rule for characters is that none may be blotchy. Four more ways a stated clothing colour came out in patches were found by building heroes and looking at them, front and back.

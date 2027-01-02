@@ -2779,7 +2779,9 @@ async function main() {
     if (INTERIOR || OSM || VIEW === 'side' || SPEC.genre === 'factory' || MONK || TEAHILL || BIGTOP || COURTYARD) return null;
     const w = [SPEC.prompt, SPEC.world && SPEC.world.name].filter(Boolean).join(' ').toLowerCase();
     const crop = /\blavender\b/.test(w) ? 'lavender'
-      : /\b(vineyards?|vines?|grapevines?|vintners?|winemakers?|winery|wineries|grape harvest|wine estate)\b/.test(w) ? 'vine'
+      : (/\b(vineyards?|grapevines?|vintners?|winemakers?|winery|wineries|grape harvest|wine estate)\b/.test(w)
+          // (2027-01-02) "vines" alone is not a vineyard: a jungle temple hung with vines was planted with rows of grapes
+          || (/\bvines?\b/.test(w) && !/\b(jungles?|rainforests?|temples?|ruins?|swamps?|tropical|amazon\w*|caves?|overgrown|hanging vines|creepers|lianas)\b/.test(w))) ? 'vine'
       : /\bsunflowers?\b/.test(w) && /\b(fields?|farms?|rows?|acres?)\b/.test(w) ? 'sunflower'
       : /\btulips?\b/.test(w) && /\b(fields?|farms?|rows?|bulbs?)\b/.test(w) ? 'tulip'
       : /\btea (?:plantations?|gardens?|estates?|terraces?|fields?|bushes)\b/.test(w) ? 'tea'
@@ -6532,7 +6534,7 @@ async function main() {
   // Off: __noPropRoom
   const _PROP_R = { windmill: 2.6, watertower: 2.2, wagon: 1.8, tent: 1.8, stall: 1.8, igloo: 1.9, fountain: 1.6, torii: 2.0, well: 1.3, rowboat: 1.6,
     cannon: 1.2, barrel: 0.6, crate: 0.6, haybale: 0.9, scarecrow: 0.8, flag: 0.5, tombstone: 0.6, lantern: 0.5, hitchpost: 0.9, anchor: 0.8, dish: 1.3,
-    bell: 1.1, trafficlight: 0.5, cactus: 0.8, statue: 0.9, torch: 0.5, iceblock: 1.0, busstop: 1.9, cherrytree: 1.7, snowmobile: 1.4, rover: 1.7, kelp: 0.9, clam: 1.0 };
+    bell: 1.1, trafficlight: 0.5, cactus: 0.8, statue: 0.9, torch: 0.5, iceblock: 1.0, busstop: 1.9, cherrytree: 1.7, snowmobile: 1.4, rover: 1.7, kelp: 0.9, clam: 1.0, vines: 0.7 };
   const _propRoom = window.__noPropRoom ? [] : ((SPEC.world && SPEC.world.placed_items) || []).filter(it => _PROP_R[String(it.kind || '').toLowerCase()])
     .map(it => [it.x, it.z, _PROP_R[String(it.kind).toLowerCase()] * (it.scale || 1)]);
   function inBldg(x, z, pad = 1.5) {
@@ -8228,6 +8230,7 @@ async function main() {
         const headM = new THREE.MeshStandardMaterial({ color: 0x1e2124, roughness: 0.55,
           emissive: 0x30ff66, emissiveIntensity: 0.9 });
         const poles = new THREE.InstancedMesh(poleG, poleM, _jx.length);
+        poles.name = 'traffic light poles';   // (2027-01-02) named, so the running game can say the crossings have them
         const heads = new THREE.InstancedMesh(headG, headM, _jx.length);
         const MM = new THREE.Matrix4();
         const rngS = mulberry32(SPEC.seed + 515);
@@ -28533,6 +28536,20 @@ async function main() {
       add(new THREE.BoxGeometry(0.42, 0.34, 0.4), im, -0.62, 0.17, 0.3, 0, 0.5, 0.08);
       return { g, h: 1.15 };
     }
+    // (2027-01-02) "vines" in a jungle ruin: a broken stone column, wound and hung with them
+    if (kind === 'vines') {
+      const vr = mulberry32(((SPEC.seed || 1) >>> 0) + 991), vg = std(0x2f6b2a), vl = std(0x3f8a34), vd = std(0x24521f);
+      add(new THREE.BoxGeometry(0.95, 0.22, 0.95), std(stone), 0, 0.11);
+      add(new THREE.CylinderGeometry(0.3, 0.34, 2.5, 12), std(stone), 0, 1.47);
+      add(new THREE.CylinderGeometry(0.36, 0.3, 0.16, 12), std(stone), 0, 2.8);
+      add(new THREE.BoxGeometry(0.5, 0.3, 0.42), std(stone), 0.1, 3.02, 0.04, 0.1, 0.5, 0.16);
+      for (let k = 0; k < 5; k++) add(new THREE.TorusGeometry(0.33, 0.022, 5, 18, Math.PI * (1.1 + vr() * 0.7)), k % 2 ? vg : vd, 0, 0.5 + k * 0.5, 0, Math.PI / 2 + (k % 2 ? 0.42 : -0.42), 0, vr() * 6.28);
+      for (let k = 0; k < 9; k++) { const a = vr() * 6.28, len = 0.7 + vr() * 1.5, rr = 0.36 + vr() * 0.06, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+        add(new THREE.CylinderGeometry(0.014, 0.01, len, 5), vd, x, 2.86 - len / 2, z);
+        for (let j = 0; j < 4; j++) { const y = 2.8 - (j + 0.5) * len / 4, lf = add(new THREE.SphereGeometry(0.075, 6, 4), j % 2 ? vl : vg, x + (vr() - 0.5) * 0.1, y, z + (vr() - 0.5) * 0.1, 0, vr() * 3, 0); lf.scale.set(1, 0.32, 0.62); } }
+      for (let k = 0; k < 10; k++) { const a = vr() * 6.28, lf = add(new THREE.SphereGeometry(0.09, 6, 4), k % 2 ? vl : vg, Math.cos(a) * 0.36, 0.4 + vr() * 2.4, Math.sin(a) * 0.36, 0, a, 0); lf.scale.set(1, 0.3, 0.6); }
+      return { g, h: 3.2 };
+    }
     if (kind === 'busstop') {
       for (const sx of [-1.1, 1.1]) add(new THREE.BoxGeometry(0.07, 2.3, 0.07), flat(iron), sx, 1.15, -0.45);
       for (const sx of [-1.1, 1.1]) add(new THREE.BoxGeometry(0.07, 2.3, 0.07), flat(iron), sx, 1.15, 0.45);
@@ -34055,7 +34072,9 @@ async function main() {
     objectives: () => ({ collected: steps.filter(s => s.kind === 'collect').reduce((a, s) => a + (s._got || 0), 0),
                          left: collectibles.filter(c => c.mesh.parent).map(c => c.mesh.position.toArray()) }),
     npcs: () => npcs.filter(n => !n.gone).map(n => ({ behavior: n.behavior, dead: !!n.dead, dormant: !!n.dormant, pos: n.obj.position.toArray(), spectral: !!n.spectral, name: n.name, role: n.role, wind: (n._wind || 0) > 0, hp: n.hp, arms: n._wpn ? n._wpn.w : null, armed: !!n._wpnObj,
-                                                      mode: n.mode, alert: n.alert, playT })),
+                                                      mode: n.mode, alert: n.alert, playT }))
+      // (2027-01-02) the hens are the flock's, not the cast's, and the game said a farm with four chickens had none
+      .concat(window.__flock ? (() => { const st = window.__flock.states(); return window.__flock.pos().map((q, i) => ({ behavior: st[i] === 'flee' ? 'flee' : 'wander', dead: false, dormant: false, pos: [q[0], 0, q[1]], spectral: false, name: 'chicken', role: 'flock', flock: true })); })() : []),
     placed: () => placedItems.map(p => ({ kind: p.it.kind, x: p.it.x, z: p.it.z,
                                           interact: !!p.it.interact, alive: !!p.anim })),
     reading: () => ({ readable: readable ? readable.label : null, open: reading }),

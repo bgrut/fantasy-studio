@@ -451,6 +451,7 @@ _NAMED_PROPS = [
     (r"(?:burning |flaming |lit |standing |wall )?torch(?:es)?", "torch", 0.5, 3),
     (r"(?:blocks? of ice|ice blocks?)", "iceblock", 1.0, 3),
     (r"bus (?:stops?|shelters?)", "busstop", 1.9, 1),
+    (r"(?:hanging |thick |tangled |jungle |green )?(?:vines|creepers|lianas)", "vines", 0.7, 2),
     # (2027-01-01) five more, and the fence the runtime already knew how to build
     (r"(?:wooden |picket |old |broken |low )?fences?", "fence", 1.35, 3),
     (r"(?:blossoming |pink |old |lone )?(?:cherry(?: blossom)? trees?|sakura(?: trees?)?)", "cherrytree", 1.7, 1),
@@ -537,7 +538,13 @@ def _named_props(prompt: str, spec, notes: list) -> list:
     from app.game_export import library as _lib
     lvl = spec.world.level if isinstance(spec.world.level, dict) else {}
     path = lvl.get("path") or []
-    if len(path) < 2 or lvl.get("interior") or lvl.get("osm") or getattr(spec, "genre", "") == "factory":
+    if len(path) < 2 or lvl.get("interior") or getattr(spec, "genre", "") == "factory":
+        return []
+    # (2027-01-02) A CITY OF STREETS TAKES THEM TOO: "traffic lights, a bus stop, a fountain" were all left out of a city
+    # laid out on a street map, because nothing was placed there at all. They stand on the pavement: just past the kerb of
+    # the road the way runs along, and never inside a building
+    osm = lvl.get("osm") if isinstance(lvl.get("osm"), dict) else None
+    if lvl.get("osm") and not osm:
         return []
     txt = " " + " ".join((prompt or "").lower().split()) + " "
     have = " ".join([str(e.name or "") for e in spec.entities] + [str(o.label or "") for o in spec.objectives]
@@ -610,16 +617,42 @@ def _named_props(prompt: str, spec, notes: list) -> list:
     town = bool(_fre.search(r"\b(street|town|village|market|plaza|district)\b", " ".join(str(x) for x in notes).lower()))
     for _, kind, word, h, n, asset, rad in found[:12]:
         placed = 0
-        for attempt in range(36 if dry_only else 8):
+        for attempt in range(36 if (dry_only or osm) else 8):
             px, pz, dx, dz = at(sd)
             off = max(1.6 + rad * 0.5, half - 0.4 - rad * 0.3) if town else half + 1.6 + rad
+            if osm:
+                rw, rb = 9.0, 1e9
+                for r_ in (osm.get("roads") or []):
+                    rp = r_.get("pts") or []
+                    for a_, b_ in zip(rp, rp[1:]):
+                        ex, ez = b_[0] - a_[0], b_[1] - a_[1]; el = ex * ex + ez * ez or 1e-9
+                        t_ = max(0.0, min(1.0, ((px - a_[0]) * ex + (pz - a_[1]) * ez) / el))
+                        dd = math.hypot(px - a_[0] - ex * t_, pz - a_[1] - ez * t_)
+                        if dd < rb:
+                            rb, rw = dd, float(r_.get("w") or 9.0)
+                off = rw / 2.0 + 0.55 + min(rad, 1.0) * 0.6
             cx, cz = px - dz * off * side, pz + dx * off * side
             g = ground(cx, cz)
             # (2026-12-31) THE BEACH THE PATH CROSSES IS DRY: on an archipelago the path is levelled at the waterline's own
             # height, so every spot beside it read as wet and a chest, a campfire, a cannon and the crates were all left
             # out. Ground no lower than the path beside it is as dry as the path is
             gp = ground(px, pz)
-            ok = not (dry_only and g is not None and g < float(wl) + 0.25 and not (gp is not None and g >= gp - 0.02 and g >= float(wl) - 0.02)) and all(math.hypot(cx - tx, cz - tz) > rad + tr for tx, tz, tr in taken)
+            in_bld = False
+            if osm:
+                for b_ in (osm.get("buildings") or []):
+                    bp = b_.get("pts") or []
+                    if bp and min(q[0] for q in bp) - 0.3 - rad * 0.5 < cx < max(q[0] for q in bp) + 0.3 + rad * 0.5 and min(q[1] for q in bp) - 0.3 - rad * 0.5 < cz < max(q[1] for q in bp) + 0.3 + rad * 0.5:
+                        in_bld = True; break
+                # not in the mouth of a crossing: another road within its own half-width of the spot
+                for r_ in (osm.get("roads") or []):
+                    rp = r_.get("pts") or []
+                    for a_, b_ in zip(rp, rp[1:]):
+                        ex, ez = b_[0] - a_[0], b_[1] - a_[1]; el = ex * ex + ez * ez or 1e-9
+                        t_ = max(0.0, min(1.0, ((cx - a_[0]) * ex + (cz - a_[1]) * ez) / el))
+                        if math.hypot(cx - a_[0] - ex * t_, cz - a_[1] - ez * t_) < float(r_.get("w") or 9.0) / 2.0 + 0.2:
+                            in_bld = True
+            # (2027-01-02) a block of ice stands on a frozen lake as well as beside it
+            ok = not in_bld and not (dry_only and kind != "iceblock" and g is not None and g < float(wl) + 0.25 and not (gp is not None and g >= gp - 0.02 and g >= float(wl) - 0.02)) and all(math.hypot(cx - tx, cz - tz) > rad + tr for tx, tz, tr in taken)
             if ok:
                 for k in range(n):
                     kx = cx + dx * (k - (n - 1) / 2.0) * rad * 1.5 - dz * side * (0.5 if k % 2 else 0.0)
@@ -5214,7 +5247,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                        # (2026-12-30) the things a description names, built by the runtime
                        "barrel", "crate", "haybale", "well", "scarecrow", "flag", "tent", "cannon", "watertower", "wagon",
                        "tombstone", "lantern", "hitchpost", "stall", "igloo", "anchor", "fountain", "dish", "torii", "bell",
-                       "trafficlight", "windmill", "cactus", "rowboat", "statue", "torch", "iceblock", "busstop",
+                       "trafficlight", "windmill", "cactus", "rowboat", "statue", "torch", "iceblock", "busstop", "vines",
                        "cherrytree", "snowmobile", "rover", "kelp", "clam", "gclock", "fireplace", "piano", "bookcase",
                        "candlestand", "candelabra", "portrait", "armchair", "armour", "chandelier",
                        # facade families — see procProp/buildFacadeBox
@@ -7037,6 +7070,28 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     spec.world.placed_items.append(_pi)
             except Exception as _npe:  # noqa: BLE001
                 job.setdefault("notes", []).append(f"named things skipped: {type(_npe).__name__}")
+            # (2027-01-02) WHO KEEPS THE STALL: "a merchant stands at his stall" built the stall and nobody at it. Where a
+            # stall stands and the description puts a merchant, a vendor or a trader at one, one of the townsfolk already
+            # cast stands in front of it under that name
+            try:
+                _mm = _fre.search(r"\b(merchant|vendor|trader|shopkeeper|stallholder)\b", (req.prompt or "").lower())
+                _st = next((i for i in spec.world.placed_items if i.kind == "stall"), None)
+                _body = next((e for e in spec.entities if (e.name or "").lower() in ("man", "woman", "villager", "gardener", "farmer")
+                              and e.behavior in ("wander", "static", "guide") and e.asset), None)
+                if _mm and _st and _body and _fre.search(r"\bstalls?\b", (req.prompt or "").lower()) \
+                        and not any(_mm.group(1) in (e.name or "").lower() or _mm.group(1) in str(getattr(e, "role", "") or "").lower() for e in spec.entities):
+                    import math as _mth
+                    _d = _mth.hypot(_st.x, _st.z) or 1.0
+                    _lp = (spec.world.level or {}).get("path") or []
+                    _near = min(_lp, key=lambda q: (q[0] - _st.x) ** 2 + (q[1] - _st.z) ** 2) if _lp else [0.0, 0.0]
+                    _vx, _vz = _near[0] - _st.x, _near[1] - _st.z
+                    _vl = _mth.hypot(_vx, _vz) or 1.0
+                    _me = _body.model_copy(update={"name": _mm.group(1), "behavior": "static", "count": 1,
+                                                   "at": [round(_st.x + _vx / _vl * 1.3, 2), round(_st.z + _vz / _vl * 1.3, 2)]})
+                    spec.entities.append(_me)
+                    job.setdefault("notes", []).append(f"a {_mm.group(1)} stands at the stall (played by the library's {_body.name})")
+            except Exception as _mke:  # noqa: BLE001
+                job.setdefault("notes", []).append(f"stall keeper skipped: {type(_mke).__name__}")
         stage("building")
         # RESOLVED spec (absolute asset paths) — lets Game Projects re-export
         # this exact level later without re-running extraction
