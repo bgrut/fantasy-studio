@@ -12,6 +12,19 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A recolour is clean, or the hero keeps their own clothes (2027-01-01)
+
+Brandon's rule for characters is that none may be blotchy. Four more ways a stated clothing colour came out in patches were found by building heroes and looking at them, front and back.
+
+- **The garment is the colour of the hands.** A gardener asked for green overalls had green hands; a farmer girl in blue overalls had blue ones. Where the garment that was found is skin-coloured and the hands are that colour too, no colour can tell them apart, and the figure keeps the look it came with.
+- **Half the garment would be spared as skin.** A postman asked for a grey suit kept orange blots on the chest. Where much of the garment found is of a colour the recolour spares as skin, the figure is left.
+- **Cleaner, or not at all.** An astronaut's white suit asked to be orange kept white blots on the shoulders. The share of cloth allowed to sit on the edge of the found colour is now 12%, down from 30%.
+- **Never the face, the throat or the beard.** An explorer in a blue parka had a blue beard, blue nostrils and blue lips. What lies round the head and the upper neck is outside every recolour.
+- **The postman is played by the man.** The library's postman is a blue uniform from the front and an orange one from behind.
+- **What this costs.** A hero left alone does not wear the colour that was asked for, and the detail benchmark counts that as a miss. A blue parka, a brown jacket, a red jacket, a yellow raincoat and a white coat still go through, and are shown in `.github/assets/games/v67/clean-recolours.jpg`.
+- **Not fixed.** A coat recoloured over dark trousers takes the trousers with it. The library's astronaut and burglar are poor models in their own right.
+- **Checked.** Click-and-edit 18 of 18, with 4 of 4 typed edits. Four spot games won at 60 fps with no errors. Gate 100 of 100. Benchmark 30 of 30 built, the same twice, named things 87 of 87; the race at 48 fps and the tank at 56, every other game at 59 or 60. The detail benchmark used to credit a stated colour whenever the spec carried it; it now asks the running game, and a hero who kept their own clothes is a miss. Counted that way, detailed descriptions are 231 of 254 (91%) and the hero's stated looks 12 of 20: the pirate's red coat, the farm girl's blue overalls, the diver's yellow wetsuit and the detective's grey coat are not worn. The 93% and 16 of 20 reported for the round before counted those four as kept.
+
 ### What the hero wears on their head and carries (2027-01-01)
 
 - **A hat the description gives the hero is on their head.** "A pirate captain in a red coat and a black tricorn hat", "a farmer girl in blue overalls and a straw hat": the coat and the overalls were worn and the hat was dropped. A tricorn, a straw hat, a fedora or a plain brimmed hat is now built in the colour that was said and hung on the hero's head bone, so it nods and turns with them. It is seated on the head that is drawn, measured from the figure's own skin, not on where the rig says a head should be.

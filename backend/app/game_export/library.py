@@ -180,6 +180,8 @@ _SEEN_POOR = {
     "hot dog vendor": "chef", "lifeguard": "surfer", "swimmer": "surfer", "snowboarder": "mountaineer",
     "tightrope walker": "woman", "caravan leader": "pilgrim", "child": "toon kid", "kid": "toon kid",
      "diver": "surfer", "prince": "knight", "paranormal investigator": "detective", "shepherd": "pilgrim", "shepherdess": "woman", "cowgirl": "woman", "ghost hunter": "detective", "ghost huntress": "woman",
+    # (2027-01-01) the postman is a blue uniform in front and an orange one behind
+    "postman": "man",
 }
 
 

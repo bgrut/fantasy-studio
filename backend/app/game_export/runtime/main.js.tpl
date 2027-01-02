@@ -17466,14 +17466,19 @@ async function main() {
   // each vertex is given its height as the figure stands when it is tinted, and only what lies in the band takes
   // the colour. Off: __noTintBand
   function _tintHeights(root) { root.updateMatrixWorld(true); const L = [], v = new THREE.Vector3(); let lo = Infinity, hi = -Infinity;
+    // (2027-01-01) and never the throat or the chin: an explorer in a blue parka had a blue beard, the dark of it being the
+    // dark of the coat. What lies round the neck above its middle is marked as out of every band; the shoulders are not
+    let nk = null, hd = null; root.traverse(o => { if (o.isBone && o.name === 'neck') nk = o; if (o.isBone && o.name === 'head') hd = o; });
+    const nP = nk && hd ? nk.getWorldPosition(new THREE.Vector3()) : null, hP = nk && hd ? hd.getWorldPosition(new THREE.Vector3()) : null, nR = nP ? nP.distanceTo(hP) * 0.8 : 0, nY = nP ? nP.y + (hP.y - nP.y) * 0.45 : 0;
     root.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
       if (o.geometry.attributes.tintH) o.geometry = o.geometry.clone();
       const P = o.geometry.attributes.position, a = new Float32Array(P.count);
       for (let i = 0; i < P.count; i++) { if (o.isSkinnedMesh && o.getVertexPosition) o.getVertexPosition(i, v); else v.fromBufferAttribute(P, i);
-        v.applyMatrix4(o.matrixWorld); a[i] = v.y; if (v.y < lo) lo = v.y; if (v.y > hi) hi = v.y; }
+        v.applyMatrix4(o.matrixWorld); a[i] = v.y; if (v.y < lo) lo = v.y; if (v.y > hi) hi = v.y;
+        if (nP && ((v.y > nY && Math.hypot(v.x - hP.x, v.z - hP.z) < nR) || (v.y > hP.y - nR * 0.1 && Math.hypot(v.x - hP.x, v.z - hP.z) < nR * 2))) {   /* ... nor the face: his nostrils and lips were blue */ if (!o.userData._tintNeck) o.userData._tintNeck = []; o.userData._tintNeck.push(i); } }
       L.push([o, a]); });
-    const d = Math.max(1e-4, hi - lo);
-    for (const [o, a] of L) { for (let i = 0; i < a.length; i++) a[i] = (a[i] - lo) / d; o.geometry.setAttribute('tintH', new THREE.BufferAttribute(a, 1)); }
+    const d = Math.max(1e-4, hi - lo); root.userData.tintY = [lo, d];
+    for (const [o, a] of L) { for (let i = 0; i < a.length; i++) a[i] = (a[i] - lo) / d; if (o.userData._tintNeck) { for (const i of o.userData._tintNeck) a[i] = 2; delete o.userData._tintNeck; } o.geometry.setAttribute('tintH', new THREE.BufferAttribute(a, 1)); }
     return L.length; }
   // THE GARMENT IS FOUND BY ITS OWN COLOUR (2026-12-31). Brandon, of the first banded heroes: "some of these
   // characters look to be blotchy". The band cut a straight line across a one-piece suit at the thigh, and inside
@@ -17492,7 +17497,10 @@ async function main() {
   const _tDist = (c, k) => { const lc = _tLum(c), lk = _tLum(k), a = 1 / (lc + 0.04), b = 1 / (lk + 0.04);
     return Math.hypot((c[0] - lc) * a - (k[0] - lk) * b, (c[1] - lc) * a - (k[1] - lk) * b, (c[2] - lc) * a - (k[2] - lk) * b) * 0.45 * (lk < 0.10 ? Math.min(1, lc / 0.03) : 1) + Math.abs(Math.sqrt(lc) - Math.sqrt(lk)) * ((Math.max(k[0], k[1], k[2]) - Math.min(k[0], k[1], k[2])) / (Math.max(k[0], k[1], k[2]) + 0.02) < 0.28 ? 0.6 : 0.22); };
   const _tSkin = k => { const r = Math.sqrt(k[0]), g = Math.sqrt(k[1]), b = Math.sqrt(k[2]); return r > g && g > b && r - b > 0.08 && r - b < 0.5 && r > 0.42; };
-  function _tintFind(root, band, whole) { const S = [];   // [r, g, b, h] linear, the figure's own colours by height
+  function _tintFind(root, band, whole) { const S = [];   // [r, g, b, h, at a hand] linear, the figure's own colours by height
+    const _hands = [], _hv = new THREE.Vector3(); root.updateMatrixWorld(true);
+    for (const sd of ['L', 'R']) { let hb = null, lb = null; root.traverse(o => { if (o.isBone && o.name === 'hand_' + sd) hb = o; if (o.isBone && o.name === 'lowarm_' + sd) lb = o; });
+      if (hb && lb) { const a = hb.getWorldPosition(new THREE.Vector3()), b = lb.getWorldPosition(new THREE.Vector3()), L = a.distanceTo(b); _hands.push([a.clone().add(a.clone().sub(b).multiplyScalar(0.32)), L * 0.3]); } }
     root.traverse(o => { if (!o.isMesh || !o.geometry) return; const G = o.geometry, H = G.attributes.tintH, U = G.attributes.uv; if (!H) return;
       const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || !m.color) return;
       const T = U ? _tintTex(m.map) : null, VC = m.vertexColors && G.attributes.color, st = Math.max(1, Math.floor(H.count / 6000));
@@ -17501,7 +17509,8 @@ async function main() {
           const q = (Math.min(T.N - 1, Math.floor(v * T.N)) * T.N + Math.min(T.N - 1, Math.floor(u * T.N))) * 4;
           r *= Math.pow(T.d[q] / 255, 2.2); g *= Math.pow(T.d[q + 1] / 255, 2.2); b *= Math.pow(T.d[q + 2] / 255, 2.2); }
         if (VC) { r *= VC.getX(i); g *= VC.getY(i); b *= VC.getZ(i); }
-        S.push([r, g, b, H.getX(i)]); } });
+        let hd = 0; if (_hands.length) { if (o.isSkinnedMesh && o.getVertexPosition) o.getVertexPosition(i, _hv); else _hv.fromBufferAttribute(G.attributes.position, i); _hv.applyMatrix4(o.matrixWorld); for (const hp of _hands) if (_hv.distanceTo(hp[0]) < hp[1]) hd = 1; }
+        S.push([r, g, b, H.getX(i), hd]); } });
     const inB = S.filter(c => c[3] >= band[0] && c[3] <= band[1]); if (inB.length < 40) return null;
     const pick = (L) => { const bins = new Map();
         for (const c of L) { const k = Math.floor(Math.sqrt(c[0]) * 5.99) * 36 + Math.floor(Math.sqrt(c[1]) * 5.99) * 6 + Math.floor(Math.sqrt(c[2]) * 5.99); const e = bins.get(k) || [0, 0, 0, 0]; e[0] += c[0]; e[1] += c[1]; e[2] += c[2]; e[3]++; bins.set(k, e); }
@@ -17520,13 +17529,23 @@ async function main() {
     // (2026-12-31) sure, or not at all: where no one garment holds most of the cloth there (a duster over a waistcoat
     // over trousers) the figure keeps the look it came with
     { const cloth = inB.filter(c => !_tSkin(c)); if (!whole && cloth.filter(c => K.some(k => _tDist(c, k) < 0.2)).length < cloth.length * 0.6) return null; }
+    // (2027-01-01) two more ways a recolour comes out in patches, both now left alone. A postman asked for a grey suit kept
+    // orange blots on the chest: half his orange jacket is the colour of skin to the eye that spares skin, and was spared.
+    // A gardener asked for green overalls had green hands: the overalls were the brown of the gardener's own hands, and no
+    // colour can tell them apart. Where much of the garment would be spared as skin, or the garment is the colour of the hands,
+    // the figure keeps the look it came with
+    { const skinK = K.some(_tSkin), mine = inB.filter(c => K.some(k => _tDist(c, k) < 0.2));
+      if (!skinK) { let sp = 0; for (const c of mine) { const ts = Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]), tl = _tLum(c); if (c[0] >= c[1] && c[1] >= c[2] && ts > 0.075 && ts < 0.485 && tl > 0.21 && ts > 0.4 * c[0]) sp++; }
+        window.__tintSpared = +(sp / Math.max(1, mine.length)).toFixed(3); if (sp > mine.length * 0.1) return null; }
+      else { const hand = S.filter(c => c[4]), hit = hand.filter(c => K.some(k => _tDist(c, k) < 0.2)).length;
+        window.__tintHand = +(hit / Math.max(1, hand.length)).toFixed(3); window.__tintHandN = hand.length; if (hand.length > 12 && hit > hand.length * 0.35) return null; } }
     // a one-piece: the same colour runs on below the band (a parka on a jumpsuit), or above it (trousers on one)
     let lo = band[0], hi = band[1];
     const strip = (a, b) => { const L = S.filter(c => c[3] >= a && c[3] < b); return L.length > 20 && L.filter(c => K.some(k => _tDist(c, k) < 0.2)).length > L.length * 0.5; };
     // (2026-12-31) and clean, or not at all: a pilot's olive suit asked to be brown took it in patches, its lit folds
     // falling just outside the colour that was found. Where much of the cloth sits on that edge the figure is left.
     { let inK = 0, edge = 0; for (const c of inB) { if (_tSkin(c)) continue; const d = Math.min(...K.map(k => _tDist(c, k))); if (d < 0.2) inK++; else if (d < 0.36) edge++; }
-      window.__tintEdge = +(edge / Math.max(1, inK)).toFixed(3); window.__tintK = K.length; if (edge > inK * 0.3) return null; }
+      window.__tintEdge = +(edge / Math.max(1, inK)).toFixed(3); window.__tintK = K.length; if (edge > inK * 0.12) return null; }   /* (2027-01-01) was 0.3: an astronaut's white suit asked to be orange kept white blots at 0.18 */
     // only what is worn over the rest runs on (a parka, a coat); a shirt is never the trousers, and boots are boots
     // the band is where the garment is looked for, not where it is cut: its colour is followed down to the boots
     // and up to the collar, wherever it runs (a line drawn across a duster at the knee is worse than a duster)

@@ -35,8 +35,8 @@ PROBE_JS = r"""
   window.__scene.traverse(o => { n++; const t = o.userData && o.userData.fsTag;
     if (t) { const k = t.type + ':' + String(t.name).toLowerCase(); tags[k] = (tags[k] || 0) + 1; }
     if (o.name && !o.isBone) { const k = o.name.toLowerCase().slice(0, 40); if (Object.keys(names).length < 400 || names[k]) names[k] = (names[k] || 0) + 1; } });
-  const f = G.facts();
-  return JSON.stringify({ objects: n, tags, names,
+  const f = G.facts(); let tintLeft = false; window.__scene.traverse(o => { if (o.userData && o.userData.fsTag && o.userData.fsTag.type === 'player' && o.userData.tintLeft) tintLeft = true; });
+  return JSON.stringify({ objects: n, tags, names, tintLeft,
     npcs: G.npcs().map(x => ({ name: x.name, behavior: x.behavior, role: x.role, dead: x.dead, dormant: x.dormant, x: +x.pos[0].toFixed(1), z: +x.pos[2].toFixed(1) })),
     placed: G.placed(), quest: G.quest(), gear: window.__gear || [], pos: G.pos().map(v => +v.toFixed(1)),
     facts: { hero: f.hero, mode: f.mode, style: f.style, archetype: f.archetype, light: f.light, water_kind: f.water_kind,
@@ -338,6 +338,11 @@ def check(d, spec, live):
         return bool(rx.search(tx["hero"])), (bool(rx.search(str(facts.get("hero") or "").lower())) if ok_live else None)
     if t == "look":
         if rx.search(tx["look"]):
+            # (2027-01-01) a colour the spec asked for and the running game did not put on (the garment could not be
+            # recoloured cleanly, so the figure kept its own clothes) is not kept
+            if ok_live and live.get("tintLeft") and (spec.get("player") or {}).get("tint"):
+                d["_got"] = "the hero kept their own clothes: no clean recolour"
+                return False, False
             return True, None
         # (2027-01-01) what the hero wears or carries: the model's own (the spec says so) or built on the hero's
         # bones, which only the running game can confirm
