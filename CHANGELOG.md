@@ -12,6 +12,18 @@ Pre-1.0 versions are internal milestones during the constraint sprint leading to
 
 ## [Unreleased]
 
+### A bank, two bridges, an anvil, and villagers who run (2027-01-02)
+
+- **The bank.** "Five bandits guard the bank" had a saloon and no bank. A frontier town now gets one: clapboard walls behind a tall false front with BANK painted across it, a porch on posts, a door and barred windows, facing the street.
+- **A wooden bridge.** Named among a shrine's things, it was never built unless the whole game was about a bridge. It now arches over a small pond ringed with stones, with red rails.
+- **A rope bridge.** Round a ruin it now sags between two stone plinths with steps: planks on foot ropes, hand ropes above.
+- **An anvil is a thing, not a job.** "A blacksmith's anvil" in a market square made a wizard forge three heats before the goblins he was told to defeat. The smith's things named as things are now built as things (an anvil on its stump, a hammer across it), and the goal is the one that was written. A blacksmith who forges still forges.
+- **Villagers who run away.** Townsfolk a description says run, flee, scatter or hide now go about their day until a foe comes within 13 m, then run from it and calm down once it is gone. They are nobody's quarry: the hero does not hunt them and they count toward no goal. Watched in play: a villager bolted when a goblin reached 13 m and opened the gap to 24 m.
+- **Not done.** A sash (a ring round the waist stands off armour like a hoop), a hat on a hero whose model already wears one, and the four stated clothing colours that cannot be put on cleanly.
+- **Checked.** Click-and-edit 18 of 18, plus 4 of 4 typed edits. Detailed descriptions 245 of 254 (96%, from 241); named things in the world 72 of 72 (from 69); what a character does 31 of 31; the hero's stated looks 12 of 20. Four spot games won at 60 fps with no errors. Benchmark 30 of 30 built, named things 87 of 87; the race ran at 49 fps, every other game at 59 or 60. Gate 99 of 100 on the first pass: the haunted manor's walk check measures how far the pelvis rides and wants 1.5 cm; it read 1.4 cm on 2 of 8 reruns and passed the other 6. Nothing in this round touches the walk; the measurement sits on its limit and is to be steadied.
+
+![the bank, the wooden bridge, the rope bridge and the anvil](.github/assets/games/v69/bridges-bank-anvil.jpg)
+
 ### Named things that went missing (2027-01-02)
 
 The detail benchmark's list of dropped details was gone through one thing at a time.

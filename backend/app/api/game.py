@@ -452,6 +452,10 @@ _NAMED_PROPS = [
     (r"(?:blocks? of ice|ice blocks?)", "iceblock", 1.0, 3),
     (r"bus (?:stops?|shelters?)", "busstop", 1.9, 1),
     (r"(?:hanging |thick |tangled |jungle |green )?(?:vines|creepers|lianas)", "vines", 0.7, 2),
+    (r"(?:rope|swaying|hanging|plank) bridges?", "ropebridge", 3.2, 1),
+    (r"(?:foot)?bridges?", "footbridge", 2.4, 1),
+    (r"banks?", "bank", 4.2, 1),
+    (r"(?:blacksmith'?s |smith'?s )?anvils?", "anvil", 0.6, 1),
     # (2027-01-01) five more, and the fence the runtime already knew how to build
     (r"(?:wooden |picket |old |broken |low )?fences?", "fence", 1.35, 3),
     (r"(?:blossoming |pink |old |lone )?(?:cherry(?: blossom)? trees?|sakura(?: trees?)?)", "cherrytree", 1.7, 1),
@@ -559,6 +563,15 @@ def _named_props(prompt: str, spec, notes: list) -> list:
             continue
         word = m.group(2)
         head = _singular(word.split()[-1])
+        # (2027-01-02) a bridge that crosses something, or that the game is about, is the world's own; the one built
+        # here is a thing standing among the others. And a bank is a frontier town's, not a river's
+        if kind in ("footbridge", "ropebridge") and (osm or "ropebridge" in [f[1] for f in found] or _fre.search(
+                r"\b(gorges?|chasms?|ravines?|canyons?|abyss\w*|crevasses?|tree ?houses?|tree ?tops?|canopy|drawbridges?|moats?|rivers?|streams?|creeks?|canals?|harbou?rs?|railway|train|highway|city|ship)\b"
+                r"|\b(?:on|upon|across|over|cross(?:es|ing)?|repairs?|mends?|builds?|defends?|holds?)\s+(?:a|an|the|\w+)\s+(?:[a-z-]+\s+){0,2}(?:foot)?bridges?\b", txt)):
+            continue
+        if kind == "bank" and (osm or not _fre.search(r"\b(western|frontier|wild west|old west|saloon|sheriff|cowboys?|outlaws?|bandits?|gunslingers?|prairie|dusty town)\b", txt)
+                               or _fre.search(r"\b(?:river|snow|fog|sand|mud|grassy|far|near|west|east|north|south|left|right) ?banks?\b|\bbanks? of\b", txt)):
+            continue
         # a torch in the hand is the hero's, not a thing standing in the world
         if kind == "torch" and _fre.search(r"\b(?:carr(?:y|ies|ying)|holds?|holding|wields?|lights?|with|by|his|her|their)\s+(?:(?:a|an|the|his|her|their)\s+)?(?:[a-z\-]+\s+)?torch", txt) \
                 and not _fre.search(r"\btorches\b", txt):
@@ -658,6 +671,8 @@ def _named_props(prompt: str, spec, notes: list) -> list:
                     kx = cx + dx * (k - (n - 1) / 2.0) * rad * 1.5 - dz * side * (0.5 if k % 2 else 0.0)
                     kz = cz + dz * (k - (n - 1) / 2.0) * rad * 1.5 + dx * side * (0.5 if k % 2 else 0.0)
                     yaw = (math.degrees(math.atan2(-dz * side, dx * side)) + (k * 37 % 50) - 25) % 360
+                    if kind in ("bank", "footbridge", "ropebridge"):
+                        yaw = (math.degrees(math.atan2(-dz * side, dx * side)) + (180 if kind == "bank" else 0)) % 360
                     if kind == "fence":                  # a fence is one run of rails, end to end along the way
                         kx = cx + dx * (k - (n - 1) / 2.0) * 2.0
                         kz = cz + dz * (k - (n - 1) / 2.0) * 2.0
@@ -2285,6 +2300,9 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
             # on the anvil till it dulls, then quenched in the barrel (runtime FORGE)
             try:
                 _pl = (req.prompt or "").lower()
+                # (2027-01-02) "a blacksmith's anvil" among the things of a market square made the wizard who stood there
+                # forge three heats before the goblins he was told to defeat. The smith's things, named as things, are things
+                _pl = _fre.sub(r"\b(?:black|sword)smith'?s'?\s+(?:anvils?|forges?|shops?|stalls?|hammers?|workshops?|houses?|tools?)\b", " ", _pl)
                 if _fre.search(r"\b(blacksmiths?|smithy|smithies|swordsmiths?|forg(?:e|es|ing)\s+(?:an?\s+|the\s+)?(?:\w+\s+){0,2}(?:swords?|blades?|horseshoes?|axes?|daggers?|knives|knife))\b", _pl) \
                         and getattr(spec, "genre", "") != "factory" and not any(o.kind == "repair" for o in spec.objectives):
                     from app.game_export.spec import ObjectiveSpec as _FOS
@@ -5248,6 +5266,7 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                        "barrel", "crate", "haybale", "well", "scarecrow", "flag", "tent", "cannon", "watertower", "wagon",
                        "tombstone", "lantern", "hitchpost", "stall", "igloo", "anchor", "fountain", "dish", "torii", "bell",
                        "trafficlight", "windmill", "cactus", "rowboat", "statue", "torch", "iceblock", "busstop", "vines",
+                       "footbridge", "ropebridge", "bank", "anvil",
                        "cherrytree", "snowmobile", "rover", "kelp", "clam", "gclock", "fireplace", "piano", "bookcase",
                        "candlestand", "candelabra", "portrait", "armchair", "armour", "chandelier",
                        # facade families — see procProp/buildFacadeBox
@@ -7092,6 +7111,21 @@ def _run_job(job_id: int, req: GameExportRequest) -> None:
                     job.setdefault("notes", []).append(f"a {_mm.group(1)} stands at the stall (played by the library's {_body.name})")
             except Exception as _mke:  # noqa: BLE001
                 job.setdefault("notes", []).append(f"stall keeper skipped: {type(_mke).__name__}")
+            # (2027-01-02) THE ONES WHO RUN AWAY: "three villagers run away from them" were strollers. Townsfolk the
+            # description says run, flee, scatter or hide are afraid: they run from a foe that comes near, and are
+            # nobody's quarry
+            try:
+                _rm = _fre.search(r"\b(villagers?|townsfolk|townspeople|peasants?|people|farmers?|children|kids|civilians?|bystanders?|shoppers?|crowd)\s+"
+                                  r"(?:all\s+)?(?:run|runs|running|flee|flees|fleeing|scatter|scatters|scattering|hide|hides|hiding|panic|panics)\b", (req.prompt or "").lower())
+                if _rm and any(e.behavior in ("hostile", "guard") for e in spec.entities):
+                    _n_af = 0
+                    for _e in spec.entities:
+                        if _e.behavior == "wander" and not _e.spectral and (_e.name or "").lower() in ("man", "woman", "villager", "gardener", "farmer", "boy", "girl", "child", "peasant"):
+                            _e.afraid = True; _n_af += _e.count
+                    if _n_af:
+                        job.setdefault("notes", []).append(f"the {_rm.group(1)} run from a foe that comes near ({_n_af})")
+            except Exception as _afe:  # noqa: BLE001
+                job.setdefault("notes", []).append(f"the afraid skipped: {type(_afe).__name__}")
         stage("building")
         # RESOLVED spec (absolute asset paths) — lets Game Projects re-export
         # this exact level later without re-running extraction

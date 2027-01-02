@@ -197,6 +197,9 @@ class EntitySpec(BaseModel):
     role: Optional[str] = None
     # spectral (2026-09-16): drawn as a ghost, whatever mesh plays it; hovers, flickers, slow
     spectral: bool = False
+    # afraid (2027-01-02): one who goes about their day until a foe comes near, then runs from it. Not quarry:
+    # the hero does not hunt them and they do not count toward a goal
+    afraid: bool = False
     count: int = Field(1, ge=1, le=64)
     speed: float = Field(1.5, ge=0.0, le=40.0)
     height_m: float = Field(1.0, gt=0.1, le=10.0)

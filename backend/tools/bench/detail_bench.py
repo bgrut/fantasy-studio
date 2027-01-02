@@ -37,7 +37,7 @@ PROBE_JS = r"""
     if (o.name && !o.isBone) { const k = o.name.toLowerCase().slice(0, 40); if (Object.keys(names).length < 400 || names[k]) names[k] = (names[k] || 0) + 1; } });
   const f = G.facts(); let tintLeft = false; window.__scene.traverse(o => { if (o.userData && o.userData.fsTag && o.userData.fsTag.type === 'player' && o.userData.tintLeft) tintLeft = true; });
   return JSON.stringify({ objects: n, tags, names, tintLeft,
-    npcs: G.npcs().map(x => ({ name: x.name, behavior: x.behavior, role: x.role, dead: x.dead, dormant: x.dormant, x: +x.pos[0].toFixed(1), z: +x.pos[2].toFixed(1) })),
+    npcs: G.npcs().map(x => ({ name: x.name, behavior: x.behavior, afraid: !!x.afraid, role: x.role, dead: x.dead, dormant: x.dormant, x: +x.pos[0].toFixed(1), z: +x.pos[2].toFixed(1) })),
     placed: G.placed(), quest: G.quest(), gear: window.__gear || [], pos: G.pos().map(v => +v.toFixed(1)),
     facts: { hero: f.hero, mode: f.mode, style: f.style, archetype: f.archetype, light: f.light, water_kind: f.water_kind,
              water_level: f.water_level, mist: f.mist, car: f.car, ground_tex: f.ground_tex, ground_color: f.ground_color,
@@ -397,10 +397,12 @@ def check(d, spec, live):
     if t == "cast_beh":
         b = re.compile(d["beh"])
         m = [e for e in ents if em(e)]
-        s = bool(m) and all(b.fullmatch(str(e.get("behavior") or "")) for e in m)
+        # one who is afraid runs from a foe that comes near: that is running away, though nobody hunts them
+        bh = lambda x: "flee" if (x.get("afraid") and x.get("behavior") == "wander") else str(x.get("behavior") or "")
+        s = bool(m) and all(b.fullmatch(bh(e)) for e in m)
         d["_got"] = sorted({str(e.get("behavior")) for e in m}) or None
         lm = [n for n in npcs if nm(n)]
-        lv = (bool(lm) and all(b.fullmatch(str(n.get("behavior") or "")) for n in lm)) if ok_live and (lm or m) else None
+        lv = (bool(lm) and all(b.fullmatch(bh(n)) for n in lm)) if ok_live and (lm or m) else None
         return s, lv
     if t == "cast_n":
         m = [e for e in ents if em(e)]

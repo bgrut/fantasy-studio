@@ -6532,7 +6532,7 @@ async function main() {
   // the things a description names are stood before the scenery is sown, and the scenery did not know of them.
   // Trees, bushes, rocks, grass and litter already keep off a building's footprint; they keep off these too.
   // Off: __noPropRoom
-  const _PROP_R = { windmill: 2.6, watertower: 2.2, wagon: 1.8, tent: 1.8, stall: 1.8, igloo: 1.9, fountain: 1.6, torii: 2.0, well: 1.3, rowboat: 1.6,
+  const _PROP_R = { windmill: 2.6, watertower: 2.2, wagon: 1.8, tent: 1.8, stall: 1.8, igloo: 1.9, fountain: 1.6, torii: 2.0, footbridge: 2.4, ropebridge: 3.2, bank: 4.2, anvil: 0.5, well: 1.3, rowboat: 1.6,
     cannon: 1.2, barrel: 0.6, crate: 0.6, haybale: 0.9, scarecrow: 0.8, flag: 0.5, tombstone: 0.6, lantern: 0.5, hitchpost: 0.9, anchor: 0.8, dish: 1.3,
     bell: 1.1, trafficlight: 0.5, cactus: 0.8, statue: 0.9, torch: 0.5, iceblock: 1.0, busstop: 1.9, cherrytree: 1.7, snowmobile: 1.4, rover: 1.7, kelp: 0.9, clam: 1.0, vines: 0.7 };
   const _propRoom = window.__noPropRoom ? [] : ((SPEC.world && SPEC.world.placed_items) || []).filter(it => _PROP_R[String(it.kind || '').toLowerCase()])
@@ -16375,7 +16375,7 @@ async function main() {
                     h: ent.height_m || 1.0, name: ent.name, role: ent.role || null,
                     beat: holder.userData.fsBeat || null,   // heist patrol circuit
                     pen: holder.userData.fsPen || null,     // venue he never leaves
-                    hp: ent.hp || 3, cd: 0, dead: false, dieT: 0, mats, anim, dormant, spectral: !!ent.spectral,
+                    hp: ent.hp || 3, cd: 0, dead: false, dieT: 0, mats, anim, dormant, spectral: !!ent.spectral, afraid: !!ent.afraid,
                     vessel: _vessel ? { draft: (ent.height_m || 6) * 0.12 } : null });
         // in a temple court they keep to the open flags before the hall: nobody strolls through its walls (2026-12-12)
         if (COURTYARD && COURTYARD.spot && ent.behavior !== 'guide') npcs[npcs.length - 1].home = COURTYARD.homeOf(hostile, i);
@@ -17109,6 +17109,25 @@ async function main() {
         // where the service system sends them; nowhere when they are away
         if (n._go && !n._away) { tx = n._go[0]; tz = n._go[1];
           if (Math.hypot(tx - n.obj.position.x, tz - n.obj.position.z) < 0.25) { tx = null; tz = null; } }
+      } else if (n.behavior === 'wander' && n.afraid && (() => {
+        // (2027-01-02) THE ONES WHO RUN AWAY: "three villagers run away from them" strolled among the goblins.
+        // One who is afraid goes about their day until a foe is within 13 m, then runs from the nearest and
+        // keeps running a few seconds after it is out of reach
+        let best = null, bd = 13;
+        for (const o of npcs) {
+          if (o === n || o.dead || o.dormant || o.gone || !(o.behavior === 'hostile' || o.behavior === 'guard')) continue;
+          const dd = Math.hypot(o.obj.position.x - n.obj.position.x, o.obj.position.z - n.obj.position.z);
+          if (dd < bd) { bd = dd; best = o; }
+        }
+        if (best) { n.spook = 3.5; n._from = best; } else n.spook = Math.max(0, (n.spook || 0) - dt);
+        n._fleeing = n.spook > 0 && !!n._from && !n._from.dead;
+        return n._fleeing;
+      })()) {
+        const away = Math.atan2(n.obj.position.x - n._from.obj.position.x, n.obj.position.z - n._from.obj.position.z);
+        const lim = gsize * 0.46;
+        tx = Math.max(-lim, Math.min(lim, n.obj.position.x + Math.sin(away) * 12));
+        tz = Math.max(-lim, Math.min(lim, n.obj.position.z + Math.cos(away) * 12));
+        n.target = null;
       } else if (n.behavior === 'wander') {
         if (!n.target || Math.hypot(n.target[0] - n.obj.position.x, n.target[1] - n.obj.position.z) < 0.6) {
           n.target = n.home ? [n.home[0] + (rngN() - 0.5) * n.home[2] * 2, n.home[1] + (rngN() - 0.5) * n.home[2] * 2]   // one that keeps to its place
@@ -28550,6 +28569,81 @@ async function main() {
       for (let k = 0; k < 10; k++) { const a = vr() * 6.28, lf = add(new THREE.SphereGeometry(0.09, 6, 4), k % 2 ? vl : vg, Math.cos(a) * 0.36, 0.4 + vr() * 2.4, Math.sin(a) * 0.36, 0, a, 0); lf.scale.set(1, 0.3, 0.6); }
       return { g, h: 3.2 };
     }
+    // (2027-01-02) A BRIDGE THAT IS NAMED: "a wooden bridge" among a shrine's things and "a rope bridge" round a ruin
+    // were never built unless the whole game was about one. The wooden one arches over a garden pond ringed with
+    // stones; the rope one sags between two stone plinths, planks on foot ropes with hand ropes above
+    if (kind === 'footbridge') {
+      const wat = new THREE.MeshStandardMaterial({ color: 0x2f5560, roughness: 0.12, metalness: 0.3 }); wat.userData.noAutoTex = true;
+      const pond = add(new THREE.CylinderGeometry(1.7, 1.7, 0.05, 28), wat, 0, 0.035); pond.scale.set(0.8, 1, 1.45);
+      const br = mulberry32(((SPEC.seed || 1) >>> 0) + 417);
+      for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283 + br() * 0.12, s = 0.16 + br() * 0.14;
+        const st = add(new THREE.DodecahedronGeometry(s, 0), std(k % 3 ? 0x7d7a72 : 0x63615c), Math.cos(a) * 1.4, s * 0.45, Math.sin(a) * 2.5, br() * 3, br() * 3, 0); st.scale.y = 0.6; }
+      const yAt = x => 0.16 + 0.62 * Math.cos(x / 2.3 * Math.PI / 2), sl = x => Math.atan(-0.62 * Math.PI / 4.6 * Math.sin(x / 2.3 * Math.PI / 2));
+      for (let i = 0; i < 15; i++) { const x = -2.1 + i * 0.3; add(new THREE.BoxGeometry(0.28, 0.06, 1.5), std(i % 2 ? woodL : woodD), x, yAt(x), 0, 0, 0, sl(x)); }
+      for (const sz of [-0.72, 0.72]) {
+        for (let i = 0; i < 14; i++) { const x = -1.95 + i * 0.3; add(new THREE.BoxGeometry(0.32, 0.12, 0.09), std(woodD), x, yAt(x) - 0.09, sz, 0, 0, sl(x)); add(new THREE.BoxGeometry(0.32, 0.07, 0.07), flat(0x8a2a20), x, yAt(x) + 0.78, sz, 0, 0, sl(x)); }
+        for (const x of [-2.1, -1.05, 0, 1.05, 2.1]) { add(new THREE.BoxGeometry(0.1, 0.95, 0.1), flat(0x8a2a20), x, yAt(x) + 0.42, sz); add(new THREE.BoxGeometry(0.15, 0.06, 0.15), flat(0x2a2826), x, yAt(x) + 0.92, sz); }
+      }
+      return { g, h: 1.75 };
+    }
+    if (kind === 'ropebridge') {
+      const rope = std(0x8b7346), L = 2.3;
+      for (const sx of [-1, 1]) {
+        add(new THREE.BoxGeometry(1.5, 1.0, 1.7), std(stone), sx * (L + 0.75), 0.5);
+        add(new THREE.BoxGeometry(0.6, 0.5, 1.5), std(stone), sx * (L + 1.8), 0.25); add(new THREE.BoxGeometry(0.5, 0.22, 1.4), std(stone), sx * (L + 2.3), 0.11);
+        for (const sz of [-0.62, 0.62]) { add(new THREE.CylinderGeometry(0.07, 0.09, 1.5, 8), std(woodD), sx * (L + 0.15), 1.75, sz); add(new THREE.TorusGeometry(0.09, 0.02, 5, 10), rope, sx * (L + 0.15), 2.2, sz, Math.PI / 2); }
+      }
+      const yD = x => 1.04 - 0.34 * (1 - (x / L) * (x / L)), yH = x => 2.2 - 0.5 * (1 - (x / L) * (x / L));
+      const N = 14, dx = 2 * L / N;
+      for (let i = 0; i < N; i++) { const x0 = -L + i * dx, x1 = x0 + dx, xm = (x0 + x1) / 2;
+        const aD = Math.atan2(yD(x1) - yD(x0), dx), aH = Math.atan2(yH(x1) - yH(x0), dx);
+        add(new THREE.BoxGeometry(dx * 0.82, 0.045, 1.05), std(i % 3 ? woodL : woodD), xm, yD(xm), 0, 0, 0, aD);
+        for (const sz of [-0.56, 0.56]) {
+          add(new THREE.CylinderGeometry(0.022, 0.022, dx / Math.cos(aD) + 0.02, 5), rope, xm, yD(xm) - 0.03, sz * 0.92, 0, 0, aD - Math.PI / 2);
+          add(new THREE.CylinderGeometry(0.02, 0.02, dx / Math.cos(aH) + 0.02, 5), rope, xm, yH(xm), sz * 1.1, 0, 0, aH - Math.PI / 2);
+          if (i % 2 === 0) { const h = yH(x0) - yD(x0); add(new THREE.CylinderGeometry(0.011, 0.011, h, 4), rope, x0, yD(x0) + h / 2, sz * 1.02, 0.09 * Math.sign(sz)); }
+        }
+      }
+      return { g, h: 2.5 };
+    }
+    // (2027-01-02) THE BANK OF A FRONTIER TOWN: "five bandits guard the bank" had a saloon and no bank. A timber
+    // building behind a tall false front with its name painted across it, a porch on posts, a door and barred windows
+    if (kind === 'bank') {
+      const wall = flat(0x9a7b58), trim = flat(0x5a4632), W = 6.4, D = 5.0;
+      // clapboards: a shadow line under each board, on the false front and down both sides
+      for (let k = 0; k < 19; k++) add(new THREE.BoxGeometry(W + 0.32, 0.035, 0.24), flat(0x7a5f42), 0, 0.2 + k * 0.26, D / 2 - 0.3);
+      for (let k = 0; k < 13; k++) add(new THREE.BoxGeometry(W + 0.03, 0.035, D + 0.02), flat(0x7a5f42), 0, 0.2 + k * 0.26, -0.3);
+      add(new THREE.BoxGeometry(W, 3.4, D), wall, 0, 1.7, -0.3);
+      add(new THREE.BoxGeometry(W + 0.3, 5.0, 0.22), flat(0xa88a66), 0, 2.5, D / 2 - 0.3);
+      add(new THREE.BoxGeometry(W + 0.6, 0.18, 0.4), trim, 0, 5.05, D / 2 - 0.3);
+      add(new THREE.BoxGeometry(W + 0.4, 0.2, D + 0.3), std(0x4a4038), 0, 3.5, -0.3);
+      add(new THREE.BoxGeometry(W + 0.4, 0.16, 2.0), std(woodD), 0, 0.12, D / 2 + 0.75);
+      add(new THREE.BoxGeometry(W + 0.5, 0.1, 2.2), std(0x4a4038), 0, 2.95, D / 2 + 0.8, 0.1);
+      for (const x of [-3.1, -1.05, 1.05, 3.1]) add(new THREE.BoxGeometry(0.14, 2.7, 0.14), trim, x, 1.5, D / 2 + 1.6);
+      add(new THREE.BoxGeometry(1.25, 2.3, 0.1), std(0x3e2c1c), 0, 1.3, D / 2 - 0.17); add(new THREE.SphereGeometry(0.05, 8, 6), flat(0xc9a646), 0.42, 1.25, D / 2 - 0.1);
+      for (const x of [-2.1, 2.1]) {
+        add(new THREE.BoxGeometry(1.3, 1.3, 0.08), flat(0x1c2430), x, 1.75, D / 2 - 0.17); add(new THREE.BoxGeometry(1.5, 0.1, 0.16), trim, x, 1.05, D / 2 - 0.14); add(new THREE.BoxGeometry(1.5, 0.1, 0.16), trim, x, 2.45, D / 2 - 0.14);
+        for (let k = -2; k <= 2; k++) add(new THREE.CylinderGeometry(0.02, 0.02, 1.3, 5), flat(iron), x + k * 0.26, 1.75, D / 2 - 0.1);
+      }
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const cx = cv.getContext('2d');
+      cx.fillStyle = '#e9dcc0'; cx.fillRect(0, 0, 512, 128); cx.strokeStyle = '#3a2a1a'; cx.lineWidth = 8; cx.strokeRect(6, 6, 500, 116);
+      cx.fillStyle = '#2a1c10'; cx.font = 'bold 92px Georgia, serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('BANK', 256, 68);
+      const st = new THREE.CanvasTexture(cv); st.colorSpace = THREE.SRGBColorSpace; st.anisotropy = 8;
+      const sm = new THREE.MeshStandardMaterial({ map: st, roughness: 0.8 }); sm.userData.noAutoTex = true;
+      add(new THREE.PlaneGeometry(3.6, 0.9), sm, 0, 4.15, D / 2 - 0.18);
+      return { g, h: 5.1 };
+    }
+    // (2027-01-02) an anvil on its stump, a hammer laid across it
+    if (kind === 'anvil') {
+      const im = new THREE.MeshStandardMaterial({ color: 0x33363b, roughness: 0.45, metalness: 0.85 }); im.userData.noAutoTex = true;
+      add(new THREE.CylinderGeometry(0.3, 0.34, 0.55, 14), std(woodD), 0, 0.275);
+      add(new THREE.BoxGeometry(0.4, 0.09, 0.26), im, 0, 0.595); add(new THREE.BoxGeometry(0.2, 0.15, 0.15), im, 0, 0.71);
+      add(new THREE.BoxGeometry(0.5, 0.12, 0.22), im, -0.03, 0.84);
+      add(new THREE.ConeGeometry(0.09, 0.32, 12), im, 0.37, 0.85, 0, 0, 0, -Math.PI / 2).scale.z = 1.1;
+      add(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 6), std(woodL), -0.05, 0.92, 0.02, Math.PI / 2, 0, 0.5);
+      add(new THREE.BoxGeometry(0.16, 0.07, 0.07), im, 0.05, 0.93, -0.16, 0, 0.5, 0);
+      return { g, h: 0.98 };
+    }
     if (kind === 'busstop') {
       for (const sx of [-1.1, 1.1]) add(new THREE.BoxGeometry(0.07, 2.3, 0.07), flat(iron), sx, 1.15, -0.45);
       for (const sx of [-1.1, 1.1]) add(new THREE.BoxGeometry(0.07, 2.3, 0.07), flat(iron), sx, 1.15, 0.45);
@@ -34071,7 +34165,7 @@ async function main() {
                     active: steps[stepIdx] ? stepLabel(steps[stepIdx]) : null, won, lost: !!lost }),   // lost: a script can tell a game that ended from one that will not close
     objectives: () => ({ collected: steps.filter(s => s.kind === 'collect').reduce((a, s) => a + (s._got || 0), 0),
                          left: collectibles.filter(c => c.mesh.parent).map(c => c.mesh.position.toArray()) }),
-    npcs: () => npcs.filter(n => !n.gone).map(n => ({ behavior: n.behavior, dead: !!n.dead, dormant: !!n.dormant, pos: n.obj.position.toArray(), spectral: !!n.spectral, name: n.name, role: n.role, wind: (n._wind || 0) > 0, hp: n.hp, arms: n._wpn ? n._wpn.w : null, armed: !!n._wpnObj,
+    npcs: () => npcs.filter(n => !n.gone).map(n => ({ behavior: n.behavior, dead: !!n.dead, dormant: !!n.dormant, pos: n.obj.position.toArray(), spectral: !!n.spectral, afraid: !!n.afraid, fleeing: !!n._fleeing, name: n.name, role: n.role, wind: (n._wind || 0) > 0, hp: n.hp, arms: n._wpn ? n._wpn.w : null, armed: !!n._wpnObj,
                                                       mode: n.mode, alert: n.alert, playT }))
       // (2027-01-02) the hens are the flock's, not the cast's, and the game said a farm with four chickens had none
       .concat(window.__flock ? (() => { const st = window.__flock.states(); return window.__flock.pos().map((q, i) => ({ behavior: st[i] === 'flee' ? 'flee' : 'wander', dead: false, dormant: false, pos: [q[0], 0, q[1]], spectral: false, name: 'chicken', role: 'flock', flock: true })); })() : []),
